@@ -141,9 +141,9 @@ h1{font-size:clamp(27px,4.6vw,40px);line-height:1.1;letter-spacing:-.03em;margin
 .card.next{border-color:color-mix(in srgb,var(--c1) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 16%,transparent),var(--glass) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 32px -18px var(--c1),0 12px 32px rgba(0,0,0,.28)}
 h2{font-size:19px;margin:0 0 10px;letter-spacing:-.015em}
 .k{font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--c1)}
-.next .when{font:800 23px/1.25 var(--num);letter-spacing:-.02em;margin:4px 0}.next .ttl{font-weight:700}
+.next .when{font:800 23px/1.25 var(--num);letter-spacing:-.02em;margin:4px 0}.next .ttl{font-weight:700;line-height:1.35;margin-top:4px}
 .mut{color:var(--mut)}p{margin:0 0 8px}
-.lead b{color:var(--ink);font-weight:700}
+.lead b{color:var(--ink);font-weight:700}.lead{line-height:1.45}.lead .slot{display:block;margin-top:8px;font-size:14.5px;color:var(--dim)}
 .faq details{border-top:1px solid var(--line)}.faq details:first-of-type{border-top:0}
 .faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;font-weight:700;font-size:15.5px}
 .faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";flex:none;font:600 22px/1 var(--num);color:var(--c1);transition:transform .2s var(--ease)}
@@ -391,7 +391,7 @@ def run():
             if offs:
                 sections.append('<section class="card"><h2>Weeks Off</h2>' + "".join(f'<p>{e(nice(o[0]))} – {e(nice(o[1]))}: {e(o[2])}</p>' for o in offs) + '</section>')
             answer = ww_ans(upn[0]) if upn else "No new WWHL on the schedule right now."
-            lead = f'<span id="ans">{answer}</span> ' + e(lead)
+            lead = f'<span id="ans">{answer}</span>' + (f'<span class="slot">{e(lead)}</span>' if lead else "")
             qa = []
             if upn:
                 g0 = w.get("guests", {}).get(upn[0])
@@ -420,7 +420,7 @@ def run():
                     pk = '<p class="mut">Already streaming on Peacock.</p>' + (f'<a class="pk live" href="{e(url)}">▶ Watch on Peacock</a>' if url else "")
                 else:
                     # the answer line above and the button already say when it hits Peacock; spell it out only when there's no button
-                    pk = (f'<a class="pk" href="{e(url)}">Peacock · {e(D(drop).strftime("%a, %b ") + str(D(drop).day))} · 6 AM</a>' if url
+                    pk = (f'<a class="pk" href="{e(url)}">Peacock · {e(D(drop).strftime("%a"))} 6 AM</a>' if url
                           else f'<p class="mut">On Peacock {e(nice(drop))} at 6:00 AM ET.</p>')
                 st, en = ep_window(n)
                 when_ = ("tonight" if n[0] == tstr else nice(n[0])) + at_time(n[1])
@@ -430,12 +430,12 @@ def run():
                 answers.append(ans)
                 attrs = f' data-key="{e(n[0] + n[1])}" data-start="{e(st)}" data-end="{e(en)}" data-ans="{e(ans)}"' + (" hidden" if hidden else "")
                 return (f'<section class="card next"{attrs}><div class="k">{e(label)}</div>'
-                        f'<div class="when">{e(nice(n[0]))} · {e(t12(n[1]) + " ET" if n[1] else "time TBA")}</div><div class="ttl">{e(n[3])}</div>{syn}{pk}</section>')
+                        f'<div class="ttl">{e(n[3])}</div>{syn}{pk}</section>')
             if up:
                 sections.append(next_card(up[0], "Tonight's new episode" if up[0][0] == tstr else "Next new episode"))
                 for n2 in up[1:]:
                     sections.append(next_card(n2, "Next new episode", hidden=True))
-            lead = '<span id="ans">' + (answers[0] if answers else f"No new {e(s if s != name else name)} episodes on the schedule right now.") + "</span> " + e(lead)
+            lead = '<span id="ans">' + (answers[0] if answers else f"No new {e(s if s != name else name)} episodes on the schedule right now.") + "</span>" + (f'<span class="slot">{e(lead)}</span>' if lead else "")
             prem = [p for p in c["PREMIERES"] if p.get("show") == s and p["date"] >= tstr]
             for p in prem:
                 eplist = "".join(f'<li><div class="dt">{e(x[0])}</div><div class="ep"><b>{e(x[1])}</b></div></li>' for x in p.get("eps", []))
