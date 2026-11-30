@@ -412,7 +412,7 @@ h1,h2,h3{text-wrap:balance}
   <div class="bar-l">
     <div class="bar-l1"><a class="brand" href="#top">Clubhouse <span>Tonight</span></a>
     <span class="chip mini" id="upd"></span>
-    <span class="chip mini stale" id="stale">Refresh overdue</span></div>
+    <span class="chip mini stale" id="stale"></span></div>
     <span class="tline">Every new Bravo episode, WWHL guest and Peacock drop.<span class="tl2"> Updated daily.</span></span>
   </div>
   <nav class="nav" aria-label="Sections"><a href="#week">This week</a><a href="#lineup">Lineup</a><a href="#coming">Coming up</a><a href="#more">More</a></nav>
@@ -448,6 +448,7 @@ h1,h2,h3{text-wrap:balance}
 <footer><div class="wrap" data-nosnippet>
   <p class="flinks"><a href="/about">About &amp; contact</a><a href="/about#contact">Send a schedule fix</a><a href="/widget">iPhone widget</a><a href="/developers">Free data feed</a><a href="/about#privacy">Privacy</a></p>
   <p class="fine" id="covered"></p>
+  <p class="fine"><b>What's listed:</b> Only new episodes that premiere on Bravo are listed. Shows that stream on Peacock first and get a later Bravo run (like Married at First Sight), reruns and NBC News specials aren't included.</p>
   <p class="fine">All times Eastern. Updated every morning. Not affiliated with Bravo, NBCUniversal or Peacock; show names and trademarks belong to their owners. Episode details are summarized in our own words, with links to official sources. Bravo's own schedule comes first; anything not confirmed by Bravo is tagged.</p>
   <p class="credit">Designed and built by <a href="/about">Brent Unkrich</a> · Vibe coded with Claude · <a href="https://github.com/bunkrich/bravo-watch">How it's made</a></p>
 </div></footer>
@@ -504,7 +505,7 @@ const vt=f=>{if(!document.startViewTransition||reduce)return f();let done=false;
 const covered=[...new Set([...EPISODES.map(e=>e[2]),...GRID.flatMap(g=>g[1].map(s=>s[1])),...PREMIERES.map(p=>p.show).filter(Boolean),"WWHL"])].sort((a,b)=>fn(a).localeCompare(fn(b)));
 $("covered").innerHTML="Show schedules: "+covered.filter(hasPage).map(s=>`<a href="/${slugOf(s)}">${esc(fn(s))}</a>`).join(", ")+".";
 $("upd").innerHTML=`${ic("check")}Updated ${esc(short(UPDATED))}`;
-if(diff(UPDATED,today)>2)$("stale").style.display="inline-flex";
+if(diff(UPDATED,today)>2){$("stale").textContent="Refresh overdue";$("stale").style.display="inline-flex"}
 
 /* ---------- Peacock and source links ---------- */
 const peacockUrl=(show,ep)=>ep||(sh(show)[4])||"";
@@ -541,7 +542,7 @@ const wwFor=d=>{const a=(WWHL.airings||{})[d],g=WWHL.guests[d],off=WWHL.off.find
   if(!a&&off){const wd=D(d).getUTCDay();return wd===5||wd===6?null:{off:1,ds:off[2].split(" · ")[0],st:off[3]}}
   if(!a&&!g)return null;
   const at=a?a[1]:"",ad=at.slice(0,10),late=!!at&&ad>d;
-  const when=at?(late?`Late ${fd(d,{weekday:"short"})} · airs ${fd(ad,{weekday:"short"})} ${tTxt(at.slice(11))} ET`:`Airs ${tTxt(at.slice(11))} ET`):"";
+  const when=at?(late?`Late ${fd(d,{weekday:"short"})} · airs ${fd(ad,{weekday:"short"})} ${tTxt(at.slice(11))} ET`:""):""; /* a primetime airing already shows its time; only after-midnight nights need the note */
   const live=!!at&&airing(ad,at.slice(11),+(a&&a[3])||30);
   return{nm:g?g[0]:"Guests TBA",live,ds:g?"Watch What Happens Live":"Watch What Happens Live · guests not announced yet",st:g?g[1]:a?a[2]:null,when,
     tm:at?(late?`<span class="ovn">${esc(fd(ad,{weekday:"short"}))}</span> `:"")+tH(at.slice(11)):""}};

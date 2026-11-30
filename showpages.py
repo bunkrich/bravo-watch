@@ -338,7 +338,7 @@ def run():
                 who = f"Guests: {e(g[0])}" if g else "Guests not announced yet"
                 return (f'<section class="card next" data-key="{e(d)}" data-start="{e(start)}" data-end="{e(end)}" data-ans="{e(ww_ans(d))}"{" hidden" if hidden else ""}><div class="k">{e(label)}</div>'
                         f'<div class="when">{e(nice(d))} · {e(wwhl_when(d, a[1]).replace("Late " + D(d).strftime("%a") + " · ", "late night, "))}</div><div class="ttl">{who}</div>'
-                        f'<p class="mut">Episode {e(a[0])} · on Peacock {e(nice((D(d) + dt.timedelta(days=1)).isoformat()))} at 6:00 AM.</p></section>')
+                        f'<p class="mut">Episode {e(a[0])} · on Peacock {e(nice((D(d) + dt.timedelta(days=1)).isoformat()))} at 6:00 AM ET.</p></section>')
             if upn:
                 sections.append(card(upn[0], "Tonight's episode" if upn[0] == tstr else "Next episode"))
                 for d2 in upn[1:]:
@@ -382,7 +382,7 @@ def run():
                            (f"{g0[0]}, on {nice(upn[0])}." if g0 else f"Bravo hasn't announced guests for {nice(upn[0])} yet. This page updates every morning.")))
             qa.append(("What time is WWHL on tonight?", "It changes night to night, and some episodes air after midnight. Every time on this page is copied from Bravo's own schedule, in Eastern time."))
             qa.append(("When does WWHL come out on Peacock?", "Each episode streams on Peacock the next morning at 6:00 AM ET."))
-            title = "WWHL Guests Tonight & This Week: Watch What Happens Live Schedule"
+            title = "WWHL Guests Tonight: Watch What Happens Live Schedule"
             if upn:
                 g0 = w.get("guests", {}).get(upn[0])
                 desc = f"Next WWHL: {ww_when_txt(upn[0])}, " + (f"with {g0[0]}." if g0 else "guests not announced yet.")
@@ -404,7 +404,7 @@ def run():
                 else:
                     # the answer line above and the button already say when it hits Peacock; spell it out only when there's no button
                     pk = (f'<a class="pk" href="{e(url)}">Peacock · {e(D(drop).strftime("%a, %b ") + str(D(drop).day))} · 6 AM</a>' if url
-                          else f'<p class="mut">On Peacock {e(nice(drop))} at 6:00 AM.</p>')
+                          else f'<p class="mut">On Peacock {e(nice(drop))} at 6:00 AM ET.</p>')
                 st, en = ep_window(n)
                 when_ = ("tonight" if n[0] == tstr else nice(n[0])) + at_time(n[1])
                 what = "Season premiere" if ep_phrase(n).endswith("premiere") else "Next new episode"
@@ -413,7 +413,7 @@ def run():
                 answers.append(ans)
                 attrs = f' data-key="{e(n[0] + n[1])}" data-start="{e(st)}" data-end="{e(en)}" data-ans="{e(ans)}"' + (" hidden" if hidden else "")
                 return (f'<section class="card next"{attrs}><div class="k">{e(label)}</div>'
-                        f'<div class="when">{e(nice(n[0]))} · {e(t12(n[1]) if n[1] else "time TBA")}</div><div class="ttl">{e(n[3])}</div>{syn}{pk}</section>')
+                        f'<div class="when">{e(nice(n[0]))} · {e(t12(n[1]) + " ET" if n[1] else "time TBA")}</div><div class="ttl">{e(n[3])}</div>{syn}{pk}</section>')
             if up:
                 sections.append(next_card(up[0], "Tonight's new episode" if up[0][0] == tstr else "Next new episode"))
                 for n2 in up[1:]:
@@ -537,7 +537,7 @@ def run():
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#0b0718">
-<title>{e(title)} · Clubhouse Tonight</title>
+<title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <link rel="canonical" href="{SITE}/{sl}">
 <link rel="icon" href="/icon.svg" type="image/svg+xml">
