@@ -41,7 +41,19 @@ Object.entries(W.airings||{}).forEach(([n,a])=>{const id=`WWHL.airings["${n}"]`;
   else if(ad!==n&&!(ad===plus(n,1)&&at<"06:00"))errs.push(`${id}: airtime ${a[1]} must be that night or before 6 AM the next morning`);
   if(!ST.has(a[2]))errs.push(`${id}: status "${a[2]}" must be ok, li, rep or chk`);
   if((W.off||[]).some(o=>n>=o[0]&&n<=o[1]))errs.push(`${id}: falls inside an off week; remove one or the other`)});
-Object.keys(W.guests||{}).forEach(n=>{if(!isDate(n))errs.push(`WWHL.guests["${n}"]: bad date`)});
+Object.entries(W.guests||{}).forEach(([n,g])=>{const id=`WWHL.guests["${n}"]`;
+  if(!isDate(n))return errs.push(`${id}: bad date`);
+  if(!Array.isArray(g)||typeof g[0]!=="string"||!g[0].trim())errs.push(`${id}: must be ["Guest & Guest", status]`);
+  else if(!ST.has(g[1]))errs.push(`${id}: status "${g[1]}" must be ok, li, rep or chk`);
+  if(n>=today&&n<=plus(today,6)&&!(W.airings||{})[n])errs.push(`${id}: no matching night in WWHL.airings, so these guests would never show`)});
+/* Nothing stays TBA without a search. Anything still unconfirmed in the next few nights (WWHL guests in the next 4 nights,
+   an episode time in the next 7) needs TBA_CHECK stamped today with the sources searched (see the daily task's guest/TBA step). */
+{const pend=[...Object.keys(W.airings||{}).filter(n=>n>=today&&n<=plus(today,3)&&!(W.guests||{})[n]).map(n=>`WWHL ${n} guests`),
+  ...ctx.EPISODES.filter(e=>e[0]>=today&&e[0]<=plus(today,6)&&e[1]==="").map(e=>`${e[2]} ${e[0]} time`)];
+ const T=ctx.TBA_CHECK||{};
+ if(T.date!=null&&!isDate(T.date))errs.push(`TBA_CHECK.date "${T.date}" is not a valid YYYY-MM-DD date`);
+ if(pend.length&&!(T.date===today&&Array.isArray(T.sources)&&T.sources.filter(s=>String(s).trim()).length>=2))
+   errs.push(`still TBA: ${pend.join(", ")}. Search at least 2 sources (Bravo, Interbridge, LateNighter, Seat42F, Peacock...), fill in anything found, then set TBA_CHECK = {date:"${today}", sources:[...], note:"..."} in data.js`);}
 Object.entries(W.airings||{}).forEach(([n,a])=>{if(Array.isArray(a)&&!(Number.isInteger(a[0])&&a[0]>0))errs.push(`WWHL.airings["${n}"]: episode number must be a positive whole number`);if(Array.isArray(a)&&a[3]!=null&&!(Number.isInteger(a[3])&&a[3]>=10&&a[3]<=180))errs.push(`WWHL.airings["${n}"]: runtime must be 10-180 minutes`)});
 ctx.EPISODES.forEach((e,i)=>{if(e[8]!=null&&e[8]!==""&&!(Number.isInteger(e[8])&&e[8]>=15&&e[8]<=240))errs.push(`EPISODES[${i}] ${e[2]} ${e[0]}: runtime "${e[8]}" must be 15-240 minutes`)});
 /* an emptied or truncated EPISODES list must never pass as "nothing new this week" */
