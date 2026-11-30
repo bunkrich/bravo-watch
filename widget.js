@@ -48,7 +48,13 @@ async function load() {
 
 function todayNY() {
   // a TV day: rolls over at 6 AM New York time, like the site, so a 3 AM WWHL airing still counts as last night
-  return new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date(Date.now() - 6 * 3600e3));
+  // New York calendar date and hour first, then step back one calendar day before 6 AM (safe across DST changes)
+  const f = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+  const g = t => f.find(x => x.type === t).value;
+  const d = `${g("year")}-${g("month")}-${g("day")}`;
+  if (+g("hour") >= 6) return d;
+  const y = new Date(d + "T12:00:00Z"); y.setUTCDate(y.getUTCDate() - 1);
+  return y.toISOString().slice(0, 10);
 }
 const noon = iso => new Date(iso + "T12:00:00Z");
 function label(iso, today) {
@@ -64,8 +70,8 @@ function cleanTitle(it) {
   if (it.show === "WWHL") return parts[0];
   return (/^S\d+ E\d+$/.test(parts[0]) ? parts[1] : parts[0]) || it.title;
 }
-// "8:00 PM" → "8 PM", "Mon 3:00 AM" → "3 AM", "~9:30 PM" → "9:30 PM"
-const shortTime = t => t.replace("~", "").replace(/^[A-Z][a-z]{2} /, "").replace(":00 ", " ");
+// "8:00 PM" → "8 PM", "~9:30 PM" → "9:30 PM"; after-midnight airings keep their weekday so they aren't read a day early: "Wed 3:30 AM" → "Wed 3:30"
+const shortTime = t => { t = t.replace("~", ""); const m = t.match(/^([A-Z][a-z]{2}) (\d+:\d+) AM$/); return m ? `${m[1]} ${m[2]}` : t.replace(":00 ", " "); };
 
 const [data, logo] = await Promise.all([load(), loadLogo()]);
 const NOW = Date.now();
@@ -160,7 +166,7 @@ if (!data) {
       r.centerAlignContent();
       if (!PK) {                                     // Peacock drops are all 6 AM, so no time column there
         const tc = r.addStack();
-        tc.size = new Size(SMALL ? 36 : 40, 17);
+        tc.size = new Size(/^[A-Z][a-z]{2} /.test(shortTime(it.time)) ? (SMALL ? 48 : 54) : (SMALL ? 36 : 40), 17);  // overnight rows carry a weekday
         tc.centerAlignContent();
         if (isLive(it)) {
           const dot = tc.addText("●");
