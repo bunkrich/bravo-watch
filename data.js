@@ -4,7 +4,7 @@
    (whenitsout, TV Weekly) for future titles = status "li"; 4) press/fan reports (EntertainmentNow, Bravo and Cocktails) = "rep".
    Two sources that disagree = "chk" until Bravo settles it. Synopses: short paraphrase in our own words, never copied. */
 const UPDATED = "2026-11-30";
-const TBA_CHECK = {date:"2026-11-30", sources:["Bravo schedule","Bravo WWHL schedule","Interbridge","LateNighter","WhenItsOut (TVmaze)","Seat42F","Bravo Daily Dish (Who's on WWHL)","Peacock"], note:"WWHL guests Nov 30-Dec 3 confirmed by Interbridge/LateNighter plus WhenItsOut (TVmaze). No guests listed anywhere yet for Dec 6-9. Southern Charm Dec 10 time still TBA: WhenItsOut says 9 PM but it also says 9 PM for Dec 3, where Bravo lists 8 PM, so left blank."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
+const TBA_CHECK = {date:"2026-11-30", sources:["Bravo schedule","Bravo WWHL schedule","Interbridge","LateNighter","WhenItsOut (TVmaze)","Seat42F","Bravo Daily Dish (Who's on WWHL)","Peacock"], note:"WWHL guests Nov 30-Dec 3 confirmed by Interbridge/LateNighter plus WhenItsOut (TVmaze). No guests listed anywhere yet for Dec 6-9. Southern Charm Dec 10 confirmed 8 PM on Bravo's grid (Nov 30)."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
 const LISTED_THROUGH = "2026-12-16"; /* last date episode listings are filled in */
 const SHOWS = { /* code, colour pair [bright, deep] taken from each show's current Bravo key art/logo, icon, Peacock page */
   "WWHL":["WWHL","#22d3f0","#c40e26","mic","https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112"],
@@ -60,7 +60,7 @@ const TRAILERS = { /* show -> official trailer page */
 };
 const REUNIONS = [ /* show, title, status text, st, source URL */
   ["RHONY","RHONY Season 16 reunion","Taped Nov 19 in NYC; air date and number of parts not announced","ok","https://www.bravotv.com/index%2ephp/the-daily-dish/rhony-season-16-reunion-everything-to-know"],
-  ["RHOSLC","RHOSLC Season 7 reunion","In the works: Bravo opened a fan vote for a reunion question on Nov 11; no taping or air date announced","ok","https://www.bravotv.com/index%2Ephp/the-daily-dish/cast/ashley-quai"],
+  ["RHOSLC","RHOSLC Season 7 reunion","In the works: Bravo invited fans to vote on a reunion question on Oct 30; no taping or air date announced","ok","https://www.bravotv.com/the-daily-dish/real-housewives-of-salt-lake-city-reunion-question-voting"],
   ["RHOP","RHOP Season 11 reunion","Nothing announced yet","chk",""]
 ];
 const PEACOCK_DROP = "06:00"; /* new episodes land on Peacock the next morning */
@@ -71,18 +71,21 @@ const WWHL = { /* Watch What Happens Live. Bravo moves its airtime night to nigh
   airings:{ /* viewing night "YYYY-MM-DD" -> [episode no., actual Bravo airtime "YYYY-MM-DD HH:MM" ET (can be after midnight, i.e. the next date), st, runtime minutes (optional; default 30)].
      Copy each airtime from bravotv.com/schedule/watch-what-happens-live (rows marked NETWORK PREMIERE). Peacock: next morning, 6 AM. */
     "2026-11-29":[192,"2026-11-30 03:00","ok"],"2026-11-30":[193,"2026-11-30 21:00","ok"],"2026-12-01":[194,"2026-12-02 03:30","ok"],
-    "2026-12-02":[195,"2026-12-02 22:00","ok"],"2026-12-03":[196,"2026-12-04 03:30","ok"],"2026-12-06":[197,"2026-12-07 03:31","ok"],
-    "2026-12-07":[198,"2026-12-08 03:30","ok"],"2026-12-08":[199,"2026-12-09 03:30","ok"],"2026-12-09":[200,"2026-12-10 03:00","ok"]
+    "2026-12-02":[195,"2026-12-02 22:00","ok"],"2026-12-03":[196,"2026-12-04 03:30","ok"],"2026-12-06":[197,"2026-12-07 03:31","ok",29],
+    "2026-12-07":[198,"2026-12-08 03:30","ok"],"2026-12-08":[199,"2026-12-09 03:30","ok"],"2026-12-09":[200,"2026-12-10 03:00","ok"],
+    "2026-12-10":[201,"2026-12-10 21:00","ok"],"2026-12-13":[202,"2026-12-14 03:00","ok"]
   },
   guests:{ /* viewing night "YYYY-MM-DD":["Guest & Guest","st"]. Guests are confirmed separately from airtimes. */
-    "2026-11-29":["Ella Stiller & Tia Glover","li"],"2026-11-30":["Malin Akerman & Brittany Snow","li"],
+    "2026-11-29":["Ella Stiller & Tia Glover","ok"],"2026-11-30":["Malin Akerman & Brittany Snow","li"],
     "2026-12-01":["Erika Hammond & Brad Goreski","li"],"2026-12-02":["Idris Elba & Natalie Portman","li"],
     "2026-12-03":["Gail Simmons & Austen Kroll","li"]
   }
 };
 const HISTORY = [ /* past premieres, newest first: date, show, season, night/time, source */
+  ["2026-11-18","Small Town Trouble: Texas","S1 series premiere","Wed 9:00 PM \u00b7 two hours"],
   ["2026-11-12","Southern Charm","S12","Thu 9:00 PM"],
   ["2026-10-20","Vanderpump Rules: Lisa Las Vegas","Limited series (3 episodes)","Tue 9:00 PM \u00b7 finale Wed"],
+  ["2026-10-12","Below Deck","S13","Mon 8:00 PM"],
   ["2026-10-11","RHOP","S11","Sun 8:00 PM"],
   ["2026-09-28","Still Flipping Out","S1 series premiere","Mon 9:00 PM"],
   ["2026-09-16","RHOSLC","S7","Wed 8:00 PM"],
@@ -112,8 +115,8 @@ const EPISODES = [ /* date, time, show, "S E · title · note", status, synopsis
   ["2026-12-08","20:00","RHONY","S16 E13 \u00b7 Good Vibes Only","ok","",null,"",90],
   ["2026-12-09","20:00","RHOSLC","S7 E13 \u00b7 Hostess With the Roastest","ok",""],
   ["2026-12-09","21:00","Small Town Trouble: Texas","S1 E4 \u00b7 The Forbidden Apple","ok","",null,"",90],
-  ["2026-12-10","","Southern Charm","S12 E5 \u00b7 Ready, Aim, Blame \u00b7 time not on Bravo's grid yet","li",""],
-  ["2026-12-13","20:00","RHOP","S11 E10 \u00b7 Proud Mother","li",""],
+  ["2026-12-10","20:00","Southern Charm","S12 E5 \u00b7 Ready, Aim, Blame","ok",""],
+  ["2026-12-13","20:00","RHOP","S11 E10 \u00b7 Proud Mother","ok","",null,"",90],
   ["2026-12-14","20:00","Below Deck","S13 E10 \u00b7 Nauti Boys","li",""],
   ["2026-12-15","20:00","RHONY","S16 E14","li",""],
   ["2026-12-16","20:00","RHOSLC","S7 E14","li",""],
@@ -145,11 +148,12 @@ const GRID = [
   ["Mon",[["20:00","Below Deck","S13",""]]],
   ["Tue",[["20:00","RHONY","S16","RHONJ premieres Jan 19 \u00b7 time TBA"],["21:00","RHONY","After Show","Online only"]]],
   ["Wed",[["20:00","RHOSLC","S7",""],["21:00","Small Town Trouble: Texas","S1","Wife Swap S2 from Dec 30"]]],
-  ["Thu",[["20:00","Southern Charm","S12","8:00 PM on Bravo's listings through Dec 3"]]],
+  ["Thu",[["20:00","Southern Charm","S12",""]]],
   ["Fri",[]],
   ["Sat",[]]
 ];
 const CHANGES = [ /* logged, change (may use <b>), status, source URL */
+  ["Nov 30","<b>Southern Charm</b> Ep. 5 \u201cReady, Aim, Blame\u201d confirmed for Thu Dec 10 at 8:00 PM on Bravo's grid","ok","https://www.bravotv.com/schedule"],
   ["Nov 28","<b>Southern Charm</b> Ep. 5 \u201cReady, Aim, Blame\u201d listed for Thu Dec 10; airtime not confirmed yet","li","https://epguides.com/SouthernCharm/"],
   ["Nov 26","<b>WWHL</b> returns Sun Nov 29. Bravo's airtimes move night to night: Mon 9:00 PM, Wed 10:00 PM, other nights after midnight","ok","https://www.bravotv.com/schedule/watch-what-happens-live"],
   ["Nov 26","<b>Southern Charm</b> stays at 8:00 PM on Dec 3 (Bravo listing), not back to 9:00 PM","ok","https://www.bravotv.com/schedule"],
