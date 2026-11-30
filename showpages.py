@@ -149,6 +149,10 @@ h2{font-size:19px;margin:0 0 10px;letter-spacing:-.015em}
 .faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";flex:none;font:600 22px/1 var(--num);color:var(--c1);transition:transform .2s var(--ease)}
 .faq details[open] summary::after{transform:rotate(45deg)}.faq details p{color:var(--mut);margin:0 0 12px;font-size:15px;text-wrap:pretty}
 .foot .cta{margin-top:14px}
+.drawer summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;border-top:1px solid var(--line);font-weight:700;font-size:14.5px;color:var(--c1)}
+.drawer summary::-webkit-details-marker{display:none}.drawer summary::after{content:"+";font:600 20px/1 var(--num);transition:transform .2s var(--ease)}
+.drawer[open] summary::after{transform:rotate(45deg)}.drawer ul.eps li:first-child{border-top:1px solid var(--line)}
+.gap{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px}.gap a{color:var(--ink);font-weight:700;text-decoration-color:var(--c1);text-underline-offset:3px}
 ul.eps{list-style:none;margin:0;padding:0}ul.eps li{display:grid;grid-template-columns:128px 1fr;gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}ul.eps li:first-child{border-top:0}
 .dt{font-weight:700;font-size:14px}.dt span{display:block;color:#ffd25a;font:700 14px/1.4 var(--num)}
 .ep b{display:block}.ep .syn{color:var(--mut);font-size:14px;text-wrap:pretty}
@@ -191,6 +195,8 @@ def run():
     c = load()
     today = today_ny()
     tstr = today.isoformat()
+    import history
+    arch = history.update(c, tstr)  # copies aired rows into history.json before data.js drops them
     full = c.get("FULL", {})
     shows_meta = c.get("SHOWS", {})
     fn = lambda s: full.get(s, s)
@@ -233,7 +239,7 @@ def run():
         now = dt.datetime.now(NY)
         return drop < tstr or (drop == tstr and now.hour >= 6)
 
-    def ep_li(ep, past):
+    def ep_li(ep, past, quiet=False):
         drop = drop_of(ep)
         url = (ep[7] if len(ep) > 7 and ep[7] else "") or peacock_url(ep[2])
         live = is_live(drop)
@@ -241,12 +247,27 @@ def run():
         if url and streaming(ep):
             btn = f'<a class="pk live" href="{e(url)}">▶ Already on Peacock</a>'
         elif url:
-            btn = (f'<a class="pk live" href="{e(url)}">▶ Watch on Peacock</a>' if live
+            btn = (f'<a class="pk{"" if quiet else " live"}" href="{e(url)}">▶ Watch on Peacock</a>' if live
                    else f'<a class="pk" href="{e(url)}">Peacock · {e(D(drop).strftime("%a"))} 6 AM</a>')
         syn = f'<div class="syn">{e(ep[5])}</div>' if len(ep) > 5 and ep[5] else ""
         status = {"li": "TV listing", "rep": "Reported", "chk": "Unconfirmed"}.get(ep[4], "")
-        tag = f'<span class="tag">{status}</span>' if status else ""
+        tag = f'<span class="tag">{status}</span>' if status and not past else ""
         return f'<li><div class="dt">{e(nice(ep[0]))}<span>{e(t12(ep[1]))}</span></div><div class="ep"><b>{e(ep[3])}{tag}</b>{syn}{btn}</div></li>'
+
+    def plain(x):
+        """An archived row as the season list shows it: 'S E · title' without dated notes ('back after a break')."""
+        parts = x[3].split(" · ")
+        keep = parts[:2] if len(parts) > 1 and parts[1][:1] and not parts[1][0].islower() else parts[:1]
+        return list(x[:3]) + [" · ".join(keep)] + list(x[4:])
+
+    def ep_list(rows, shown=4, what="episodes"):
+        """The newest few rows, then the rest in a drawer (still in the HTML, so search engines read them)."""
+        # only the newest aired episode gets the gold button; older ones use the quieter outline so a long season isn't a wall of gold
+        out = f'<ul class="eps">{"".join(ep_li(plain(x), True, i > 0) for i, x in enumerate(rows[:shown]))}</ul>'
+        if rows[shown:]:
+            out += (f'<details class="drawer"><summary>{len(rows) - shown} earlier {what}</summary>'
+                    f'<ul class="eps">{"".join(ep_li(plain(x), True, True) for x in rows[shown:])}</ul></details>')
+        return out
 
     def faq_html(qa):
         return ('<section class="card faq"><h2>Quick Answers</h2>'
@@ -315,6 +336,20 @@ def run():
                     return (f'<li><div class="dt">{e(nice(d))}<span>{tm}</span></div><div class="ep"><b>{e(g[0]) if g else "Guests not announced yet"}</b>'
                             + (f'<div class="syn">Episode {e(a[0])}</div>' if a else "") + btn + '</div></li>')
                 sections.append(f'<section class="card"><h2>WWHL Nights &amp; Guests</h2><ul class="eps">{"".join(li(d) for d in [x for x in nights if x >= tstr] + sorted([x for x in nights if x < tstr], reverse=True))}</ul></section>')
+            # older nights from the archive: who was on, newest first
+            older = [d for d in sorted(arch["wwhl"], reverse=True) if d < since and arch["wwhl"][d].get("guests")]
+            if older:
+                def old_li(d):
+                    n = arch["wwhl"][d]
+                    tm = e(wwhl_when(d, n["at"])) if n.get("at") else ""
+                    return (f'<li><div class="dt">{e(nice(d, D(d).year != today.year))}<span>{tm}</span></div><div class="ep"><b>{e(n["guests"])}</b>'
+                            + (f'<div class="syn">Episode {e(n["ep"])}</div>' if n.get("ep") else "") + '</div></li>')
+                body = f'<ul class="eps">{"".join(old_li(d) for d in older[:5])}</ul>'
+                if older[5:]:
+                    body += f'<details class="drawer"><summary>{len(older) - 5} earlier nights</summary><ul class="eps">{"".join(old_li(d) for d in older[5:])}</ul></details>'
+                pk = w.get("peacock")
+                sections.append('<section class="card"><h2>Earlier WWHL Guests</h2>' + body
+                                + (f'<p class="gap">Past episodes are <a href="{e(pk)}">streaming on Peacock</a>.</p>' if pk else "") + '</section>')
             if offs:
                 sections.append('<section class="card"><h2>Weeks Off</h2>' + "".join(f'<p>{e(nice(o[0]))} – {e(nice(o[1]))}: {e(o[2])}</p>' for o in offs) + '</section>')
             answer = ww_ans(upn[0]) if upn else "No new WWHL on the schedule right now."
@@ -371,8 +406,22 @@ def run():
                 # the first item is the episode the card above rolls on to once tonight's airing ends; the roll script hides it then
                 items = "".join(ep_li(x, False).replace("<li>", f'<li data-key="{e(x[0] + x[1])}" data-end="{e(ep_window(x)[1])}">', 1) for x in up[1:])
                 sections.append(f'<section class="card"><h2>Coming Up</h2><ul class="eps roll">{items}</ul></section>')
-            if past:
-                sections.append(f'<section class="card"><h2>Recent Episodes</h2><ul class="eps">{"".join(ep_li(x, True) for x in past)}</ul></section>')
+            # every aired episode of this season: the archive (history.json) plus anything that aired since this morning's build
+            seen = {}
+            for x in [r for r in arch["episodes"] if r[2] == s and season and re.match(rf"S{season} E", r[3])] + past:
+                k = history.key(x)
+                seen[k] = history.merge_row(seen[k], x) if k in seen else list(x)
+            aired = sorted(seen.values(), key=lambda x: (x[0], x[1] or ""), reverse=True)
+            this_season = season and aired and all(re.match(rf"S{season} E", x[3]) for x in aired)
+            if aired:
+                nums = [int(m.group(1)) for x in aired for m in [re.match(rf"S{season} E(\d+)", x[3])] if m]
+                gap = ""
+                if this_season and nums and min(nums) > 1 and peacock_url(s):
+                    first = min(nums) - 1
+                    gap = (f'<p class="gap">Episode{"s 1–" if first > 1 else " "}{first if first > 1 else 1} '
+                           f'{"are" if first > 1 else "is"} <a href="{e(peacock_url(s))}">streaming on Peacock</a>.</p>')
+                head = f"Season {season} So Far" if this_season else "Recent Episodes"
+                sections.append(f'<section class="card"><h2>{head}</h2>{ep_list(aired)}{gap}</section>')
             extras = []
             for a in c.get("AFTERSHOWS", []):
                 if a.get("show") == s and a.get("on"):
@@ -425,8 +474,21 @@ def run():
                 if g:
                     item["description"] = f"Guests: {g[0]}"
                 ld_eps.append(item)
+            for night, n in sorted(arch["wwhl"].items(), reverse=True):  # archived nights the schedule no longer lists
+                if night >= since8 or not n.get("guests"):
+                    continue
+                item = {"@type": "TVEpisode", "description": f"Guests: {n['guests']}"}
+                if n.get("ep"):
+                    item["episodeNumber"] = n["ep"]
+                if n.get("at"):
+                    item["releasedEvent"] = {"@type": "PublicationEvent", "startDate": at_ny(n["at"][:10], n["at"][11:]), "publishedOn": {"@type": "BroadcastService", "name": "Bravo"}}
+                ld_eps.append(item)
         else:
-            for x in sorted([x for x in c["EPISODES"] if x[2] == s and x[0] >= since8], key=lambda x: (x[0], x[1])):
+            ld_rows = {}
+            for x in [r for r in arch["episodes"] if r[2] == s and season and re.match(rf"S{season} E", r[3])] + [x for x in c["EPISODES"] if x[2] == s and x[0] >= since8]:
+                k = history.key(x)
+                ld_rows[k] = history.merge_row(ld_rows[k], x) if k in ld_rows else list(x)
+            for x in sorted(ld_rows.values(), key=lambda x: (x[0], x[1] or "")):
                 m = re.match(r"S(\d+) E(\d+)(?:[–-](\d+))?(?: · ([^·]+))?", x[3])
                 if not m:
                     continue

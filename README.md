@@ -48,10 +48,12 @@ data.js ──┐
           ├─ build.py ─► check.js (freshness + data checks; the build stops on any error)
 template ─┘            ├─► index.html (+ headless-Chrome pre-render for SEO and no-JS readers)
                        ├─► showpages.py ─► /rhony, /wwhl ... · sitemap.xml · schedule.json
+                       │     └─► history.py ─► history.json (episode archive, never trimmed)
                        └─► widget.html
 ```
 
 - **One data file.** `data.js` holds every episode, airing, premiere and source. A scheduled job researches Bravo's schedule each morning, edits only `data.js`, runs the build, and pushes. Netlify deploys `main` automatically.
+- **An archive that builds itself.** `data.js` only keeps a week of past episodes, so every build copies aired episodes and WWHL guests into `history.json` before they drop off. Show pages turn it into a "Season N So Far" list.
 - **Guard rails.** `check.js` fails the build if listings don't cover the next 7 nights, a date is malformed or in the future, a WWHL airtime is impossible, a radar item hasn't been re-verified in a week, or a show is missing its full name. The pre-render runs on a candidate file and only replaces the live page if every section rendered.
 - **No framework, no bundler.** A single HTML page with inline CSS and about 25 KB of vanilla JavaScript (gzipped page about 30 KB), plus Python for the build.
 - **Privacy.** No cookies, no ads, no cookie banner. Analytics are cookie-free (Cloudflare Web Analytics + Umami), live site only, and `/me` opts the owner out.

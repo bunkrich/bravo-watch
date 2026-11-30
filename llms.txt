@@ -13,6 +13,7 @@ Last updated: Sun, Nov 29, 2026.
 ## Schedule
 - [Next 7 nights, plain text](https://clubhousetonight.com/tonight.txt): the easiest file to read; rebuilt every morning
 - [Schedule JSON](https://clubhousetonight.com/schedule.json): the same schedule as structured data (dates, times, shows, Peacock links)
+- [Episode archive](https://clubhousetonight.com/history.json): every episode and WWHL night listed since Nov 2026, kept after it leaves the 7-day schedule
 - [Homepage](https://clubhousetonight.com/): tonight, the next 7 nights, premieres, WWHL guests and Peacock drops
 
 ## Show pages
