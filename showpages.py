@@ -152,6 +152,10 @@ h2{font-size:19px;margin:0 0 10px;letter-spacing:-.015em}
 .drawer summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;border-top:1px solid var(--line);font-weight:700;font-size:14.5px;color:var(--c1)}
 .drawer summary::-webkit-details-marker{display:none}.drawer summary::after{content:"+";font:600 20px/1 var(--num);transition:transform .2s var(--ease)}
 .drawer[open] summary::after{transform:rotate(45deg)}.drawer ul.eps li:first-child{border-top:1px solid var(--line)}
+.ep.pl{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:start}.ep.pl .pli{margin:-6px 0}
+.pli{position:relative;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--pea1);background:rgba(255,224,0,.12);box-shadow:inset 0 0 0 1px rgba(255,224,0,.32);text-decoration:none;transition:background .2s,color .2s}
+.pli::after{content:"";position:absolute;inset:-5px}.pli:hover,.pli:focus-visible{background:linear-gradient(135deg,var(--pea1),var(--pea2));color:#1a1200}
+.pli svg{width:12px;height:12px;fill:currentColor;margin-left:2px}
 .gap{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px}.gap a{color:var(--ink);font-weight:700;text-decoration-color:var(--c1);text-underline-offset:3px}
 ul.eps{list-style:none;margin:0;padding:0}ul.eps li{display:grid;grid-template-columns:128px 1fr;gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}ul.eps li:first-child{border-top:0}
 .dt{font-weight:700;font-size:14px}.dt span{display:block;color:#ffd25a;font:700 14px/1.4 var(--num)}
@@ -177,8 +181,10 @@ const c=document.createElement("script");c.defer=true;c.src="https://static.clou
 const s=document.createElement("script");s.defer=true;s.src="https://cloud.umami.is/script.js";s.dataset.websiteId="cfb9dce1-a6ac-41b5-8f97-0c982d277fe9";s.dataset.domains="clubhousetonight.com,www.clubhousetonight.com";document.head.appendChild(s);
 const t=(n,d)=>{try{window.umami&&umami.track(n,d)}catch(e){}};
 document.addEventListener("click",ev=>{const a=ev.target.closest("a");if(!a)return;const sh=document.body.dataset.show;
-if(a.classList.contains("pk"))t("peacock",{show:sh,area:"show_page"});else if(a.closest(".shows"))t("show_page_nav",{from:sh,to:a.textContent.trim()});});})();</script>"""
+if(a.classList.contains("pk")||a.classList.contains("pli"))t("peacock",{show:sh,area:"show_page"});else if(a.closest(".shows"))t("show_page_nav",{from:sh,to:a.textContent.trim()});});})();</script>"""
 
+
+PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 4 13 8-13 8z"/></svg>'
 
 # Show pages are rebuilt once a day: once the featured airing has ended, roll the card on to the next one.
 ROLL = """<script>(()=>{const C=[...document.querySelectorAll(".card.next[data-end]")];if(!C.length)return;
@@ -244,12 +250,20 @@ def run():
         url = (ep[7] if len(ep) > 7 and ep[7] else "") or peacock_url(ep[2])
         live = is_live(drop)
         btn = ""
+        syn = f'<div class="syn">{e(ep[5])}</div>' if len(ep) > 5 and ep[5] else ""
+        if quiet and url and (live or streaming(ep)):
+            # older episodes: one small play icon per row, so a full season isn't a stack of identical buttons
+            label = f"Watch {ep[3].split(' · ')[0]} on Peacock"
+            icon = f'<a class="pli" href="{e(url)}" aria-label="{e(label)}" title="Watch on Peacock">{PLAY}</a>'
+            status = {"li": "TV listing", "rep": "Reported", "chk": "Unconfirmed"}.get(ep[4], "")
+            tag = f'<span class="tag">{status}</span>' if status and not past else ""
+            tm = f'<span>{e(t12(ep[1]))}</span>' if ep[1] or not past else ""
+            return (f'<li><div class="dt">{e(nice(ep[0]))}{tm}</div><div class="ep pl"><div><b>{e(ep[3])}{tag}</b>{syn}</div>{icon}</div></li>')
         if url and streaming(ep):
             btn = f'<a class="pk live" href="{e(url)}">▶ Already on Peacock</a>'
         elif url:
-            btn = (f'<a class="pk{"" if quiet else " live"}" href="{e(url)}">▶ Watch on Peacock</a>' if live
+            btn = (f'<a class="pk live" href="{e(url)}">▶ Watch on Peacock</a>' if live
                    else f'<a class="pk" href="{e(url)}">Peacock · {e(D(drop).strftime("%a"))} 6 AM</a>')
-        syn = f'<div class="syn">{e(ep[5])}</div>' if len(ep) > 5 and ep[5] else ""
         status = {"li": "TV listing", "rep": "Reported", "chk": "Unconfirmed"}.get(ep[4], "")
         tag = f'<span class="tag">{status}</span>' if status and not past else ""
         # an aired episode with no confirmed time just shows its date (never "TBA" for something that already aired)
@@ -334,9 +348,11 @@ def run():
                     g = w.get("guests", {}).get(d)
                     tm = e(wwhl_when(d, a[1])) if a else "Time not tracked"
                     live = is_live((D(d) + dt.timedelta(days=1)).isoformat())
-                    btn = f'<a class="pk live" href="{e(w.get("peacock"))}">▶ Watch on Peacock</a>' if live and w.get("peacock") else ""
-                    return (f'<li><div class="dt">{e(nice(d))}<span>{tm}</span></div><div class="ep"><b>{e(g[0]) if g else "Guests not announced yet"}</b>'
-                            + (f'<div class="syn">Episode {e(a[0])}</div>' if a else "") + btn + '</div></li>')
+                    icon = (f'<a class="pli" href="{e(w.get("peacock"))}" aria-label="{e("Watch the " + nice(d) + " WWHL on Peacock")}" title="Watch on Peacock">{PLAY}</a>'
+                            if live and w.get("peacock") else "")
+                    body = (f'<b>{e(g[0]) if g else "Guests not announced yet"}</b>' + (f'<div class="syn">Episode {e(a[0])}</div>' if a else ""))
+                    return (f'<li><div class="dt">{e(nice(d))}<span>{tm}</span></div>'
+                            + (f'<div class="ep pl"><div>{body}</div>{icon}</div>' if icon else f'<div class="ep">{body}</div>') + '</li>')
                 sections.append(f'<section class="card"><h2>WWHL Nights &amp; Guests</h2><ul class="eps">{"".join(li(d) for d in [x for x in nights if x >= tstr] + sorted([x for x in nights if x < tstr], reverse=True))}</ul></section>')
             # older nights from the archive: who was on, newest first
             older = [d for d in sorted(arch["wwhl"], reverse=True) if d < since and arch["wwhl"][d].get("guests")]
