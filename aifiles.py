@@ -80,6 +80,7 @@ Last updated: {upd}.
 ## Schedule
 - [Next 7 nights, plain text]({SITE}/tonight.txt): the easiest file to read; rebuilt every morning
 - [Schedule JSON]({SITE}/schedule.json): the same schedule as structured data (dates, times, shows, Peacock links)
+- [Episode archive]({SITE}/history.json): every episode and WWHL night listed since Nov 2026, kept after it leaves the 7-day schedule
 - [Homepage]({SITE}/): tonight, the next 7 nights, premieres, WWHL guests and Peacock drops
 
 ## Show pages
