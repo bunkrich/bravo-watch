@@ -8,12 +8,13 @@ archived row, edit history.json directly (a row still in data.js is simply refre
 Format (one row per line so diffs stay readable):
   episodes: EPISODES rows exactly as in data.js [date, time, show, "S E · title · note", status, synopsis,
             peacock, peacockEpisodeUrl, runtime]
-  wwhl:     {"<viewing night>": {"ep": 192, "at": "YYYY-MM-DD HH:MM", "guests": "A & B", "st": "ok"}}
+  wwhl:     {"<viewing night>": {"ep": 192, "at": "YYYY-MM-DD HH:MM", "st": "ok", "guests": "A & B", "gst": "li"}}
+            st = how sure the airtime is; gst = how sure the guests are (they are confirmed separately)
   sources:  {"RHONY S16": "where rows not copied from data.js were verified (two sources each)"}
 Backfilled rows leave the time blank unless it was confirmed for that exact episode (an evergreen "airs Tuesdays at
 8" can't be trusted for a holiday week).
 """
-import json, re
+import json, os, re, sys
 
 PATH = "history.json"
 ABOUT = ("Every Bravo episode and WWHL night Clubhouse Tonight has listed, kept after it leaves the 7-day schedule. "
@@ -27,9 +28,15 @@ def key(row):
     return f"{row[2]}|S{m.group(1)}E{m.group(2)}" if m else f"{row[2]}|{row[0]}"
 
 
+RANK = {"ok": 3, "chk": 2, "li": 1, "rep": 0}
+
+
 def merge_row(old, new):
-    """Newer data wins, but an empty field never wipes one that was already filled in."""
+    """Newer data wins, but an empty field never wipes one that was already filled in. A status downgrade
+    (e.g. ok -> li) is allowed, because data.js is the live, checked source, but it is reported, never silent."""
     out = list(old)
+    if len(old) > 4 and len(new) > 4 and RANK.get(new[4], 0) < RANK.get(old[4], 0):
+        print(f"WARNING history: {old[2]} {old[3].split(' · ')[0]} status {old[4]} -> {new[4]} (data.js changed it)", file=sys.stderr)
     for i, v in enumerate(new):
         if i >= len(out):
             out.append(v)
@@ -40,12 +47,56 @@ def merge_row(old, new):
     return out
 
 
+class ArchiveError(SystemExit):
+    pass
+
+
 def load():
+    """The archive must exist and look right. A missing, empty or malformed history.json stops the build instead of
+    being treated as a first run (that would silently replace the whole archive with the last 8 days).
+    Starting a brand-new archive is a one-time, explicit step: HISTORY_INIT=1 python3 build.py"""
+    init = os.environ.get("HISTORY_INIT") == "1"
     try:
         h = json.load(open(PATH))
     except FileNotFoundError:
+        if not init:
+            raise ArchiveError("build stopped: history.json is missing. Restore it from git (git checkout -- history.json); "
+                               "only for a brand-new archive run HISTORY_INIT=1 python3 build.py")
         h = {}
-    return {"about": ABOUT, "episodes": h.get("episodes", []), "wwhl": h.get("wwhl", {}), "sources": h.get("sources", {})}
+    except ValueError as ex:
+        raise ArchiveError(f"build stopped: history.json is not valid JSON ({ex}). Restore it from git.")
+    if not isinstance(h, dict) or not isinstance(h.get("episodes", []), list) or not isinstance(h.get("wwhl", {}), dict):
+        raise ArchiveError("build stopped: history.json has the wrong shape (needs an episodes list and a wwhl object). Restore it from git.")
+    if not init and not h.get("episodes") and not h.get("wwhl"):
+        raise ArchiveError("build stopped: history.json is empty. Restore it from git (an empty archive would wipe the episode history).")
+    eps = h.get("episodes", [])
+    bad = [r for r in eps if not (isinstance(r, list) and len(r) >= 5 and all(isinstance(r[i], str) for i in (0, 2, 3)))]
+    if bad:
+        raise ArchiveError(f"build stopped: history.json has {len(bad)} malformed episode row(s), e.g. {bad[0]!r}")
+    keys = [key(r) for r in eps]
+    dup = sorted({k for k in keys if keys.count(k) > 1})
+    if dup:
+        raise ArchiveError(f"build stopped: history.json lists the same episode twice: {', '.join(dup)}. Merge those rows by hand.")
+    return {"about": ABOUT, "episodes": eps, "wwhl": h.get("wwhl", {}), "sources": h.get("sources", {})}
+
+
+def lost(old, new):
+    """Episodes / WWHL nights / filled-in fields in archive old that are missing from archive new (should always be empty)."""
+    out = []
+    nk = {key(r): r for r in new.get("episodes", [])}
+    for r in old.get("episodes", []):
+        k = key(r)
+        if k not in nk:
+            out.append(f"episode {k}")
+        else:
+            out += [f"{k} field {i}" for i, v in enumerate(r) if v not in (None, "") and (i >= len(nk[k]) or nk[k][i] in (None, ""))]
+    for night, n in old.get("wwhl", {}).items():
+        m = new.get("wwhl", {}).get(night)
+        if m is None:
+            out.append(f"WWHL night {night}")
+        else:
+            out += [f"WWHL {night} {f}" for f, v in n.items() if v not in (None, "") and m.get(f) in (None, "")]
+    return out
 
 
 def dump(h):
@@ -76,18 +127,27 @@ def add(h, c, before):
         if night < before and g and g[0]:
             n = h["wwhl"].setdefault(night, {})
             n["guests"] = g[0]
-            n.setdefault("st", g[1])
+            n["gst"] = g[1]  # guest confidence, kept apart from the airtime's st
     return h
 
 
 def update(c, today):
     """Called by showpages.run on every build. Returns the archive (with today's data.js folded in)."""
-    h = add(load(), c, today)
+    before = load()
+    h = add(json.loads(json.dumps(before)), c, today)
+    gone = lost(before, h)
+    if gone:
+        raise ArchiveError("build stopped: the archive would lose " + ", ".join(gone[:10]) + (" ..." if len(gone) > 10 else ""))
     out = dump(h)
     try:
         same = open(PATH).read() == out
     except FileNotFoundError:
         same = False
     if not same:
-        open(PATH, "w").write(out)
+        tmp = PATH + ".tmp"
+        with open(tmp, "w") as f:  # write a temp file, then swap it in, so an interrupted build never leaves half a file
+            f.write(out)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp, PATH)
     return h

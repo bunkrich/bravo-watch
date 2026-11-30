@@ -74,9 +74,15 @@ def inject(index, src, data, save=False):
     open(index, "w").write(src)
     print("prerendered %d/%d sections" % (filled, len(IDS)))
     if save and filled == len(IDS):
-        # kept in the repo so a build on a machine without Chrome can reuse the last good render
-        json.dump(data, open("prerendered.json", "w"))
+        # kept in the repo so a build on a machine without Chrome can reuse the last good render; the digest says which data it was made from
+        json.dump({**data, "__digest": digest()}, open("prerendered.json", "w"))
     return filled == len(IDS)
+
+
+def digest():
+    """Fingerprint of the inputs the pre-render depends on."""
+    import hashlib
+    return hashlib.sha1((open("data.js").read() + open("template.html").read()).encode()).hexdigest()[:16]
 
 
 def reuse_last(index):
@@ -85,7 +91,10 @@ def reuse_last(index):
         data = json.load(open("prerendered.json"))
     except (OSError, ValueError):
         return False
-    return inject(index, open(index).read(), data)
+    same = data.pop("__digest", None) == digest()
+    if not inject(index, open(index).read(), data):
+        return False
+    return "fresh" if same else "stale"
 
 
 if __name__ == "__main__":

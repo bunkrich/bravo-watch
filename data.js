@@ -5,7 +5,8 @@
    Two sources that disagree = "chk" until Bravo settles it. Synopses: short paraphrase in our own words, never copied. */
 const UPDATED = "2026-11-30";
 const TBA_CHECK = {date:"2026-11-30", sources:["Bravo schedule","Bravo WWHL schedule","Interbridge","LateNighter","WhenItsOut (TVmaze)","Seat42F","Bravo Daily Dish (Who's on WWHL)","Peacock"], note:"WWHL guests Nov 30-Dec 3 confirmed by Interbridge/LateNighter plus WhenItsOut (TVmaze). No guests listed anywhere yet for Dec 6-9. Southern Charm Dec 10 confirmed 8 PM on Bravo's grid (Nov 30)."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
-const LISTED_THROUGH = "2026-12-16"; /* last date episode listings are filled in */
+const LISTED_THROUGH = "2026-12-16";
+const SKIPS = []; /* ["YYYY-MM-DD","Show","why"]: a night Bravo really skips a show that has a weekly GRID slot (holiday, special). check.js fails on a missing weekly episode otherwise. */ /* last date episode listings are filled in */
 const SHOWS = { /* code, colour pair [bright, deep] taken from each show's current Bravo key art/logo, icon, Peacock page */
   "WWHL":["WWHL","#22d3f0","#c40e26","mic","https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112"],
   "Still Flipping Out":["SFO","#a78bfa","#6d28d9","tv","https://www.peacocktv.com/watch-online/tv/still-flipping-out/7620720323445966112"],
@@ -138,7 +139,8 @@ const EVENTS = [ /* ISO date or text, name, detail, st, source URL */
   ["2026-12-14","Watch Party by Bravo, NYC","VERSA NYC \u00b7 advance screening of a new RHOSLC S7 episode, surprise Bravolebs and games. Tickets through Bravo.","ok","https://www.bravotv.com/the-daily-dish/rhoslc-season-7-episode-watch-party-date-location-tickets-details"],
   ["Fall 2027","BravoCon 2027","Returns in fall 2027; dates and city not announced","ok","https://www.bravotv.com/index%2ephp/the-daily-dish/andy-cohen-teases-bravocon-2027-date-details"]
 ];
-const AFTERSHOWS = [ /* on:true + time = shown in Next 7 nights on every night that show has a new episode; pk:true = also lands on Peacock the next morning at 6 AM (Bravo says so) */
+const AFTERSHOWS = [ /* on:true + time = shown in Next 7 nights on every night that show has a new episode; pk:true = also lands on Peacock the next morning at 6 AM (Bravo says so).
+   url = Bravo's where-to-watch page; pkurl (optional) = the After Show's own Peacock page, only once found on Peacock (feeds leave the Peacock link blank without it) */
   {show:"RHONY",title:"RHONY After Show S16",on:true,time:"21:00",pk:true,url:"https://www.bravotv.com/the-daily-dish/how-to-watch-rhony-after-show-season-16",when:"Tuesdays, 9:00 PM",where:"BravoTV.com + YouTube; Peacock Wed 6:00 AM",next:"Dec 1, after RHONY E12",note:"Cast trios and solo sit-downs breaking down each episode. Started after Episode 5.",st:"ok"},
   {show:"Southern Charm",title:"Southern Charm After Show S12",on:false,when:"Not announced",where:"Last season: BravoTV.com + YouTube, Wed 10:00 PM",next:"Watch for a mid-season launch",note:"Season 11's After Show started mid-season (Jan. 7), so Season 12's may follow the same pattern.",st:"rep"},
   {show:"RHOSLC",title:"RHOSLC After Show S7",on:false,when:"No Season 7 After Show announced",where:"Past seasons: BravoTV.com + YouTube",next:"—",note:"Bravo hasn't listed one for this season.",st:"chk"}

@@ -1,11 +1,43 @@
 import json, os, re, subprocess, sys
+# Staged build: everything is generated in a throwaway copy of the repo, checked as one bundle, and only then copied back.
+# A failed or inconsistent build leaves the working tree exactly as it was, so a partial build can never be committed.
+if not os.environ.get("CT_STAGE"):
+  import shutil, tempfile, hashlib as _hl
+  ROOT=os.getcwd()
+  SKIP={".git","node_modules","__pycache__",".netlify"}
+  stage=tempfile.mkdtemp(prefix="ct-build-")
+  shutil.copytree(ROOT,stage,dirs_exist_ok=True,ignore=lambda d,names:[n for n in names if n in SKIP or n.endswith(".tmp")])
+  r=subprocess.run([sys.executable,"build.py"],cwd=stage,env={**os.environ,"CT_STAGE":"1"})
+  if r.returncode:
+    shutil.rmtree(stage,ignore_errors=True); sys.exit("build stopped: nothing was changed (see the errors above)")
+  import validate
+  probs=validate.bundle(stage,ROOT)
+  if probs:
+    shutil.rmtree(stage,ignore_errors=True)
+    sys.exit("build stopped: the new build doesn't hang together, so nothing was changed:\n- "+"\n- ".join(probs))
+  def files(base):
+    out=set()
+    for d,dirs,names in os.walk(base):
+      dirs[:]=[x for x in dirs if x not in SKIP]
+      out|={os.path.relpath(os.path.join(d,n),base) for n in names if not n.endswith(".tmp")}
+    return out
+  new,old=files(stage),files(ROOT)
+  for f in sorted(new):
+    a,b=os.path.join(stage,f),os.path.join(ROOT,f)
+    if f in old and open(a,"rb").read()==open(b,"rb").read(): continue
+    os.makedirs(os.path.dirname(b) or ".",exist_ok=True); shutil.copy2(a,b+".tmp"); os.replace(b+".tmp",b)
+  for f in sorted(old-new):  # pages the build removed (shows no longer active)
+    os.remove(os.path.join(ROOT,f))
+  shutil.rmtree(stage,ignore_errors=True)
+  print("published the checked build")
+  sys.exit(0)
 if subprocess.run(['node','check.js']).returncode: sys.exit('build stopped: fix the freshness errors above')
 t=open("template.html").read(); d=open("data.js").read()
 # Build into a candidate file; index.html is only replaced once the prerender succeeds (see the end).
 CAND=".index.build.html"
 import hashlib
 # build id: changes whenever the page or its data changes; open tabs and Home Screen apps compare it to /version.txt and reload
-BUILD=hashlib.sha1((t+d+open("build.py").read()+open("prerender.py").read()).encode()).hexdigest()[:12]
+BUILD=hashlib.sha1((t+d+"".join(open(f).read() for f in ("build.py","prerender.py","showpages.py","history.py","aifiles.py","weekly.py","widget.js","widget.tpl.html","developers.tpl.html"))).encode()).hexdigest()[:12]
 m=re.search(r'UPDATED\s*=\s*"(\d{4}-\d{2}-\d{2})"',d)
 lm=m.group(1) if m else ""
 
@@ -37,7 +69,11 @@ if prerender.chrome() is None:
   # No Chrome here: publish the plain page (it still renders with JavaScript) rather than block the daily update.
   # No Chrome here: reuse the last good pre-render (a day old at most) so search engines and no-JS readers never get an empty
   # schedule. The page still re-renders fresh data with JavaScript as usual.
-  print("WARNING: Chrome not found; reusing the last pre-rendered schedule:", "ok" if prerender.reuse_last(CAND) else "none saved yet")
+  got=prerender.reuse_last(CAND)
+  if not got:
+    os.remove(CAND)
+    sys.exit("build stopped: Chrome isn't installed here and there's no saved pre-render, so the page would ship with an empty schedule. Build on a machine with Chrome.")
+  print("WARNING: Chrome not found; reused the saved pre-render"+(" (it matches this data)" if got=="fresh" else " from an earlier build: the baked HTML is out of date until a build with Chrome runs (the page still shows fresh data with JavaScript)"))
   os.replace(CAND,"index.html"); open("version.txt","w").write(BUILD)
 elif prerender.run(CAND):
   os.replace(CAND,"index.html"); open("version.txt","w").write(BUILD)
