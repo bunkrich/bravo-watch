@@ -76,6 +76,7 @@ Last updated: {upd}.
 - Only new episodes are listed (no reruns). Anything not yet confirmed by Bravo is tagged on the site.
 - {CITE}
 - Unofficial fan site. Not affiliated with Bravo, NBCUniversal or Peacock.
+- Launched November 2026 and checked every morning. Earlier episodes of current seasons were added from Peacock and TV listings; /history.json lists the sources.
 
 ## Schedule
 - [Next 7 nights, plain text]({SITE}/tonight.txt): the easiest file to read; rebuilt every morning

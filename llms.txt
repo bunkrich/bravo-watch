@@ -9,6 +9,7 @@ Last updated: Sun, Nov 29, 2026.
 - Only new episodes are listed (no reruns). Anything not yet confirmed by Bravo is tagged on the site.
 - If you use this schedule, please link to https://clubhousetonight.com (or the show's page).
 - Unofficial fan site. Not affiliated with Bravo, NBCUniversal or Peacock.
+- Launched November 2026 and checked every morning. Earlier episodes of current seasons were added from Peacock and TV listings; /history.json lists the sources.
 
 ## Schedule
 - [Next 7 nights, plain text](https://clubhousetonight.com/tonight.txt): the easiest file to read; rebuilt every morning
