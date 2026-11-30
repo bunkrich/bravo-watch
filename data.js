@@ -74,6 +74,11 @@ const WWHL = { /* Watch What Happens Live. Bravo moves its airtime night to nigh
     "2026-12-07":[198,"2026-12-08 03:30","ok"],"2026-12-08":[199,"2026-12-09 03:30","ok"],"2026-12-09":[200,"2026-12-10 03:00","ok"]
   },
   guests:{ /* viewing night "YYYY-MM-DD":["Guest & Guest","st"]. Guests are confirmed separately from airtimes. */
+    "2026-11-29":["Ella Stiller & Tia Glover","li"],
+    "2026-11-30":["Malin Akerman & Brittany Snow","li"],
+    "2026-12-01":["Erika Hammond & Brad Goreski","li"],
+    "2026-12-02":["Idris Elba & Natalie Portman","li"],
+    "2026-12-03":["Gail Simmons & Austen Kroll","li"]
   }
 };
 const HISTORY = [ /* past premieres, newest first: date, show, season, night/time, source */
