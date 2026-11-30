@@ -9,12 +9,16 @@ Format (one row per line so diffs stay readable):
   episodes: EPISODES rows exactly as in data.js [date, time, show, "S E · title · note", status, synopsis,
             peacock, peacockEpisodeUrl, runtime]
   wwhl:     {"<viewing night>": {"ep": 192, "at": "YYYY-MM-DD HH:MM", "guests": "A & B", "st": "ok"}}
+  sources:  {"RHONY S16": "where rows not copied from data.js were verified (two sources each)"}
+Backfilled rows leave the time blank unless it was confirmed for that exact episode (an evergreen "airs Tuesdays at
+8" can't be trusted for a holiday week).
 """
 import json, re
 
 PATH = "history.json"
 ABOUT = ("Every Bravo episode and WWHL night Clubhouse Tonight has listed, kept after it leaves the 7-day schedule. "
-         "Times are Eastern. Built by build.py from data.js; https://clubhousetonight.com")
+         "Tracked daily since November 2026; earlier episodes of the current seasons were added from Peacock and TV listings "
+         "(see sources). Times are Eastern; a blank time means it wasn't confirmed for that episode. https://clubhousetonight.com")
 
 
 def key(row):
@@ -41,7 +45,7 @@ def load():
         h = json.load(open(PATH))
     except FileNotFoundError:
         h = {}
-    return {"about": ABOUT, "episodes": h.get("episodes", []), "wwhl": h.get("wwhl", {})}
+    return {"about": ABOUT, "episodes": h.get("episodes", []), "wwhl": h.get("wwhl", {}), "sources": h.get("sources", {})}
 
 
 def dump(h):
@@ -49,7 +53,8 @@ def dump(h):
     j = lambda x: json.dumps(x, ensure_ascii=False, separators=(",", ":"))
     eps = ",\n".join(j(r) for r in h["episodes"])
     ww = ",\n".join(f"{j(k)}:{j(h['wwhl'][k])}" for k in sorted(h["wwhl"]))
-    return f'{{"about":{j(h["about"])},\n"episodes":[\n{eps}\n],\n"wwhl":{{\n{ww}\n}}}}\n'
+    src = ",\n".join(f"{j(k)}:{j(h['sources'][k])}" for k in sorted(h.get("sources", {})))
+    return f'{{"about":{j(h["about"])},\n"episodes":[\n{eps}\n],\n"wwhl":{{\n{ww}\n}},\n"sources":{{\n{src}\n}}}}\n'
 
 
 def add(h, c, before):

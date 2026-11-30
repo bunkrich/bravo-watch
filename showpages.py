@@ -252,7 +252,9 @@ def run():
         syn = f'<div class="syn">{e(ep[5])}</div>' if len(ep) > 5 and ep[5] else ""
         status = {"li": "TV listing", "rep": "Reported", "chk": "Unconfirmed"}.get(ep[4], "")
         tag = f'<span class="tag">{status}</span>' if status and not past else ""
-        return f'<li><div class="dt">{e(nice(ep[0]))}<span>{e(t12(ep[1]))}</span></div><div class="ep"><b>{e(ep[3])}{tag}</b>{syn}{btn}</div></li>'
+        # an aired episode with no confirmed time just shows its date (never "TBA" for something that already aired)
+        tm = f'<span>{e(t12(ep[1]))}</span>' if ep[1] or not past else ""
+        return f'<li><div class="dt">{e(nice(ep[0]))}{tm}</div><div class="ep"><b>{e(ep[3])}{tag}</b>{syn}{btn}</div></li>'
 
     def plain(x):
         """An archived row as the season list shows it: 'S E · title' without dated notes ('back after a break')."""
@@ -500,8 +502,8 @@ def run():
                         item["name"] = t  # a two-episode row has one combined title, so neither episode gets it
                     if len(x) > 5 and x[5] and first == last:
                         item["description"] = x[5]
-                    if x[1] and num == first:
-                        item["releasedEvent"] = {"@type": "PublicationEvent", "startDate": at_ny(x[0], x[1]), "publishedOn": {"@type": "BroadcastService", "name": "Bravo"}}
+                    if num == first:  # date and time when confirmed, otherwise just the air date
+                        item["releasedEvent"] = {"@type": "PublicationEvent", "startDate": at_ny(x[0], x[1]) if x[1] else x[0], "publishedOn": {"@type": "BroadcastService", "name": "Bravo"}}
                     if len(x) > 7 and x[7] and first == last:
                         item["url"] = x[7]
                     ld_eps.append(item)
