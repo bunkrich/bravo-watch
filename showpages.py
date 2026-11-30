@@ -156,6 +156,7 @@ h2{font-size:19px;margin:0 0 10px;letter-spacing:-.015em}
 .pli{position:relative;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--pea1);background:rgba(255,224,0,.12);box-shadow:inset 0 0 0 1px rgba(255,224,0,.32);text-decoration:none;transition:background .2s,color .2s}
 .pli::after{content:"";position:absolute;inset:-5px}.pli:hover,.pli:focus-visible{background:linear-gradient(135deg,var(--pea1),var(--pea2));color:#1a1200}
 .pli svg{width:12px;height:12px;fill:currentColor;margin-left:2px}
+.src{font-size:13.5px;margin:8px 0 0}.src a{color:var(--mut);text-underline-offset:3px}
 .gap{margin:12px 0 0;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px}.gap a{color:var(--ink);font-weight:700;text-decoration-color:var(--c1);text-underline-offset:3px}
 ul.eps{list-style:none;margin:0;padding:0}ul.eps li{display:grid;grid-template-columns:128px 1fr;gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}ul.eps li:first-child{border-top:0}
 .dt{font-weight:700;font-size:14px}.dt span{display:block;color:#ffd25a;font:700 14px/1.4 var(--num)}
@@ -287,6 +288,22 @@ def run():
             out += (f'<details class="drawer"><summary>{len(rows) - shown} earlier {what}</summary>'
                     f'<ul class="eps">{"".join(ep_li(plain(x), True, True) for x in rows[shown:])}</ul></details>')
         return out
+
+    def cast_of(s, season):
+        """(sentence, names, source URL) for the show's current season, from CAST in data.js; None if not listed."""
+        cd = (c.get("CAST") or {}).get(s)
+        if not cd or not season or str(cd.get("season")) != str(season):
+            return None
+        roles = cd.get("roles") or {}
+        join = lambda xs: xs[0] if len(xs) == 1 else ", ".join(xs[:-1]) + " and " + xs[-1]
+        main = [f"{roles[n]} {n}" if n in roles else n for n in cd["cast"]]
+        new = cd.get("newcomer") or []
+        main += [("newcomers " if len(new) > 1 else "newcomer ") + join(new)] if new else []
+        line = join(main)
+        fr = cd.get("friends") or []
+        if fr:
+            line += (", with friends " if len(fr) > 1 else ", with friend ") + join(fr)
+        return line, cd["cast"] + new + fr, cd["src"]
 
     def faq_html(qa):
         return ('<section class="card faq"><h2>Quick Answers</h2>'
@@ -443,6 +460,10 @@ def run():
                            f'{"are" if first > 1 else "is"} <a href="{e(peacock_url(s))}">streaming on Peacock</a>.</p>')
                 head = f"Season {season} So Far" if this_season else "Recent Episodes"
                 sections.append(f'<section class="card"><h2>{head}</h2>{ep_list(aired)}{gap}</section>')
+            cast = cast_of(s, season)
+            if cast:
+                sections.append(f'<section class="card"><h2>Season {e(season)} Cast</h2><p>{e(cast[0])}.</p>'
+                                f'<p class="mut src">From <a href="{e(cast[2])}">Bravo\'s official cast announcement</a>.</p></section>')
             extras = []
             for a in c.get("AFTERSHOWS", []):
                 if a.get("show") == s and a.get("on"):
@@ -475,12 +496,16 @@ def run():
             pk_next = next((x for x in up if not streaming(x)), None)
             qa.append((f"When does {label} come out on Peacock?",
                        "New episodes stream on Peacock the next morning at 6:00 AM ET." + (f" The next one lands {nice(drop_of(pk_next))}." if pk_next else "")))
+            if cast:
+                qa.append((f"Who's in the {label} Season {season} cast?", f"{cast[0]}, per Bravo's official cast announcement."))
 
         nav = "".join(f'<a href="/{slug(x)}" style="{cvars(x)}">{e(fn(x) if len(fn(x)) <= 28 else x)}</a>' for x in active if x != s)
         ld = {"@context": "https://schema.org", "@type": "TVSeries", "name": name, "url": f"{SITE}/{sl}",
               "productionCompany": {"@type": "Organization", "name": "Bravo"}}
         if season:
             ld["numberOfSeasons"] = int(season)
+        if s != "WWHL" and cast_of(s, season):
+            ld["actor"] = [{"@type": "Person", "name": n} for n in cast_of(s, season)[1]]
         # The episodes shown on this page, so search engines can match "next episode of ..." to a dated airing
         since8 = (today - dt.timedelta(days=8)).isoformat()
         ld_eps = []

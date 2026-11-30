@@ -64,5 +64,15 @@ ctx.EPISODES.forEach((e,i)=>{if(e[8]!=null&&e[8]!==""&&!(Number.isInteger(e[8])&
 (ctx.PREMIERES||[]).forEach(p=>{if(p.time&&!isTime(p.time))errs.push(`PREMIERES "${p.title}": time must be HH:MM or "" when not announced`)});
 const used=new Set([...ctx.EPISODES.map(e=>e[2]),...ctx.HISTORY.map(h=>h[1]),...ctx.PREMIERES.map(p=>p.show).filter(Boolean),...ctx.GRID.flatMap(g=>g[1].map(s=>s[1])),...(ctx.AFTERSHOWS||[]).map(a=>a.show),...(ctx.REUNIONS||[]).map(r=>r[0]),"WWHL"]);
 used.forEach(s=>{if(!ctx.FULL||!ctx.FULL[s])errs.push(`FULL is missing the official full name for "${s}"`)});
+// CAST: every entry is sourced, dated and spelled out (shown on show pages only while its season is current)
+Object.entries(ctx.CAST||{}).forEach(([show,c])=>{const id=`CAST["${show}"]`;
+  if(!ctx.FULL||!ctx.FULL[show])errs.push(`${id}: show missing from FULL`);
+  if(!Number.isInteger(c.season)||c.season<1)errs.push(`${id}: season must be a number`);
+  const names=[...(c.cast||[]),...(c.newcomer||[]),...(c.friends||[])];
+  if(!(c.cast||[]).length||names.some(n=>typeof n!=="string"||!n.trim()))errs.push(`${id}: needs a cast list of names`);
+  if(new Set(names).size!==names.length)errs.push(`${id}: a name is listed twice`);
+  Object.keys(c.roles||{}).forEach(n=>{if(!names.includes(n))errs.push(`${id}: role given for "${n}", who isn't in the list`)});
+  if(!/^https:\/\//.test(c.src||""))errs.push(`${id}: needs a source URL`);
+  if(!isDate(c.checked)||c.checked>today)errs.push(`${id}: checked must be a past or present YYYY-MM-DD date`);});
 if(errs.length){console.error("FRESHNESS CHECK FAILED:\n- "+errs.join("\n- "));process.exit(1)}
 console.log("freshness check ok");
