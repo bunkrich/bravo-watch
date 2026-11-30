@@ -149,8 +149,8 @@ h2{font-size:19px;margin:0 0 10px;letter-spacing:-.015em}
 .faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";flex:none;font:600 22px/1 var(--num);color:var(--c1);transition:transform .2s var(--ease)}
 .faq details[open] summary::after{transform:rotate(45deg)}.faq details p{color:var(--mut);margin:0 0 12px;font-size:15px;text-wrap:pretty}
 .foot .cta{margin-top:14px}
-.drawer summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;border-top:1px solid var(--line);font-weight:700;font-size:14.5px;color:var(--c1)}
-.drawer summary::-webkit-details-marker{display:none}.drawer summary::after{content:"+";font:600 20px/1 var(--num);transition:transform .2s var(--ease)}
+.drawer summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;border-top:1px solid var(--line);font-weight:700;font-size:14.5px;color:var(--ink)}
+.drawer summary::-webkit-details-marker{display:none}.drawer summary::after{content:"+";color:var(--c1);font:600 20px/1 var(--num);transition:transform .2s var(--ease)}
 .drawer[open] summary::after{transform:rotate(45deg)}.drawer ul.eps li:first-child{border-top:1px solid var(--line)}
 .ep.pl{display:grid;grid-template-columns:1fr auto;gap:2px 14px;align-items:start}.ep.pl .pli{margin:-6px 0}
 .pli{position:relative;display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;color:var(--pea1);background:rgba(255,224,0,.12);box-shadow:inset 0 0 0 1px rgba(255,224,0,.32);text-decoration:none;transition:background .2s,color .2s}
@@ -317,6 +317,12 @@ def run():
         now_iso = dt.datetime.now(NY).isoformat()
         is_up = lambda x: dt.datetime.fromisoformat(ep_window(x)[1]) > dt.datetime.fromisoformat(now_iso)
         up = sorted([x for x in eps if is_up(x)], key=lambda x: (x[0], x[1]))
+        nowdt_ = dt.datetime.fromisoformat(now_iso)
+        # three separate answers: what airs this TV night, the next broadcast still to come (up[0]), and the next Peacock drop
+        tonight = sorted([x for x in eps if x[0] == tstr], key=lambda x: x[1] or "")
+        drops = sorted([x for x in eps if not (len(x) > 6 and x[6] == "streaming")
+                        and dt.datetime.fromisoformat(at_ny(x[6] if len(x) > 6 and x[6] else (D(x[0]) + dt.timedelta(days=1)).isoformat(), "06:00")) > nowdt_],
+                       key=lambda x: (x[6] if len(x) > 6 and x[6] else (D(x[0]) + dt.timedelta(days=1)).isoformat(), x[0], x[1] or ""))
         past = sorted([x for x in eps if not is_up(x)], key=lambda x: (x[0], x[1]), reverse=True)
         season = ""
         for x in (up + past):
@@ -346,7 +352,8 @@ def run():
             def ww_ans(d):
                 """The one-line answer at the top of the page for a WWHL night (rolls forward with the cards)."""
                 g = w.get("guests", {}).get(d)
-                return f"<b>Next WWHL: {e(ww_when_txt(d))}</b> · " + (f"guests {e(g[0])}." if g else "guests not announced yet.")
+                src = "" if not g or g[1] == "ok" else " (from TV listings; Bravo hasn't confirmed yet)"
+                return f"<b>Next WWHL: {e(ww_when_txt(d))}</b> · " + (f"guests {e(g[0])}{src}." if g else "guests not announced yet.")
 
             def card(d, label, hidden=False):
                 a = wwhl_airing(w, d)
@@ -396,8 +403,14 @@ def run():
             if upn:
                 g0 = w.get("guests", {}).get(upn[0])
                 qa.append(("Who's on WWHL tonight?" if upn[0] == tstr else "Who's on the next WWHL?",
-                           (f"{g0[0]}, on {nice(upn[0])}." if g0 else f"Bravo hasn't announced guests for {nice(upn[0])} yet. This page updates every morning.")))
-            qa.append(("What time is WWHL on tonight?", "It changes night to night, and some episodes air after midnight. Every time on this page is copied from Bravo's own schedule, in Eastern time."))
+                           (f"{g0[0]}, on {nice(upn[0])}" + ("." if g0[1] == "ok" else ", per TV listings (Bravo hasn't confirmed yet).") if g0 else f"Bravo hasn't announced guests for {nice(upn[0])} yet. This page updates every morning.")))
+            if upn:
+                a0 = wwhl_airing(w, upn[0])
+                qa.append(("What time is WWHL on tonight?" if upn[0] == tstr else "What time is the next WWHL?",
+                           f"Episode {a0[0]} airs {ww_when_txt(upn[0])} on Bravo. The time changes night to night, and some episodes air after midnight; "
+                           "every time here is copied from Bravo's own schedule."))
+            else:
+                qa.append(("What time is WWHL on tonight?", "It changes night to night, and some episodes air after midnight. Every time on this page is copied from Bravo's own schedule, in Eastern time."))
             qa.append(("When does WWHL come out on Peacock?", "Each episode streams on Peacock the next morning at 6:00 AM ET."))
             title = "WWHL Guests Tonight: Watch What Happens Live Schedule"
             if upn:
@@ -423,6 +436,8 @@ def run():
                     pk = (f'<a class="pk" href="{e(url)}">Peacock · {e(D(drop).strftime("%a, %b ") + str(D(drop).day))} · 6 AM</a>' if url
                           else f'<p class="mut">On Peacock {e(nice(drop))} at 6:00 AM ET.</p>')
                 st, en = ep_window(n)
+                if not n[1]:
+                    st = en  # no confirmed clock: never show "On now" for it
                 when_ = ("tonight" if n[0] == tstr else nice(n[0])) + at_time(n[1])
                 what = "Season premiere" if ep_phrase(n).endswith("premiere") else "Next new episode"
                 ans = (f"<b>{what}: {e(when_)}</b> on Bravo · "
@@ -435,7 +450,15 @@ def run():
                 sections.append(next_card(up[0], "Tonight's new episode" if up[0][0] == tstr else "Next new episode"))
                 for n2 in up[1:]:
                     sections.append(next_card(n2, "Next new episode", hidden=True))
-            lead = '<span id="ans">' + (answers[0] if answers else f"No new {e(s if s != name else name)} episodes on the schedule right now.") + "</span> " + e(lead)
+            if answers:
+                ans0 = answers[0]
+            elif drops:
+                d0 = drops[0]
+                ans0 = (f"<b>Latest episode: {e(ep_phrase(d0))}</b> aired {e('tonight' if d0[0] == tstr else nice(d0[0]))} · "
+                        f"streaming on Peacock {e(nice(drop_of(d0)))} at 6 AM.")
+            else:
+                ans0 = f"No new {e(s if s != name else name)} episodes on the schedule right now."
+            lead = '<span id="ans">' + ans0 + "</span> " + e(lead)
             prem = [p for p in c["PREMIERES"] if p.get("show") == s and p["date"] >= tstr]
             for p in prem:
                 eplist = "".join(f'<li><div class="dt">{e(x[0])}</div><div class="ep"><b>{e(x[1])}</b></div></li>' for x in p.get("eps", []))
@@ -481,21 +504,30 @@ def run():
                 n0 = up[0]
                 desc = (f"Next new {label} episode airs {nice(n0[0])}{at_time(n0[1])} on Bravo, "
                         + ("already streaming on Peacock." if streaming(n0) else f"then hits Peacock {nice(drop_of(n0))} at 6 AM."))
+            elif drops:
+                desc = f"Latest {label} episode aired {nice(drops[0][0])}; it hits Peacock {nice(drop_of(drops[0]))} at 6 AM."
             else:
                 desc = f"No new {label} episodes are on the schedule right now."
             desc += f" {name} schedule, updated every morning." if label != name else " Air times and Peacock drops, updated every morning."
             qa = []
-            if up:
-                n0 = up[0]
-                ph = ep_phrase(n0)
+            cap = lambda t: t[0].upper() + t[1:]
+            if tonight:
+                t0 = tonight[0]
+                ph = ep_phrase(t0)
+                aired_ = not is_up(t0)
+                pk_t = "already streaming on Peacock." if streaming(t0) else f"it streams on Peacock {nice(drop_of(t0))} at 6 AM ET."
                 qa.append((f"Is there a new {label} tonight?",
-                           f"Yes. {ph[0].upper() + ph[1:]} airs tonight{at_time(n0[1])} on Bravo." if n0[0] == tstr
-                           else f"Not tonight. Next up is {ph}, {nice(n0[0])}{at_time(n0[1])} on Bravo."))
+                           f"Yes. {cap(ph)} {'aired' if aired_ else 'airs'} tonight{at_time(t0[1])} on Bravo, and {pk_t}"))
+            elif up:
+                n0 = up[0]
+                qa.append((f"Is there a new {label} tonight?",
+                           f"Not tonight. Next up is {ep_phrase(n0)}, {nice(n0[0])}{at_time(n0[1])} on Bravo."))
             if slot_txt:
                 qa.append((f"What time and channel is {label} on?", f"Bravo, {slot_txt}. Holidays and specials sometimes shift it, so this page follows Bravo's own schedule."))
-            pk_next = next((x for x in up if not streaming(x)), None)
+            pk_next = drops[0] if drops else None
             qa.append((f"When does {label} come out on Peacock?",
-                       "New episodes stream on Peacock the next morning at 6:00 AM ET." + (f" The next one lands {nice(drop_of(pk_next))}." if pk_next else "")))
+                       "New episodes stream on Peacock the next morning at 6:00 AM ET."
+                       + (f" The next one, {ep_phrase(pk_next)}, lands {nice(drop_of(pk_next))} at 6 AM ET." if pk_next else "")))
             if cast:
                 qa.append((f"Who's in the {label} Season {season} cast?", f"{cast[0]}, per Bravo's official cast announcement."))
 
