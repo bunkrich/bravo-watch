@@ -59,7 +59,7 @@ def write(c, days, pages, page_names, today, fn, nice, t12):
             out.append(f"  {_when(p, nice, t12)}  {p['title']} · {p['when']}")
         out.append("")
     out.append("Show pages: " + " · ".join(f"{SITE}/{p}" for p in pages))
-    out.append(f"JSON feed: {SITE}/schedule.json")
+    out.append(f"JSON feed: {SITE}/schedule.json · Docs for developers: {SITE}/developers")
     out.append("Not affiliated with Bravo, NBCUniversal or Peacock.")
     open("tonight.txt", "w").write("\n".join(out) + "\n")
 
@@ -82,6 +82,8 @@ Last updated: {upd}.
 - [Next 7 nights, plain text]({SITE}/tonight.txt): the easiest file to read; rebuilt every morning
 - [Schedule JSON]({SITE}/schedule.json): the same schedule as structured data (dates, times, shows, Peacock links)
 - [Episode archive]({SITE}/history.json): every episode and WWHL night listed since Nov 2026, kept after it leaves the 7-day schedule
+- [Weekly Markdown]({SITE}/weekly.md): this week (Sun–Sat) as a Markdown table, one file per show too (e.g. {SITE}/weekly-wwhl.md)
+- [Developer docs]({SITE}/developers): field meanings, status codes and terms for the free feeds (CORS enabled, no key)
 - [Homepage]({SITE}/): tonight, the next 7 nights, premieres, WWHL guests and Peacock drops
 
 ## Show pages

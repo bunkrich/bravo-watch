@@ -48,5 +48,5 @@ UPCOMING PREMIERES
   Tue, Jan 19, 2027  The Real Housewives of New Jersey S15 · Tuesday · time not announced yet
 
 Show pages: https://clubhousetonight.com/rhop · https://clubhousetonight.com/below-deck · https://clubhousetonight.com/rhoslc · https://clubhousetonight.com/small-town-trouble-texas · https://clubhousetonight.com/southern-charm · https://clubhousetonight.com/rhony · https://clubhousetonight.com/wife-swap-rh-edition · https://clubhousetonight.com/rhonj · https://clubhousetonight.com/wwhl
-JSON feed: https://clubhousetonight.com/schedule.json
+JSON feed: https://clubhousetonight.com/schedule.json · Docs for developers: https://clubhousetonight.com/developers
 Not affiliated with Bravo, NBCUniversal or Peacock.

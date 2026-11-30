@@ -197,6 +197,9 @@ document.querySelectorAll("ul.roll").forEach(u=>{u.closest(".card").hidden=![...
 roll();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")roll()});setInterval(roll,60000)})();</script>"""
 
 
+SHORT = {}  # page slug -> data.js show name ("RHOP", "Below Deck"); filled by run(), used by weekly.py and build.py
+
+
 def run():
     c = load()
     today = today_ny()
@@ -565,6 +568,7 @@ def run():
         open(f"{sl}.html", "w").write(page)
         pages.append(sl)
         page_names[sl] = name
+        SHORT[sl] = s
     # compact feed for the home-screen widget
     ET_TZ = ZoneInfo("America/New_York")
     def start_iso(d, t):  # real start instant with its ET offset, so the widget can show "on now"
@@ -580,7 +584,7 @@ def run():
         for x in sorted([x for x in c["EPISODES"] if x[0] == dd], key=lambda x: x[1]):
             m = shows_meta.get(x[2]) or [x[2][:3], "#7b6be0", "#3f2f9c"]
             bravo.append({"show": x[2], "code": m[0], "color": m[1], "time": t12(x[1]), "title": x[3], "url": f"{SITE}/{slug(x[2])}",
-                          "start": start_iso(dd, x[1]), "mins": ep_mins(x)})
+                          "start": start_iso(dd, x[1]), "mins": ep_mins(x), "status": x[4]})
         ww = c["WWHL"]
         a = wwhl_airing(ww, dd)
         if a:
@@ -588,7 +592,8 @@ def run():
             late = a[1][:10] > dd
             bravo.append({"show": "WWHL", "code": "WWHL", "color": (shows_meta.get("WWHL") or ["", "#22d3f0"])[1], "time": (D(a[1][:10]).strftime("%a ") if late else "") + t12(a[1][11:]),
                           "title": g[0] if g else "Guests TBA", "url": f"{SITE}/wwhl",
-                          "start": start_iso(a[1][:10], a[1][11:16]), "mins": int(a[3]) if len(a) > 3 and a[3] else 30})
+                          "start": start_iso(a[1][:10], a[1][11:16]), "mins": int(a[3]) if len(a) > 3 and a[3] else 30,
+                          "status": a[2] if not g or g[1] == "ok" else g[1]})
         peacock = []
         for x in sorted([x for x in c["EPISODES"] if not streaming(x) and drop_of(x) == dd], key=lambda x: x[1]):
             m = shows_meta.get(x[2]) or [x[2][:3], "#7b6be0", "#3f2f9c"]
@@ -602,11 +607,13 @@ def run():
             g = ww.get("guests", {}).get(prev)
             peacock.append({"show": "WWHL", "code": "WWHL", "color": (shows_meta.get("WWHL") or ["", "#22d3f0"])[1], "time": "6:00 AM", "title": g[0] if g else "Guests TBA", "url": ww.get("peacock", "")})
         days.append({"date": dd, "bravo": bravo, "peacock": peacock})
-    json.dump({"updated": c["UPDATED"], "site": SITE, "source": "Clubhouse Tonight", "attribution": f"If you use this schedule, please link to {SITE}",
+    json.dump({"version": 1, "docs": f"{SITE}/developers", "updated": c["UPDATED"], "site": SITE, "source": "Clubhouse Tonight", "attribution": f"If you use this schedule, please link to {SITE}",
                "timezone": "America/New_York", "note": "Times are Eastern. TV days roll over at 6:00 AM ET. New Bravo episodes usually land on Peacock at 6:00 AM ET the next morning.",
                "text": f"{SITE}/tonight.txt", "days": days}, open("schedule.json", "w"), separators=(",", ":"))
     import aifiles
     aifiles.write(c, days, pages, page_names, today, fn, nice, t12)
+    import weekly
+    weekly.write(c, arch, pages, page_names, SHORT, today, t12, history)
     json.dump(pages, open("showpages.json", "w"))
     print(f"show pages: {len(pages)} ({', '.join(pages)})")
     return pages
