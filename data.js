@@ -4,6 +4,7 @@
    (whenitsout, TV Weekly) for future titles = status "li"; 4) press/fan reports (EntertainmentNow, Bravo and Cocktails) = "rep".
    Two sources that disagree = "chk" until Bravo settles it. Synopses: short paraphrase in our own words, never copied. */
 const UPDATED = "2026-11-29";
+const TBA_CHECK = {date:"2026-11-29", sources:["Interbridge","LateNighter","TV Buzz Daily","Peacock"], note:"WWHL guests Nov 29-Dec 3 found and filled (2+ sources each). None listed yet for Dec 6-9."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
 const LISTED_THROUGH = "2026-12-10"; /* last date episode listings are filled in */
 const SHOWS = { /* code, colour pair [bright, deep] taken from each show's current Bravo key art/logo, icon, Peacock page */
   "WWHL":["WWHL","#22d3f0","#c40e26","mic","https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112"],
@@ -74,10 +75,8 @@ const WWHL = { /* Watch What Happens Live. Bravo moves its airtime night to nigh
     "2026-12-07":[198,"2026-12-08 03:30","ok"],"2026-12-08":[199,"2026-12-09 03:30","ok"],"2026-12-09":[200,"2026-12-10 03:00","ok"]
   },
   guests:{ /* viewing night "YYYY-MM-DD":["Guest & Guest","st"]. Guests are confirmed separately from airtimes. */
-    "2026-11-29":["Ella Stiller & Tia Glover","li"],
-    "2026-11-30":["Malin Akerman & Brittany Snow","li"],
-    "2026-12-01":["Erika Hammond & Brad Goreski","li"],
-    "2026-12-02":["Idris Elba & Natalie Portman","li"],
+    "2026-11-29":["Ella Stiller & Tia Glover","li"],"2026-11-30":["Malin Akerman & Brittany Snow","li"],
+    "2026-12-01":["Erika Hammond & Brad Goreski","li"],"2026-12-02":["Idris Elba & Natalie Portman","li"],
     "2026-12-03":["Gail Simmons & Austen Kroll","li"]
   }
 };
@@ -179,6 +178,8 @@ const SOURCES = [
   ["NBCUniversal: 2026 upfront renewals","https://www.nbcuniversal.com/article/bravo-unveils-new-series-vanderpump-rules-lisa-las-vegas-and-secrets-lies-texas-wives-alongside"],
   ["Bravo: BravoCon 2027","https://www.bravotv.com/index%2ephp/the-daily-dish/andy-cohen-teases-bravocon-2027-date-details"],
   ["Bravo: Who's on WWHL this week","https://www.bravotv.com/the-daily-dish/whos-on-wwhl-this-week-schedule-guests-clips-details"],
+  ["Interbridge: late-night guest lineups (WWHL)","https://www.interbridge.com/lineups.html"],
+  ["LateNighter: WWHL guest lineups","https://latenighter.com/lineups-by-show/"],
   ["Seat42F: weekly WWHL guest lineups","https://seat42f.com/watch-what-happens-live-guests-november-15-19-2026/"],
   ["Peacock: WWHL episodes","https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112"],
   ["Peacock: Bravo collection","https://www.peacocktv.com/collections/bravo"],
