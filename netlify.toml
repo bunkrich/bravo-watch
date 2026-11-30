@@ -117,3 +117,37 @@
   to = "/404.html"
   status = 404
   force = true
+[[redirects]]
+  from = "/weekly.py"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/developers.tpl.html"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Public data feeds (see /developers): readable from any site, cache 5 min
+[[headers]]
+  for = "/schedule.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+[[headers]]
+  for = "/history.json"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+[[headers]]
+  for = "/tonight.txt"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+[[headers]]
+  for = "/llms.txt"
+  [headers.values]
+    Access-Control-Allow-Origin = "*"
+# Reddit-ready weekly Markdown; served as text so every browser shows it instead of downloading it
+[[headers]]
+  for = "/*.md"
+  [headers.values]
+    Content-Type = "text/plain; charset=utf-8"
+    Access-Control-Allow-Origin = "*"

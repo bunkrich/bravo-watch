@@ -448,7 +448,7 @@ h1,h2,h3{text-wrap:balance}
 </main>
 
 <footer><div class="wrap" data-nosnippet>
-  <p class="flinks"><a href="/about">About &amp; contact</a><a href="/about#contact">Send a schedule fix</a><a href="/widget">iPhone widget</a><a href="/about#privacy">Privacy</a></p>
+  <p class="flinks"><a href="/about">About &amp; contact</a><a href="/about#contact">Send a schedule fix</a><a href="/widget">iPhone widget</a><a href="/developers">Free data feed</a><a href="/about#privacy">Privacy</a></p>
   <p class="fine" id="covered">Show schedules: <a href="/below-deck">Below Deck</a>, <a href="/small-town-trouble-texas">Small Town Trouble: Texas</a>, <a href="/southern-charm">Southern Charm</a>, <a href="/rhonj">The Real Housewives of New Jersey</a>, <a href="/rhony">The Real Housewives of New York City</a>, <a href="/rhop">The Real Housewives of Potomac</a>, <a href="/rhoslc">The Real Housewives of Salt Lake City</a>, <a href="/wwhl">Watch What Happens Live with Andy Cohen</a>, <a href="/wife-swap-rh-edition">Wife Swap: The Real Housewives Edition</a>.</p>
   <p class="fine"><b>What's listed:</b> Only new episodes that premiere on Bravo are listed. Shows that stream on Peacock first and get a later Bravo run (like Married at First Sight), reruns and NBC News specials aren't included.</p>
   <p class="fine">All times Eastern. Updated every morning. Not affiliated with Bravo, NBCUniversal or Peacock; show names and trademarks belong to their owners. Episode details are summarized in our own words, with links to official sources. Bravo's own schedule comes first; anything not confirmed by Bravo is tagged.</p>
@@ -882,7 +882,7 @@ const freshen=()=>{const n=nyNow();if(stamp(n)!==loadStamp)return location.reloa
 {const nx=now.h<6?etMs(now.d,"06:00"):etMs(addDays(now.d,1),"00:00");setTimeout(freshen,Math.max(1000,nx-Date.now()+1500))}
 /* a new build went live (schedule fix or design update): reload once. Matters most for people who saved the site to their Home Screen,
    where the page can stay open for days and there's no pull-to-refresh. The ?v= on the reload skips any cached copy of the old page. */
-const BUILD="51c0a6f3493a";let lastCheck=0;
+const BUILD="9148e383623d";let lastCheck=0;
 try{const u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
 const checkBuild=()=>{if(Date.now()-lastCheck<60000||location.protocol==="file:")return;lastCheck=Date.now();
   fetch("/version.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;
