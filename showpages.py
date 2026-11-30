@@ -92,6 +92,24 @@ def wwhl_airing(w, night):
     return (w.get("airings") or {}).get(night)
 
 
+def at_time(t):
+    """' at 8:00 PM ET', or ', time TBA' for an episode Bravo hasn't timed yet."""
+    return f" at {t12(t)} ET" if t else ", time TBA"
+
+
+def ep_phrase(x):
+    """Plain-English name of an EPISODES row: 'Season 11, Episode 8 (“Surprise Surprise”)' or 'the Season 15 premiere'."""
+    head = [p.strip() for p in x[3].split(" · ")]
+    m = re.match(r"S(\d+) E(\d+)(?:[–-](\d+))?$", head[0])
+    if m:
+        sn, a, b = m.groups()
+        out = f"Season {sn}, Episodes {a}–{b}" if b else f"Season {sn}, Episode {a}"
+        t = head[1] if len(head) > 1 else ""
+        return out + (f" (“{t}”)" if t and not t[0].islower() and not b else "")
+    m = re.match(r"S(\d+) premiere", head[0])
+    return f"the Season {m.group(1)} premiere" if m else "the next episode"
+
+
 def wwhl_when(night, at):
     ad, t = at[:10], at[11:]
     if ad > night:
@@ -125,6 +143,12 @@ h2{font-size:19px;margin:0 0 10px;letter-spacing:-.015em}
 .k{font-size:12.5px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:var(--c1)}
 .next .when{font:800 23px/1.25 var(--num);letter-spacing:-.02em;margin:4px 0}.next .ttl{font-weight:700}
 .mut{color:var(--mut)}p{margin:0 0 8px}
+.lead b{color:var(--ink);font-weight:700}
+.faq details{border-top:1px solid var(--line)}.faq details:first-of-type{border-top:0}
+.faq summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:6px 0;font-weight:700;font-size:15.5px}
+.faq summary::-webkit-details-marker{display:none}.faq summary::after{content:"+";flex:none;font:600 22px/1 var(--num);color:var(--c1);transition:transform .2s var(--ease)}
+.faq details[open] summary::after{transform:rotate(45deg)}.faq details p{color:var(--mut);margin:0 0 12px;font-size:15px;text-wrap:pretty}
+.foot .cta{margin-top:14px}
 ul.eps{list-style:none;margin:0;padding:0}ul.eps li{display:grid;grid-template-columns:128px 1fr;gap:4px 14px;padding:12px 0;border-top:1px solid var(--line)}ul.eps li:first-child{border-top:0}
 .dt{font-weight:700;font-size:14px}.dt span{display:block;color:#ffd25a;font:700 14px/1.4 var(--num)}
 .ep b{display:block}.ep .syn{color:var(--mut);font-size:14px;text-wrap:pretty}
@@ -157,6 +181,7 @@ ROLL = """<script>(()=>{const C=[...document.querySelectorAll(".card.next[data-e
 const roll=()=>{const n=Date.now();let cur=C.find(c=>Date.parse(c.dataset.end)>n);C.forEach(c=>{c.hidden=c!==cur});
 if(!cur){cur=C[C.length-1];cur.hidden=false;const k=cur.querySelector(".k");if(k)k.textContent="Latest episode \u00b7 aired"}
 else if(Date.parse(cur.dataset.start)<=n){const k=cur.querySelector(".k");if(k)k.textContent="On now"}
+const A=document.getElementById("ans");if(A&&cur.dataset.ans){if(Date.parse(cur.dataset.end)>n)A.innerHTML=Date.parse(cur.dataset.start)<=n?cur.dataset.ans.replace(/^<b>(Next new episode|Season premiere|Next WWHL)/,"<b>On now"):cur.dataset.ans;else A.textContent="No new episode listed yet. This page updates every morning."}
 document.querySelectorAll("li[data-end]").forEach(li=>{li.hidden=Date.parse(li.dataset.end)<=n||li.dataset.key===cur.dataset.key});
 document.querySelectorAll("ul.roll").forEach(u=>{u.closest(".card").hidden=![...u.children].some(li=>!li.hidden)})};
 roll();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")roll()});setInterval(roll,60000)})();</script>"""
@@ -223,6 +248,10 @@ def run():
         tag = f'<span class="tag">{status}</span>' if status else ""
         return f'<li><div class="dt">{e(nice(ep[0]))}<span>{e(t12(ep[1]))}</span></div><div class="ep"><b>{e(ep[3])}{tag}</b>{syn}{btn}</div></li>'
 
+    def faq_html(qa):
+        return ('<section class="card faq"><h2>Quick Answers</h2>'
+                + "".join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in qa) + '</section>') if qa else ""
+
     pages = []
     for s in active:
         sl = slug(s)
@@ -246,18 +275,28 @@ def run():
             w = c["WWHL"]
             since = (today - dt.timedelta(days=8)).isoformat()
             nights = sorted(set([d for d in w.get("guests", {}) if d >= since] + [d for d in (w.get("airings") or {}) if d >= since]))
-            lead = ("Bravo moves Watch What Happens Live around night to night, sometimes to after midnight, so every airtime below is copied from "
-                    "Bravo's own schedule. Each episode streams on Peacock the next morning.")
+            lead = "Bravo moves WWHL around night to night, sometimes past midnight, so every time here is copied from Bravo's own schedule."
             offs = [o for o in w.get("off", []) if o[1] >= tstr]
             nowdt = dt.datetime.now(NY)
             upn = [d for d in nights if wwhl_airing(w, d) and dt.datetime.fromisoformat(ww_window(wwhl_airing(w, d))[1]) > nowdt]
+
+            def ww_when_txt(d):
+                a = wwhl_airing(w, d)
+                if a[1][:10] > d:
+                    return f"late {D(d).strftime('%a')} night, {D(a[1][:10]).strftime('%a')} {t12(a[1][11:])} ET"
+                return f"{'tonight' if d == tstr else nice(d)} at {t12(a[1][11:])} ET"
+
+            def ww_ans(d):
+                """The one-line answer at the top of the page for a WWHL night (rolls forward with the cards)."""
+                g = w.get("guests", {}).get(d)
+                return f"<b>Next WWHL: {e(ww_when_txt(d))}</b> · " + (f"guests {e(g[0])}." if g else "guests not announced yet.")
 
             def card(d, label, hidden=False):
                 a = wwhl_airing(w, d)
                 g = w.get("guests", {}).get(d)
                 start, end = ww_window(a)
                 who = f"Guests: {e(g[0])}" if g else "Guests not announced yet"
-                return (f'<section class="card next" data-key="{e(d)}" data-start="{e(start)}" data-end="{e(end)}"{" hidden" if hidden else ""}><div class="k">{e(label)}</div>'
+                return (f'<section class="card next" data-key="{e(d)}" data-start="{e(start)}" data-end="{e(end)}" data-ans="{e(ww_ans(d))}"{" hidden" if hidden else ""}><div class="k">{e(label)}</div>'
                         f'<div class="when">{e(nice(d))} · {e(wwhl_when(d, a[1]).replace("Late " + D(d).strftime("%a") + " · ", "late night, "))}</div><div class="ttl">{who}</div>'
                         f'<p class="mut">Episode {e(a[0])} · on Peacock {e(nice((D(d) + dt.timedelta(days=1)).isoformat()))} at 6:00 AM.</p></section>')
             if upn:
@@ -278,13 +317,28 @@ def run():
                 sections.append(f'<section class="card"><h2>WWHL Nights &amp; Guests</h2><ul class="eps">{"".join(li(d) for d in [x for x in nights if x >= tstr] + sorted([x for x in nights if x < tstr], reverse=True))}</ul></section>')
             if offs:
                 sections.append('<section class="card"><h2>Weeks Off</h2>' + "".join(f'<p>{e(nice(o[0]))} – {e(nice(o[1]))}: {e(o[2])}</p>' for o in offs) + '</section>')
-            title = "WWHL Guests This Week: Watch What Happens Live Schedule"
-            desc = "Who's on Watch What Happens Live with Andy Cohen this week: every night's guests, air times and when each episode hits Peacock. Updated daily."
+            answer = ww_ans(upn[0]) if upn else "No new WWHL on the schedule right now."
+            lead = f'<span id="ans">{answer}</span> ' + e(lead)
+            qa = []
+            if upn:
+                g0 = w.get("guests", {}).get(upn[0])
+                qa.append(("Who's on WWHL tonight?" if upn[0] == tstr else "Who's on the next WWHL?",
+                           (f"{g0[0]}, on {nice(upn[0])}." if g0 else f"Bravo hasn't announced guests for {nice(upn[0])} yet. This page updates every morning.")))
+            qa.append(("What time is WWHL on tonight?", "It changes night to night, and some episodes air after midnight. Every time on this page is copied from Bravo's own schedule, in Eastern time."))
+            qa.append(("When does WWHL come out on Peacock?", "Each episode streams on Peacock the next morning at 6:00 AM ET."))
+            title = "WWHL Guests Tonight & This Week: Watch What Happens Live Schedule"
+            if upn:
+                g0 = w.get("guests", {}).get(upn[0])
+                desc = f"Next WWHL: {ww_when_txt(upn[0])}, " + (f"with {g0[0]}." if g0 else "guests not announced yet.")
+            else:
+                desc = "No new WWHL on the schedule right now."
+            desc += " Who's on Watch What Happens Live this week, every air time and Peacock drop, updated daily."
         else:
             when_bits = []
             if slots:
                 when_bits.append(" and ".join(f"{days_full[d]} at {t12(t)}" for d, t in slots) + " on Bravo")
-            lead = (f"Season {season} · " if season else "") + (when_bits[0] if when_bits else "On Bravo") + ". New episodes stream on Peacock the next morning at 6:00 AM."
+            lead = (f"Season\u00a0{season}" + (" · " if when_bits else "") if season else "") + (when_bits[0].replace(" on Bravo", " ET") if when_bits else ("" if season else "On Bravo")) + "."
+            answers = []
             def next_card(n, label, hidden=False):
                 drop = drop_of(n)
                 url = (n[7] if len(n) > 7 and n[7] else "") or peacock_url(s)
@@ -292,15 +346,23 @@ def run():
                 if streaming(n):
                     pk = '<p class="mut">Already streaming on Peacock.</p>' + (f'<a class="pk live" href="{e(url)}">▶ Watch on Peacock</a>' if url else "")
                 else:
-                    pk = f'<p class="mut">On Peacock {e(nice(drop))} at 6:00 AM.</p>' + (f'<a class="pk" href="{e(url)}">Peacock · {e(D(drop).strftime("%a"))} 6 AM</a>' if url else "")
+                    # the answer line above and the button already say when it hits Peacock; spell it out only when there's no button
+                    pk = (f'<a class="pk" href="{e(url)}">Peacock · {e(D(drop).strftime("%a, %b ") + str(D(drop).day))} · 6 AM</a>' if url
+                          else f'<p class="mut">On Peacock {e(nice(drop))} at 6:00 AM.</p>')
                 st, en = ep_window(n)
-                attrs = f' data-key="{e(n[0] + n[1])}" data-start="{e(st)}" data-end="{e(en)}"' + (" hidden" if hidden else "")
+                when_ = ("tonight" if n[0] == tstr else nice(n[0])) + at_time(n[1])
+                what = "Season premiere" if ep_phrase(n).endswith("premiere") else "Next new episode"
+                ans = (f"<b>{what}: {e(when_)}</b> on Bravo · "
+                       + ("already streaming on Peacock." if streaming(n) else f"streaming on Peacock {e('tomorrow' if n[0] == tstr else nice(drop))} at 6 AM."))
+                answers.append(ans)
+                attrs = f' data-key="{e(n[0] + n[1])}" data-start="{e(st)}" data-end="{e(en)}" data-ans="{e(ans)}"' + (" hidden" if hidden else "")
                 return (f'<section class="card next"{attrs}><div class="k">{e(label)}</div>'
-                        f'<div class="when">{e(nice(n[0]))} · {e(t12(n[1]))}</div><div class="ttl">{e(n[3])}</div>{syn}{pk}</section>')
+                        f'<div class="when">{e(nice(n[0]))} · {e(t12(n[1]) if n[1] else "time TBA")}</div><div class="ttl">{e(n[3])}</div>{syn}{pk}</section>')
             if up:
                 sections.append(next_card(up[0], "Tonight's new episode" if up[0][0] == tstr else "Next new episode"))
                 for n2 in up[1:]:
                     sections.append(next_card(n2, "Next new episode", hidden=True))
+            lead = '<span id="ans">' + (answers[0] if answers else f"No new {e(s if s != name else name)} episodes on the schedule right now.") + "</span> " + e(lead)
             prem = [p for p in c["PREMIERES"] if p.get("show") == s and p["date"] >= tstr]
             for p in prem:
                 eplist = "".join(f'<li><div class="dt">{e(x[0])}</div><div class="ep"><b>{e(x[1])}</b></div></li>' for x in p.get("eps", []))
@@ -320,9 +382,29 @@ def run():
                     extras.append(f'<p><b>{e(r[1])}</b>: {e(r[2])}</p>')
             if extras:
                 sections.append('<section class="card"><h2>After Show &amp; Reunion</h2>' + "".join(extras) + '</section>')
-            short = s if s != name else name
-            title = f"{name} Schedule: New Episode Dates, Times & Peacock" if len(name) < 40 else f"{short} Schedule: {name} New Episodes & Peacock"
-            desc = f"When is the next new episode of {name}? Air dates and times on Bravo, episode titles and exactly when each one drops on Peacock. Updated daily."
+            label = s if s != name else name  # fans search the short name (RHONY), so titles lead with it
+            title = (f"{label} – Next New Episode, Time & Peacock" if ":" in label else f"{label} Tonight: Next New Episode, Time & Peacock")
+            slot_txt = " and ".join(f"{days_full[d]} at {t12(t)} ET" for d, t in slots)
+            # meta description: the answer first (Google shows ~155 characters), then what the page is
+            if up:
+                n0 = up[0]
+                desc = (f"Next new {label} episode airs {nice(n0[0])}{at_time(n0[1])} on Bravo, "
+                        + ("already streaming on Peacock." if streaming(n0) else f"then hits Peacock {nice(drop_of(n0))} at 6 AM."))
+            else:
+                desc = f"No new {label} episodes are on the schedule right now."
+            desc += f" {name} schedule, updated every morning." if label != name else " Air times and Peacock drops, updated every morning."
+            qa = []
+            if up:
+                n0 = up[0]
+                ph = ep_phrase(n0)
+                qa.append((f"Is there a new {label} tonight?",
+                           f"Yes. {ph[0].upper() + ph[1:]} airs tonight{at_time(n0[1])} on Bravo." if n0[0] == tstr
+                           else f"Not tonight. Next up is {ph}, {nice(n0[0])}{at_time(n0[1])} on Bravo."))
+            if slot_txt:
+                qa.append((f"What time and channel is {label} on?", f"Bravo, {slot_txt}. Holidays and specials sometimes shift it, so this page follows Bravo's own schedule."))
+            pk_next = next((x for x in up if not streaming(x)), None)
+            qa.append((f"When does {label} come out on Peacock?",
+                       "New episodes stream on Peacock the next morning at 6:00 AM ET." + (f" The next one lands {nice(drop_of(pk_next))}." if pk_next else "")))
 
         nav = "".join(f'<a href="/{slug(x)}" style="{cvars(x)}">{e(fn(x) if len(fn(x)) <= 28 else x)}</a>' for x in active if x != s)
         ld = {"@context": "https://schema.org", "@type": "TVSeries", "name": name, "url": f"{SITE}/{sl}",
@@ -363,6 +445,8 @@ def run():
                     ld_eps.append(item)
         if ld_eps:
             ld["episode"] = ld_eps
+        faq_ld = ('<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+            {"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in qa]}) + '</script>') if qa else ""
         page = f"""<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -380,18 +464,19 @@ def run():
 <meta property="og:url" content="{SITE}/{sl}"><meta property="og:image" content="{SITE}/og.jpg?v=3"><meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{json.dumps(ld)}</script>
 <script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@type": "WebPage", "url": f"{SITE}/{sl}", "name": title, "dateModified": c["UPDATED"], "isPartOf": {"@type": "WebSite", "name": "Clubhouse Tonight", "url": SITE + "/"}})}</script>
+{faq_ld}
 <style>html{{background:#0b0718;padding-top:env(safe-area-inset-top)}}{CSS}</style>
 </head>
 <body data-show="{e(s)}" style="{cvars(s)}">
 <div class="bar"><div class="wrap"><a class="brand" href="/">Clubhouse <span>Tonight</span></a><a class="back" href="/">← Tonight's schedule</a></div></div>
 <main class="wrap">
   <div class="hero">{badge(s)}<h1>{e(name)}</h1></div>
-  <p class="lead">{e(lead)}</p>
+  <p class="lead">{lead}</p>
   {''.join(sections) or '<section class="card"><p class="mut">No new episodes on the schedule right now.</p></section>'}
-  <section class="card"><h2>Every Bravo Night in One Place</h2><p class="mut">See tonight's full lineup, WWHL guests and Peacock drops for every show.</p><a class="cta" href="/">Open Clubhouse Tonight</a></section>
-  <section class="card"><h2>More Show Schedules</h2><div class="shows">{nav}</div></section>
+  {faq_html(qa)}
+  <section class="card foot" data-nosnippet><h2>More Bravo Schedules</h2><div class="shows">{nav}</div><a class="cta" href="/">Tonight's full Bravo lineup</a></section>
 </main>
-<footer><div class="wrap">Updated {e(nice(c["UPDATED"], True))}. All times Eastern. Not affiliated with Bravo, NBCUniversal or Peacock. · <a href="/about">About &amp; contact</a></div></footer>
+<footer><div class="wrap" data-nosnippet>Updated {e(nice(c["UPDATED"], True))}. All times Eastern. Not affiliated with Bravo, NBCUniversal or Peacock. · <a href="/about">About &amp; contact</a></div></footer>
 {ROLL}
 {TRACK}
 </body>
