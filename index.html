@@ -162,7 +162,7 @@ section h2+*{margin-top:16px}
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .nm{font-weight:720;font-size:15.5px;line-height:1.3}
 .tm{flex:none;font:760 15px/1.2 var(--num);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--sun)}
-.tm .ap{font-size:11px;font-weight:700;margin-left:2px;color:var(--mut)}
+.tm .ap{font-size:11px;font-weight:700;color:var(--mut)}
 .ovn{font-size:.72em;font-weight:800;color:var(--mut);margin-right:2px}
 .ds{display:block;color:var(--mut);font-size:13.5px;line-height:1.35;margin-top:2px}
 .dsx{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -481,7 +481,13 @@ h1,h2,h3{text-wrap:balance}
    SOURCE PRIORITY (accuracy): 1) Bravo: bravotv.com/schedule (today's episodes, titles, synopses, "Network Premiere" = new),
    Daily Dish schedule/premiere posts, official Bravo social; 2) Peacock episode pages (after air); 3) TV listings
    (whenitsout, TV Weekly) for future titles = status "li"; 4) press/fan reports (EntertainmentNow, Bravo and Cocktails) = "rep".
-   Two sources that disagree = "chk" until Bravo settles it. Synopses: short paraphrase in our own words, never copied. */
+   Two sources that disagree = "chk" until Bravo settles it. Synopses: short paraphrase in our own words, never copied.
+   READING BRAVO (found Dec 1, 2026): bravotv.com/schedule, /schedule/watch-what-happens-live and each show's Bravo schedule page
+   only have TODAY's rows in their HTML; the date tabs are JavaScript (href "#"), so WebFetch can't open future dates. That is a
+   known limit, not an unreadable source: confirm today/tonight there, and use Daily Dish, Peacock season pages, TVmaze, TV Guide
+   and whenitsout for later nights ("li" until Bravo confirms). To get bravotv.com/schedule as a search result, search
+   "Bravo TV schedule today what's on Bravo tonight listings bravotv.com/schedule". Peacock links: search "peacocktv.com <show>
+   season <N>", fetch that season page and copy each episode link exactly as it appears. Times are written "8:00 PM". */
 const UPDATED = "2026-12-01";
 const TBA_CHECK = {date:"2026-12-01", sources:["Bravo WWHL schedule","Bravo Daily Dish (Who's on WWHL)","LateNighter","CableTV.com late-night lineups","TVmaze","TV Guide","TV Insider","Peacock"], note:"Bravo WWHL page confirms Dec 1 E194 3:30 AM and Dec 2 E195 10 PM. Guests Nov 30-Dec 3 match on LateNighter, CableTV.com, TVmaze and TV Guide. No guests listed anywhere yet for Dec 6-9. Bravo main schedule and Interbridge could not be read (WebFetch permission not granted)."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
 const LISTED_THROUGH = "2026-12-16";
@@ -496,14 +502,14 @@ const SHOWS = { /* code, colour pair [bright, deep] taken from each show's curre
   "Southern Hospitality":["SH","#34d399","#047857","glass","https://www.peacocktv.com/watch-online/tv/southern-hospitality/6614170128718896112"],
   "Below Deck Down Under":["BDU","#3fd4ff","#0b5c9e","anchor","https://www.peacocktv.com/watch-online/tv/below-deck-down-under/7603676207447885112/seasons/4"],
   "The Valley: Persian Style":["VPS","#fb923c","#c2410c","tv","https://www.peacocktv.com/watch-online/tv/the-valley-persian-style/8097961647034034112"],
-  "RHOSLC":["SLC","#5ab0ff","#1f31a8","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-salt-lake-city/8062314053813296112"],
+  "RHOSLC":["SLC","#5ab0ff","#1f31a8","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-salt-lake-city/8062314053813296112/seasons/7"],
   "RHONY":["NY","#ff2d55","#a3001f","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/16"],
   "RHOP":["POT","#ff8ccc","#c2307a","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-potomac/8038056425113847112/seasons/11"],
   "RHONJ":["NJ","#ffa451","#6d2fb0","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-jersey/6825525389042832112"],
-  "Below Deck":["BD","#ffc53d","#1e3a8a","anchor","https://www.peacocktv.com/stream-tv/below-deck"],
+  "Below Deck":["BD","#ffc53d","#1e3a8a","anchor","https://www.peacocktv.com/watch-online/tv/below-deck/7650158968969233112/seasons/13"],
   "Southern Charm":["SC","#b4e06c","#3d6b1d","glass","https://www.peacocktv.com/watch-online/tv/southern-charm/8058982241606202112/seasons/12"],
   "Vanderpump Rules: Lisa Las Vegas":["LV","#fbbf24","#b45309","star",""],
-  "Small Town Trouble: Texas":["STT","#ff7a3d","#8c2a12","star","https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112"],
+  "Small Town Trouble: Texas":["STT","#ff7a3d","#8c2a12","star","https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112/seasons/1"],
   "Married at First Sight":["MAF","#ff6b8b","#a10f40","star","https://www.peacocktv.com/watch-online/tv/married-at-first-sight/6006834051739908112/seasons/20"],
   "Wife Swap: RH Edition":["WS","#ffe14a","#ff8a00","house","https://www.peacocktv.com/watch-online/tv/wife-swap-the-real-housewives-edition/6519457940197890112"]
 };
@@ -579,16 +585,16 @@ const HISTORY = [ /* past premieres, newest first: date, show, season, night/tim
   ["2026-01-08","The Valley: Persian Style","S1 series premiere","Thu 9:00 PM"]
 ];
 const EPISODES = [ /* date, time, show, "S E · title · note", status, synopsis (optional), Peacock: early drop date, or "streaming" if already on Peacock before the Bravo airing, or null (= next day 6 AM), Peacock episode URL (optional), runtime in minutes from Bravo's grid (optional; default 60) */
-  ["2026-11-23","20:00","Below Deck","S13 E7 \u00b7 Who's the Boss?","ok","A shake-up on the deck team makes for an emotional night, while Chef Moe rides high."],
-  ["2026-11-25","20:00","RHOSLC","S7 E11 \u00b7 Maui Mystery, Solved","ok","The group hunts for whoever has been leaking info to Mary, Meredith lands a big DJ gig, and the Maui trip exposes the culprit."],
-  ["2026-11-25","21:00","Small Town Trouble: Texas","S1 E2 \u00b7 Double Date and Double Standards","ok","A night at a lesbian bar stirs up jealousy for Aaryn and Annari, Hailey weighs a career change, and old feuds cool off at Honky Tonk Thursday."],
+  ["2026-11-23","20:00","Below Deck","S13 E7 \u00b7 Who's the Boss?","ok","A shake-up on the deck team makes for an emotional night, while Chef Moe rides high.",null,"https://www.peacocktv.com/watch-online/tv/below-deck/7650158968969233112/seasons/13/episodes/whos-the-boss-episode-7/535273c1-657f-3a6a-9da5-2e3e881f3ae9"],
+  ["2026-11-25","20:00","RHOSLC","S7 E11 \u00b7 Maui Mystery, Solved","ok","The group hunts for whoever has been leaking info to Mary, Meredith lands a big DJ gig, and the Maui trip exposes the culprit.",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-salt-lake-city/8062314053813296112/seasons/7/episodes/maui-mystery-solved-episode-11/c1d84f66-2352-3030-a514-c29eac6db5da"],
+  ["2026-11-25","21:00","Small Town Trouble: Texas","S1 E2 \u00b7 Double Date and Double Standards","ok","A night at a lesbian bar stirs up jealousy for Aaryn and Annari, Hailey weighs a career change, and old feuds cool off at Honky Tonk Thursday.",null,"https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112/seasons/1/episodes/double-date-and-double-standards-episode-2/d0cd8416-4074-3fad-a4e3-a11e26911003"],
   ["2026-11-26","20:00","Southern Charm","S12 E3 \u00b7 No Bunny Business \u00b7 an hour early for Thanksgiving","ok","Allie calls off her date with Whitner, who suspects Salley had a hand in it, and Austen confronts Shep at Patricia's Easter brunch.",null,"https://www.peacocktv.com/watch-online/tv/southern-charm/8058982241606202112/seasons/12/episodes/no-bunny-business-episode-3/6503c9b7-62ec-32e3-84b8-18922e6d1b97"],
   ["2026-11-29","20:00","RHOP","S11 E8 \u00b7 Surprise Surprise","ok","",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-potomac/8038056425113847112/seasons/11/episodes/surprise-surprise-episode-8/34287bb5-359d-3e3d-8cf5-8f11fc3acb51",90],
-  ["2026-11-30","20:00","Below Deck","S13 E8 \u00b7 Shape Up or Ship Out","ok",""],
+  ["2026-11-30","20:00","Below Deck","S13 E8 \u00b7 Shape Up or Ship Out","ok","",null,"https://www.peacocktv.com/watch-online/tv/below-deck/7650158968969233112/seasons/13/episodes/shape-up-or-ship-out-episode-8/37bbb018-e87a-3c32-92ba-12ec5e4ffda7"],
   ["2026-12-01","20:00","RHONY","S16 E12 \u00b7 Echoes of the Past \u00b7 back after a Thanksgiving-week break","ok","",null,"",90],
   ["2026-12-02","20:00","RHOSLC","S7 E12 \u00b7 Lei Down the Law","ok",""],
   ["2026-12-02","21:00","Small Town Trouble: Texas","S1 E3 \u00b7 All Hail the Corn Queen","ok",""],
-  ["2026-12-03","20:00","Southern Charm","S12 E4 \u00b7 A Historic Divide \u00b7 8:00 PM again","ok","",null,"",90],
+  ["2026-12-03","20:00","Southern Charm","S12 E4 \u00b7 A Historic Divide","ok","",null,"",90],
   ["2026-12-06","20:00","RHOP","S11 E9 \u00b7 Sorori-Tea! Fun","ok","",null,"",90],
   ["2026-12-07","20:00","Below Deck","S13 E9 \u00b7 Smoke and Mirrors","ok","",null,"",90],
   ["2026-12-08","20:00","RHONY","S16 E13 \u00b7 Good Vibes Only","ok","",null,"",90],
@@ -608,9 +614,9 @@ const EPISODES = [ /* date, time, show, "S E · title · note", status, synopsis
   ["2027-01-27","21:00","Wife Swap: RH Edition","S2 E6 \u00b7 9021-Oh No \u00b7 finale","ok","Featuring Crystal Kung-Minkoff."]
 ];
 const PREMIERES = [
-  {date:"2026-12-30",time:"21:00",show:"Wife Swap: RH Edition",title:"Wife Swap: The Real Housewives Edition S2",when:"Wed 9:00 PM · two-episode premiere, then Wednesdays",st:"ok",
+  {date:"2026-12-30",time:"21:00",show:"Wife Swap: RH Edition",title:"Wife Swap: The Real Housewives Edition S2",when:"9:00 PM · two-episode premiere, then Wednesdays",st:"ok",
    eps:[["Dec 30","Lisa Barlow and Angela Oakley"],["Jan 6","Gina Kirschenheiter"],["Jan 13","Stephanie Hollman"],["Jan 20","Phaedra Parks"],["Jan 27","Crystal Kung-Minkoff · finale"]]},
-  {date:"2027-01-19",time:"",show:"RHONJ",title:"The Real Housewives of New Jersey S15",when:"Tuesday · time not announced yet",st:"ok",
+  {date:"2027-01-19",time:"",show:"RHONJ",title:"The Real Housewives of New Jersey S15",when:"Time not announced yet",st:"ok",
    eps:[["Cast","Teresa, Melissa and Dolores, plus five new Housewives"]]}
 ];
 const EVENTS = [ /* ISO date or text, name, detail, st, source URL */
@@ -658,7 +664,7 @@ const SOURCES = [
   ["Bravo: RHONJ S15 premiere date","https://www.bravotv.com/the-daily-dish/when-does-rhonj-season-15-premiere-air-date-revealed"],
   ["Bravo: RHONY S16 After Show","https://www.bravotv.com/the-daily-dish/how-to-watch-rhony-after-show-season-16"],
   ["Bravo: RHONY S16 reunion","https://www.bravotv.com/index%2ephp/the-daily-dish/rhony-season-16-reunion-everything-to-know"],
-  ["Bravo: Southern Charm S11 After Show","https://www.bravotv.com/index%2ephp/the-daily-dish/southern-charm-after-show-season-11-trailer-premiere-date-how-to-watch-details"],
+  ["Bravo: How to watch Southern Charm S12","https://www.bravotv.com/the-daily-dish/how-to-watch-stream-southern-charm-season-12"],
   ["Bravo: RHOSLC Watch Party NYC","https://www.bravotv.com/the-daily-dish/rhoslc-season-7-episode-watch-party-date-location-tickets-details"],
   ["Bravo: daily schedule","https://www.bravotv.com/schedule"],
   ["EntertainmentNow: 2027 Housewives schedule","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/"],
@@ -720,7 +726,7 @@ const vars=n=>{const s=sh(n);return `--c1:${s[1]};--c2:${s[2]}`};
 const badge=(n,inner)=>{const s=sh(n);return `<span class="badge${inkOn(s[1],s[2])?" ink":""}${!inner&&s[0].length>3?" sm":""}" style="${vars(n)}" aria-hidden="true">${inner||esc(s[0])}</span>`};
 /* dates and times (all America/New_York) */
 const parts=t=>{let[h,m]=t.split(":").map(Number);const p=h>=12?"PM":"AM";h=h%12||12;return[h+":"+String(m).padStart(2,"0"),p]};
-const tH=t=>{if(!t)return"TBA";const[a,p]=parts(t);return`${a}<span class="ap">${p}</span>`};
+const tH=t=>{if(!t)return"TBA";const[a,p]=parts(t);return`${a} <span class="ap">${p}</span>`};
 const tTxt=t=>t?parts(t).join(" "):"time TBA";
 const nyNow=()=>{const f=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());const g=t=>f.find(x=>x.type===t).value;return{d:`${g("year")}-${g("month")}-${g("day")}`,h:+g("hour"),m:+g("minute")}};
 const D=s=>new Date(s+"T12:00:00Z");
@@ -910,7 +916,7 @@ const freshen=()=>{const n=nyNow();if(stamp(n)!==loadStamp)return location.reloa
 {const nx=now.h<6?etMs(now.d,"06:00"):etMs(addDays(now.d,1),"00:00");setTimeout(freshen,Math.max(1000,nx-Date.now()+1500))}
 /* a new build went live (schedule fix or design update): reload once. Matters most for people who saved the site to their Home Screen,
    where the page can stay open for days and there's no pull-to-refresh. The ?v= on the reload skips any cached copy of the old page. */
-const BUILD="c44c63549fa7";let lastCheck=0;
+const BUILD="38e035a1475b";let lastCheck=0;
 try{const u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
 const checkBuild=()=>{if(Date.now()-lastCheck<60000||location.protocol==="file:")return;lastCheck=Date.now();
   fetch("/version.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;

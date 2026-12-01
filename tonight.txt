@@ -19,7 +19,7 @@ WED, DEC 2
   Peacock 6:00 AM  Watch What Happens Live with Andy Cohen · Guests: Erika Hammond & Brad Goreski
 
 THU, DEC 3
-  Bravo 8:00 PM  Southern Charm · S12 E4 · A Historic Divide · 8:00 PM again
+  Bravo 8:00 PM  Southern Charm · S12 E4 · A Historic Divide
   Bravo Fri 3:30 AM  Watch What Happens Live with Andy Cohen · Guests: Gail Simmons & Austen Kroll
   Peacock 6:00 AM  The Real Housewives of Salt Lake City · S7 E12 · Lei Down the Law
   Peacock 6:00 AM  Small Town Trouble: Texas · S1 E3 · All Hail the Corn Queen
@@ -27,7 +27,7 @@ THU, DEC 3
 
 FRI, DEC 4
   Bravo: no new episodes
-  Peacock 6:00 AM  Southern Charm · S12 E4 · A Historic Divide · 8:00 PM again
+  Peacock 6:00 AM  Southern Charm · S12 E4 · A Historic Divide
   Peacock 6:00 AM  Watch What Happens Live with Andy Cohen · Guests: Gail Simmons & Austen Kroll
 
 SAT, DEC 5
@@ -44,8 +44,8 @@ MON, DEC 7
   Peacock 6:00 AM  Watch What Happens Live with Andy Cohen · guests not announced yet
 
 UPCOMING PREMIERES
-  Wed, Dec 30, 2026, 9:00 PM ET  Wife Swap: The Real Housewives Edition S2 · Wed 9:00 PM · two-episode premiere, then Wednesdays
-  Tue, Jan 19, 2027  The Real Housewives of New Jersey S15 · Tuesday · time not announced yet
+  Wed, Dec 30, 2026, 9:00 PM ET  Wife Swap: The Real Housewives Edition S2 · 9:00 PM · two-episode premiere, then Wednesdays
+  Tue, Jan 19, 2027  The Real Housewives of New Jersey S15 · Time not announced yet
 
 Show pages: https://clubhousetonight.com/below-deck · https://clubhousetonight.com/rhoslc · https://clubhousetonight.com/small-town-trouble-texas · https://clubhousetonight.com/southern-charm · https://clubhousetonight.com/rhop · https://clubhousetonight.com/rhony · https://clubhousetonight.com/wife-swap-rh-edition · https://clubhousetonight.com/rhonj · https://clubhousetonight.com/wwhl
 JSON feed: https://clubhousetonight.com/schedule.json · Docs for developers: https://clubhousetonight.com/developers
