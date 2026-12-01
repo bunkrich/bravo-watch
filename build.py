@@ -37,7 +37,7 @@ t=open("template.html").read(); d=open("data.js").read()
 CAND=".index.build.html"
 import hashlib
 # build id: changes whenever the page or its data changes; open tabs and Home Screen apps compare it to /version.txt and reload
-BUILD=hashlib.sha1((t+d+"".join(open(f).read() for f in ("build.py","prerender.py","showpages.py","history.py","aifiles.py","weekly.py","widget.js","widget.tpl.html","developers.tpl.html"))).encode()).hexdigest()[:12]
+BUILD=hashlib.sha1((t+d+"".join(open(f).read() for f in ("build.py","prerender.py","showpages.py","history.py","aifiles.py","weekly.py","calfeed.py","holiday.py","widget.js","widget.tpl.html","developers.tpl.html"))).encode()).hexdigest()[:12]
 m=re.search(r'UPDATED\s*=\s*"(\d{4}-\d{2}-\d{2})"',d)
 lm=m.group(1) if m else ""
 
@@ -60,7 +60,7 @@ open("widget.html","w").write(open("widget.tpl.html").read().replace("/*WIDGET_C
 wk=[("weekly.md","All shows")]+[(f"weekly-{p}.md",showpages.SHORT.get(p,p)) for p in pages if os.path.exists(f"weekly-{p}.md")]
 links="".join(f'<a class="pill" href="/{f}">{_h.escape(n)}</a>' for f,n in wk)
 open("developers.html","w").write(open("developers.tpl.html").read().replace("__WEEKLY__",links))
-urls=[("https://clubhousetonight.com/",lm,"daily")]+[(f"https://clubhousetonight.com/{p}",lm,"daily") for p in pages]+[("https://clubhousetonight.com/about","",""),("https://clubhousetonight.com/widget","",""),("https://clubhousetonight.com/developers","","")]
+urls=[("https://clubhousetonight.com/",lm,"daily")]+[(f"https://clubhousetonight.com/{p}",lm,"daily") for p in pages]+[("https://clubhousetonight.com/holiday-schedule",lm,"daily"),("https://clubhousetonight.com/about","",""),("https://clubhousetonight.com/widget","",""),("https://clubhousetonight.com/developers","","")]
 body="".join(f"<url><loc>{u}</loc>"+(f"<lastmod>{l}</lastmod>" if l else "")+(f"<changefreq>{c}</changefreq>" if c else "")+"</url>" for u,l,c in urls)
 open("sitemap.xml","w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n')
 print("built index.html + sitemap.xml", lm)

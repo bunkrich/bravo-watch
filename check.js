@@ -95,5 +95,12 @@ let arch=[];try{arch=JSON.parse(fs.readFileSync(__dirname+"/history.json","utf8"
      const before=all.some(e=>e[2]===sl[1]&&e[0]<d);
      if(before&&!ctx.EPISODES.some(e=>e[2]===sl[1]&&e[0]===d)&&!skips.some(x=>x[0]===d&&x[1]===sl[1]))
        errs.push(`${sl[1]} has no episode on ${day} ${d}, but it has a weekly slot in GRID and listings run through ${end}. Add the episode, remove the GRID slot if the season ended,, or if Bravo really skips that night add ["${d}","${sl[1]}","reason"] to SKIPS in data.js`)}}));}
+/* SKIPS rows feed the holiday page and show pages, so a typo must fail loudly */
+(ctx.SKIPS||[]).forEach((k,i)=>{const id=`SKIPS[${i}]`;
+  if(!Array.isArray(k)||k.length<3)return errs.push(`${id}: must be ["YYYY-MM-DD","Show","why"]`);
+  if(!isDate(k[0]))errs.push(`${id}: bad date "${k[0]}"`);
+  if(!ctx.FULL||!ctx.FULL[k[1]])errs.push(`${id}: show "${k[1]}" isn't in FULL`);
+  if(typeof k[2]!=="string"||!k[2].trim())errs.push(`${id}: needs a reason (e.g. "Christmas break")`);
+  if(ctx.EPISODES.some(e=>e[0]===k[0]&&e[2]===k[1]))errs.push(`${id}: ${k[1]} also has an episode on ${k[0]}; remove one or the other`)});
 if(errs.length){console.error("FRESHNESS CHECK FAILED:\n- "+errs.join("\n- "));process.exit(1)}
 console.log("freshness check ok");

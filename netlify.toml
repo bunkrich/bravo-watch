@@ -133,6 +133,11 @@
   status = 404
   force = true
 [[redirects]]
+  from = "/calfeed.py"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
   from = "/developers.tpl.html"
   to = "/404.html"
   status = 404
@@ -155,6 +160,13 @@
   for = "/llms.txt"
   [headers.values]
     Access-Control-Allow-Origin = "*"
+# Subscribable calendar (Apple/Google/Outlook poll it); served as a calendar, readable from any site
+[[headers]]
+  for = "/calendar.ics"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"
+    Access-Control-Allow-Origin = "*"
+    Cache-Control = "public, max-age=900"
 # Reddit-ready weekly Markdown; served as text so every browser shows it instead of downloading it
 [[headers]]
   for = "/*.md"

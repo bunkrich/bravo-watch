@@ -87,6 +87,8 @@ def bundle(stage, root):
                 p.append(f"{pg}.html missing")
             if f"/{pg}<" not in sm:
                 p.append(f"sitemap.xml is missing /{pg}")
+        if not os.path.exists(os.path.join(stage, "holiday-schedule.html")) or "/holiday-schedule<" not in sm:
+            p.append("holiday-schedule.html missing or not in sitemap.xml")
     except (OSError, ValueError) as ex:
         p.append(f"showpages.json / sitemap.xml unreadable: {ex}")
 
