@@ -123,6 +123,23 @@ section h2+*{margin-top:16px}
 .pastb{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;line-height:1;color:var(--mut);background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:0 14px;min-height:44px;cursor:pointer;box-shadow:var(--hi)}
 .pastb:hover,.pastb[aria-pressed="true"]{color:var(--ink);background:var(--glass2)}
 @media(max-width:480px){.wkh h1{font-size:22px;gap:8px}.wkh h1 svg{width:21px;height:21px}.seg button{font-size:16px;padding:8px 12px}.wkc{margin-left:0}}
+/* phone first screen (Dec 1): heading, Bravo/Peacock switch and a round "past 7 days" clock button share one row,
+   and the section starts closer to the bar, so Tonight AND Tomorrow fit on an iPhone's first screen.
+   The button's label stays in the DOM (visually hidden) for screen readers and the JS that toggles it. */
+@media(max-width:480px){
+  #week{padding-top:14px}
+  .wkh{flex-wrap:nowrap;gap:8px;margin-bottom:12px}
+  .wkh h1{flex:1 1 auto;min-width:0;font-size:19.5px;gap:0;white-space:nowrap}
+  .wkh h1 svg{display:none}
+  .seg{flex:none}.seg button{font-size:15.5px;padding:8px 11px}
+  .wkc{flex:none;margin-left:0}
+  .pastb{position:relative;width:44px;padding:0;justify-content:center}
+  .pastb .i{width:20px;height:20px}
+  .pastb .pl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+  .pastb[aria-pressed="true"]{color:#140b24;background:linear-gradient(90deg,var(--ac1),var(--ac2));border-color:transparent}
+}
+/* narrower phones (iPhone 16/mini/SE): heading on its own line, switch + clock button share the next */
+@media(max-width:419px){.wkh{flex-wrap:wrap;row-gap:10px}.wkh h1{flex-basis:100%;font-size:21px}.wkc{margin-left:auto}.tline{font-size:12px}}
 
 /* ========== day cards ========== */
 .days{align-items:start}
@@ -427,7 +444,7 @@ h1,h2,h3{text-wrap:balance}
   <div class="wkh">
     <h1 class="h2" id="wkH"><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg><span><span id="wkT">Next 7 Nights</span> on<span class="vh" id="wkV"> Bravo</span></span></h1>
     <div class="seg" role="group" aria-label="Show the schedule for"><button type="button" data-v="bravo" aria-pressed="true">Bravo</button><button type="button" data-v="peacock" aria-pressed="false">Peacock</button></div>
-    <div class="wkc"><button type="button" class="pastb" id="pastB" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span> Past 7 days</span></button></div>
+    <div class="wkc"><button type="button" class="pastb" id="pastB" aria-pressed="false"><svg class="i" aria-hidden="true"><use href="#i-clock"/></svg><span class="pl"> Past 7 days</span></button></div>
   </div>
   <div class="grid days" id="days"></div>
 </div></section>
