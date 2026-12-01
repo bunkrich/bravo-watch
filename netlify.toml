@@ -123,6 +123,11 @@
   status = 404
   force = true
 [[redirects]]
+  from = "/ops/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
   from = "/weekly.py"
   to = "/404.html"
   status = 404
