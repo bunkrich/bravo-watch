@@ -2,7 +2,7 @@
 
 | Day | Time (ET) | Show | Episode | On Peacock |
 |:--|:--|:--|:--|:--|
-| Sun 11/29 | 8:00 PM | RHOP | S11 E8 · Surprise Surprise | Mon 11/30, 6 AM |
+| Sun 11/29 | 8:00 PM | RHOP | S11 E8 · Surprise Surprise | [Mon 11/30, 6 AM](https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-potomac/8038056425113847112/seasons/11/episodes/surprise-surprise-episode-8/34287bb5-359d-3e3d-8cf5-8f11fc3acb51) |
 | Sun 11/29 | Mon 11/30 3:00 AM | WWHL | Ella Stiller & Tia Glover | Mon 11/30, 6 AM |
 | Mon 11/30 | 8:00 PM | Below Deck | S13 E8 · Shape Up or Ship Out | Tue 12/1, 6 AM |
 | Mon 11/30 | 9:00 PM | WWHL | Malin Akerman & Brittany Snow † | Tue 12/1, 6 AM |
