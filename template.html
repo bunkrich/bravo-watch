@@ -162,7 +162,7 @@ section h2+*{margin-top:16px}
 .top{display:flex;align-items:baseline;justify-content:space-between;gap:10px}
 .nm{font-weight:720;font-size:15.5px;line-height:1.3}
 .tm{flex:none;font:760 15px/1.2 var(--num);letter-spacing:-.01em;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--sun)}
-.tm .ap{font-size:11px;font-weight:700;margin-left:2px;color:var(--mut)}
+.tm .ap{font-size:11px;font-weight:700;color:var(--mut)}
 .ovn{font-size:.72em;font-weight:800;color:var(--mut);margin-right:2px}
 .ds{display:block;color:var(--mut);font-size:13.5px;line-height:1.35;margin-top:2px}
 .dsx{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
@@ -499,7 +499,7 @@ const vars=n=>{const s=sh(n);return `--c1:${s[1]};--c2:${s[2]}`};
 const badge=(n,inner)=>{const s=sh(n);return `<span class="badge${inkOn(s[1],s[2])?" ink":""}${!inner&&s[0].length>3?" sm":""}" style="${vars(n)}" aria-hidden="true">${inner||esc(s[0])}</span>`};
 /* dates and times (all America/New_York) */
 const parts=t=>{let[h,m]=t.split(":").map(Number);const p=h>=12?"PM":"AM";h=h%12||12;return[h+":"+String(m).padStart(2,"0"),p]};
-const tH=t=>{if(!t)return"TBA";const[a,p]=parts(t);return`${a}<span class="ap">${p}</span>`};
+const tH=t=>{if(!t)return"TBA";const[a,p]=parts(t);return`${a} <span class="ap">${p}</span>`};
 const tTxt=t=>t?parts(t).join(" "):"time TBA";
 const nyNow=()=>{const f=new Intl.DateTimeFormat("en-CA",{timeZone:"America/New_York",year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date());const g=t=>f.find(x=>x.type===t).value;return{d:`${g("year")}-${g("month")}-${g("day")}`,h:+g("hour"),m:+g("minute")}};
 const D=s=>new Date(s+"T12:00:00Z");

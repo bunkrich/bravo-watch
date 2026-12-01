@@ -4,7 +4,7 @@
 |:--|:--|:--|:--|:--|
 | Sun 11/29 | 8:00 PM | RHOP | S11 E8 · Surprise Surprise | [Mon 11/30, 6 AM](https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-potomac/8038056425113847112/seasons/11/episodes/surprise-surprise-episode-8/34287bb5-359d-3e3d-8cf5-8f11fc3acb51) |
 | Sun 11/29 | Mon 11/30 3:00 AM | WWHL | Ella Stiller & Tia Glover | Mon 11/30, 6 AM |
-| Mon 11/30 | 8:00 PM | Below Deck | S13 E8 · Shape Up or Ship Out | Tue 12/1, 6 AM |
+| Mon 11/30 | 8:00 PM | Below Deck | S13 E8 · Shape Up or Ship Out | [Tue 12/1, 6 AM](https://www.peacocktv.com/watch-online/tv/below-deck/7650158968969233112/seasons/13/episodes/shape-up-or-ship-out-episode-8/37bbb018-e87a-3c32-92ba-12ec5e4ffda7) |
 | Mon 11/30 | 9:00 PM | WWHL | Malin Akerman & Brittany Snow † | Tue 12/1, 6 AM |
 | Tue 12/1 | 8:00 PM | RHONY | S16 E12 · Echoes of the Past | Wed 12/2, 6 AM |
 | Tue 12/1 | Wed 12/2 3:30 AM | WWHL | Erika Hammond & Brad Goreski † | Wed 12/2, 6 AM |
