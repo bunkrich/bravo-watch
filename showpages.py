@@ -659,7 +659,7 @@ def run():
         for a_ in c.get("AFTERSHOWS", []):
             if a_.get("on") and a_.get("pk") and any(x[2] == a_["show"] and x[0] == prev for x in c["EPISODES"]):
                 m = shows_meta.get(a_["show"]) or [a_["show"][:3], "#7b6be0"]
-                peacock.append({"show": a_["show"], "code": m[0], "color": m[1], "time": "6:00 AM", "title": a_["title"], "url": a_.get("url", "")})
+                peacock.append({"show": a_["show"], "code": m[0], "color": m[1], "time": "6:00 AM", "title": a_["title"], "url": a_.get("pkurl", "")})  # only a verified Peacock page; url is Bravo's how-to-watch article
         if wwhl_airing(ww, prev):
             g = ww.get("guests", {}).get(prev)
             peacock.append({"show": "WWHL", "code": "WWHL", "color": (shows_meta.get("WWHL") or ["", "#22d3f0"])[1], "time": "6:00 AM", "title": g[0] if g else "Guests TBA", "url": ww.get("peacock", "")})

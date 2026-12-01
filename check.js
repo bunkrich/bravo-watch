@@ -39,6 +39,7 @@ Object.entries(W.airings||{}).forEach(([n,a])=>{const id=`WWHL.airings["${n}"]`;
   const [ad,at]=String(a[1]).split(" ");
   if(!isDate(ad)||!isTime(at))errs.push(`${id}: airtime "${a[1]}" must be "YYYY-MM-DD HH:MM"`);
   else if(ad!==n&&!(ad===plus(n,1)&&at<"06:00"))errs.push(`${id}: airtime ${a[1]} must be that night or before 6 AM the next morning`);
+  else if(ad===n&&at<"12:00")errs.push(`${id}: airtime ${a[1]} is early morning, so it belongs to the night before ("${plus(n,-1)}"), not "${n}"`);
   if(!ST.has(a[2]))errs.push(`${id}: status "${a[2]}" must be ok, li, rep or chk`);
   if((W.off||[]).some(o=>n>=o[0]&&n<=o[1]))errs.push(`${id}: falls inside an off week; remove one or the other`)});
 Object.entries(W.guests||{}).forEach(([n,g])=>{const id=`WWHL.guests["${n}"]`;
@@ -74,5 +75,25 @@ Object.entries(ctx.CAST||{}).forEach(([show,c])=>{const id=`CAST["${show}"]`;
   Object.keys(c.roles||{}).forEach(n=>{if(!names.includes(n))errs.push(`${id}: role given for "${n}", who isn't in the list`)});
   if(!/^https:\/\//.test(c.src||""))errs.push(`${id}: needs a source URL`);
   if(!isDate(c.checked)||c.checked>today)errs.push(`${id}: checked must be a past or present YYYY-MM-DD date`);});
+/* Peacock links: only real peacocktv.com pages (an article or a guessed link must never sit in a "Watch on Peacock" slot) */
+const PK=/^https:\/\/www\.peacocktv\.com\//;
+ctx.EPISODES.forEach((e,i)=>{if(e[7]&&!PK.test(e[7]))errs.push(`EPISODES[${i}] ${e[2]} ${e[0]}: Peacock link "${e[7]}" isn't a peacocktv.com page`)});
+Object.entries(ctx.SHOWS||{}).forEach(([s,m])=>{if(m[4]&&!PK.test(m[4]))errs.push(`SHOWS["${s}"]: Peacock link isn't a peacocktv.com page`)});
+if(W.peacock&&!PK.test(W.peacock))errs.push(`WWHL.peacock isn't a peacocktv.com page`);
+(ctx.AFTERSHOWS||[]).forEach(a=>{if(a.pkurl&&!PK.test(a.pkurl))errs.push(`AFTERSHOWS "${a.title}": pkurl must be a peacocktv.com page (url is for the Bravo page)`)});
+/* Missing episodes: the archive (history.json) + data.js must number each season without gaps, and a show with a weekly
+   slot in GRID needs a row on every one of its nights through LISTED_THROUGH while it's in GRID (remove the GRID slot when a season ends).
+   A real skip (holiday, special) goes in SKIPS = [["YYYY-MM-DD","Show","why"], ...] in data.js. */
+let arch=[];try{arch=JSON.parse(fs.readFileSync(__dirname+"/history.json","utf8")).episodes||[]}catch(e){errs.push("history.json is missing or unreadable")}
+{const nums={};[...arch,...ctx.EPISODES].forEach(e=>{const m=/^S(\d+) E(\d+)(?:[–-](\d+))?/.exec(e[3]||"");if(!m)return;const k=`${e[2]} S${m[1]}`;(nums[k]=nums[k]||new Set());for(let n=+m[2];n<=+(m[3]||m[2]);n++)nums[k].add(n)});
+ Object.entries(nums).forEach(([k,set])=>{const a=[...set].sort((x,y)=>x-y);const miss=[];for(let n=a[0];n<a[a.length-1];n++)if(!set.has(n))miss.push(n);
+   if(miss.length)errs.push(`${k}: episode${miss.length>1?"s":""} ${miss.join(", ")} missing between E${a[0]} and E${a[a.length-1]} (in neither data.js nor history.json)`)});}
+{const DOW=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"],skips=ctx.SKIPS||[];const all=[...arch,...ctx.EPISODES];
+ (ctx.GRID||[]).forEach(([day,slots])=>slots.filter(sl=>!/After Show/.test(sl[2])).forEach(sl=>{
+   const end=isDate(ctx.LISTED_THROUGH||"")?ctx.LISTED_THROUGH:plus(today,6);
+   for(let i=0;plus(today,i)<=end;i++){const d=plus(today,i);if(DOW[new Date(d+"T12:00:00Z").getUTCDay()]!==day)continue;
+     const before=all.some(e=>e[2]===sl[1]&&e[0]<d);
+     if(before&&!ctx.EPISODES.some(e=>e[2]===sl[1]&&e[0]===d)&&!skips.some(x=>x[0]===d&&x[1]===sl[1]))
+       errs.push(`${sl[1]} has no episode on ${day} ${d}, but it has a weekly slot in GRID and listings run through ${end}. Add the episode, remove the GRID slot if the season ended,, or if Bravo really skips that night add ["${d}","${sl[1]}","reason"] to SKIPS in data.js`)}}));}
 if(errs.length){console.error("FRESHNESS CHECK FAILED:\n- "+errs.join("\n- "));process.exit(1)}
 console.log("freshness check ok");
