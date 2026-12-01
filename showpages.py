@@ -309,6 +309,18 @@ def run():
         return ('<section class="card faq"><h2>Quick Answers</h2>'
                 + "".join(f'<details><summary>{e(q)}</summary><p>{e(a)}</p></details>' for q, a in qa) + '</section>') if qa else ""
 
+    def skip_line(s):
+        """'No new RHOP on Sun, Dec 27 (holiday break) · back Sun, Jan 3', from SKIPS in data.js, plus the holiday page link in season."""
+        soon = (today + dt.timedelta(days=21)).isoformat()
+        out = []
+        for k in sorted(x for x in (c.get("SKIPS") or []) if x[1] == s and tstr <= x[0] <= soon):
+            nxt = next((x for x in sorted(c["EPISODES"], key=lambda x: x[0]) if x[2] == s and x[0] > k[0]), None)
+            out.append(f"No new episode {'tonight' if k[0] == tstr else e(nice(k[0]))} ({e(k[2])})"
+                       + (f" · back {e(nice(nxt[0]))}" if nxt else " · next episode not listed yet") + ".")
+        if dt.date(today.year, 12, 1) <= today or today <= dt.date(today.year, 1, 3):
+            out.append('<a href="/holiday-schedule">Christmas &amp; New Year\'s schedule</a>')
+        return " ".join(out)
+
     pages = []
     for s in active:
         sl = slug(s)
@@ -458,7 +470,9 @@ def run():
                         f"streaming on Peacock {e(nice(drop_of(d0)))} at 6 AM.")
             else:
                 ans0 = f"No new {e(s if s != name else name)} episodes on the schedule right now."
-            lead = '<span id="ans">' + ans0 + "</span>" + (f'<span class="slot">{e(lead)}</span>' if lead else "")
+            skip_txt = skip_line(s)
+            lead = ('<span id="ans">' + ans0 + "</span>" + (f'<span class="slot">{e(lead)}</span>' if lead else "")
+                    + (f'<span class="slot">{skip_txt}</span>' if skip_txt else ""))
             prem = [p for p in c["PREMIERES"] if p.get("show") == s and p["date"] >= tstr]
             for p in prem:
                 eplist = "".join(f'<li><div class="dt">{e(x[0])}</div><div class="ep"><b>{e(x[1])}</b></div></li>' for x in p.get("eps", []))
@@ -520,8 +534,9 @@ def run():
                            f"Yes. {cap(ph)} {'aired' if aired_ else 'airs'} tonight{at_time(t0[1])} on Bravo, and {pk_t}"))
             elif up:
                 n0 = up[0]
+                why = next((k[2] for k in (c.get("SKIPS") or []) if k[0] == tstr and k[1] == s), "")
                 qa.append((f"Is there a new {label} tonight?",
-                           f"Not tonight. Next up is {ep_phrase(n0)}, {nice(n0[0])}{at_time(n0[1])} on Bravo."))
+                           f"Not tonight{' (' + why + ')' if why else ''}. Next up is {ep_phrase(n0)}, {nice(n0[0])}{at_time(n0[1])} on Bravo."))
             if slot_txt:
                 qa.append((f"What time and channel is {label} on?", f"Bravo, {slot_txt}. Holidays and specials sometimes shift it, so this page follows Bravo's own schedule."))
             pk_next = drops[0] if drops else None
@@ -667,6 +682,8 @@ def run():
     json.dump({"version": 1, "docs": f"{SITE}/developers", "updated": c["UPDATED"], "site": SITE, "source": "Clubhouse Tonight", "attribution": f"If you use this schedule, please link to {SITE}",
                "timezone": "America/New_York", "note": "Times are Eastern. TV days roll over at 6:00 AM ET. New Bravo episodes usually land on Peacock at 6:00 AM ET the next morning.",
                "text": f"{SITE}/tonight.txt", "days": days}, open("schedule.json", "w"), separators=(",", ":"))
+    import holiday, sys as _sys
+    holiday.build(c, _sys.modules[__name__], active, cvars)
     import aifiles
     aifiles.write(c, days, pages, page_names, today, fn, nice, t12)
     import weekly
