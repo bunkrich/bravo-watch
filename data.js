@@ -4,7 +4,7 @@
    (whenitsout, TV Weekly) for future titles = status "li"; 4) press/fan reports (EntertainmentNow, Bravo and Cocktails) = "rep".
    Two sources that disagree = "chk" until Bravo settles it. Synopses: short paraphrase in our own words, never copied. */
 const UPDATED = "2026-12-01";
-const TBA_CHECK = {date:"2026-11-30", sources:["Bravo schedule","Bravo WWHL schedule","Interbridge","LateNighter","WhenItsOut (TVmaze)","Seat42F","Bravo Daily Dish (Who's on WWHL)","Peacock"], note:"WWHL guests Nov 30-Dec 3 confirmed by Interbridge/LateNighter plus WhenItsOut (TVmaze). No guests listed anywhere yet for Dec 6-9. Southern Charm Dec 10 confirmed 8 PM on Bravo's grid (Nov 30)."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
+const TBA_CHECK = {date:"2026-12-01", sources:["Bravo WWHL schedule","Bravo Daily Dish (Who's on WWHL)","LateNighter","CableTV.com late-night lineups","TVmaze","TV Insider","Peacock"], note:"Bravo WWHL page confirms Dec 1 E194 3:30 AM and Dec 2 E195 10 PM. Guests Nov 30-Dec 3 match on LateNighter, CableTV.com and TVmaze. No guests listed anywhere yet for Dec 6-9. Bravo main schedule and Interbridge could not be read (WebFetch permission not granted)."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
 const LISTED_THROUGH = "2026-12-16";
 const SKIPS = []; /* ["YYYY-MM-DD","Show","why"]: a night Bravo really skips a show that has a weekly GRID slot (holiday, special). check.js fails on a missing weekly episode otherwise. */ /* last date episode listings are filled in */
 const SHOWS = { /* code, colour pair [bright, deep] taken from each show's current Bravo key art/logo, icon, Peacock page */
@@ -166,9 +166,9 @@ const CHANGES = [ /* logged, change (may use <b>), status, source URL */
   ["Nov","<b>Still Flipping Out</b> S1 ended; Mon 9:00 PM is open","li","https://whenitsout.com/tv/channel/bravo/"]
 ];
 const RADAR = [ /* item, detail, status, source URL, last verified (YYYY-MM-DD). Remove an item the day it premieres and add it to HISTORY. check.js fails the build if any item is unverified for 7+ days. */
-  ["RHOBH S16","Expected February, after RHOSLC; Leah Remini and Tracy Tutor reported joining","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-11-30"],
-  ["RHOA S18","Expected March, after RHOP","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-11-30"],
-  ["RHORI S2","Renewed in May; expected April","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-11-30"],
+  ["RHOBH S16","Expected February, after RHOSLC; Leah Remini and Tracy Tutor reported joining","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-01"],
+  ["RHOA S18","Expected March, after RHOP","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-01"],
+  ["RHORI S2","Renewed in May; expected April","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-01"],
   ["Summer House S11","Filmed this summer, with a Below Deck Med crossover; 2027, no date yet","ok","https://www.bravotv.com/the-daily-dish/below-deck-mediterranean-summer-house-crossover-preview-video-details","2026-11-30"],
   ["Married to Medicine S13","Renewed at May upfronts; no date yet","ok","https://www.nbcuniversal.com/article/bravo-unveils-new-series-vanderpump-rules-lisa-las-vegas-and-secrets-lies-texas-wives-alongside","2026-11-30"],
   ["Holiday weeks","Skips around Christmas and New Year's not announced yet","chk","https://www.bravotv.com/the-daily-dish/bravo-winter-2026-schedule-full-lineup","2026-11-30"]
