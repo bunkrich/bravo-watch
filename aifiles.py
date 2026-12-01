@@ -81,6 +81,7 @@ Last updated: {upd}.
 ## Schedule
 - [Next 7 nights, plain text]({SITE}/tonight.txt): the easiest file to read; rebuilt every morning
 - [Schedule JSON]({SITE}/schedule.json): the same schedule as structured data (dates, times, shows, Peacock links)
+- [Calendar feed]({SITE}/calendar.ics): subscribable iCalendar of every listed episode and WWHL night, with Peacock drop times
 - [Episode archive]({SITE}/history.json): every episode and WWHL night listed since Nov 2026, kept after it leaves the 7-day schedule
 - [Weekly Markdown]({SITE}/weekly.md): this week (Sun–Sat) as a Markdown table, one file per show too (e.g. {SITE}/weekly-wwhl.md)
 - [Developer docs]({SITE}/developers): field meanings, status codes and terms for the free feeds (CORS enabled, no key)
