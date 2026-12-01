@@ -37,7 +37,7 @@ t=open("template.html").read(); d=open("data.js").read()
 CAND=".index.build.html"
 import hashlib
 # build id: changes whenever the page or its data changes; open tabs and Home Screen apps compare it to /version.txt and reload
-BUILD=hashlib.sha1((t+d+"".join(open(f).read() for f in ("build.py","prerender.py","showpages.py","history.py","aifiles.py","weekly.py","widget.js","widget.tpl.html","developers.tpl.html"))).encode()).hexdigest()[:12]
+BUILD=hashlib.sha1((t+d+"".join(open(f).read() for f in ("build.py","prerender.py","showpages.py","history.py","aifiles.py","weekly.py","calfeed.py","widget.js","widget.tpl.html","developers.tpl.html"))).encode()).hexdigest()[:12]
 m=re.search(r'UPDATED\s*=\s*"(\d{4}-\d{2}-\d{2})"',d)
 lm=m.group(1) if m else ""
 

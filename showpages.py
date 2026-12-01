@@ -671,6 +671,8 @@ def run():
     aifiles.write(c, days, pages, page_names, today, fn, nice, t12)
     import weekly
     weekly.write(c, arch, pages, page_names, SHORT, today, t12, history)
+    import calfeed
+    calfeed.write(c, SHORT)
     json.dump(pages, open("showpages.json", "w"))
     print(f"show pages: {len(pages)} ({', '.join(pages)})")
     return pages
