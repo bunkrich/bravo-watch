@@ -217,7 +217,8 @@ a.pk:hover{border-color:var(--pea1);color:#fff}
 
 /* ========== weekly lineup ========== */
 #lu>.glass{padding:4px 20px}
-.lr{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:12px;padding:13px 0;border-top:1px solid var(--line);align-items:baseline}
+/* center, not baseline: iOS Safari mis-aligns baselines through the nested grids and pushes wrapped names onto the divider */
+.lr{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
 .lr:first-child{border-top:0}
 .lr .dn{font-weight:760;font-size:15px;color:var(--mut)}
 .lr.now .dn{color:var(--pink)}
@@ -227,6 +228,8 @@ a.pk:hover{border-color:var(--pea1);color:#fff}
 .sl.nt{grid-template-columns:.9rem minmax(0,1fr) auto}
 .sl.nt .dot{margin-right:0}
 .sl .who{line-height:1.3}
+/* inline so the season (S11) flows right after a wrapped name instead of dropping to its own line */
+.sl .who .pl{display:inline;padding:0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .sl .tm{font-size:14px}
 .sl .ss{color:var(--mut)}
 .sl em{display:block;font-style:normal;font-size:12.5px;color:var(--cyan)}
