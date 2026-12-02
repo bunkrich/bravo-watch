@@ -256,6 +256,21 @@ a.pk:hover{border-color:var(--pea1);color:#fff}
   .days .xr.open::before{left:-12px}
   /* the open panel uses the full card width (slides under the badge column) so buttons fit */
   .days .more{margin-left:calc(-1 * (var(--bd) + 9px))}
+  /* the day you open gets a wider column; the other six make room.
+     Rows of 7, so the 7n+k rules also work when "Past 7 days" adds a second row. */
+  .days:has(> .day:nth-child(7n+1) .xr.open){grid-template-columns:minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days:has(> .day:nth-child(7n+2) .xr.open){grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days:has(> .day:nth-child(7n+3) .xr.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days:has(> .day:nth-child(7n+4) .xr.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days:has(> .day:nth-child(7n+5) .xr.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days:has(> .day:nth-child(7n+6) .xr.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr)}
+  .days:has(> .day:nth-child(7n+7) .xr.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr)}
+  .days .day{transition:border-color .25s var(--ease),background-color .25s var(--ease)}
+  .days .day:hover{border-color:var(--line2)}
+}
+@media(min-width:1440px) and (prefers-reduced-motion:no-preference){
+  /* one smooth width change, no bounce; text re-wraps once at the end of a short ease */
+  .days{transition:grid-template-columns .38s cubic-bezier(.22,.8,.24,1)}
 }
 
 /* ========== weekly lineup ========== */
@@ -360,6 +375,13 @@ h1,h2,h3{text-wrap:balance}
 .syn,.note{text-wrap:pretty}
 
 /* smooth open/close for the "More" drawers (Chrome 131+) */
+@supports (transition-behavior:allow-discrete){
+  @media (prefers-reduced-motion:no-preference){
+    .xr .more{opacity:0;transform:translateY(-4px);transition:opacity .22s var(--ease),transform .22s var(--ease),display .22s allow-discrete}
+    .xr.open .more{opacity:1;transform:none}
+    @starting-style{.xr.open .more{opacity:0;transform:translateY(-4px)}}
+  }
+}
 @supports (interpolate-size:allow-keywords){
   :root{interpolate-size:allow-keywords}
   details.sec::details-content{block-size:0;overflow:clip;transition:block-size .35s var(--ease),content-visibility .35s allow-discrete}
