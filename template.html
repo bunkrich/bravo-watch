@@ -189,7 +189,8 @@ section h2+*{margin-top:16px}
 .fn{font-size:12.5px;font-weight:700;color:var(--ink);opacity:.85;margin:6px 0 2px}
 .syn{font-size:13.5px;line-height:1.45;color:#e0d8f4;margin-top:6px}
 .metaln{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px}
-.metaln>.aired{flex-basis:100%;order:-1}
+/* line 1 = the facts (when it aired, source check); line 2 = actions, brightest first */
+.metaln>.mi{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .wwq{display:flex;gap:8px;align-items:flex-start;padding:10px 0 12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--dim)}
 .wwq b{color:var(--mut)}.wwq>svg{margin-top:2px}
 /* open row: a neon edge in the show's colour */
@@ -557,7 +558,7 @@ const epRow=e=>{const live=onNow(e);return row({show:e[2],cls:live?" onnow":"",
   name:esc(e[2])+(live?`<span class="vh">, on now</span>`:""),
   time:tH(e[1])+(live?`<span class="onair" aria-hidden="true">On now</span>`:""),
   desc:esc(e[3]),
-  more:`${fnLine(e[2])}${e[5]?`<div class="syn">${esc(e[5])}</div>`:""}<div class="metaln">${pill(e[4])}${pk(e[0],e[2],e[6],e[7])}${showLink(e[2])}</div>`})};
+  more:`${fnLine(e[2])}${e[5]?`<div class="syn">${esc(e[5])}</div>`:""}<div class="metaln"><span class="mi">${pill(e[4])}</span>${pk(e[0],e[2],e[6],e[7])}${showLink(e[2])}</div>`})};
 
 /* WWHL: only nights Bravo actually lists (WWHL.airings), at Bravo's real airtime. Overnight airings stay under the night before. */
 const wwFor=d=>{const a=(WWHL.airings||{})[d],g=WWHL.guests[d],off=WWHL.off.find(o=>d>=o[0]&&d<=o[1]);
@@ -571,24 +572,24 @@ const wwFor=d=>{const a=(WWHL.airings||{})[d],g=WWHL.guests[d],off=WWHL.off.find
 const wwRow=(w,d)=>w.off
   ?`<div class="wwq">${ic("mic")}<div><div><b>WWHL</b> · ${esc(w.ds)}</div><div class="metaln" style="margin-top:6px">${pill(w.st)}</div></div></div>`
   :row({show:"WWHL",cls:w.live?" onnow":"",name:`<span class="vh">WWHL: </span>${esc(w.nm)}${w.live?'<span class="vh">, on now</span>':""}`,time:w.tm+(w.live?'<span class="onair" aria-hidden="true">On now</span>':""),desc:esc(w.when||w.ds),
-    more:`${w.when?`<div class="syn">${esc(w.ds)}</div>`:""}<div class="metaln">${w.st?pill(w.st):""}${pk(d,"WWHL")}<a class="intl" href="/wwhl">${ic("list")}All guests</a></div>`});
+    more:`${w.when?`<div class="syn">${esc(w.ds)}</div>`:""}<div class="metaln">${w.st?`<span class="mi">${pill(w.st)}</span>`:""}${pk(d,"WWHL")}<a class="intl" href="/wwhl">${ic("list")}All guests</a></div>`});
 
 /* After Show rows: same night as a new episode of that show */
 const asFor=(d,eps)=>AFTERSHOWS.filter(a=>a.on&&a.time&&eps.some(e=>e[2]===a.show)).map(a=>({t:a.time,html:row({show:a.show,badgeHtml:badge(a.show,ic("chat")),
   name:`${esc(a.show)} After Show`,time:tH(a.time),desc:"Online only · BravoTV.com + YouTube",
-  more:`<div class="metaln">${pill(a.st)}<a class="pk" href="${esc(a.url)}">${ic("play")}Watch online</a>${pk(d,a.show)}</div>`})}));
+  more:`<div class="metaln"><span class="mi">${pill(a.st)}</span><a class="pk" href="${esc(a.url)}">${ic("play")}Watch online</a>${pk(d,a.show)}</div>`})}));
 
 /* Peacock view rows */
 const pkStatus=(live,u,drop)=>u?(live?`<a class="pk live" href="${esc(u)}">${ic("play")}Watch on Peacock</a>`:`<a class="pk" href="${esc(u)}">${ic("clock")}Drops ${esc(fd(drop,{weekday:"short"}))} 6 AM</a>`):"";
 const pkRow=e=>{const drop=dropOf(e),live=isLive(drop);return row({show:e[2],name:esc(e[2]),
   time:"",desc:esc(e[3]),
-  more:`${fnLine(e[2])}${e[5]?`<div class="syn">${esc(e[5])}</div>`:""}<div class="metaln"><span class="aired">${ic("tv")}${e[6]?"Early drop · airs on Bravo":"Aired on Bravo"} ${esc(fd(e[0],{weekday:"short"}))} ${esc(tTxt(e[1]))}</span>${pkStatus(live,peacockUrl(e[2],e[7]),drop)}${showLink(e[2])}</div>`})};
+  more:`${fnLine(e[2])}${e[5]?`<div class="syn">${esc(e[5])}</div>`:""}<div class="metaln"><span class="mi"><span class="aired">${ic("tv")}${e[6]?"Early drop · airs on Bravo":"Aired on Bravo"} ${esc(fd(e[0],{weekday:"short"}))} ${esc(tTxt(e[1]))}</span></span>${pkStatus(live,peacockUrl(e[2],e[7]),drop)}${showLink(e[2])}</div>`})};
 const wwPkRow=(w,d)=>{const live=isLive(d);return row({show:"WWHL",name:`<span class="vh">WWHL: </span>${esc(w.nm)}`,time:"",desc:"Watch What Happens Live",
-  more:`<div class="metaln">${w.st?pill(w.st):""}${pkStatus(live,WWHL.peacock,d)}<a class="intl" href="/wwhl">${ic("list")}All guests</a></div>`})};
+  more:`<div class="metaln">${w.st?`<span class="mi">${pill(w.st)}</span>`:""}${pkStatus(live,WWHL.peacock,d)}<a class="intl" href="/wwhl">${ic("list")}All guests</a></div>`})};
 
 const asPkRows=d=>AFTERSHOWS.filter(a=>a.on&&a.pk&&EPISODES.some(e=>e[2]===a.show&&e[0]===addDays(d,-1))).map(a=>{const live=isLive(d);return row({show:a.show,badgeHtml:badge(a.show,ic("chat")),
   name:`${esc(a.show)} After Show`,time:"",desc:`On Peacock the morning after ${esc(a.show)}`,
-  more:`<div class="metaln">${pill(a.st)}<span class="aired">${ic("chat")}Online ${esc(fd(addDays(d,-1),{weekday:"short"}))} ${esc(tTxt(a.time))}</span><a class="pk" href="${esc(a.url)}">${ic("link")}Where to watch</a></div>`})});
+  more:`<div class="metaln"><span class="mi"><span class="aired">${ic("chat")}Online ${esc(fd(addDays(d,-1),{weekday:"short"}))} ${esc(tTxt(a.time))}</span>${pill(a.st)}</span><a class="pk" href="${esc(a.url)}">${ic("link")}Where to watch</a></div>`})});
 
 /* ---------- Next 7 nights: Bravo view (air dates) or Peacock view (streaming drop dates) ---------- */
 let VIEW="bravo";try{const q=new URLSearchParams(location.search).get("view");VIEW=(q==="peacock"||q==="bravo")?q:(localStorage.getItem("ctView")==="peacock"?"peacock":"bravo")}catch(e){}
