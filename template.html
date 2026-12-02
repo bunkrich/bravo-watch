@@ -626,7 +626,7 @@ const wwRow=(w,d)=>w.off
 /* After Show rows: same night as a new episode of that show */
 const asFor=(d,eps)=>AFTERSHOWS.filter(a=>a.on&&a.time&&eps.some(e=>e[2]===a.show)).map(a=>({t:a.time,html:row({show:a.show,badgeHtml:badge(a.show,ic("chat")),
   name:`${esc(a.show)} After Show`,time:tH(a.time),desc:"Online only · BravoTV.com + YouTube",
-  more:`<div class="metaln"><span class="mi">${pill(a.st)}</span><a class="pk" href="${esc(a.url)}">${ic("play")}Watch online</a>${pk(d,a.show)}</div>`})}));
+  more:`<div class="metaln"><span class="mi">${pill(a.st)}</span><a class="pk" href="${esc(a.url)}">${ic("play")}Watch online</a>${a.pk&&a.pkurl?pk(d,a.show,null,a.pkurl):""}</div>`})}));
 
 /* Peacock view rows */
 const pkStatus=(live,u,drop)=>u?(live?`<a class="pk live" href="${esc(u)}">${ic("play")}Watch on Peacock</a>`:`<a class="pk" href="${esc(u)}">${ic("clock")}Drops ${esc(fd(drop,{weekday:"short"}))} 6 AM</a>`):"";
@@ -638,7 +638,7 @@ const wwPkRow=(w,d)=>{const live=isLive(d);return row({show:"WWHL",name:`<span c
 
 const asPkRows=d=>AFTERSHOWS.filter(a=>a.on&&a.pk&&EPISODES.some(e=>e[2]===a.show&&e[0]===addDays(d,-1))).map(a=>{const live=isLive(d);return row({show:a.show,badgeHtml:badge(a.show,ic("chat")),
   name:`${esc(a.show)} After Show`,time:"",desc:`On Peacock the morning after ${esc(a.show)}`,
-  more:`<div class="metaln"><span class="mi"><span class="aired">${ic("chat")}Online ${esc(fd(addDays(d,-1),{weekday:"short"}))} ${esc(tTxt(a.time))}</span>${pill(a.st)}</span><a class="pk" href="${esc(a.url)}">${ic("link")}Where to watch</a></div>`})});
+  more:`<div class="metaln"><span class="mi"><span class="aired">${ic("chat")}Online ${esc(fd(addDays(d,-1),{weekday:"short"}))} ${esc(tTxt(a.time))}</span>${pill(a.st)}</span>${a.pkurl?pkStatus(live,a.pkurl,d):`<a class="pk" href="${esc(a.url)}">${ic("link")}Where to watch</a>`}</div>`})});
 
 /* ---------- Next 7 nights: Bravo view (air dates) or Peacock view (streaming drop dates) ---------- */
 let VIEW="bravo";try{const q=new URLSearchParams(location.search).get("view");VIEW=(q==="peacock"||q==="bravo")?q:(localStorage.getItem("ctView")==="peacock"?"peacock":"bravo")}catch(e){}
