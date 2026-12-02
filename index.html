@@ -232,10 +232,10 @@ a.pk:hover{border-color:var(--pea1);color:#fff}
 @media(min-width:428px) and (max-width:640px){:root{--bd:44px}.dh b{font-size:20px}.nm{font-size:16px}.tm{font-size:15.5px}.ds{font-size:14px}.day{padding:2px 16px 6px}.xr.open::before{left:-16px}}
 
 /* wide screens: all 7 days side by side, like a TV guide (back from before PR #18, tidied).
-   Equal-height columns, so short "Nothing new" days don't leave holes. */
+   Each card is only as tall as its shows, so quiet days stay small. */
 @media(min-width:1440px){
   #week .wrap{width:min(1840px,100% - 2*max(16px,2vw))}
-  .days{grid-template-columns:repeat(7,minmax(0,1fr));align-items:stretch;gap:10px}
+  .days{grid-template-columns:repeat(7,minmax(0,1fr));align-items:start;gap:10px}
   .day{--bd:30px;padding:2px 12px 8px}
   .dh{flex-direction:column;align-items:flex-start;gap:2px;padding:12px 0 8px}
   .dh .dd{order:-1;margin-left:0;font-size:12px}
@@ -945,7 +945,7 @@ const freshen=()=>{const n=nyNow();if(stamp(n)!==loadStamp)return location.reloa
 {const nx=now.h<6?etMs(now.d,"06:00"):etMs(addDays(now.d,1),"00:00");setTimeout(freshen,Math.max(1000,nx-Date.now()+1500))}
 /* a new build went live (schedule fix or design update): reload once. Matters most for people who saved the site to their Home Screen,
    where the page can stay open for days and there's no pull-to-refresh. The ?v= on the reload skips any cached copy of the old page. */
-const BUILD="f8760514e02d";let lastCheck=0;
+const BUILD="cf9ed556f334";let lastCheck=0;
 try{const u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
 const checkBuild=()=>{if(Date.now()-lastCheck<60000||location.protocol==="file:")return;lastCheck=Date.now();
   fetch("/version.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;
