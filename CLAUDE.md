@@ -21,6 +21,7 @@ The README explains the design and the build in full. This file holds the rules 
 - The daily refresh (a scheduled task, about 6:13 AM ET) edits `data.js`, rebuilds, appends a row to `logs/ops-log.csv` and pushes to `main`. Don't rewrite its history. If a PR conflicts with it, merge `main` into the branch and keep main's generated files, then rebuild.
 
 ## Style rules (Brent's)
+- **Read `DESIGN.md` before any design or UI change.** It's the full rulebook (tokens, components, Peacock button states, motion, accessibility). Rule #1: one look per job — the same kind of thing always looks the same.
 - Clean, liquid-glass, lightweight and fast. Polished on every screen. Just the good info, no bloat.
 - Day cards: 1 column or a 7-day strip, never anything in between.
 - Times look like `9:00 PM ET`, never "p.m.".

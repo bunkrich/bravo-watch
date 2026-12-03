@@ -163,6 +163,7 @@ ul.eps{list-style:none;margin:0;padding:0}ul.eps li{display:grid;grid-template-c
 .ep b{display:block}.ep .syn{color:var(--mut);font-size:14px;text-wrap:pretty}
 @media(max-width:560px){ul.eps li{grid-template-columns:1fr}.hero{gap:14px;margin-top:26px}.badge{width:56px;height:56px;border-radius:16px;font-size:15px}.card{padding:18px}}
 .pk{display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-top:8px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:800;text-decoration:none;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.pk.pko{color:var(--pea1);background:rgba(255,224,0,.10);border:1px solid rgba(255,224,0,.38)}.pk.pko:hover,.pk.pko:focus-visible{color:#1a1200;background:linear-gradient(90deg,var(--pea1),var(--pea2));border-color:transparent}
 .pk.live{color:#1a1200;background:linear-gradient(90deg,var(--pea1),var(--pea2));border:0;box-shadow:0 0 18px -4px var(--pea2)}
 .tag{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--mut);margin-left:6px;vertical-align:1px}
 .shows{display:flex;flex-wrap:wrap;gap:8px}.shows a{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:14px;font-weight:700;text-decoration:none;transition:border-color .2s,box-shadow .2s}
@@ -267,14 +268,10 @@ def run():
         btn = ""
         syn = f'<div class="syn">{e(ep[5])}</div>' if len(ep) > 5 and ep[5] else ""
         if quiet and url and (live or streaming(ep)):
-            # older episodes: one small play icon per row, so a full season isn't a stack of identical buttons
+            # season lists: every aired episode gets the same outline pill, same spot (design rule: one look per job)
             label = f"Watch {ep[3].split(' · ')[0]} on Peacock"
-            icon = f'<a class="pli" href="{e(url)}" aria-label="{e(label)}" title="Watch on Peacock">{PLAY}</a>'
-            status = {"li": "TV listing", "rep": "Reported", "chk": "Unconfirmed"}.get(ep[4], "")
-            tag = f'<span class="tag">{status}</span>' if status and not past else ""
-            tm = f'<span>{e(t12(ep[1]))}</span>' if ep[1] or not past else ""
-            return (f'<li><div class="dt">{e(nice(ep[0]))}{tm}</div><div class="ep pl"><div><b>{e(ep[3])}{tag}</b>{syn}</div>{icon}</div></li>')
-        if url and streaming(ep):
+            btn = f'<a class="pk pko" href="{e(url)}" aria-label="{e(label)}">▶ Watch on Peacock</a>'
+        elif url and streaming(ep):
             btn = f'<a class="pk live" href="{e(url)}">▶ Already on Peacock</a>'
         elif url:
             btn = (f'<a class="pk live" href="{e(url)}">▶ Watch on Peacock</a>' if live
@@ -293,8 +290,8 @@ def run():
 
     def ep_list(rows, shown=4, what="episodes"):
         """The newest few rows, then the rest in a drawer (still in the HTML, so search engines read them)."""
-        # only the newest aired episode gets the gold button; older ones use the quieter outline so a long season isn't a wall of gold
-        out = f'<ul class="eps">{"".join(ep_li(plain(x), True, i > 0) for i, x in enumerate(rows[:shown]))}</ul>'
+        # every aired row uses the same outline pill; solid gold is kept for the single next-episode card
+        out = f'<ul class="eps">{"".join(ep_li(plain(x), True, True) for x in rows[:shown])}</ul>'
         if rows[shown:]:
             out += (f'<details class="drawer"><summary>{len(rows) - shown} earlier {what}</summary>'
                     f'<ul class="eps">{"".join(ep_li(plain(x), True, True) for x in rows[shown:])}</ul></details>')
@@ -398,11 +395,11 @@ def run():
                     g = w.get("guests", {}).get(d)
                     tm = e(wwhl_when(d, a[1])) if a else "Time not tracked"
                     live = is_live((D(d) + dt.timedelta(days=1)).isoformat())
-                    icon = (f'<a class="pli" href="{e(w.get("peacock"))}" aria-label="{e("Watch the " + nice(d) + " WWHL on Peacock")}" title="Watch on Peacock">{PLAY}</a>'
+                    icon = (f'<a class="pk pko" href="{e(w.get("peacock"))}" aria-label="{e("Watch the " + nice(d) + " WWHL on Peacock")}">▶ Watch on Peacock</a>'
                             if live and w.get("peacock") else "")
                     body = (f'<b>{e(g[0]) if g else "Guests not announced yet"}</b>' + (f'<div class="syn">Episode {e(a[0])}</div>' if a else ""))
                     return (f'<li><div class="dt">{e(nice(d))}<span>{tm}</span></div>'
-                            + (f'<div class="ep pl"><div>{body}</div>{icon}</div>' if icon else f'<div class="ep">{body}</div>') + '</li>')
+                            + f'<div class="ep">{body}{icon}</div></li>')
                 sections.append(f'<section class="card"><h2>WWHL Nights &amp; Guests</h2><ul class="eps">{"".join(li(d) for d in [x for x in nights if x >= tstr] + sorted([x for x in nights if x < tstr], reverse=True))}</ul></section>')
             # older nights from the archive: who was on, newest first
             older = [d for d in sorted(arch["wwhl"], reverse=True) if d < since and arch["wwhl"][d].get("guests")]
