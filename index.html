@@ -51,7 +51,7 @@
 
 
 *,*::before,*::after{box-sizing:border-box;min-width:0}
-html{background:var(--bg);color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:calc(84px + env(safe-area-inset-top));-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:calc(var(--barH,calc(84px + env(safe-area-inset-top))) + 12px);-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
   radial-gradient(42vmax 42vmax at 6% -4%,rgba(255,79,174,.30),transparent 62%),
@@ -744,9 +744,30 @@ document.querySelectorAll("details.sec").forEach(d=>{if(openS.includes(d.id))d.o
 /* ---------- phones: hide the top bar when scrolling down, bring it back when scrolling up ---------- */
 {const bar=$("top");let lastY=scrollY,ticking=false;const mq=matchMedia("(max-width: 900px)");
 addEventListener("scroll",()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const y=scrollY;
-  if(!mq.matches||y<80||y<lastY-6)bar.classList.remove("hide");else if(y>lastY+6)bar.classList.add("hide");
+  if(window.ctJumping||!mq.matches||y<80||y<lastY-6)bar.classList.remove("hide");else if(y>lastY+6)bar.classList.add("hide");
   if(Math.abs(y-lastY)>6)lastY=y;ticking=false})},{passive:true});
 bar.addEventListener("focusin",()=>bar.classList.remove("hide"));}
+
+/* ---------- section jumps: land each heading just under the top bar, every time ----------
+   iPhone fix: the phone bar is two rows (taller than a fixed scroll-padding), it used to slide away
+   mid-jump, and Safari picks the smooth-scroll end point once, before late layout settles.
+   So: measure the real bar, keep it shown during the jump, and re-check the landing spot when scrolling stops. */
+{const bar=$("top"),root=document.documentElement,GAP=12;
+const setH=()=>root.style.setProperty("--barH",bar.offsetHeight+"px");setH();
+if("ResizeObserver"in window)new ResizeObserver(setH).observe(bar);
+let poll=0,stop=0;
+const dest=el=>Math.max(0,Math.round(el.getBoundingClientRect().top+scrollY-bar.offsetHeight-GAP));
+const done=()=>{clearInterval(poll);clearTimeout(stop);setTimeout(()=>{window.ctJumping=false},200)};
+const goTo=(el,smooth)=>{clearInterval(poll);clearTimeout(stop);window.ctJumping=true;bar.classList.remove("hide");
+  scrollTo({top:dest(el),behavior:smooth?"smooth":"auto"});
+  let last=-1,still=0;
+  poll=setInterval(()=>{const y=scrollY;still=Math.abs(y-last)<1?still+1:0;last=y;
+    if(still<3)return;const t=dest(el);if(Math.abs(t-y)>3){scrollTo({top:t,behavior:"auto"});still=0;return}done()},80);
+  stop=setTimeout(done,3000)};
+const secOf=h=>{if(!h||h.length<2||h[0]!=="#")return null;const el=document.getElementById(h.slice(1));return el&&el.closest("main")?el:null};
+document.querySelectorAll('.nav a[href^="#"],a.skip').forEach(a=>a.addEventListener("click",e=>{const el=secOf(a.getAttribute("href"));if(!el)return;
+  e.preventDefault();goTo(el,!reduce);try{history.replaceState(null,"","#"+el.id)}catch(_){}}));
+const fromHash=secOf(location.hash);if(fromHash)requestAnimationFrame(()=>goTo(fromHash,false));}
 
 /* ---------- keep an open tab current ----------
    reload when the date changes or the 6:00 AM Peacock drops pass; otherwise refresh "On now" every few minutes */
@@ -762,7 +783,7 @@ const freshen=()=>{const n=nyNow();if(stamp(n)!==loadStamp)return location.reloa
 {const nx=now.h<6?etMs(now.d,"06:00"):etMs(addDays(now.d,1),"00:00");setTimeout(freshen,Math.max(1000,nx-Date.now()+1500))}
 /* a new build went live (schedule fix or design update): reload once. Matters most for people who saved the site to their Home Screen,
    where the page can stay open for days and there's no pull-to-refresh. The ?v= on the reload skips any cached copy of the old page. */
-const BUILD="f159358ee361";let lastCheck=0;
+const BUILD="4b50fcd46bdc";let lastCheck=0;
 try{const u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
 const checkBuild=()=>{if(Date.now()-lastCheck<60000||location.protocol==="file:")return;lastCheck=Date.now();
   fetch("/version.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;
