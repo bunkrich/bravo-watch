@@ -482,7 +482,7 @@ h1,h2,h3{text-wrap:balance}
   <nav class="nav" aria-label="Sections"><a href="#week">This week</a><a href="#lineup">Lineup</a><a href="#coming">Coming up</a><a href="#more">More</a></nav>
 </div></div>
 
-<noscript><style>.more{display:block!important;visibility:visible!important}.chv,.seg,.pastb{display:none!important}</style><div class="wrap" style="padding:24px 0">All times Eastern. Turn on JavaScript for the live view, the Peacock view and countdowns.</div></noscript>
+<noscript><style>.more{display:block!important;visibility:visible!important;opacity:1!important;transform:none!important}.chv,.seg,.pastb{display:none!important}</style><div class="wrap" style="padding:24px 0">All times Eastern. Turn on JavaScript for the live view, the Peacock view and countdowns.</div></noscript>
 <main>
 <section id="week" aria-labelledby="wkH"><div class="wrap">
   <div class="wkh">
@@ -676,12 +676,12 @@ function renderDays(keepOpen){
       body=rows.join("");if(rows.length&&isLive(d))q="Streaming now";if(!rows.length)q=untracked?"Not tracked yet":addDays(d,-1)<=LISTED_THROUGH?"Nothing new":"Not listed yet";
     }else{const eps=byDate(d),w=wwFor(d);
       body=(eps.length?[...eps.map(e=>({t:e[1],html:epRow(e)})),...asFor(d,eps)].sort((x,y)=>x.t.localeCompare(y.t)).map(x=>x.html).join(""):"")+(w?wwRow(w,d):"");
-      if(!eps.length)q=untracked?"Not tracked yet":d<=LISTED_THROUGH?"Nothing new":"Not listed yet";
+      if(!eps.length&&(!w||w.off))q=untracked?"Not tracked yet":d<=LISTED_THROUGH?"Nothing new":"Not listed yet";
     }
-    out+=`<article class="day glass${i===0?" now":""}${i<0?" past":""}${body?"":" empty"}" data-date="${d}" aria-label="${esc(lbl)}, ${esc(short(d))}"><div class="dh"><b>${esc(lbl)}</b>${q?`<i class="nn${pk7&&body?" lvn":""}">${esc(q)}</i>`:""}<span class="dd">${pk7&&body?"6:00 AM · ":""}${esc(short(d))}</span></div>${body}</article>`}
+    out+=`<article class="day glass${i===0?" now":""}${i<0?" past":""}${body?"":" empty"}" data-date="${d}" aria-label="${esc(lbl)}, ${esc(short(d))}"><div class="dh"><b>${esc(lbl)}</b>${q?`<i class="nn${pk7&&body?" lvn":""}">${esc(q)}</i>`:""}<span class="dd">${pk7&&body?"6:00 AM ET · ":""}${esc(short(d))}${!pk7&&i===0?" · ET":""}</span></div>${body}</article>`}
   $("days").innerHTML=out;
   open.forEach(id=>{const b=document.querySelector(`#days [aria-controls="${id}"]`);if(b){b.setAttribute("aria-expanded","true");b.closest(".xr").classList.add("open")}});
-  $("wkT").textContent=pk7?"Next 7 Days":"Next 7 Nights";
+  $("wkT").textContent=PAST?"Two Weeks":pk7?"Next 7 Days":"Next 7 Nights";
   $("wkV").textContent=pk7?" Peacock":" Bravo";
   const pb=$("pastB");pb.setAttribute("aria-pressed",String(PAST));pb.lastChild.textContent=PAST?" Hide past 7 days":" Past 7 days";
   document.documentElement.classList.toggle("pkv",pk7);
@@ -689,7 +689,17 @@ function renderDays(keepOpen){
 }
 renderDays();
 $("days").addEventListener("click",e=>{const b=e.target.closest(".rt");if(!b)return;const o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));b.closest(".xr").classList.toggle("open",o)});
-$("pastB").addEventListener("click",()=>{PAST=!PAST;vt(()=>renderDays());if(PAST){const f=document.querySelector("#days .day");f&&f.scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"})}window.bwTrack&&window.bwTrack("past_toggle",{on:PAST,view:VIEW})});
+$("pastB").addEventListener("click",()=>{
+  PAST=!PAST;
+  vt(()=>{
+    renderDays();
+    if(PAST){
+      const firstDay=document.querySelector("#days .day");
+      firstDay&&firstDay.scrollIntoView({behavior:reduce?"auto":"smooth",block:"nearest"});
+    }
+  });
+  window.bwTrack&&window.bwTrack("past_toggle",{on:PAST,view:VIEW});
+});
 document.querySelectorAll(".seg button").forEach(b=>b.addEventListener("click",()=>{if(VIEW===b.dataset.v)return;VIEW=b.dataset.v;try{localStorage.setItem("ctView",VIEW)}catch(e){}vt(()=>{renderDays();renderLineup()});window.bwTrack&&window.bwTrack("view_switch",{to:VIEW})}));
 
 /* ---------- weekly lineup ---------- */
@@ -781,7 +791,7 @@ const freshen=()=>{const n=nyNow();if(stamp(n)!==loadStamp)return location.reloa
 {const nx=now.h<6?etMs(now.d,"06:00"):etMs(addDays(now.d,1),"00:00");setTimeout(freshen,Math.max(1000,nx-Date.now()+1500))}
 /* a new build went live (schedule fix or design update): reload once. Matters most for people who saved the site to their Home Screen,
    where the page can stay open for days and there's no pull-to-refresh. The ?v= on the reload skips any cached copy of the old page. */
-const BUILD="5cbd02886b65";let lastCheck=0;
+const BUILD="63563f2a95d8";let lastCheck=0;
 try{const u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
 const checkBuild=()=>{if(Date.now()-lastCheck<60000||location.protocol==="file:")return;lastCheck=Date.now();
   fetch("/version.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;
