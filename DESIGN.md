@@ -70,11 +70,11 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 
 ### 4.2 Buttons and pills
 - Min height 34–36 px visible, **44 px tap target** (pad with `::after` if smaller).
-- Order inside an open row: line 1 = facts (time + source pill such as ✓ Bravo / Listing); line 2 = actions, primary first on the left, then the text link.
+- Order inside an open row: line 1 = facts (time + source pill such as ✓ Confirmed / Listing); line 2 = actions, primary first on the left, then the text link.
 - Hover/focus: outline pills fill with their gradient; neutral pills brighten the border. Always a visible `:focus-visible` state.
 
 ### 4.3 Status / source pills
-`✓ Bravo` (ok, green) · `Listing` · `Reported` (amber) · `Unconfirmed` (pink). Small, quiet, never louder than the episode title. Not shown on aired rows in archives.
+`✓ Confirmed` (ok, green; Bravo or Peacock confirmed it) · `Listing` · `Reported` (amber) · `Unconfirmed` (pink). Small, quiet, never louder than the episode title. Not shown on aired rows in archives.
 
 ### 4.4 Rows and drawers
 - Homepage rows: one `row()` builder; each row is a real `<button aria-expanded>` plus a panel.

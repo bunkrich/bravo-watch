@@ -553,7 +553,7 @@ h1,h2,h3{text-wrap:balance}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const ic=n=>`<svg class="i" aria-hidden="true"><use href="#i-${n}"/></svg>`;
-const ST={ok:["Bravo","check"],li:["Listing","list"],rep:["Reported","mega"],chk:["Check","alert"]};
+const ST={ok:["Confirmed","check"],li:["Listing","list"],rep:["Reported","mega"],chk:["Check","alert"]};
 const pill=k=>ST[k]?`<span class="pill p-${k}">${ic(ST[k][1])}${ST[k][0]}</span>`:"";
 const sh=n=>SHOWS[n]||[n.replace(/[^A-Z]/g,"").slice(0,3)||n.slice(0,2).toUpperCase(),"#7b6be0","#3f2f9c","tv",""];
 const fn=n=>(typeof FULL!=="undefined"&&FULL[n])||n;
@@ -727,7 +727,7 @@ const ruHtml=`<div class="inner" style="padding:4px 16px;margin-top:14px">${REUN
 const chHtml=feed(CHANGES,c=>`<div class="k">${esc(c[0])} · ${ST[c[2]][0]}</div><div class="v">${safeB(c[1])}</div>${srcA(c[3])}`);
 const raHtml=feed(RADAR,c=>`<div class="v"><b>${esc(c[0])}</b></div><div class="k">${esc(c[1])} · ${ST[c[2]][0]}</div>${srcA(c[3])}`);
 const hiHtml=`<ol class="grid hist">${HISTORY.map(x=>`<li class="inner">${badge(x[1])}<div><div class="hd">${esc(fd(x[0],{month:"short",day:"numeric",year:"numeric"}))}</div><div class="hn">${hasPage(x[1])?`<a class="pl" style="${vars(x[1])}" href="/${slugOf(x[1])}">${esc(fn(x[1]))}</a>`:esc(fn(x[1]))}</div><div class="hs">${esc(x[2])} · ${esc(x[3])}</div></div></li>`).join("")}</ol>`;
-const srcHtml=`<div class="legend">${Object.keys(ST).map(k=>`<span>${pill(k)} ${{ok:"announced by Bravo",li:"TV listing",rep:"press or fan report",chk:"sources disagree"}[k]}</span>`).join("")}</div><div class="src">${SOURCES.map(s=>`<a href="${esc(s[1])}">${ic("link")}${esc(s[0])}</a>`).join("")}</div>`;
+const srcHtml=`<div class="legend">${Object.keys(ST).map(k=>`<span>${pill(k)} ${{ok:"confirmed by Bravo or Peacock",li:"TV listing",rep:"press or fan report",chk:"sources disagree"}[k]}</span>`).join("")}</div><div class="src">${SOURCES.map(s=>`<a href="${esc(s[1])}">${ic("link")}${esc(s[0])}</a>`).join("")}</div>`;
 const firstChange=CHANGES[0]?CHANGES[0][1].replace(/<\/?b>/g,""):"No recent changes";
 $("stack").innerHTML=[
   sec("s-after","chat","After Shows",on.length?on.map(a=>`${a.title.replace(" After Show","")} · ${a.when}`).join(" · "):"None running right now",asHtml),
