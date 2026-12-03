@@ -27,27 +27,19 @@
 <meta name="twitter:card" content="summary_large_image">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebSite","name":"Clubhouse Tonight","alternateName":"ClubhouseTonight","url":"https://clubhousetonight.com/","description":"Unofficial fan calendar of Bravo TV airings, premieres, WWHL guests and Peacock drops.","dateModified":"2026-12-03","publisher":{"@type":"Organization","name":"Clubhouse Tonight","url":"https://clubhousetonight.com/"}}</script>
 <style>
-/* Clubhouse Tonight — homepage styles
-   LOOK      a neon night-time TV guide: frosted "liquid glass" cards over a dark colour wash, every show glowing in
-             the colour of its own Bravo key art (RHONY red, RHOSLC ice blue, Below Deck gold...).
-   VIEWS     Bravo view wears Bravo's cyan-to-violet; Peacock view wears Peacock's gold. Both come from the brands' own sites.
-   BASE      everything below the ENHANCEMENTS line works in any browser from the last ~6 years: flex, grid, hex colours,
-             system fonts (no web fonts, instant load).
-   ENHANCE   newer browsers (Safari 18+/iOS 18+, Chrome 120+) also get Display-P3 neon, an animated "Tonight" ring,
-             scroll-driven reveals and a scroll progress line, a sliding Bravo/Peacock switch, view transitions, smooth
-             <details>, and balanced headings. Each one sits behind @supports or simply does nothing where unsupported. */
 
-/* ========== tokens ========== */
+
+
 :root{
   --bg:#07041a;--ink:#f7f3ff;--mut:#b9aed6;--dim:#9488b5;
   --line:rgba(255,255,255,.11);--line2:rgba(255,255,255,.2);
   --glass:rgba(255,255,255,.055);--glass2:rgba(255,255,255,.1);
   --hi:inset 0 1px 0 rgba(255,255,255,.16);
   --pink:#ff4fae;--cyan:#3ee6ea;--sun:#ffd25a;--violet:#a67aff;
-  --bravo1:#4dc9ff;--bravo2:#a67aff;   /* Bravo logo gradient */
-  --pea1:#ffe000;--pea2:#ffa800;       /* Peacock brand gradient */
+  --bravo1:#4dc9ff;--bravo2:#a67aff;   
+  --pea1:#ffe000;--pea2:#ffa800;       
   --ok:#4be8a0;--rep:#ffb547;--chk:#ff7090;
-  --ac1:var(--bravo1);--ac2:var(--bravo2);  /* current view's accent */
+  --ac1:var(--bravo1);--ac2:var(--bravo2);  
   --r:22px;--gap:clamp(12px,2vw,18px);--bd:44px;
   --font:system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
   --num:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
@@ -57,9 +49,9 @@
 .pkv{--ac1:var(--pea1);--ac2:var(--pea2)}
 .pkv .seg button[aria-pressed="true"]{box-shadow:0 0 10px -4px var(--ac2)}
 
-/* ========== base ========== */
+
 *,*::before,*::after{box-sizing:border-box;min-width:0}
-html{background:var(--bg);color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:calc(var(--barH,calc(84px + env(safe-area-inset-top))) + 12px);-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);color-scheme:dark;scroll-behavior:smooth;scroll-padding-top:calc(84px + env(safe-area-inset-top));-webkit-text-size-adjust:100%;text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
 body{margin:0;min-height:100vh;min-height:100dvh;background:var(--bg);color:var(--ink);font:16px/1.5 var(--font);overflow-x:hidden;overflow-x:clip;-webkit-font-smoothing:antialiased}
 body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:
   radial-gradient(42vmax 42vmax at 6% -4%,rgba(255,79,174,.30),transparent 62%),
@@ -81,9 +73,9 @@ svg.i{width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;stroke-
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass{background:rgba(28,20,52,.94)}.bar{background:rgba(7,4,26,.96)!important}}
 :focus-visible{outline:2px solid var(--ac1);outline-offset:2px}
 
-/* ========== top bar ========== */
+
 .bar{position:sticky;top:0;z-index:10;padding-top:env(safe-area-inset-top);background:rgba(7,4,26,.58);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border-bottom:1px solid var(--line);transition:transform .3s var(--ease)}
-body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:11;pointer-events:none} /* solid strip behind the Dynamic Island */
+body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-inset-top);background:var(--bg);z-index:11;pointer-events:none} 
 .bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:10px 0;min-height:60px}
 .bar-l{display:flex;flex-direction:column;gap:2px}
 .bar-l1{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
@@ -100,12 +92,11 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
 @media(max-width:900px){.bar.hide{transform:translateY(-100%)}}
 @media(max-width:360px){.nav a{padding:0 8px;font-size:13px}}
 @media(max-width:700px){.tl2{display:none}.bar .nav{order:3;width:100%;margin:0 -8px}.bar .wrap{gap:4px 10px;padding-bottom:4px}.nav a{padding:0 10px;font-size:13.5px}}
-/* short screens (Dec 3): iPhone Duo outer screen (~466x678), iPhone SE, phones turned sideways.
-   Drop the tagline and tighten the bar so the first day card shows up sooner; sideways, the nav joins the brand row. */
+
 @media(max-height:700px) and (max-width:1000px){.tline{display:none}.bar .wrap{min-height:52px;padding-top:6px}#week{padding-top:12px}}
 @media(max-height:500px) and (orientation:landscape) and (max-width:1000px){.bar .wrap{flex-wrap:nowrap;padding:4px 0}.bar .nav{order:0;width:auto;margin:0 0 0 auto}.chip{display:none}}
 
-/* ========== sections ========== */
+
 section{position:relative;isolation:isolate;padding:clamp(32px,5vw,56px) 0}
 section::before{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-top:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,rgba(255,255,255,.05),transparent 45%)}
 #week{padding-top:clamp(22px,3.5vw,40px)}
@@ -118,7 +109,7 @@ section h2+*{margin-top:16px}
 .grid{display:grid;gap:var(--gap);grid-template-columns:repeat(auto-fill,minmax(min(100%,var(--min,320px)),1fr))}
 .inner{background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:16px}
 
-/* ========== "Next 7 Nights on [Bravo|Peacock]" header ========== */
+
 .wkh{display:flex;align-items:center;flex-wrap:wrap;gap:12px 10px;margin-bottom:14px}
 .wkh h1{margin:0}
 .wkc{margin-left:auto}
@@ -128,7 +119,7 @@ section h2+*{margin-top:16px}
 .pastb{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:13.5px;line-height:1;color:var(--mut);background:var(--glass);border:1px solid var(--line);border-radius:99px;padding:0 14px;min-height:44px;cursor:pointer;box-shadow:var(--hi)}
 .pastb:hover,.pastb[aria-pressed="true"]{color:var(--ink);background:var(--glass2)}
 @media(max-width:480px){.wkh h1{font-size:22px;gap:8px}.wkh h1 svg{width:21px;height:21px}.seg button{font-size:16px;padding:8px 12px}.wkc{margin-left:0}}
-/* calendar subscribe card (Dec 1): webcal for Apple, Google's subscribe link, copy for Outlook & others */
+
 .cal{margin-top:18px;padding:18px 20px;display:grid;gap:14px}
 .cal-h{display:flex;gap:12px;align-items:flex-start}
 .cal-h>svg{flex:none;width:24px;height:24px;margin-top:2px;color:var(--sa);filter:drop-shadow(0 0 8px var(--sa))}
@@ -140,9 +131,7 @@ section h2+*{margin-top:16px}
 .calbtn.main{color:#140b24;background:linear-gradient(90deg,var(--bravo1),var(--bravo2));border-color:transparent;box-shadow:0 0 18px -4px var(--bravo2)}
 .cal-f{margin:0;color:var(--dim);font-size:12.5px;line-height:1.45}
 @media(max-width:480px){.cal{padding:16px}.cal-b{display:grid;grid-template-columns:1fr 1fr}.cal-b .main{grid-column:1/-1}}
-/* phone first screen (Dec 1): heading, Bravo/Peacock switch and a round "past 7 days" clock button share one row,
-   and the section starts closer to the bar, so Tonight AND Tomorrow fit on an iPhone's first screen.
-   The button's label stays in the DOM (visually hidden) for screen readers and the JS that toggles it. */
+
 @media(max-width:480px){
   #week{padding-top:14px}
   .wkh{flex-wrap:nowrap;gap:8px;margin-bottom:12px}
@@ -155,12 +144,11 @@ section h2+*{margin-top:16px}
   .pastb .pl{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
   .pastb[aria-pressed="true"]{color:#140b24;background:linear-gradient(90deg,var(--ac1),var(--ac2));border-color:transparent}
 }
-/* narrower phones (iPhone 16/mini/SE): heading on its own line, switch + clock button share the next */
+
 @media(max-width:419px){.wkh{flex-wrap:wrap;row-gap:10px}.wkh h1{flex-basis:100%;font-size:21px}.wkc{margin-left:auto}.tline{font-size:12px}}
 
-/* ========== day cards ========== */
-/* One day per row on phones, tablets and smaller laptops; the full 7-day week strip from 1440px (rules further down).
-   Never an in-between 2- or 3-column grid (it left ragged gaps on iPad). */
+
+
 .days{grid-template-columns:minmax(0,1fr);align-items:start}
 .day{position:relative;padding:4px 16px 8px;display:flex;flex-direction:column}
 .dh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:14px 0 6px}
@@ -174,11 +162,11 @@ section h2+*{margin-top:16px}
 .pkv .day.now{border-color:rgba(255,200,0,.5);background:linear-gradient(160deg,rgba(255,200,0,.13),rgba(255,255,255,.05) 55%)}
 .pkv .day.now .dh b{color:var(--pea1);text-shadow:0 0 18px rgba(255,200,0,.45)}
 
-/* rows: badge | details. The whole top of a row is one button that opens its details */
+
 .row{position:relative;display:grid;grid-template-columns:var(--bd) minmax(0,1fr);gap:12px;align-items:start;padding:12px 0;border-top:1px solid var(--line)}
 .dh+.row,.row:first-child{border-top:0}
 .rt{display:block;width:100%;margin:0;padding:2px 0;background:none;border:0;border-radius:10px;text-align:left;cursor:pointer;min-height:44px}
-/* name | time-or-Streaming pill: the pill always sits top-right, and long names wrap beside it */
+
 .top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 10px}
 .top .tm:empty{display:none}
 .top .nm,.dsx>span{overflow-wrap:anywhere}
@@ -195,17 +183,17 @@ section h2+*{margin-top:16px}
 .fn{font-size:12.5px;font-weight:700;color:var(--ink);opacity:.85;margin:6px 0 2px}
 .syn{font-size:13.5px;line-height:1.45;color:#e0d8f4;margin-top:6px}
 .metaln{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;margin-top:10px}
-/* line 1 = the facts (when it aired, source check); line 2 = actions, brightest first */
+
 .metaln>.mi{flex-basis:100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px}
 .wwq{display:flex;gap:8px;align-items:flex-start;padding:10px 0 12px;border-top:1px solid var(--line);font-size:13.5px;color:var(--dim)}
 .wwq b{color:var(--mut)}.wwq>svg{margin-top:2px}
-/* open row: a neon edge in the show's colour */
+
 .xr.open::before{content:"";position:absolute;left:-16px;top:12px;bottom:12px;width:3px;border-radius:0 3px 3px 0;background:var(--c1);box-shadow:0 0 8px -2px var(--c1)}
-/* on now */
+
 .onnow .nm::before{content:"";display:inline-block;width:8px;height:8px;margin:0 7px 1px 0;border-radius:50%;background:var(--c1,#ff2d55);box-shadow:0 0 0 3px rgba(255,255,255,.08),0 0 10px var(--c1,#ff2d55);vertical-align:middle}
 .onair{display:inline-block;font:800 10.5px/1 var(--font);letter-spacing:.06em;text-transform:uppercase;color:#140b24;background:var(--c1);padding:4px 7px;border-radius:99px;margin-left:6px;vertical-align:2px;box-shadow:0 0 12px var(--c1)}
 
-/* show badges: the show's own colours, lit like neon */
+
 .badge{flex:none;width:var(--bd);height:var(--bd);border-radius:13px;display:grid;place-items:center;font:800 12.5px/1 var(--font);letter-spacing:-.01em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);
   background:#5b4bc4;background:linear-gradient(145deg,var(--c1,#7b6be0),var(--c2,#3f2f9c));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 14px rgba(0,0,0,.18),0 0 0 1px rgba(255,255,255,.1),0 3px 10px -6px var(--c1,#7b6be0)}
@@ -214,7 +202,7 @@ section h2+*{margin-top:16px}
 .badge svg{width:20px;height:20px}
 .xr.open .badge,.xr:hover .badge{box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -8px 14px rgba(0,0,0,.18),0 0 0 1px rgba(255,255,255,.18),0 0 12px -5px var(--c1,#7b6be0)}
 
-/* status pills and links */
+
 .pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
 .pill svg{width:11px;height:11px;stroke-width:2.8}
 .p-ok{color:var(--ok);background:rgba(75,232,160,.12)}.p-li{color:#d6ccef;background:rgba(255,255,255,.08)}.p-rep{color:var(--rep);background:rgba(255,181,71,.13)}.p-chk{color:var(--chk);background:rgba(255,112,144,.14)}
@@ -223,7 +211,7 @@ section h2+*{margin-top:16px}
 a.pk:hover{border-color:var(--pea1);color:#fff}
 .pk.live{color:#1a1200;background:linear-gradient(90deg,var(--pea1),var(--pea2));border-color:transparent;box-shadow:0 0 16px -4px var(--pea2)}
 .pk.trl{color:var(--sun)}
-/* Peacock view: one quiet "Streaming now" in the day header instead of a gold pill on every row */
+
 .dh .nn.lvn{display:inline-flex;align-items:center;gap:6px;color:var(--pea1);font-weight:700;opacity:.9}
 .dh .nn.lvn::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor}
 .aired{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mut)}
@@ -233,12 +221,11 @@ a.pk:hover{border-color:var(--pea1);color:#fff}
 
 @media(pointer:coarse){.pk,.srcl,.intl{min-height:40px}}
 
-/* phones: Pro Max-size screens (428-440px) get a touch more room to breathe */
+
 @media(max-width:640px){:root{--bd:40px}.day{padding:2px 14px 6px}.xr.open::before{left:-14px}}
 @media(min-width:428px) and (max-width:640px){:root{--bd:44px}.dh b{font-size:20px}.nm{font-size:16px}.tm{font-size:15.5px}.ds{font-size:14px}.day{padding:2px 16px 6px}.xr.open::before{left:-16px}}
 
-/* wide screens: all 7 days side by side, like a TV guide (back from before PR #18, tidied).
-   Each card is only as tall as its shows, so quiet days stay small. */
+
 @media(min-width:1440px){
   #week .wrap{width:min(1840px,100% - 2*max(16px,2vw))}
   .days{grid-template-columns:repeat(7,minmax(0,1fr));align-items:start;gap:10px}
@@ -261,10 +248,9 @@ a.pk:hover{border-color:var(--pea1);color:#fff}
   .days .pk,.days .srcl,.days .intl{font-size:11.5px;min-height:30px}
   .days .pk{padding:0 10px 0 8px;white-space:nowrap}
   .days .xr.open::before{left:-12px}
-  /* the open panel uses the full card width (slides under the badge column) so buttons fit */
+  
   .days .more{margin-left:calc(-1 * (var(--bd) + 9px))}
-  /* the day you open gets a wider column; the other six make room.
-     Rows of 7, so the 7n+k rules also work when "Past 7 days" adds a second row. */
+  
   .days:has(> .day:nth-child(7n+1) .xr.open){grid-template-columns:minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
   .days:has(> .day:nth-child(7n+2) .xr.open){grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
   .days:has(> .day:nth-child(7n+3) .xr.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
@@ -276,13 +262,13 @@ a.pk:hover{border-color:var(--pea1);color:#fff}
   .days .day:hover{border-color:var(--line2)}
 }
 @media(min-width:1440px) and (prefers-reduced-motion:no-preference){
-  /* one smooth width change, no bounce; text re-wraps once at the end of a short ease */
+  
   .days{transition:grid-template-columns .38s cubic-bezier(.22,.8,.24,1)}
 }
 
-/* ========== weekly lineup ========== */
+
 #lu>.glass{padding:4px 20px}
-/* center, not baseline: iOS Safari mis-aligns baselines through the nested grids and pushes wrapped names onto the divider */
+
 .lr{display:grid;grid-template-columns:3rem minmax(0,1fr);gap:12px;padding:14px 0;border-top:1px solid var(--line);align-items:center}
 .lr:first-child{border-top:0}
 .lr .dn{font-weight:760;font-size:15px;color:var(--mut)}
@@ -293,23 +279,23 @@ a.pk:hover{border-color:var(--pea1);color:#fff}
 .sl.nt{grid-template-columns:.9rem minmax(0,1fr) auto}
 .sl.nt .dot{margin-right:0}
 .sl .who{line-height:1.3}
-/* inline so the season (S11) flows right after a wrapped name instead of dropping to its own line */
+
 .sl .who .pl{display:inline;padding:0;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .sl .tm{font-size:14px}
 .sl .ss{color:var(--mut)}
 .sl em{display:block;font-style:normal;font-size:12.5px;color:var(--cyan)}
 .lr .none{color:var(--dim);font-size:14px}
-/* tiny phones (320-360px): day label above its shows so names get the full width */
+
 @media(max-width:360px){.lr{grid-template-columns:minmax(0,1fr);gap:6px}#lu>.glass{padding:4px 14px}.sl{grid-template-columns:auto minmax(0,1fr) auto;gap:0 8px}}
 .pl{display:inline-block;padding:3px 0;text-decoration:none;font-weight:700;background-image:linear-gradient(var(--c1,currentColor),var(--c1,currentColor));background-size:0 2px;background-position:0 100%;background-repeat:no-repeat;transition:background-size .25s var(--ease)}
 .pl:hover{background-size:100% 2px}
 .pli{position:relative;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;color:var(--pea1);background:rgba(255,224,0,.12);box-shadow:inset 0 0 0 1px rgba(255,224,0,.32);text-decoration:none;align-self:center;transition:background .2s,color .2s}
-.pli::after{content:"";position:absolute;inset:-9px}/* keeps a 44px tap target */
+.pli::after{content:"";position:absolute;inset:-9px}
 .pli:hover,.pli:focus-visible{background:linear-gradient(135deg,var(--pea1),var(--pea2));color:#1a1200}
 .pli svg{width:9px;height:9px;fill:currentColor;stroke:none;margin-left:1px}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c1);box-shadow:0 0 5px -1px var(--c1);margin-right:6px;vertical-align:2px}
 
-/* ========== premieres ========== */
+
 .prem{padding:18px;display:flex;flex-direction:column;gap:12px;border-color:rgba(255,255,255,.14)}
 .ph{display:flex;align-items:center;gap:12px}
 .ph h3{margin:0;font-size:17px;line-height:1.25;font-weight:760}
@@ -322,7 +308,7 @@ a.pk:hover{border-color:var(--pea1);color:#fff}
 .list li{display:grid;grid-template-columns:4.4rem minmax(0,1fr);gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .list b{color:var(--c1,var(--cyan));font-weight:680;font-variant-numeric:tabular-nums}
 
-/* ========== "More" drawers ========== */
+
 .stack{display:grid;gap:10px}
 details.sec{padding:0;overflow:hidden}
 details.sec>summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;padding:16px 18px;min-height:60px}
@@ -361,9 +347,7 @@ details[open] .chev{transform:rotate(180deg)}
 .src a{display:flex;gap:8px;align-items:center;min-height:44px;border-bottom:1px solid var(--line);text-decoration:none}
 .src a:hover{color:var(--cyan)}
 
-/* ========== wide desktops (Dec 3) ==========
-   The week is a 7-day strip from 1440px, so the bar, every section and the footer widen with it (they stopped at 1200px
-   and didn't line up). The weekly lineup becomes a matching Sun-Sat strip and the More drawers sit two across. */
+
 @media(min-width:1440px){
   .wrap{width:min(1840px,100% - 2*max(16px,2vw))}
   #lu>.glass{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0}
@@ -376,7 +360,7 @@ details[open] .chev{transform:rotate(180deg)}
   .stack{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 }
 
-/* ========== footer ========== */
+
 footer{padding:32px 0 calc(48px + env(safe-area-inset-bottom));color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
 .flinks{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0}
 .flinks a{display:inline-flex;align-items:center;min-height:40px;color:var(--ink);font-weight:650;text-decoration:none}
@@ -388,15 +372,13 @@ footer{padding:32px 0 calc(48px + env(safe-area-inset-bottom));color:var(--mut);
 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition-duration:.01ms!important;animation:none!important}}
 
-/* =====================================================================
-   ENHANCEMENTS: newer browsers only. Older ones simply skip these.
-   ===================================================================== */
 
-/* headings that wrap nicely */
+
+
 h1,h2,h3{text-wrap:balance}
 .syn,.note{text-wrap:pretty}
 
-/* smooth open/close for the "More" drawers (Chrome 131+) */
+
 @supports (transition-behavior:allow-discrete){
   @media (prefers-reduced-motion:no-preference){
     .xr .more{opacity:0;transform:translateY(-4px);transition:opacity .22s var(--ease),transform .22s var(--ease),display .22s allow-discrete}
@@ -410,19 +392,19 @@ h1,h2,h3{text-wrap:balance}
   details.sec[open]::details-content{block-size:auto}
 }
 
-/* sliding Bravo/Peacock switch: one glowing thumb that glides between the two */
+
 @supports selector(:has(*)){
   .seg::before{content:"";position:absolute;top:4px;bottom:4px;left:4px;width:calc(50% - 4px);border-radius:99px;background:linear-gradient(90deg,var(--ac1),var(--ac2));box-shadow:0 0 22px -2px var(--ac2),inset 0 1px 0 rgba(255,255,255,.5);transition:transform .45s cubic-bezier(.3,1.35,.5,1),background .3s,box-shadow .3s}
   .seg:has(button:nth-child(2)[aria-pressed="true"])::before{transform:translateX(100%)}
   .pkv .seg::before{box-shadow:0 0 10px -4px var(--ac2),inset 0 1px 0 rgba(255,255,255,.5)}
   .seg button[aria-pressed="true"]{background:none;box-shadow:none}
-  /* a day with an open row brightens a little */
+  
   .day:has(.xr.open){border-color:var(--line2)}
 }
 
-/* "Tonight" gets a slowly turning neon ring in the current view's colours */
+
 @property --spin{syntax:"<angle>";inherits:false;initial-value:0deg}
-.day.now{--spin:0deg} /* browsers without @property still get a valid ring */
+.day.now{--spin:0deg} 
 @supports ((mask-composite:exclude) or (-webkit-mask-composite:xor)){
   .day.now::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;
     background:conic-gradient(from var(--spin),var(--ac1),var(--ac2),var(--pink),var(--ac1));
@@ -433,7 +415,7 @@ h1,h2,h3{text-wrap:balance}
   @keyframes ring{to{--spin:360deg}}
 }
 
-/* Display-P3 screens (every recent iPhone): push the neon past sRGB */
+
 @media (color-gamut:p3){
   @supports (color:oklch(from red l c h)){
     .badge{background:linear-gradient(145deg,oklch(from var(--c1,#7b6be0) l calc(c * 1.22) h),oklch(from var(--c2,#3f2f9c) l calc(c * 1.18) h))}
@@ -442,7 +424,7 @@ h1,h2,h3{text-wrap:balance}
   }
 }
 
-/* scroll-driven: cards rise in as they enter, and a thin progress line runs under the top bar */
+
 @supports (animation-timeline:view()){
   @media (prefers-reduced-motion:no-preference){
     .day,.prem,details.sec,.lr,.hist li{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}
@@ -452,17 +434,17 @@ h1,h2,h3{text-wrap:balance}
   }
 }
 
-/* on-air pulse */
+
 @media (prefers-reduced-motion:no-preference){
   .onnow .nm::before{animation:pulse 1.6s ease-in-out infinite}
   @keyframes pulse{50%{box-shadow:0 0 0 6px rgba(255,255,255,0),0 0 16px var(--c1,#ff2d55)}}
 }
 
-/* first paint: the bar fades in instead of popping */
+
 @starting-style{.bar{opacity:0;transform:translateY(-8px)}}
 .bar{transition:transform .3s var(--ease),opacity .4s}
 
-/* view transitions: Bravo/Peacock switch and moving to a show page cross-fade */
+
 @view-transition{navigation:auto}
 #days{view-transition-name:days}
 ::view-transition-old(days),::view-transition-new(days){animation-duration:.28s;animation-timing-function:var(--ease)}
@@ -551,231 +533,22 @@ h1,h2,h3{text-wrap:balance}
 
 <script>
 {
-/* ===== DATA: edit this block each day =====
-   SOURCE PRIORITY (accuracy): 1) Bravo: bravotv.com/schedule (today's episodes, titles, synopses, "Network Premiere" = new),
-   Daily Dish schedule/premiere posts, official Bravo social; 2) Peacock episode pages (after air); 3) TV listings
-   (whenitsout, TV Weekly) for future titles = status "li"; 4) press/fan reports (EntertainmentNow, Bravo and Cocktails) = "rep".
-   Two sources that disagree = "chk" until Bravo settles it. Synopses: short paraphrase in our own words, never copied.
-   READING BRAVO (found Dec 1, 2026): bravotv.com/schedule, /schedule/watch-what-happens-live and each show's Bravo schedule page
-   only have TODAY's rows in their HTML; the date tabs are JavaScript (href "#"), so WebFetch can't open future dates. That is a
-   known limit, not an unreadable source: confirm today/tonight there, and use Daily Dish, Peacock season pages, TVmaze, TV Guide
-   and whenitsout for later nights ("li" until Bravo confirms). To get bravotv.com/schedule as a search result, search
-   "Bravo TV schedule today what's on Bravo tonight listings bravotv.com/schedule". Peacock links: search "peacocktv.com <show>
-   season <N>", fetch that season page and copy each episode link exactly as it appears. Times are written "8:00 PM". */
-const UPDATED = "2026-12-03";
-const TBA_CHECK = {date:"2026-12-03", sources:["Bravo Daily Dish (Who's on WWHL)","Bravo WWHL schedule","TVmaze","Seat42F","TV Buzz Daily","Interbridge","LateNighter","Peacock"], note:"Searched every guest source for Dec 6-8: none lists WWHL guests yet (TVmaze lists nothing after Dec 3; Seat42F's newest weekly post is Nov 8-12; TV Buzz Daily, Interbridge and LateNighter pages didn't come up in search). Bravo pages could not be opened today (fetch request denied by the permission check), so tonight's Southern Charm E4 and WWHL E196 rows are kept as verified on Dec 2 and no new WWHL airtimes were added. Found RHOSLC E12 Peacock link; STT E3 not on Peacock's season page yet."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
-const LISTED_THROUGH = "2026-12-16";
-const SKIPS = []; /* ["YYYY-MM-DD","Show","why"]: a night Bravo really skips a show that has a weekly GRID slot (holiday, special). check.js fails on a missing weekly episode otherwise. */ /* last date episode listings are filled in */
-const SHOWS = { /* code, colour pair [bright, deep] taken from each show's current Bravo key art/logo, icon, Peacock page */
-  "WWHL":["WWHL","#22d3f0","#c40e26","mic","https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112"],
-  "Still Flipping Out":["SFO","#a78bfa","#6d28d9","tv","https://www.peacocktv.com/watch-online/tv/still-flipping-out/7620720323445966112"],
-  "RHUGT: Roaring 20th":["UGT","#f5c46b","#8a5a12","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-ultimate-girls-trip/7959978440999457112/seasons/5"],
-  "Next Gen NYC":["NGN","#60a5fa","#1d4ed8","tv","https://www.peacocktv.com/watch-online/tv/next-gen-nyc/4677501932570333112"],
-  "RHORI":["RI","#5fe3d3","#1f6aa5","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-rhode-island/8574798914766255112/seasons/1"],
-  "Ladies of London: The New Reign":["LOL","#c48bff","#5b21b6","crown","https://www.peacocktv.com/watch-online/tv/ladies-of-london/5120482410719617112"],
-  "Southern Hospitality":["SH","#34d399","#047857","glass","https://www.peacocktv.com/watch-online/tv/southern-hospitality/6614170128718896112"],
-  "Below Deck Down Under":["BDU","#3fd4ff","#0b5c9e","anchor","https://www.peacocktv.com/watch-online/tv/below-deck-down-under/7603676207447885112/seasons/4"],
-  "The Valley: Persian Style":["VPS","#fb923c","#c2410c","tv","https://www.peacocktv.com/watch-online/tv/the-valley-persian-style/8097961647034034112"],
-  "RHOSLC":["SLC","#5ab0ff","#1f31a8","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-salt-lake-city/8062314053813296112/seasons/7"],
-  "RHONY":["NY","#ff2d55","#a3001f","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/16"],
-  "RHOP":["POT","#ff8ccc","#c2307a","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-potomac/8038056425113847112/seasons/11"],
-  "RHONJ":["NJ","#ffa451","#6d2fb0","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-jersey/6825525389042832112"],
-  "Below Deck":["BD","#ffc53d","#1e3a8a","anchor","https://www.peacocktv.com/watch-online/tv/below-deck/7650158968969233112/seasons/13"],
-  "Southern Charm":["SC","#b4e06c","#3d6b1d","glass","https://www.peacocktv.com/watch-online/tv/southern-charm/8058982241606202112/seasons/12"],
-  "Vanderpump Rules: Lisa Las Vegas":["LV","#fbbf24","#b45309","star",""],
-  "Small Town Trouble: Texas":["STT","#ff7a3d","#8c2a12","star","https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112/seasons/1"],
-  "Married at First Sight":["MAF","#ff6b8b","#a10f40","star","https://www.peacocktv.com/watch-online/tv/married-at-first-sight/6006834051739908112/seasons/20"],
-  "Wife Swap: RH Edition":["WS","#ffe14a","#ff8a00","house","https://www.peacocktv.com/watch-online/tv/wife-swap-the-real-housewives-edition/6519457940197890112"]
-};
-const FULL = { /* official full show names, used on the page for search. Every show used anywhere needs one (check.js enforces it). */
-  "RHOSLC":"The Real Housewives of Salt Lake City",
-  "RHONY":"The Real Housewives of New York City",
-  "RHOP":"The Real Housewives of Potomac",
-  "RHONJ":"The Real Housewives of New Jersey",
-  "RHOBH":"The Real Housewives of Beverly Hills",
-  "RHOA":"The Real Housewives of Atlanta",
-  "RHORI":"The Real Housewives of Rhode Island",
-  "RHUGT: Roaring 20th":"The Real Housewives Ultimate Girls Trip: Roaring 20th",
-  "Wife Swap: RH Edition":"Wife Swap: The Real Housewives Edition",
-  "WWHL":"Watch What Happens Live with Andy Cohen",
-  "Married at First Sight":"Married at First Sight",
-  "Below Deck":"Below Deck",
-  "Below Deck Down Under":"Below Deck Down Under",
-  "Southern Charm":"Southern Charm",
-  "Southern Hospitality":"Southern Hospitality",
-  "Small Town Trouble: Texas":"Small Town Trouble: Texas",
-  "Still Flipping Out":"Still Flipping Out",
-  "Next Gen NYC":"Next Gen NYC",
-  "Ladies of London: The New Reign":"Ladies of London: The New Reign",
-  "The Valley: Persian Style":"The Valley: Persian Style",
-  "Vanderpump Rules: Lisa Las Vegas":"Vanderpump Rules: Lisa Las Vegas"
-};
-const TRAILERS = { /* show -> official trailer page */
-  "RHONY":"https://www.bravotv.com/the-daily-dish/rhony-season-16-midseason-trailer-hailey-glassman-cries-lindsay-hubbard-cameo",
-  "RHOSLC":"https://www.bravotv.com/the-daily-dish/rhoslc-season-7-trailer-teases-whitney-angie-bronwyn-splits",
-  "RHOP":"https://www.bravotv.com/the-daily-dish/rhop-season-11-everything-to-know",
-  "Southern Charm":"https://www.bravotv.com/the-daily-dish/southern-charm-season-12-everything-to-know",
-  "Small Town Trouble: Texas":"https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112",
-  "Wife Swap: RH Edition":"https://www.bravotv.com/the-daily-dish/wife-swap-real-housewives-edition-season-2-everything-to-know"
-};
-const REUNIONS = [ /* show, title, status text, st, source URL */
-  ["RHONY","RHONY Season 16 reunion","Taped Nov 19 in NYC; air date and number of parts not announced","ok","https://www.bravotv.com/index%2ephp/the-daily-dish/rhony-season-16-reunion-everything-to-know"],
-  ["RHOSLC","RHOSLC Season 7 reunion","In the works: Bravo invited fans to vote on a reunion question on Oct 30; no taping or air date announced","ok","https://www.bravotv.com/the-daily-dish/real-housewives-of-salt-lake-city-reunion-question-voting"],
-  ["RHOP","RHOP Season 11 reunion","Nothing announced yet","chk",""]
-];
-const PEACOCK_DROP = "06:00"; /* new episodes land on Peacock the next morning */
-const WWHL = { /* Watch What Happens Live. Bravo moves its airtime night to night, sometimes past midnight, so there is NO default time:
-   the page only shows nights listed in "airings". */
-  peacock:"https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112",
-  off:[["2026-11-22","2026-11-28","Off for Thanksgiving week \u00b7 no new episodes listed","rep"]],
-  airings:{ /* viewing night "YYYY-MM-DD" -> [episode no., actual Bravo airtime "YYYY-MM-DD HH:MM" ET (can be after midnight, i.e. the next date), st, runtime minutes (optional; default 30)].
-     Copy each airtime from bravotv.com/schedule/watch-what-happens-live (rows marked NETWORK PREMIERE). Peacock: next morning, 6 AM. */
-    "2026-11-29":[192,"2026-11-30 03:00","ok"],"2026-11-30":[193,"2026-11-30 21:00","ok"],"2026-12-01":[194,"2026-12-02 03:30","ok"],
-    "2026-12-02":[195,"2026-12-02 22:00","ok"],"2026-12-03":[196,"2026-12-04 03:30","ok"],"2026-12-06":[197,"2026-12-07 03:31","ok",29],
-    "2026-12-07":[198,"2026-12-08 03:30","ok"],"2026-12-08":[199,"2026-12-09 03:30","ok"],"2026-12-09":[200,"2026-12-10 03:00","ok"],
-    "2026-12-10":[201,"2026-12-10 21:00","ok"],"2026-12-13":[202,"2026-12-14 03:00","ok"]
-  },
-  guests:{ /* viewing night "YYYY-MM-DD":["Guest & Guest","st"]. Guests are confirmed separately from airtimes. */
-    "2026-11-29":["Ella Stiller & Tia Glover","ok"],"2026-11-30":["Malin Akerman & Brittany Snow","li"],
-    "2026-12-01":["Erika Hammond & Brad Goreski","li"],"2026-12-02":["Idris Elba & Natalie Portman","li"],
-    "2026-12-03":["Gail Simmons & Austen Kroll","li"]
-  }
-};
-const HISTORY = [ /* past premieres, newest first: date, show, season, night/time, source */
-  ["2026-11-18","Small Town Trouble: Texas","S1 series premiere","Wed 9:00 PM \u00b7 two hours"],
-  ["2026-11-12","Southern Charm","S12","Thu 9:00 PM"],
-  ["2026-10-20","Vanderpump Rules: Lisa Las Vegas","Limited series (3 episodes)","Tue 9:00 PM \u00b7 finale Wed"],
-  ["2026-10-12","Below Deck","S13","Mon 8:00 PM"],
-  ["2026-10-11","RHOP","S11","Sun 8:00 PM"],
-  ["2026-09-28","Still Flipping Out","S1 series premiere","Mon 9:00 PM"],
-  ["2026-09-16","RHOSLC","S7","Wed 8:00 PM"],
-  ["2026-09-08","RHONY","S16","Tue 8:00 PM"],
-  ["2026-08-09","RHUGT: Roaring 20th","Ultimate Girls Trip","Sun 8:00 PM"],
-  ["2026-06-24","Next Gen NYC","S2","Wed"],
-  ["2026-04-02","RHORI","S1 series premiere","Thu, then Sun 9:00 PM"],
-  ["2026-03-05","Ladies of London: The New Reign","Series premiere","Thu 9:00 PM \u00b7 two hours"],
-  ["2026-03-04","Southern Hospitality","S4","Wed"],
-  ["2026-02-02","Below Deck Down Under","S4","Mon 8:00 PM"],
-  ["2026-01-08","The Valley: Persian Style","S1 series premiere","Thu 9:00 PM"]
-];
-const EPISODES = [ /* date, time, show, "S E · title · note", status, synopsis (optional), Peacock: early drop date, or "streaming" if already on Peacock before the Bravo airing, or null (= next day 6 AM), Peacock episode URL (optional), runtime in minutes from Bravo's grid (optional; default 60) */
-  ["2026-11-25","20:00","RHOSLC","S7 E11 \u00b7 Maui Mystery, Solved","ok","The group hunts for whoever has been leaking info to Mary, Meredith lands a big DJ gig, and the Maui trip exposes the culprit.",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-salt-lake-city/8062314053813296112/seasons/7/episodes/maui-mystery-solved-episode-11/c1d84f66-2352-3030-a514-c29eac6db5da"],
-  ["2026-11-25","21:00","Small Town Trouble: Texas","S1 E2 \u00b7 Double Date and Double Standards","ok","A night at a lesbian bar stirs up jealousy for Aaryn and Annari, Hailey weighs a career change, and old feuds cool off at Honky Tonk Thursday.",null,"https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112/seasons/1/episodes/double-date-and-double-standards-episode-2/d0cd8416-4074-3fad-a4e3-a11e26911003"],
-  ["2026-11-26","20:00","Southern Charm","S12 E3 \u00b7 No Bunny Business \u00b7 an hour early for Thanksgiving","ok","Allie calls off her date with Whitner, who suspects Salley had a hand in it, and Austen confronts Shep at Patricia's Easter brunch.",null,"https://www.peacocktv.com/watch-online/tv/southern-charm/8058982241606202112/seasons/12/episodes/no-bunny-business-episode-3/6503c9b7-62ec-32e3-84b8-18922e6d1b97"],
-  ["2026-11-29","20:00","RHOP","S11 E8 \u00b7 Surprise Surprise","ok","",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-potomac/8038056425113847112/seasons/11/episodes/surprise-surprise-episode-8/34287bb5-359d-3e3d-8cf5-8f11fc3acb51",90],
-  ["2026-11-30","20:00","Below Deck","S13 E8 \u00b7 Shape Up or Ship Out","ok","",null,"https://www.peacocktv.com/watch-online/tv/below-deck/7650158968969233112/seasons/13/episodes/shape-up-or-ship-out-episode-8/37bbb018-e87a-3c32-92ba-12ec5e4ffda7"],
-  ["2026-12-01","20:00","RHONY","S16 E12 \u00b7 Echoes of the Past \u00b7 back after a Thanksgiving-week break","ok","",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/16/episodes/echoes-of-the-past-episode-12/2bb9f0cd-eb45-3071-bbe6-40e66f762271",90],
-  ["2026-12-02","20:00","RHOSLC","S7 E12 \u00b7 Lei Down the Law","ok","Day two in Maui puts Heather's behavior under the microscope, Angie confides in Mary about her marriage, Bronwyn, Angie and Whitney land in hot water, and Quai stands her ground.",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-salt-lake-city/8062314053813296112/seasons/7/episodes/lei-down-the-law-episode-12/0eee525e-c349-3d39-a27a-aec6061c169d"],
-  ["2026-12-02","21:00","Small Town Trouble: Texas","S1 E3 \u00b7 All Hail the Corn Queen","ok","Aaryn and Gabby grow closer, leaving Annari to sort out her feelings; Alli reveals her pageant-queen past, and tension between Hailey and Gabby threatens a Fourth of July party."],
-  ["2026-12-03","20:00","Southern Charm","S12 E4 \u00b7 A Historic Divide","ok","",null,"",90],
-  ["2026-12-06","20:00","RHOP","S11 E9 \u00b7 Sorori-Tea! Fun","ok","",null,"",90],
-  ["2026-12-07","20:00","Below Deck","S13 E9 \u00b7 Smoke and Mirrors","ok","",null,"",90],
-  ["2026-12-08","20:00","RHONY","S16 E13 \u00b7 Good Vibes Only","ok","",null,"",90],
-  ["2026-12-09","20:00","RHOSLC","S7 E13 \u00b7 Hostess With the Roastest","ok",""],
-  ["2026-12-09","21:00","Small Town Trouble: Texas","S1 E4 \u00b7 The Forbidden Apple","ok","",null,"",90],
-  ["2026-12-10","20:00","Southern Charm","S12 E5 \u00b7 Ready, Aim, Blame","ok",""],
-  ["2026-12-13","20:00","RHOP","S11 E10 \u00b7 Proud Mother","ok","",null,"",90],
-  ["2026-12-14","20:00","Below Deck","S13 E10 \u00b7 Nauti Boys","li",""],
-  ["2026-12-15","20:00","RHONY","S16 E14","li",""],
-  ["2026-12-16","20:00","RHOSLC","S7 E14","li",""],
-  ["2026-12-16","21:00","Small Town Trouble: Texas","S1 E5","li",""],
-  ["2026-12-30","21:00","Wife Swap: RH Edition","S2 E1\u20132 \u00b7 Nine Kids and a Baby Gorgeous / Mommy Cheerest","ok","Lisa Barlow and Angela Oakley swap lives in the two-episode premiere."],
-  ["2027-01-06","21:00","Wife Swap: RH Edition","S2 E3 \u00b7 There's No Crying in Trapeze!","ok","Featuring Gina Kirschenheiter."],
-  ["2027-01-13","21:00","Wife Swap: RH Edition","S2 E4 \u00b7 Everything's Running Smoothie","ok","Featuring Stephanie Hollman."],
-  ["2027-01-19","","RHONJ","S15 premiere \u00b7 time not announced","ok",""],
-  ["2027-01-20","21:00","Wife Swap: RH Edition","S2 E5 \u00b7 Ranch Realness","ok","Featuring Phaedra Parks."],
-  ["2027-01-27","21:00","Wife Swap: RH Edition","S2 E6 \u00b7 9021-Oh No \u00b7 finale","ok","Featuring Crystal Kung-Minkoff."]
-];
-const PREMIERES = [
-  {date:"2026-12-30",time:"21:00",show:"Wife Swap: RH Edition",title:"Wife Swap: The Real Housewives Edition S2",when:"9:00 PM · two-episode premiere, then Wednesdays",st:"ok",
-   eps:[["Dec 30","Lisa Barlow and Angela Oakley"],["Jan 6","Gina Kirschenheiter"],["Jan 13","Stephanie Hollman"],["Jan 20","Phaedra Parks"],["Jan 27","Crystal Kung-Minkoff · finale"]]},
-  {date:"2027-01-19",time:"",show:"RHONJ",title:"The Real Housewives of New Jersey S15",when:"Time not announced yet",st:"ok",
-   eps:[["Cast","Teresa, Melissa and Dolores, plus five new Housewives"]]}
-];
-const EVENTS = [ /* ISO date or text, name, detail, st, source URL */
-  ["2026-12-14","Watch Party by Bravo, NYC","VERSA NYC \u00b7 advance screening of a new RHOSLC S7 episode, surprise Bravolebs and games. Tickets through Bravo.","ok","https://www.bravotv.com/the-daily-dish/rhoslc-season-7-episode-watch-party-date-location-tickets-details"],
-  ["Fall 2027","BravoCon 2027","Returns in fall 2027; dates and city not announced","ok","https://www.bravotv.com/index%2ephp/the-daily-dish/andy-cohen-teases-bravocon-2027-date-details"]
-];
-const AFTERSHOWS = [ /* on:true + time = shown in Next 7 nights on every night that show has a new episode; pk:true = also lands on Peacock the next morning at 6 AM (Bravo says so).
-   url = Bravo's where-to-watch page; pkurl (optional) = the After Show's own Peacock page, only once found on Peacock (feeds leave the Peacock link blank without it) */
-  {show:"RHONY",title:"RHONY After Show S16",on:true,time:"21:00",pk:true,url:"https://www.bravotv.com/the-daily-dish/how-to-watch-rhony-after-show-season-16",pkurl:"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-nyc-after-show-podcast/8290726174266591112",when:"Tuesdays, 9:00 PM",where:"BravoTV.com + YouTube; Peacock Wed 6:00 AM",next:"Dec 8, after RHONY E13",note:"Cast trios and solo sit-downs breaking down each episode. Started after Episode 5.",st:"ok"},
-  {show:"Southern Charm",title:"Southern Charm After Show S12",on:false,when:"Not announced",where:"Last season: BravoTV.com + YouTube, Wed 10:00 PM",next:"Watch for a mid-season launch",note:"Season 11's After Show started mid-season (Jan. 7), so Season 12's may follow the same pattern.",st:"rep"},
-  {show:"RHOSLC",title:"RHOSLC After Show S7",on:false,when:"No Season 7 After Show announced",where:"Past seasons: BravoTV.com + YouTube",next:"—",note:"Bravo hasn't listed one for this season.",st:"chk"}
-];
-const GRID = [
-  ["Sun",[["20:00","RHOP","S11",""]]],
-  ["Mon",[["20:00","Below Deck","S13",""]]],
-  ["Tue",[["20:00","RHONY","S16","RHONJ premieres Jan 19 \u00b7 time TBA"],["21:00","RHONY","After Show","Online only"]]],
-  ["Wed",[["20:00","RHOSLC","S7",""],["21:00","Small Town Trouble: Texas","S1","Wife Swap S2 from Dec 30"]]],
-  ["Thu",[["20:00","Southern Charm","S12",""]]],
-  ["Fri",[]],
-  ["Sat",[]]
-];
-const CHANGES = [ /* logged, change (may use <b>), status, source URL */
-  ["Nov 30","<b>Southern Charm</b> Ep. 5 \u201cReady, Aim, Blame\u201d confirmed for Thu Dec 10 at 8:00 PM on Bravo's grid","ok","https://www.bravotv.com/schedule"],
-  ["Nov 28","<b>Southern Charm</b> Ep. 5 \u201cReady, Aim, Blame\u201d listed for Thu Dec 10; airtime not confirmed yet","li","https://epguides.com/SouthernCharm/"],
-  ["Nov 26","<b>WWHL</b> returns Sun Nov 29. Bravo's airtimes move night to night: Mon 9:00 PM, Wed 10:00 PM, other nights after midnight","ok","https://www.bravotv.com/schedule/watch-what-happens-live"],
-  ["Nov 26","<b>Southern Charm</b> stays at 8:00 PM on Dec 3 (Bravo listing), not back to 9:00 PM","ok","https://www.bravotv.com/schedule"],
-  ["Nov 25","<b>Southern Charm</b> Ep. 3 moves an hour early to 8:00 PM on Thanksgiving","ok","https://www.bravotv.com/schedule"],
-  ["Nov 25","<b>RHONY</b> skipped Nov 24 for Thanksgiving week; returns Dec 1 with Ep. 12 and its After Show","li","https://whenitsout.com/tv/channel/bravo/"],
-  ["Nov 25","<b>WWHL</b> off for Thanksgiving week (Nov 22\u201328); last new episode listed Nov 19","rep","https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112"],
-  ["Nov 20","<b>Wife Swap S2</b> takes Wed 9:00 PM from Dec 30, Small Town Trouble's slot. STT's end date isn't announced","ok","https://www.bravotv.com/the-daily-dish/wife-swap-real-housewives-edition-season-2-everything-to-know"],
-  ["Nov 16","<b>RHONJ S15</b> pushed from December to Tue Jan 19","ok","https://www.bravotv.com/the-daily-dish/when-does-rhonj-season-15-premiere-air-date-revealed"],
-  ["Nov","<b>Still Flipping Out</b> S1 ended; Mon 9:00 PM is open","li","https://whenitsout.com/tv/channel/bravo/"]
-];
-const RADAR = [ /* item, detail, status, source URL, last verified (YYYY-MM-DD). Remove an item the day it premieres and add it to HISTORY. check.js fails the build if any item is unverified for 7+ days. */
-  ["RHOBH S16","Expected February, after RHOSLC; Leah Remini and Tracy Tutor reported joining","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-02"],
-  ["RHOA S18","Expected March, after RHOP","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-02"],
-  ["RHORI S2","Renewed in May; expected April","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-02"],
-  ["Summer House S11","Filmed this summer, with a Below Deck Med crossover; 2027, no date yet","ok","https://www.bravotv.com/the-daily-dish/below-deck-mediterranean-summer-house-crossover-preview-video-details","2026-12-02"],
-  ["Married to Medicine S13","Renewed at May upfronts; no date yet","ok","https://www.nbcuniversal.com/article/bravo-unveils-new-series-vanderpump-rules-lisa-las-vegas-and-secrets-lies-texas-wives-alongside","2026-12-02"],
-  ["Holiday weeks","Skips around Christmas and New Year's not announced yet","chk","https://www.bravotv.com/the-daily-dish/bravo-winter-2026-schedule-full-lineup","2026-12-02"]
-];
-const SOURCES = [
-  ["Bravo: Winter 2026 schedule","https://www.bravotv.com/the-daily-dish/bravo-winter-2026-schedule-full-lineup"],
-  ["Bravo: Wife Swap S2 episode guide","https://www.bravotv.com/the-daily-dish/wife-swap-real-housewives-edition-season-2-everything-to-know"],
-  ["Bravo: RHONJ S15 premiere date","https://www.bravotv.com/the-daily-dish/when-does-rhonj-season-15-premiere-air-date-revealed"],
-  ["Bravo: RHONY S16 After Show","https://www.bravotv.com/the-daily-dish/how-to-watch-rhony-after-show-season-16"],
-  ["Bravo: RHONY S16 reunion","https://www.bravotv.com/index%2ephp/the-daily-dish/rhony-season-16-reunion-everything-to-know"],
-  ["Bravo: How to watch Southern Charm S12","https://www.bravotv.com/the-daily-dish/how-to-watch-stream-southern-charm-season-12"],
-  ["Bravo: RHOSLC Watch Party NYC","https://www.bravotv.com/the-daily-dish/rhoslc-season-7-episode-watch-party-date-location-tickets-details"],
-  ["Bravo: daily schedule","https://www.bravotv.com/schedule"],
-  ["EntertainmentNow: 2027 Housewives schedule","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/"],
-  ["NBCUniversal: 2026 upfront renewals","https://www.nbcuniversal.com/article/bravo-unveils-new-series-vanderpump-rules-lisa-las-vegas-and-secrets-lies-texas-wives-alongside"],
-  ["Bravo: BravoCon 2027","https://www.bravotv.com/index%2ephp/the-daily-dish/andy-cohen-teases-bravocon-2027-date-details"],
-  ["Bravo: Who's on WWHL this week","https://www.bravotv.com/the-daily-dish/whos-on-wwhl-this-week-schedule-guests-clips-details"],
-  ["Interbridge: late-night guest lineups (WWHL)","https://www.interbridge.com/lineups.html"],
-  ["LateNighter: WWHL guest lineups","https://latenighter.com/lineups-by-show/"],
-  ["Seat42F: weekly WWHL guest lineups","https://seat42f.com/watch-what-happens-live-guests-november-15-19-2026/"],
-  ["Peacock: WWHL episodes","https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112"],
-  ["Peacock: Bravo collection","https://www.peacocktv.com/collections/bravo"],
-  ["TV Weekly listings","https://www.iwantmytvmagazine.com/listings/bravo"],
-  ["WhenItsOut episode listings","https://whenitsout.com/tv/channel/bravo/"]
-];
-const CAST = { /* show -> official cast for one season, from Bravo's cast announcement. Shown on the show page only while that
-   season is the current one. cast: names in Bravo's order; roles: optional title shown before a name; newcomer/friends: Bravo's
-   labels. src: the Bravo page; checked: last verified (YYYY-MM-DD). Spelling follows Bravo; if Bravo spells a name two ways, use
-   the spelling on Bravo's own profile of that person and note it. Updated by the weekly deep dive when a new season's cast is announced. */
-  "RHONY": {season: 16, cast: ["Sai De Silva","Erin Lichy","Jessel Taank","Carole Radziwill","Hailey Glassman","Erika Hammond","Daisy Toye"],
-    src: "https://www.bravotv.com/the-daily-dish/the-real-housewives-of-new-york-city-season-16-cast", checked: "2026-11-29"},
-  "RHOSLC": {season: 7, cast: ["Lisa Barlow","Mary Cosby","Heather Gay","Angie Katsanevas","Meredith Marks","Bronwyn Newport","Whitney Rose"],
-    friends: ["Britani Bateman","Ashley Quai"],
-    src: "https://www.bravotv.com/the-daily-dish/the-real-housewives-of-salt-lake-city-season-7-cast-bios-photos", checked: "2026-11-29"},
-  "RHOP": {season: 11, cast: ["Karen Huger","Wendy Osefo","Gizelle Bryant","Ashley Darby","Stacey Rusch","Tia Glover"],
-    newcomer: ["Courtney Ajinça"], friends: ["Robyn Dixon","Monique Samuels"],
-    src: "https://www.bravotv.com/the-daily-dish/how-to-watch-stream-the-real-housewives-of-potomac-season-11", checked: "2026-11-29"},
-  "Below Deck": {season: 13, cast: ["Kerry Titheradge","Fraser Olender","Rainbeau de Roos","Moe Vilomar","Alex Wright","James Bishop","Matthew Fitzpatrick-Buck","Jessenia Stidger","Kaylee Brown","Rosa Simms-Preston"],
-    roles: {"Kerry Titheradge": "Captain", "Fraser Olender": "chief stew", "Rainbeau de Roos": "second stew", "Moe Vilomar": "Chef"},
-    src: "https://www.bravotv.com/the-daily-dish/below-deck-season-13-cast-bios-photos", checked: "2026-11-29"},
-  "Southern Charm": {season: 12, cast: ["Craig Conover","Austen Kroll","Rodrigo Reyes","Shep Rose","Whitner Slagsvol","Venita Aspen","Salley Carson","Madison LeCroy","Molly O'Connell","Allie Newman"],
-    src: "https://www.bravotv.com/the-daily-dish/how-to-watch-stream-southern-charm-season-12", checked: "2026-11-29"},
-  "Small Town Trouble: Texas": {season: 1, cast: ["Aaryn Williams","Annari Uys","Gabby Hernandez Huffman","Alli McAnelly","Hailey Head"],
-    src: "https://www.bravotv.com/the-daily-dish/small-town-trouble-texas-season-1-cast-bios-photos", checked: "2026-11-29"},
-  "RHONJ": {season: 15, cast: ["Dolores Catania","Teresa Giudice","Melissa Gorga","Malvina Blloshmi","Xio Cammarota","Juliette Collazo","Deeba Patel","Natia Rufolo"],
-    friends: ["Vanessa Barrera"], /* Bravo's cast page says "Barerra"; Bravo's own profile of her and other coverage say "Barrera" */
-    src: "https://www.bravotv.com/the-daily-dish/real-housewives-new-jersey-season-15-cast-bios-photos", checked: "2026-11-29"}
-};
-/* ===== END DATA ===== */
+const UPDATED="2026-12-03";
+const LISTED_THROUGH="2026-12-16";
+const SHOWS={"WWHL":["WWHL","#22d3f0","#c40e26","mic","https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112"],"Still Flipping Out":["SFO","#a78bfa","#6d28d9","tv","https://www.peacocktv.com/watch-online/tv/still-flipping-out/7620720323445966112"],"RHUGT: Roaring 20th":["UGT","#f5c46b","#8a5a12","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-ultimate-girls-trip/7959978440999457112/seasons/5"],"Next Gen NYC":["NGN","#60a5fa","#1d4ed8","tv","https://www.peacocktv.com/watch-online/tv/next-gen-nyc/4677501932570333112"],"RHORI":["RI","#5fe3d3","#1f6aa5","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-rhode-island/8574798914766255112/seasons/1"],"Ladies of London: The New Reign":["LOL","#c48bff","#5b21b6","crown","https://www.peacocktv.com/watch-online/tv/ladies-of-london/5120482410719617112"],"Southern Hospitality":["SH","#34d399","#047857","glass","https://www.peacocktv.com/watch-online/tv/southern-hospitality/6614170128718896112"],"Below Deck Down Under":["BDU","#3fd4ff","#0b5c9e","anchor","https://www.peacocktv.com/watch-online/tv/below-deck-down-under/7603676207447885112/seasons/4"],"The Valley: Persian Style":["VPS","#fb923c","#c2410c","tv","https://www.peacocktv.com/watch-online/tv/the-valley-persian-style/8097961647034034112"],"RHOSLC":["SLC","#5ab0ff","#1f31a8","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-salt-lake-city/8062314053813296112/seasons/7"],"RHONY":["NY","#ff2d55","#a3001f","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/16"],"RHOP":["POT","#ff8ccc","#c2307a","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-potomac/8038056425113847112/seasons/11"],"RHONJ":["NJ","#ffa451","#6d2fb0","crown","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-jersey/6825525389042832112"],"Below Deck":["BD","#ffc53d","#1e3a8a","anchor","https://www.peacocktv.com/watch-online/tv/below-deck/7650158968969233112/seasons/13"],"Southern Charm":["SC","#b4e06c","#3d6b1d","glass","https://www.peacocktv.com/watch-online/tv/southern-charm/8058982241606202112/seasons/12"],"Vanderpump Rules: Lisa Las Vegas":["LV","#fbbf24","#b45309","star",""],"Small Town Trouble: Texas":["STT","#ff7a3d","#8c2a12","star","https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112/seasons/1"],"Married at First Sight":["MAF","#ff6b8b","#a10f40","star","https://www.peacocktv.com/watch-online/tv/married-at-first-sight/6006834051739908112/seasons/20"],"Wife Swap: RH Edition":["WS","#ffe14a","#ff8a00","house","https://www.peacocktv.com/watch-online/tv/wife-swap-the-real-housewives-edition/6519457940197890112"]};
+const FULL={"RHOSLC":"The Real Housewives of Salt Lake City","RHONY":"The Real Housewives of New York City","RHOP":"The Real Housewives of Potomac","RHONJ":"The Real Housewives of New Jersey","RHOBH":"The Real Housewives of Beverly Hills","RHOA":"The Real Housewives of Atlanta","RHORI":"The Real Housewives of Rhode Island","RHUGT: Roaring 20th":"The Real Housewives Ultimate Girls Trip: Roaring 20th","Wife Swap: RH Edition":"Wife Swap: The Real Housewives Edition","WWHL":"Watch What Happens Live with Andy Cohen","Married at First Sight":"Married at First Sight","Below Deck":"Below Deck","Below Deck Down Under":"Below Deck Down Under","Southern Charm":"Southern Charm","Southern Hospitality":"Southern Hospitality","Small Town Trouble: Texas":"Small Town Trouble: Texas","Still Flipping Out":"Still Flipping Out","Next Gen NYC":"Next Gen NYC","Ladies of London: The New Reign":"Ladies of London: The New Reign","The Valley: Persian Style":"The Valley: Persian Style","Vanderpump Rules: Lisa Las Vegas":"Vanderpump Rules: Lisa Las Vegas"};
+const TRAILERS={"RHONY":"https://www.bravotv.com/the-daily-dish/rhony-season-16-midseason-trailer-hailey-glassman-cries-lindsay-hubbard-cameo","RHOSLC":"https://www.bravotv.com/the-daily-dish/rhoslc-season-7-trailer-teases-whitney-angie-bronwyn-splits","RHOP":"https://www.bravotv.com/the-daily-dish/rhop-season-11-everything-to-know","Southern Charm":"https://www.bravotv.com/the-daily-dish/southern-charm-season-12-everything-to-know","Small Town Trouble: Texas":"https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112","Wife Swap: RH Edition":"https://www.bravotv.com/the-daily-dish/wife-swap-real-housewives-edition-season-2-everything-to-know"};
+const REUNIONS=[["RHONY","RHONY Season 16 reunion","Taped Nov 19 in NYC; air date and number of parts not announced","ok","https://www.bravotv.com/index%2ephp/the-daily-dish/rhony-season-16-reunion-everything-to-know"],["RHOSLC","RHOSLC Season 7 reunion","In the works: Bravo invited fans to vote on a reunion question on Oct 30; no taping or air date announced","ok","https://www.bravotv.com/the-daily-dish/real-housewives-of-salt-lake-city-reunion-question-voting"],["RHOP","RHOP Season 11 reunion","Nothing announced yet","chk",""]];
+const WWHL={"peacock":"https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112","off":[["2026-11-22","2026-11-28","Off for Thanksgiving week · no new episodes listed","rep"]],"airings":{"2026-11-29":[192,"2026-11-30 03:00","ok"],"2026-11-30":[193,"2026-11-30 21:00","ok"],"2026-12-01":[194,"2026-12-02 03:30","ok"],"2026-12-02":[195,"2026-12-02 22:00","ok"],"2026-12-03":[196,"2026-12-04 03:30","ok"],"2026-12-06":[197,"2026-12-07 03:31","ok",29],"2026-12-07":[198,"2026-12-08 03:30","ok"],"2026-12-08":[199,"2026-12-09 03:30","ok"],"2026-12-09":[200,"2026-12-10 03:00","ok"],"2026-12-10":[201,"2026-12-10 21:00","ok"],"2026-12-13":[202,"2026-12-14 03:00","ok"]},"guests":{"2026-11-29":["Ella Stiller & Tia Glover","ok"],"2026-11-30":["Malin Akerman & Brittany Snow","li"],"2026-12-01":["Erika Hammond & Brad Goreski","li"],"2026-12-02":["Idris Elba & Natalie Portman","li"],"2026-12-03":["Gail Simmons & Austen Kroll","li"]}};
+const HISTORY=[["2026-11-18","Small Town Trouble: Texas","S1 series premiere","Wed 9:00 PM · two hours"],["2026-11-12","Southern Charm","S12","Thu 9:00 PM"],["2026-10-20","Vanderpump Rules: Lisa Las Vegas","Limited series (3 episodes)","Tue 9:00 PM · finale Wed"],["2026-10-12","Below Deck","S13","Mon 8:00 PM"],["2026-10-11","RHOP","S11","Sun 8:00 PM"],["2026-09-28","Still Flipping Out","S1 series premiere","Mon 9:00 PM"],["2026-09-16","RHOSLC","S7","Wed 8:00 PM"],["2026-09-08","RHONY","S16","Tue 8:00 PM"],["2026-08-09","RHUGT: Roaring 20th","Ultimate Girls Trip","Sun 8:00 PM"],["2026-06-24","Next Gen NYC","S2","Wed"],["2026-04-02","RHORI","S1 series premiere","Thu, then Sun 9:00 PM"],["2026-03-05","Ladies of London: The New Reign","Series premiere","Thu 9:00 PM · two hours"],["2026-03-04","Southern Hospitality","S4","Wed"],["2026-02-02","Below Deck Down Under","S4","Mon 8:00 PM"],["2026-01-08","The Valley: Persian Style","S1 series premiere","Thu 9:00 PM"]];
+const EPISODES=[["2026-11-25","20:00","RHOSLC","S7 E11 · Maui Mystery, Solved","ok","The group hunts for whoever has been leaking info to Mary, Meredith lands a big DJ gig, and the Maui trip exposes the culprit.",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-salt-lake-city/8062314053813296112/seasons/7/episodes/maui-mystery-solved-episode-11/c1d84f66-2352-3030-a514-c29eac6db5da"],["2026-11-25","21:00","Small Town Trouble: Texas","S1 E2 · Double Date and Double Standards","ok","A night at a lesbian bar stirs up jealousy for Aaryn and Annari, Hailey weighs a career change, and old feuds cool off at Honky Tonk Thursday.",null,"https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112/seasons/1/episodes/double-date-and-double-standards-episode-2/d0cd8416-4074-3fad-a4e3-a11e26911003"],["2026-11-26","20:00","Southern Charm","S12 E3 · No Bunny Business · an hour early for Thanksgiving","ok","Allie calls off her date with Whitner, who suspects Salley had a hand in it, and Austen confronts Shep at Patricia's Easter brunch.",null,"https://www.peacocktv.com/watch-online/tv/southern-charm/8058982241606202112/seasons/12/episodes/no-bunny-business-episode-3/6503c9b7-62ec-32e3-84b8-18922e6d1b97"],["2026-11-29","20:00","RHOP","S11 E8 · Surprise Surprise","ok","",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-potomac/8038056425113847112/seasons/11/episodes/surprise-surprise-episode-8/34287bb5-359d-3e3d-8cf5-8f11fc3acb51",90],["2026-11-30","20:00","Below Deck","S13 E8 · Shape Up or Ship Out","ok","",null,"https://www.peacocktv.com/watch-online/tv/below-deck/7650158968969233112/seasons/13/episodes/shape-up-or-ship-out-episode-8/37bbb018-e87a-3c32-92ba-12ec5e4ffda7"],["2026-12-01","20:00","RHONY","S16 E12 · Echoes of the Past · back after a Thanksgiving-week break","ok","",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/16/episodes/echoes-of-the-past-episode-12/2bb9f0cd-eb45-3071-bbe6-40e66f762271",90],["2026-12-02","20:00","RHOSLC","S7 E12 · Lei Down the Law","ok","Day two in Maui puts Heather's behavior under the microscope, Angie confides in Mary about her marriage, Bronwyn, Angie and Whitney land in hot water, and Quai stands her ground.",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-salt-lake-city/8062314053813296112/seasons/7/episodes/lei-down-the-law-episode-12/0eee525e-c349-3d39-a27a-aec6061c169d"],["2026-12-02","21:00","Small Town Trouble: Texas","S1 E3 · All Hail the Corn Queen","ok","Aaryn and Gabby grow closer, leaving Annari to sort out her feelings; Alli reveals her pageant-queen past, and tension between Hailey and Gabby threatens a Fourth of July party."],["2026-12-03","20:00","Southern Charm","S12 E4 · A Historic Divide","ok","",null,"",90],["2026-12-06","20:00","RHOP","S11 E9 · Sorori-Tea! Fun","ok","",null,"",90],["2026-12-07","20:00","Below Deck","S13 E9 · Smoke and Mirrors","ok","",null,"",90],["2026-12-08","20:00","RHONY","S16 E13 · Good Vibes Only","ok","",null,"",90],["2026-12-09","20:00","RHOSLC","S7 E13 · Hostess With the Roastest","ok",""],["2026-12-09","21:00","Small Town Trouble: Texas","S1 E4 · The Forbidden Apple","ok","",null,"",90],["2026-12-10","20:00","Southern Charm","S12 E5 · Ready, Aim, Blame","ok",""],["2026-12-13","20:00","RHOP","S11 E10 · Proud Mother","ok","",null,"",90],["2026-12-14","20:00","Below Deck","S13 E10 · Nauti Boys","li",""],["2026-12-15","20:00","RHONY","S16 E14","li",""],["2026-12-16","20:00","RHOSLC","S7 E14","li",""],["2026-12-16","21:00","Small Town Trouble: Texas","S1 E5","li",""],["2026-12-30","21:00","Wife Swap: RH Edition","S2 E1–2 · Nine Kids and a Baby Gorgeous / Mommy Cheerest","ok","Lisa Barlow and Angela Oakley swap lives in the two-episode premiere."],["2027-01-06","21:00","Wife Swap: RH Edition","S2 E3 · There's No Crying in Trapeze!","ok","Featuring Gina Kirschenheiter."],["2027-01-13","21:00","Wife Swap: RH Edition","S2 E4 · Everything's Running Smoothie","ok","Featuring Stephanie Hollman."],["2027-01-19","","RHONJ","S15 premiere · time not announced","ok",""],["2027-01-20","21:00","Wife Swap: RH Edition","S2 E5 · Ranch Realness","ok","Featuring Phaedra Parks."],["2027-01-27","21:00","Wife Swap: RH Edition","S2 E6 · 9021-Oh No · finale","ok","Featuring Crystal Kung-Minkoff."]];
+const PREMIERES=[{"date":"2026-12-30","time":"21:00","show":"Wife Swap: RH Edition","title":"Wife Swap: The Real Housewives Edition S2","when":"9:00 PM · two-episode premiere, then Wednesdays","st":"ok","eps":[["Dec 30","Lisa Barlow and Angela Oakley"],["Jan 6","Gina Kirschenheiter"],["Jan 13","Stephanie Hollman"],["Jan 20","Phaedra Parks"],["Jan 27","Crystal Kung-Minkoff · finale"]]},{"date":"2027-01-19","time":"","show":"RHONJ","title":"The Real Housewives of New Jersey S15","when":"Time not announced yet","st":"ok","eps":[["Cast","Teresa, Melissa and Dolores, plus five new Housewives"]]}];
+const EVENTS=[["2026-12-14","Watch Party by Bravo, NYC","VERSA NYC · advance screening of a new RHOSLC S7 episode, surprise Bravolebs and games. Tickets through Bravo.","ok","https://www.bravotv.com/the-daily-dish/rhoslc-season-7-episode-watch-party-date-location-tickets-details"],["Fall 2027","BravoCon 2027","Returns in fall 2027; dates and city not announced","ok","https://www.bravotv.com/index%2ephp/the-daily-dish/andy-cohen-teases-bravocon-2027-date-details"]];
+const AFTERSHOWS=[{"show":"RHONY","title":"RHONY After Show S16","on":true,"time":"21:00","pk":true,"url":"https://www.bravotv.com/the-daily-dish/how-to-watch-rhony-after-show-season-16","pkurl":"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-nyc-after-show-podcast/8290726174266591112","when":"Tuesdays, 9:00 PM","where":"BravoTV.com + YouTube; Peacock Wed 6:00 AM","next":"Dec 8, after RHONY E13","note":"Cast trios and solo sit-downs breaking down each episode. Started after Episode 5.","st":"ok"},{"show":"Southern Charm","title":"Southern Charm After Show S12","on":false,"when":"Not announced","where":"Last season: BravoTV.com + YouTube, Wed 10:00 PM","next":"Watch for a mid-season launch","note":"Season 11's After Show started mid-season (Jan. 7), so Season 12's may follow the same pattern.","st":"rep"},{"show":"RHOSLC","title":"RHOSLC After Show S7","on":false,"when":"No Season 7 After Show announced","where":"Past seasons: BravoTV.com + YouTube","next":"—","note":"Bravo hasn't listed one for this season.","st":"chk"}];
+const GRID=[["Sun",[["20:00","RHOP","S11",""]]],["Mon",[["20:00","Below Deck","S13",""]]],["Tue",[["20:00","RHONY","S16","RHONJ premieres Jan 19 · time TBA"],["21:00","RHONY","After Show","Online only"]]],["Wed",[["20:00","RHOSLC","S7",""],["21:00","Small Town Trouble: Texas","S1","Wife Swap S2 from Dec 30"]]],["Thu",[["20:00","Southern Charm","S12",""]]],["Fri",[]],["Sat",[]]];
+const CHANGES=[["Nov 30","<b>Southern Charm</b> Ep. 5 “Ready, Aim, Blame” confirmed for Thu Dec 10 at 8:00 PM on Bravo's grid","ok","https://www.bravotv.com/schedule"],["Nov 28","<b>Southern Charm</b> Ep. 5 “Ready, Aim, Blame” listed for Thu Dec 10; airtime not confirmed yet","li","https://epguides.com/SouthernCharm/"],["Nov 26","<b>WWHL</b> returns Sun Nov 29. Bravo's airtimes move night to night: Mon 9:00 PM, Wed 10:00 PM, other nights after midnight","ok","https://www.bravotv.com/schedule/watch-what-happens-live"],["Nov 26","<b>Southern Charm</b> stays at 8:00 PM on Dec 3 (Bravo listing), not back to 9:00 PM","ok","https://www.bravotv.com/schedule"],["Nov 25","<b>Southern Charm</b> Ep. 3 moves an hour early to 8:00 PM on Thanksgiving","ok","https://www.bravotv.com/schedule"],["Nov 25","<b>RHONY</b> skipped Nov 24 for Thanksgiving week; returns Dec 1 with Ep. 12 and its After Show","li","https://whenitsout.com/tv/channel/bravo/"],["Nov 25","<b>WWHL</b> off for Thanksgiving week (Nov 22–28); last new episode listed Nov 19","rep","https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112"],["Nov 20","<b>Wife Swap S2</b> takes Wed 9:00 PM from Dec 30, Small Town Trouble's slot. STT's end date isn't announced","ok","https://www.bravotv.com/the-daily-dish/wife-swap-real-housewives-edition-season-2-everything-to-know"],["Nov 16","<b>RHONJ S15</b> pushed from December to Tue Jan 19","ok","https://www.bravotv.com/the-daily-dish/when-does-rhonj-season-15-premiere-air-date-revealed"],["Nov","<b>Still Flipping Out</b> S1 ended; Mon 9:00 PM is open","li","https://whenitsout.com/tv/channel/bravo/"]];
+const RADAR=[["RHOBH S16","Expected February, after RHOSLC; Leah Remini and Tracy Tutor reported joining","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-02"],["RHOA S18","Expected March, after RHOP","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-02"],["RHORI S2","Renewed in May; expected April","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-02"],["Summer House S11","Filmed this summer, with a Below Deck Med crossover; 2027, no date yet","ok","https://www.bravotv.com/the-daily-dish/below-deck-mediterranean-summer-house-crossover-preview-video-details","2026-12-02"],["Married to Medicine S13","Renewed at May upfronts; no date yet","ok","https://www.nbcuniversal.com/article/bravo-unveils-new-series-vanderpump-rules-lisa-las-vegas-and-secrets-lies-texas-wives-alongside","2026-12-02"],["Holiday weeks","Skips around Christmas and New Year's not announced yet","chk","https://www.bravotv.com/the-daily-dish/bravo-winter-2026-schedule-full-lineup","2026-12-02"]];
+const SOURCES=[["Bravo: Winter 2026 schedule","https://www.bravotv.com/the-daily-dish/bravo-winter-2026-schedule-full-lineup"],["Bravo: Wife Swap S2 episode guide","https://www.bravotv.com/the-daily-dish/wife-swap-real-housewives-edition-season-2-everything-to-know"],["Bravo: RHONJ S15 premiere date","https://www.bravotv.com/the-daily-dish/when-does-rhonj-season-15-premiere-air-date-revealed"],["Bravo: RHONY S16 After Show","https://www.bravotv.com/the-daily-dish/how-to-watch-rhony-after-show-season-16"],["Bravo: RHONY S16 reunion","https://www.bravotv.com/index%2ephp/the-daily-dish/rhony-season-16-reunion-everything-to-know"],["Bravo: How to watch Southern Charm S12","https://www.bravotv.com/the-daily-dish/how-to-watch-stream-southern-charm-season-12"],["Bravo: RHOSLC Watch Party NYC","https://www.bravotv.com/the-daily-dish/rhoslc-season-7-episode-watch-party-date-location-tickets-details"],["Bravo: daily schedule","https://www.bravotv.com/schedule"],["EntertainmentNow: 2027 Housewives schedule","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/"],["NBCUniversal: 2026 upfront renewals","https://www.nbcuniversal.com/article/bravo-unveils-new-series-vanderpump-rules-lisa-las-vegas-and-secrets-lies-texas-wives-alongside"],["Bravo: BravoCon 2027","https://www.bravotv.com/index%2ephp/the-daily-dish/andy-cohen-teases-bravocon-2027-date-details"],["Bravo: Who's on WWHL this week","https://www.bravotv.com/the-daily-dish/whos-on-wwhl-this-week-schedule-guests-clips-details"],["Interbridge: late-night guest lineups (WWHL)","https://www.interbridge.com/lineups.html"],["LateNighter: WWHL guest lineups","https://latenighter.com/lineups-by-show/"],["Seat42F: weekly WWHL guest lineups","https://seat42f.com/watch-what-happens-live-guests-november-15-19-2026/"],["Peacock: WWHL episodes","https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112"],["Peacock: Bravo collection","https://www.peacocktv.com/collections/bravo"],["TV Weekly listings","https://www.iwantmytvmagazine.com/listings/bravo"],["WhenItsOut episode listings","https://whenitsout.com/tv/channel/bravo/"]];
 
 /* ---------- helpers ---------- */
 const $=id=>document.getElementById(id);
@@ -971,30 +744,9 @@ document.querySelectorAll("details.sec").forEach(d=>{if(openS.includes(d.id))d.o
 /* ---------- phones: hide the top bar when scrolling down, bring it back when scrolling up ---------- */
 {const bar=$("top");let lastY=scrollY,ticking=false;const mq=matchMedia("(max-width: 900px)");
 addEventListener("scroll",()=>{if(ticking)return;ticking=true;requestAnimationFrame(()=>{const y=scrollY;
-  if(window.ctJumping||!mq.matches||y<80||y<lastY-6)bar.classList.remove("hide");else if(y>lastY+6)bar.classList.add("hide");
+  if(!mq.matches||y<80||y<lastY-6)bar.classList.remove("hide");else if(y>lastY+6)bar.classList.add("hide");
   if(Math.abs(y-lastY)>6)lastY=y;ticking=false})},{passive:true});
 bar.addEventListener("focusin",()=>bar.classList.remove("hide"));}
-
-/* ---------- section jumps: land each heading just under the top bar, every time ----------
-   iPhone fix: the phone bar is two rows (taller than a fixed scroll-padding), it used to slide away
-   mid-jump, and Safari picks the smooth-scroll end point once, before late layout settles.
-   So: measure the real bar, keep it shown during the jump, and re-check the landing spot when scrolling stops. */
-{const bar=$("top"),root=document.documentElement,GAP=12;
-const setH=()=>root.style.setProperty("--barH",bar.offsetHeight+"px");setH();
-if("ResizeObserver"in window)new ResizeObserver(setH).observe(bar);
-let poll=0,stop=0;
-const dest=el=>Math.max(0,Math.round(el.getBoundingClientRect().top+scrollY-bar.offsetHeight-GAP));
-const done=()=>{clearInterval(poll);clearTimeout(stop);setTimeout(()=>{window.ctJumping=false},200)};
-const goTo=(el,smooth)=>{clearInterval(poll);clearTimeout(stop);window.ctJumping=true;bar.classList.remove("hide");
-  scrollTo({top:dest(el),behavior:smooth?"smooth":"auto"});
-  let last=-1,still=0;
-  poll=setInterval(()=>{const y=scrollY;still=Math.abs(y-last)<1?still+1:0;last=y;
-    if(still<3)return;const t=dest(el);if(Math.abs(t-y)>3){scrollTo({top:t,behavior:"auto"});still=0;return}done()},80);
-  stop=setTimeout(done,3000)};
-const secOf=h=>{if(!h||h.length<2||h[0]!=="#")return null;const el=document.getElementById(h.slice(1));return el&&el.closest("main")?el:null};
-document.querySelectorAll('.nav a[href^="#"],a.skip').forEach(a=>a.addEventListener("click",e=>{const el=secOf(a.getAttribute("href"));if(!el)return;
-  e.preventDefault();goTo(el,!reduce);try{history.replaceState(null,"","#"+el.id)}catch(_){}}));
-const fromHash=secOf(location.hash);if(fromHash)requestAnimationFrame(()=>goTo(fromHash,false));}
 
 /* ---------- keep an open tab current ----------
    reload when the date changes or the 6:00 AM Peacock drops pass; otherwise refresh "On now" every few minutes */
@@ -1010,7 +762,7 @@ const freshen=()=>{const n=nyNow();if(stamp(n)!==loadStamp)return location.reloa
 {const nx=now.h<6?etMs(now.d,"06:00"):etMs(addDays(now.d,1),"00:00");setTimeout(freshen,Math.max(1000,nx-Date.now()+1500))}
 /* a new build went live (schedule fix or design update): reload once. Matters most for people who saved the site to their Home Screen,
    where the page can stay open for days and there's no pull-to-refresh. The ?v= on the reload skips any cached copy of the old page. */
-const BUILD="724bb7721df6";let lastCheck=0;
+const BUILD="f159358ee361";let lastCheck=0;
 try{const u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
 const checkBuild=()=>{if(Date.now()-lastCheck<60000||location.protocol==="file:")return;lastCheck=Date.now();
   fetch("/version.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;

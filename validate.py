@@ -43,6 +43,19 @@ def bundle(stage, root):
         p.append(f"missing output: {ex.filename}")
         return p
 
+    # 1b. size budget (Brent wants it fast, not bloated): compressed size of what a phone downloads
+    import gzip
+    BUDGET = {"index.html": 36_000}  # bytes after gzip; raise only on purpose
+    for f, cap in BUDGET.items():
+        gz = len(gzip.compress(rd(f).encode(), 9))
+        if gz > cap:
+            p.append(f"{f} is {gz:,} bytes compressed, over its {cap:,} budget: trim something before adding more")
+    for f in os.listdir(stage):
+        if f.endswith(".html") and not f.startswith(".") and not f.endswith(".tpl.html") and f not in BUDGET and f not in ("widget.html", "template.html"):
+            gz = len(gzip.compress(rd(f).encode(), 9))
+            if gz > 12_000:
+                p.append(f"{f} is {gz:,} bytes compressed, over the 12,000 page budget")
+
     # 2. schedule.json: today's date, 7 nights, and every listed episode in that window
     try:
         sj = json.loads(rd("schedule.json"))
