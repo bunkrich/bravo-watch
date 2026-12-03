@@ -303,10 +303,8 @@ a.pk:hover{border-color:var(--pea1);color:#fff}
 @media(max-width:360px){.lr{grid-template-columns:minmax(0,1fr);gap:6px}#lu>.glass{padding:4px 14px}.sl{grid-template-columns:auto minmax(0,1fr) auto;gap:0 8px}}
 .pl{display:inline-block;padding:3px 0;text-decoration:none;font-weight:700;background-image:linear-gradient(var(--c1,currentColor),var(--c1,currentColor));background-size:0 2px;background-position:0 100%;background-repeat:no-repeat;transition:background-size .25s var(--ease)}
 .pl:hover{background-size:100% 2px}
-.pli{position:relative;display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;color:var(--pea1);background:rgba(255,224,0,.12);box-shadow:inset 0 0 0 1px rgba(255,224,0,.32);text-decoration:none;align-self:center;transition:background .2s,color .2s}
-.pli::after{content:"";position:absolute;inset:-9px}/* keeps a 44px tap target */
-.pli:hover,.pli:focus-visible{background:linear-gradient(135deg,var(--pea1),var(--pea2));color:#1a1200}
-.pli svg{width:9px;height:9px;fill:currentColor;stroke:none;margin-left:1px}
+.pk.pko{color:var(--pea1);background:rgba(255,224,0,.10);border-color:rgba(255,224,0,.38)}.pk.pko:hover,.pk.pko:focus-visible{color:#1a1200;background:linear-gradient(90deg,var(--pea1),var(--pea2));border-color:transparent}
+.lpk{position:relative;min-height:30px;padding:0 11px;font-size:12.5px;white-space:nowrap;align-self:center}.lpk::after{content:"";position:absolute;inset:-7px -2px}/* 44px tap target */
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c1);box-shadow:0 0 5px -1px var(--c1);margin-right:6px;vertical-align:2px}
 
 /* ========== premieres ========== */
@@ -702,7 +700,7 @@ const onPeacockAlready=show=>{const r=EPISODES.filter(e=>e[2]===show);return r.l
 function renderLineup(){const pk7=VIEW==="peacock";
   const G=pk7?GRID.map((g,i)=>[g[0],GRID[(i+6)%7][1].filter(s=>!/After Show/.test(s[2])&&!onPeacockAlready(s[1])).map(s=>["06:00",s[1],s[2],""])]):GRID;
   const slot=s=>{const after=/After Show/.test(s[2]),u=sh(s[1])[4];
-    return `<span class="sl${pk7?" nt":""}" style="${vars(s[1])}"><span class="tm"><span class="dot" aria-hidden="true"></span>${pk7?"":tH(s[0])}</span><span class="who">${hasPage(s[1])?`<a class="pl" href="/${slugOf(s[1])}">${esc(fn(s[1]))}</a>`:`<b>${esc(fn(s[1]))}</b>`} <span class="ss">${esc(s[2])}</span>${s[3]?`<em>${esc(s[3])}</em>`:""}</span>${u&&!after?`<a class="pli" href="${esc(u)}" aria-label="${esc(fn(s[1]))} on Peacock">${ic("play")}</a>`:"<span></span>"}</span>`};
+    return `<span class="sl${pk7?" nt":""}" style="${vars(s[1])}"><span class="tm"><span class="dot" aria-hidden="true"></span>${pk7?"":tH(s[0])}</span><span class="who">${hasPage(s[1])?`<a class="pl" href="/${slugOf(s[1])}">${esc(fn(s[1]))}</a>`:`<b>${esc(fn(s[1]))}</b>`} <span class="ss">${esc(s[2])}</span>${s[3]?`<em>${esc(s[3])}</em>`:""}</span>${u&&!after?`<a class="pk pko lpk" href="${esc(u)}" aria-label="Watch ${esc(fn(s[1]))} on Peacock">▶ Peacock</a>`:"<span></span>"}</span>`};
   $("lu").innerHTML=`<div class="glass">${G.map((g,i)=>`<div class="lr${i===dow?" now":""}"><span class="dn">${g[0]}</span>${g[1].length?`<div class="slots">${g[1].map(slot).join("")}</div>`:`<span class="none">No new originals</span>`}</div>`).join("")}</div><p class="note" style="margin-top:10px">${pk7?"New episodes hit Peacock at 6:00 AM the morning after they air. WWHL lands the next morning too.":"WWHL airs Sunday to Thursday nights, but Bravo moves its time night to night (some nights after midnight), so check each night above."}</p>`;
   $("luT").textContent=pk7?"Weekly Peacock Drops":"Current Weekly Lineup"}
 renderLineup();
