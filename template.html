@@ -100,6 +100,10 @@ body::after{content:"";position:fixed;top:0;left:0;right:0;height:env(safe-area-
 @media(max-width:900px){.bar.hide{transform:translateY(-100%)}}
 @media(max-width:360px){.nav a{padding:0 8px;font-size:13px}}
 @media(max-width:700px){.tl2{display:none}.bar .nav{order:3;width:100%;margin:0 -8px}.bar .wrap{gap:4px 10px;padding-bottom:4px}.nav a{padding:0 10px;font-size:13.5px}}
+/* short screens (Dec 3): iPhone Duo outer screen (~466x678), iPhone SE, phones turned sideways.
+   Drop the tagline and tighten the bar so the first day card shows up sooner; sideways, the nav joins the brand row. */
+@media(max-height:700px) and (max-width:1000px){.tline{display:none}.bar .wrap{min-height:52px;padding-top:6px}#week{padding-top:12px}}
+@media(max-height:500px) and (orientation:landscape) and (max-width:1000px){.bar .wrap{flex-wrap:nowrap;padding:4px 0}.bar .nav{order:0;width:auto;margin:0 0 0 auto}.chip{display:none}}
 
 /* ========== sections ========== */
 section{position:relative;isolation:isolate;padding:clamp(32px,5vw,56px) 0}
@@ -356,6 +360,21 @@ details[open] .chev{transform:rotate(180deg)}
 .src{display:grid;gap:0 24px;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr))}
 .src a{display:flex;gap:8px;align-items:center;min-height:44px;border-bottom:1px solid var(--line);text-decoration:none}
 .src a:hover{color:var(--cyan)}
+
+/* ========== wide desktops (Dec 3) ==========
+   The week is a 7-day strip from 1440px, so the bar, every section and the footer widen with it (they stopped at 1200px
+   and didn't line up). The weekly lineup becomes a matching Sun-Sat strip and the More drawers sit two across. */
+@media(min-width:1440px){
+  .wrap{width:min(1840px,100% - 2*max(16px,2vw))}
+  #lu>.glass{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:0}
+  .lr{grid-template-columns:minmax(0,1fr);align-content:start;gap:10px;padding:16px 16px 18px;border-top:0;border-left:1px solid var(--line)}
+  .lr:first-child{border-left:0}
+  .slots{gap:14px}
+  .sl,.sl.nt{grid-template-columns:minmax(0,1fr) auto;row-gap:2px}
+  .sl>.tm,.sl>.who{grid-column:1}
+  .sl>:last-child{grid-column:2;grid-row:1/3}
+  .stack{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+}
 
 /* ========== footer ========== */
 footer{padding:32px 0 calc(48px + env(safe-area-inset-bottom));color:var(--mut);font-size:14px;border-top:1px solid var(--line)}
