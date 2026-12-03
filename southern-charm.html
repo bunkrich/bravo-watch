@@ -75,7 +75,7 @@ footer{padding:22px 0 calc(48px + env(safe-area-inset-bottom));color:var(--dim);
 @media (color-gamut:p3){@supports (color:oklch(from red l c h)){.badge{background:linear-gradient(145deg,oklch(from var(--c1) l calc(c * 1.22) h),oklch(from var(--c2) l calc(c * 1.18) h))}}}
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.card{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}}}
 @view-transition{navigation:auto}
-::view-transition-old(root),::view-transition-new(root){animation-duration:.22s}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.14s}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}</style>
 </head>
 <body data-show="Southern Charm" style="--c1:#b4e06c;--c2:#3d6b1d">
@@ -100,10 +100,16 @@ const A=document.getElementById("ans");if(A&&cur.dataset.ans){if(Date.parse(cur.
 document.querySelectorAll("li[data-end]").forEach(li=>{li.hidden=Date.parse(li.dataset.end)<=n||li.dataset.key===cur.dataset.key});
 document.querySelectorAll("ul.roll").forEach(u=>{u.closest(".card").hidden=![...u.children].some(li=>!li.hidden)})};
 roll();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")roll()});setInterval(roll,60000)})();</script>
-<script>(()=>{let me=false;try{me=!!localStorage.getItem("umami.disabled")}catch(e){}
+<script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/me"}},{"not":{"href_matches":"/*\\.*"}}]},"eagerness":"moderate"}]}</script>
+<script>/* app-speed: instant page changes from a per-build cache (sw.js); reload once when a new build takes over */
+if("serviceWorker"in navigator&&(location.protocol==="https:"||location.hostname==="localhost"||location.hostname==="127.0.0.1")){const had=!!navigator.serviceWorker.controller;
+navigator.serviceWorker.addEventListener("message",e=>{if(e.data&&e.data.type==="ct-build"&&had){try{if(sessionStorage.getItem("ctSwFor")===e.data.build)return;sessionStorage.setItem("ctSwFor",e.data.build)}catch(x){return}location.reload()}});
+const go=()=>navigator.serviceWorker.register("/sw.js").catch(()=>{});document.readyState==="complete"?go():addEventListener("load",go,{once:true})}</script><script>(()=>{let me=false;try{me=!!localStorage.getItem("umami.disabled")}catch(e){}
 const LIVE=["clubhousetonight.com","www.clubhousetonight.com"].includes(location.hostname);if(me||!LIVE)return;
-const c=document.createElement("script");c.defer=true;c.src="https://static.cloudflareinsights.com/beacon.min.js";c.dataset.cfBeacon=JSON.stringify({token:"e327c2f1f9b24f13bec12fed2dfbdeb0"});document.head.appendChild(c);
-const s=document.createElement("script");s.defer=true;s.src="https://cloud.umami.is/script.js";s.dataset.websiteId="cfb9dce1-a6ac-41b5-8f97-0c982d277fe9";s.dataset.domains="clubhousetonight.com,www.clubhousetonight.com";document.head.appendChild(s);
+const load=()=>{const c=document.createElement("script");c.defer=true;c.src="https://static.cloudflareinsights.com/beacon.min.js";c.dataset.cfBeacon=JSON.stringify({token:"e327c2f1f9b24f13bec12fed2dfbdeb0"});document.head.appendChild(c);
+const s=document.createElement("script");s.defer=true;s.src="https://cloud.umami.is/script.js";s.dataset.websiteId="cfb9dce1-a6ac-41b5-8f97-0c982d277fe9";s.dataset.domains="clubhousetonight.com,www.clubhousetonight.com";document.head.appendChild(s)};
+/* a page prerendered for an instant tap only counts as a visit once it is actually shown */
+if(document.prerendering)document.addEventListener("prerenderingchange",load,{once:true});else load();
 const t=(n,d)=>{try{window.umami&&umami.track(n,d)}catch(e){}};
 document.addEventListener("click",ev=>{const a=ev.target.closest("a");if(!a)return;const sh=document.body.dataset.show;
 if(a.classList.contains("pk")||a.classList.contains("pli"))t("peacock",{show:sh,area:"show_page"});else if(a.closest(".shows"))t("show_page_nav",{from:sh,to:a.textContent.trim()});});})();</script>

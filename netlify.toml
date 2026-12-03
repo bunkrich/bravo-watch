@@ -99,6 +99,10 @@
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
 [[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+[[headers]]
   for = "/version.txt"
   [headers.values]
     Cache-Control = "no-cache"
@@ -134,6 +138,11 @@
   force = true
 [[redirects]]
   from = "/weekly.py"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/sw.tpl.js"
   to = "/404.html"
   status = 404
   force = true
