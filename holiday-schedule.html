@@ -68,6 +68,9 @@ ul.eps{list-style:none;margin:0;padding:0}ul.eps li{display:grid;grid-template-c
 .shows a:hover{border-color:var(--c1);box-shadow:0 0 16px -6px var(--c1)}
 .cta{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 20px;border-radius:99px;background:linear-gradient(90deg,#ff4fae,#ffd25a);color:#140b24;font-weight:800;text-decoration:none;box-shadow:0 0 22px -6px #ff4fae}
 footer{padding:22px 0 calc(48px + env(safe-area-inset-bottom));color:var(--dim);font-size:13px}footer a{color:var(--mut)}
+/* wide screens (Dec 3): episodes on the left, cast / After Show / Quick Answers / more shows on the right; phones keep one column in the same order */
+@media(min-width:1100px){.wrap{width:min(1240px,100% - 2*max(32px,4vw,env(safe-area-inset-left),env(safe-area-inset-right)))}.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 18px;align-items:start}.hero{margin-top:42px}.lead{max-width:62ch}}
+@media(min-width:1700px){.wrap{width:min(1440px,100% - 8vw)}}
 @media (color-gamut:p3){@supports (color:oklch(from red l c h)){.badge{background:linear-gradient(145deg,oklch(from var(--c1) l calc(c * 1.22) h),oklch(from var(--c2) l calc(c * 1.18) h))}}}
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.card{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}}}
 @view-transition{navigation:auto}

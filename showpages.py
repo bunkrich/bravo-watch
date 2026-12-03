@@ -170,6 +170,9 @@ ul.eps{list-style:none;margin:0;padding:0}ul.eps li{display:grid;grid-template-c
 .shows a:hover{border-color:var(--c1);box-shadow:0 0 16px -6px var(--c1)}
 .cta{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 20px;border-radius:99px;background:linear-gradient(90deg,#ff4fae,#ffd25a);color:#140b24;font-weight:800;text-decoration:none;box-shadow:0 0 22px -6px #ff4fae}
 footer{padding:22px 0 calc(48px + env(safe-area-inset-bottom));color:var(--dim);font-size:13px}footer a{color:var(--mut)}
+/* wide screens (Dec 3): episodes on the left, cast / After Show / Quick Answers / more shows on the right; phones keep one column in the same order */
+@media(min-width:1100px){.wrap{width:min(1240px,100% - 2*max(32px,4vw,env(safe-area-inset-left),env(safe-area-inset-right)))}.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 18px;align-items:start}.hero{margin-top:42px}.lead{max-width:62ch}}
+@media(min-width:1700px){.wrap{width:min(1440px,100% - 8vw)}}
 @media (color-gamut:p3){@supports (color:oklch(from red l c h)){.badge{background:linear-gradient(145deg,oklch(from var(--c1) l calc(c * 1.22) h),oklch(from var(--c2) l calc(c * 1.18) h))}}}
 @supports (animation-timeline:view()){@media (prefers-reduced-motion:no-preference){.card{animation:rise linear both;animation-timeline:view();animation-range:entry 0% entry 35%}@keyframes rise{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:none}}}}
 @view-transition{navigation:auto}
@@ -408,7 +411,7 @@ def run():
                 sections.append('<section class="card"><h2>Earlier WWHL Guests</h2>' + body
                                 + (f'<p class="gap">Past episodes are <a href="{e(pk)}">streaming on Peacock</a>.</p>' if pk else "") + '</section>')
             if offs:
-                sections.append('<section class="card"><h2>Weeks Off</h2>' + "".join(f'<p>{e(nice(o[0]))} – {e(nice(o[1]))}: {e(o[2])}</p>' for o in offs) + '</section>')
+                sections.append('<section class="card side"><h2>Weeks Off</h2>' + "".join(f'<p>{e(nice(o[0]))} – {e(nice(o[1]))}: {e(o[2])}</p>' for o in offs) + '</section>')
             answer = ww_ans(upn[0]) if upn else "No new WWHL on the schedule right now."
             lead = f'<span id="ans">{answer}</span>' + (f'<span class="slot">{e(lead)}</span>' if lead else "")
             qa = []
@@ -499,7 +502,7 @@ def run():
                 sections.append(f'<section class="card"><h2>{head}</h2>{ep_list(aired)}{gap}</section>')
             cast = cast_of(s, season)
             if cast:
-                sections.append(f'<section class="card"><h2>Season {e(season)} Cast</h2><p>{e(cast[0])}.</p>'
+                sections.append(f'<section class="card side"><h2>Season {e(season)} Cast</h2><p>{e(cast[0])}.</p>'
                                 f'<p class="mut src">From <a href="{e(cast[2])}">Bravo\'s official cast announcement</a>.</p></section>')
             extras = []
             for a in c.get("AFTERSHOWS", []):
@@ -509,7 +512,7 @@ def run():
                 if r[0] == s:
                     extras.append(f'<p><b>{e(r[1])}</b>: {e(r[2])}</p>')
             if extras:
-                sections.append('<section class="card"><h2>After Show &amp; Reunion</h2>' + "".join(extras) + '</section>')
+                sections.append('<section class="card side"><h2>After Show &amp; Reunion</h2>' + "".join(extras) + '</section>')
             label = s if s != name else name  # fans search the short name (RHONY), so titles lead with it
             title = (f"{label} – Next New Episode, Time & Peacock" if ":" in label else f"{label} Tonight: Next New Episode, Time & Peacock")
             slot_txt = " and ".join(f"{days_full[d]} at {t12(t)} ET" for d, t in slots)
@@ -627,9 +630,13 @@ def run():
 <main class="wrap">
   <div class="hero">{badge(s)}<h1>{e(name)}</h1></div>
   <p class="lead">{lead}</p>
-  {''.join(sections) or '<section class="card"><p class="mut">No new episodes on the schedule right now.</p></section>'}
+  <div class="cols"><div class="cm">
+  {''.join(x for x in sections if 'class="card side' not in x) or '<section class="card"><p class="mut">No new episodes on the schedule right now.</p></section>'}
+  </div><div class="cs">
+  {''.join(x for x in sections if 'class="card side' in x)}
   {faq_html(qa)}
   <section class="card foot" data-nosnippet><h2>More Bravo Schedules</h2><div class="shows">{nav}</div><a class="cta" href="/">Tonight's full Bravo lineup</a></section>
+  </div></div>
 </main>
 <footer><div class="wrap" data-nosnippet>Updated {e(nice(c["UPDATED"], True))}. All times Eastern. Not affiliated with Bravo, NBCUniversal or Peacock. · <a href="/about">About &amp; contact</a></div></footer>
 {ROLL}
