@@ -8,7 +8,7 @@
 | Mon 11/30 | 9:00 PM | WWHL | Malin Akerman & Brittany Snow † | Tue 12/1, 6 AM |
 | Tue 12/1 | 8:00 PM | RHONY | S16 E12 · Echoes of the Past | [Wed 12/2, 6 AM](https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/16/episodes/echoes-of-the-past-episode-12/2bb9f0cd-eb45-3071-bbe6-40e66f762271) |
 | Tue 12/1 | Wed 12/2 3:30 AM | WWHL | Erika Hammond & Brad Goreski † | Wed 12/2, 6 AM |
-| Wed 12/2 | 8:00 PM | RHOSLC | S7 E12 · Lei Down the Law | Thu 12/3, 6 AM |
+| Wed 12/2 | 8:00 PM | RHOSLC | S7 E12 · Lei Down the Law | [Thu 12/3, 6 AM](https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-salt-lake-city/8062314053813296112/seasons/7/episodes/lei-down-the-law-episode-12/0eee525e-c349-3d39-a27a-aec6061c169d) |
 | Wed 12/2 | 9:00 PM | Small Town Trouble: Texas | S1 E3 · All Hail the Corn Queen | Thu 12/3, 6 AM |
 | Wed 12/2 | 10:00 PM | WWHL | Idris Elba & Natalie Portman † | Thu 12/3, 6 AM |
 | Thu 12/3 | 8:00 PM | Southern Charm | S12 E4 · A Historic Divide | Fri 12/4, 6 AM |
@@ -17,4 +17,4 @@
 All times Eastern. New episodes usually hit Peacock at 6 AM ET the morning after.
 † From TV listings or press; not yet confirmed by Bravo.
 
-^(Schedule via) [^(Clubhouse Tonight)](https://clubhousetonight.com) ^(· free, fan-made, updated daily · Dec 2)
+^(Schedule via) [^(Clubhouse Tonight)](https://clubhousetonight.com) ^(· free, fan-made, updated daily · Dec 3)

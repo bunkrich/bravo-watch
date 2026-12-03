@@ -32,7 +32,7 @@ END:STANDARD
 END:VTIMEZONE
 BEGIN:VEVENT
 UID:rhoslc-s7e11@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261125T200000
 DTEND;TZID=America/New_York:20261125T210000
 SUMMARY:RHOSLC · S7 E11 · Maui Mystery\, Solved
@@ -48,7 +48,7 @@ URL:https://clubhousetonight.com/rhoslc
 END:VEVENT
 BEGIN:VEVENT
 UID:small-town-trouble-texas-s1e2@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261125T210000
 DTEND;TZID=America/New_York:20261125T220000
 SUMMARY:Small Town Trouble: Texas · S1 E2 · Double Date and Double Standa
@@ -66,7 +66,7 @@ URL:https://clubhousetonight.com/small-town-trouble-texas
 END:VEVENT
 BEGIN:VEVENT
 UID:southern-charm-s12e3@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261126T200000
 DTEND;TZID=America/New_York:20261126T210000
 SUMMARY:Southern Charm · S12 E3 · No Bunny Business
@@ -82,7 +82,7 @@ URL:https://clubhousetonight.com/southern-charm
 END:VEVENT
 BEGIN:VEVENT
 UID:rhop-s11e8@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261129T200000
 DTEND;TZID=America/New_York:20261129T213000
 SUMMARY:RHOP · S11 E8 · Surprise Surprise
@@ -96,7 +96,7 @@ URL:https://clubhousetonight.com/rhop
 END:VEVENT
 BEGIN:VEVENT
 UID:below-deck-s13e8@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261130T200000
 DTEND;TZID=America/New_York:20261130T210000
 SUMMARY:Below Deck · S13 E8 · Shape Up or Ship Out
@@ -110,7 +110,7 @@ URL:https://clubhousetonight.com/below-deck
 END:VEVENT
 BEGIN:VEVENT
 UID:rhony-s16e12@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261201T200000
 DTEND;TZID=America/New_York:20261201T213000
 SUMMARY:RHONY · S16 E12 · Echoes of the Past
@@ -125,7 +125,7 @@ URL:https://clubhousetonight.com/rhony
 END:VEVENT
 BEGIN:VEVENT
 UID:rhoslc-s7e12@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261202T200000
 DTEND;TZID=America/New_York:20261202T210000
 SUMMARY:RHOSLC · S7 E12 · Lei Down the Law
@@ -133,15 +133,16 @@ DESCRIPTION:The Real Housewives of Salt Lake City · S7 E12 · Lei Down the
   Law\n\nDay two in Maui puts Heather's behavior under the microscope\, Ang
  ie confides in Mary about her marriage\, Bronwyn\, Angie and Whitney land 
  in hot water\, and Quai stands her ground.\n\nOn Peacock Thu\, Dec 3 at 6:
- 00 AM ET.\nPeacock: https://www.peacocktv.com/watch-online/tv/the-real-hou
- sewives-of-salt-lake-city/8062314053813296112/seasons/7\n\nFull schedule: 
- https://clubhousetonight.com/rhoslc\nClubhouse Tonight · fan-made\, not a
- ffiliated with Bravo or Peacock.
+ 00 AM ET.\nWatch: https://www.peacocktv.com/watch-online/tv/the-real-house
+ wives-of-salt-lake-city/8062314053813296112/seasons/7/episodes/lei-down-th
+ e-law-episode-12/0eee525e-c349-3d39-a27a-aec6061c169d\n\nFull schedule: ht
+ tps://clubhousetonight.com/rhoslc\nClubhouse Tonight · fan-made\, not aff
+ iliated with Bravo or Peacock.
 URL:https://clubhousetonight.com/rhoslc
 END:VEVENT
 BEGIN:VEVENT
 UID:small-town-trouble-texas-s1e3@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261202T210000
 DTEND;TZID=America/New_York:20261202T220000
 SUMMARY:Small Town Trouble: Texas · S1 E3 · All Hail the Corn Queen
@@ -157,7 +158,7 @@ URL:https://clubhousetonight.com/small-town-trouble-texas
 END:VEVENT
 BEGIN:VEVENT
 UID:southern-charm-s12e4@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261203T200000
 DTEND;TZID=America/New_York:20261203T213000
 SUMMARY:Southern Charm · S12 E4 · A Historic Divide
@@ -170,7 +171,7 @@ URL:https://clubhousetonight.com/southern-charm
 END:VEVENT
 BEGIN:VEVENT
 UID:rhop-s11e9@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261206T200000
 DTEND;TZID=America/New_York:20261206T213000
 SUMMARY:RHOP · S11 E9 · Sorori-Tea! Fun
@@ -183,7 +184,7 @@ URL:https://clubhousetonight.com/rhop
 END:VEVENT
 BEGIN:VEVENT
 UID:below-deck-s13e9@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261207T200000
 DTEND;TZID=America/New_York:20261207T213000
 SUMMARY:Below Deck · S13 E9 · Smoke and Mirrors
@@ -196,7 +197,7 @@ URL:https://clubhousetonight.com/below-deck
 END:VEVENT
 BEGIN:VEVENT
 UID:rhony-s16e13@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261208T200000
 DTEND;TZID=America/New_York:20261208T213000
 SUMMARY:RHONY · S16 E13 · Good Vibes Only
@@ -209,7 +210,7 @@ URL:https://clubhousetonight.com/rhony
 END:VEVENT
 BEGIN:VEVENT
 UID:rhoslc-s7e13@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261209T200000
 DTEND;TZID=America/New_York:20261209T210000
 SUMMARY:RHOSLC · S7 E13 · Hostess With the Roastest
@@ -223,7 +224,7 @@ URL:https://clubhousetonight.com/rhoslc
 END:VEVENT
 BEGIN:VEVENT
 UID:small-town-trouble-texas-s1e4@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261209T210000
 DTEND;TZID=America/New_York:20261209T223000
 SUMMARY:Small Town Trouble: Texas · S1 E4 · The Forbidden Apple
@@ -236,7 +237,7 @@ URL:https://clubhousetonight.com/small-town-trouble-texas
 END:VEVENT
 BEGIN:VEVENT
 UID:southern-charm-s12e5@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261210T200000
 DTEND;TZID=America/New_York:20261210T210000
 SUMMARY:Southern Charm · S12 E5 · Ready\, Aim\, Blame
@@ -249,7 +250,7 @@ URL:https://clubhousetonight.com/southern-charm
 END:VEVENT
 BEGIN:VEVENT
 UID:rhop-s11e10@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261213T200000
 DTEND;TZID=America/New_York:20261213T213000
 SUMMARY:RHOP · S11 E10 · Proud Mother
@@ -262,7 +263,7 @@ URL:https://clubhousetonight.com/rhop
 END:VEVENT
 BEGIN:VEVENT
 UID:below-deck-s13e10@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261214T200000
 DTEND;TZID=America/New_York:20261214T210000
 SUMMARY:Below Deck · S13 E10 · Nauti Boys
@@ -275,7 +276,7 @@ URL:https://clubhousetonight.com/below-deck
 END:VEVENT
 BEGIN:VEVENT
 UID:rhony-s16e14@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261215T200000
 DTEND;TZID=America/New_York:20261215T210000
 SUMMARY:RHONY · S16 E14
@@ -289,7 +290,7 @@ URL:https://clubhousetonight.com/rhony
 END:VEVENT
 BEGIN:VEVENT
 UID:rhoslc-s7e14@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261216T200000
 DTEND;TZID=America/New_York:20261216T210000
 SUMMARY:RHOSLC · S7 E14
@@ -303,7 +304,7 @@ URL:https://clubhousetonight.com/rhoslc
 END:VEVENT
 BEGIN:VEVENT
 UID:small-town-trouble-texas-s1e5@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261216T210000
 DTEND;TZID=America/New_York:20261216T220000
 SUMMARY:Small Town Trouble: Texas · S1 E5
@@ -317,7 +318,7 @@ URL:https://clubhousetonight.com/small-town-trouble-texas
 END:VEVENT
 BEGIN:VEVENT
 UID:wife-swap-rh-edition-s2e1@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261230T210000
 DTEND;TZID=America/New_York:20261230T220000
 SUMMARY:Wife Swap: RH Edition · S2 E1–2 · Nine Kids and a Baby Gorgeous
@@ -333,7 +334,7 @@ URL:https://clubhousetonight.com/wife-swap-rh-edition
 END:VEVENT
 BEGIN:VEVENT
 UID:wife-swap-rh-edition-s2e3@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20270106T210000
 DTEND;TZID=America/New_York:20270106T220000
 SUMMARY:Wife Swap: RH Edition · S2 E3 · There's No Crying in Trapeze!
@@ -347,7 +348,7 @@ URL:https://clubhousetonight.com/wife-swap-rh-edition
 END:VEVENT
 BEGIN:VEVENT
 UID:wife-swap-rh-edition-s2e4@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20270113T210000
 DTEND;TZID=America/New_York:20270113T220000
 SUMMARY:Wife Swap: RH Edition · S2 E4 · Everything's Running Smoothie
@@ -361,7 +362,7 @@ URL:https://clubhousetonight.com/wife-swap-rh-edition
 END:VEVENT
 BEGIN:VEVENT
 UID:rhonj-20270119@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;VALUE=DATE:20270119
 DTEND;VALUE=DATE:20270120
 TRANSP:TRANSPARENT
@@ -375,7 +376,7 @@ URL:https://clubhousetonight.com/rhonj
 END:VEVENT
 BEGIN:VEVENT
 UID:wife-swap-rh-edition-s2e5@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20270120T210000
 DTEND;TZID=America/New_York:20270120T220000
 SUMMARY:Wife Swap: RH Edition · S2 E5 · Ranch Realness
@@ -389,7 +390,7 @@ URL:https://clubhousetonight.com/wife-swap-rh-edition
 END:VEVENT
 BEGIN:VEVENT
 UID:wife-swap-rh-edition-s2e6@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20270127T210000
 DTEND;TZID=America/New_York:20270127T220000
 SUMMARY:Wife Swap: RH Edition · S2 E6 · 9021-Oh No
@@ -403,7 +404,7 @@ URL:https://clubhousetonight.com/wife-swap-rh-edition
 END:VEVENT
 BEGIN:VEVENT
 UID:wwhl-192@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261130T030000
 DTEND;TZID=America/New_York:20261130T033000
 SUMMARY:WWHL #192 · Ella Stiller & Tia Glover · Sun night
@@ -418,7 +419,7 @@ URL:https://clubhousetonight.com/wwhl
 END:VEVENT
 BEGIN:VEVENT
 UID:wwhl-193@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261130T210000
 DTEND;TZID=America/New_York:20261130T213000
 SUMMARY:WWHL #193 · Malin Akerman & Brittany Snow
@@ -432,7 +433,7 @@ URL:https://clubhousetonight.com/wwhl
 END:VEVENT
 BEGIN:VEVENT
 UID:wwhl-194@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261202T033000
 DTEND;TZID=America/New_York:20261202T040000
 SUMMARY:WWHL #194 · Erika Hammond & Brad Goreski · Tue night
@@ -448,7 +449,7 @@ URL:https://clubhousetonight.com/wwhl
 END:VEVENT
 BEGIN:VEVENT
 UID:wwhl-195@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261202T220000
 DTEND;TZID=America/New_York:20261202T223000
 SUMMARY:WWHL #195 · Idris Elba & Natalie Portman
@@ -462,7 +463,7 @@ URL:https://clubhousetonight.com/wwhl
 END:VEVENT
 BEGIN:VEVENT
 UID:wwhl-196@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261204T033000
 DTEND;TZID=America/New_York:20261204T040000
 SUMMARY:WWHL #196 · Gail Simmons & Austen Kroll · Thu night
@@ -477,7 +478,7 @@ URL:https://clubhousetonight.com/wwhl
 END:VEVENT
 BEGIN:VEVENT
 UID:wwhl-197@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261207T033100
 DTEND;TZID=America/New_York:20261207T040000
 SUMMARY:WWHL #197 · Guests TBA · Sun night
@@ -492,7 +493,7 @@ URL:https://clubhousetonight.com/wwhl
 END:VEVENT
 BEGIN:VEVENT
 UID:wwhl-198@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261208T033000
 DTEND;TZID=America/New_York:20261208T040000
 SUMMARY:WWHL #198 · Guests TBA · Mon night
@@ -507,7 +508,7 @@ URL:https://clubhousetonight.com/wwhl
 END:VEVENT
 BEGIN:VEVENT
 UID:wwhl-199@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261209T033000
 DTEND;TZID=America/New_York:20261209T040000
 SUMMARY:WWHL #199 · Guests TBA · Tue night
@@ -522,7 +523,7 @@ URL:https://clubhousetonight.com/wwhl
 END:VEVENT
 BEGIN:VEVENT
 UID:wwhl-200@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261210T030000
 DTEND;TZID=America/New_York:20261210T033000
 SUMMARY:WWHL #200 · Guests TBA · Wed night
@@ -537,7 +538,7 @@ URL:https://clubhousetonight.com/wwhl
 END:VEVENT
 BEGIN:VEVENT
 UID:wwhl-201@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261210T210000
 DTEND;TZID=America/New_York:20261210T213000
 SUMMARY:WWHL #201 · Guests TBA
@@ -551,7 +552,7 @@ URL:https://clubhousetonight.com/wwhl
 END:VEVENT
 BEGIN:VEVENT
 UID:wwhl-202@clubhousetonight.com
-DTSTAMP:20261202T110000Z
+DTSTAMP:20261203T110000Z
 DTSTART;TZID=America/New_York:20261214T030000
 DTEND;TZID=America/New_York:20261214T033000
 SUMMARY:WWHL #202 · Guests TBA · Sun night
