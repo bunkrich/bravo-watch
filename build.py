@@ -50,7 +50,14 @@ pages=showpages.run()
 for p in old:
   for f in (p+".html", "weekly-"+p+".md"):
     if p not in pages and os.path.exists(f): os.remove(f)
-open(CAND,"w").write(t.replace("/*DATA*/",d).replace("__BUILD__",BUILD).replace("__PAGES__",json.dumps(pages)).replace("__UPDATED__",lm))
+# Slim what the browser downloads (data.js and template.html stay readable for editing):
+# the page gets data.js as compact JSON, minus its comments and the fields only other pages use,
+# and the CSS loses its comments. validate.py holds the page to a size budget.
+PAGE_SKIP={"CAST","TBA_CHECK","SKIPS","PEACOCK_DROP"}  # show pages / checks only; the homepage script never reads them
+names=re.findall(r'^const\s+([A-Z_][A-Z0-9_]*)\s*=',d,re.M)
+slim=subprocess.run(["node","-e","const s=require('fs').readFileSync(0,'utf8');const n=JSON.parse(process.argv[1]);const o=new Function(s+';return {'+n.join(',')+'}')();process.stdout.write(n.map(k=>'const '+k+'='+JSON.stringify(o[k])+';').join('\\n'))",json.dumps([n for n in names if n not in PAGE_SKIP])],input=d,capture_output=True,text=True,check=True).stdout
+t_page=re.sub(r'<style>(.*?)</style>',lambda m:'<style>'+re.sub(r'/\*.*?\*/','',m.group(1),flags=re.S)+'</style>',t,flags=re.S)
+open(CAND,"w").write(t_page.replace("/*DATA*/",slim).replace("__BUILD__",BUILD).replace("__PAGES__",json.dumps(pages)).replace("__UPDATED__",lm))
 
 # widget setup page (code embedded from widget.js so it never drifts)
 import html as _h
