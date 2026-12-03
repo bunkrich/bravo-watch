@@ -61,11 +61,12 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 | **Coming** (not on Peacock yet) | neutral glass pill `.pk` | `Peacock · Fri 6 AM` | Any episode that hasn't dropped |
 | **Watch now, the main action** | solid gold pill `.pk.live` | `▶ Watch on Peacock` | The single "Tonight / Next new episode" card on a show page; the open row on the homepage |
 | **Watch now, in a list** | gold outline pill `.pk.pko` | `▶ Watch on Peacock` | Every aired episode in a list ("Season N So Far", drawers, WWHL nights) — **every row the same** |
+| **Watch now, compact** | gold outline pill `.pk.pko.lpk` | `▶ Peacock` | Tight one-line layouts only: the homepage Weekly Lineup |
 
 - Same label, same place in every row: under the title and synopsis, left-aligned.
 - Every button gets an `aria-label` naming the episode ("Watch S12 E2 on Peacock").
 - Only real Peacock links found on Peacock. Never build one. No link → no button.
-- Retired: the round icon-only play button (`.pli`) in episode lists. It looked like a different feature and gave no label.
+- Retired everywhere (Dec 3): the round icon-only play button (`.pli`). It looked like a different feature and gave no label.
 
 ### 4.2 Buttons and pills
 - Min height 34–36 px visible, **44 px tap target** (pad with `::after` if smaller).
