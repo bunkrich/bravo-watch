@@ -1,0 +1,37 @@
+# Clubhouse Tonight: notes for Claude
+
+This is Brent Unkrich's live Bravo schedule site at https://clubhousetonight.com. It covers the next 7 nights of new Bravo episodes, WWHL guests, Peacock drops and premieres.
+The README explains the design and the build in full. This file holds the rules for working here.
+
+## Start of every session
+1. Brent's projects live in Notion ("Brent HQ"). If Notion is connected, open **AI Start Here**, then the **Clubhouse Tonight** project page, its latest 2 or 3 Handoff Log entries and its open Tasks. Don't make Brent re-explain.
+2. Run `git pull` and check for open PRs (`gh pr list`). The daily refresh pushes to `main` every morning, so start from the newest `main`.
+
+## How the site works
+- `data.js` is the only data file. Every episode, airing, premiere and source lives there.
+- `template.html` is the page design. `build.py` makes everything else: `index.html`, the show pages, `sitemap.xml`, `schedule.json`, `history.json`, `calendar.ics`, `tonight.txt`, `llms.txt`, `widget.html`, `developers.html` and `version.txt`.
+- **Never hand-edit generated files.** Change `data.js`, `template.html` or the `.py`/`.js` sources, then rebuild.
+- Build: `python3 build.py`. It needs node; Chrome is optional and runs the pre-render. The build runs in a staged copy and only publishes if `check.js` and `validate.py` pass, so a failed build changes nothing. Fix the cause and don't work around the checks.
+- Preview: `python3 -m http.server`, then open http://localhost:8000.
+- `history.json` is the episode archive. Never trim it.
+
+## Shipping changes
+- Work on a branch and open a PR. Netlify builds a preview for each PR. Merge only when Brent says so. `main` deploys live automatically.
+- Before opening a PR, rebuild and check the page at phone (430px), iPad (1180px) and desktop (1920px) widths.
+- The daily refresh (a scheduled task, about 6:13 AM ET) edits `data.js`, rebuilds, appends a row to `logs/ops-log.csv` and pushes to `main`. Don't rewrite its history. If a PR conflicts with it, merge `main` into the branch and keep main's generated files, then rebuild.
+
+## Style rules (Brent's)
+- Clean, liquid-glass, lightweight and fast. Polished on every screen. Just the good info, no bloat.
+- Day cards: 1 column or a 7-day strip, never anything in between.
+- Times look like `9:00 PM ET`, never "p.m.".
+- No cookies, no cookie banner, no ads. Analytics stay cookie-free.
+- Bravo's own schedule is the top source. Tag anything else (TV listing, press report, sources disagree). Summarize episodes in our own words and link official sources.
+- Keep the honest run log going (`logs/ops-log.csv`, `logs/source-ledger.csv`). It doubles as portfolio evidence.
+
+## Talking to Brent
+- Start with a TLDR and use emojis so the main points stand out. Mark every question or decision for him with 💜.
+- Be honest and direct. He learns by doing, so keep it hands-on.
+- Only decisions Brent actually made count as decisions.
+
+## End of every session (or when Brent says "log the handoff")
+In Notion: add a Handoff Log entry (what we did, decisions, next steps) linked to Clubhouse Tonight. Tick finished Tasks and set Completed On to today. Update the project's Next Step. If Notion isn't reachable, give Brent the entry as text to paste in.
