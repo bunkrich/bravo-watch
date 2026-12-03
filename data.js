@@ -2,6 +2,10 @@
    SOURCE PRIORITY (accuracy): 1) Bravo: bravotv.com/schedule (today's episodes, titles, synopses, "Network Premiere" = new),
    Daily Dish schedule/premiere posts, official Bravo social; 2) Peacock episode pages (after air); 3) TV listings
    (whenitsout, TV Weekly) for future titles = status "li"; 4) press/fan reports (EntertainmentNow, Bravo and Cocktails) = "rep".
+   SETTLE THE PAST (Dec 3, 2026): once a date has passed, "li"/"rep" is no longer true. By the 2nd morning after any
+   episode, WWHL night/guests, off week or event, re-check it on Peacock or Bravo and set "ok" (it happened), "chk" (sources
+   still disagree) or remove it / add to SKIPS (it never aired). check.js fails the build otherwise. Archived rows that data.js
+   no longer holds are settled in history.json (editing a status there to settle it is allowed).
    Two sources that disagree = "chk" until Bravo settles it. Synopses: short paraphrase in our own words, never copied.
    READING BRAVO (found Dec 1, 2026): bravotv.com/schedule, /schedule/watch-what-happens-live and each show's Bravo schedule page
    only have TODAY's rows in their HTML; the date tabs are JavaScript (href "#"), so WebFetch can't open future dates. That is a
@@ -74,7 +78,7 @@ const PEACOCK_DROP = "06:00"; /* new episodes land on Peacock the next morning *
 const WWHL = { /* Watch What Happens Live. Bravo moves its airtime night to night, sometimes past midnight, so there is NO default time:
    the page only shows nights listed in "airings". */
   peacock:"https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112",
-  off:[["2026-11-22","2026-11-28","Off for Thanksgiving week \u00b7 no new episodes listed","rep"]],
+  off:[["2026-11-22","2026-11-28","Off for Thanksgiving week \u00b7 Peacock goes from E191 (Nov 19) to E192 (Nov 29)","ok"]],
   airings:{ /* viewing night "YYYY-MM-DD" -> [episode no., actual Bravo airtime "YYYY-MM-DD HH:MM" ET (can be after midnight, i.e. the next date), st, runtime minutes (optional; default 30)].
      Copy each airtime from bravotv.com/schedule/watch-what-happens-live (rows marked NETWORK PREMIERE). Peacock: next morning, 6 AM. */
     "2026-11-29":[192,"2026-11-30 03:00","ok"],"2026-11-30":[193,"2026-11-30 21:00","ok"],"2026-12-01":[194,"2026-12-02 03:30","ok"],
@@ -83,8 +87,8 @@ const WWHL = { /* Watch What Happens Live. Bravo moves its airtime night to nigh
     "2026-12-10":[201,"2026-12-10 21:00","ok"],"2026-12-13":[202,"2026-12-14 03:00","ok"]
   },
   guests:{ /* viewing night "YYYY-MM-DD":["Guest & Guest","st"]. Guests are confirmed separately from airtimes. */
-    "2026-11-29":["Ella Stiller & Tia Glover","ok"],"2026-11-30":["Malin Akerman & Brittany Snow","li"],
-    "2026-12-01":["Erika Hammond & Brad Goreski","li"],"2026-12-02":["Idris Elba & Natalie Portman","li"],
+    "2026-11-29":["Ella Stiller & Tia Glover","ok"],"2026-11-30":["Malin Akerman & Brittany Snow","ok"],
+    "2026-12-01":["Erika Hammond & Brad Goreski","ok"],"2026-12-02":["Idris Elba & Natalie Portman","ok"],
     "2026-12-03":["Gail Simmons & Austen Kroll","li"]
   }
 };
@@ -164,8 +168,8 @@ const CHANGES = [ /* logged, change (may use <b>), status, source URL */
   ["Nov 26","<b>WWHL</b> returns Sun Nov 29. Bravo's airtimes move night to night: Mon 9:00 PM, Wed 10:00 PM, other nights after midnight","ok","https://www.bravotv.com/schedule/watch-what-happens-live"],
   ["Nov 26","<b>Southern Charm</b> stays at 8:00 PM on Dec 3 (Bravo listing), not back to 9:00 PM","ok","https://www.bravotv.com/schedule"],
   ["Nov 25","<b>Southern Charm</b> Ep. 3 moves an hour early to 8:00 PM on Thanksgiving","ok","https://www.bravotv.com/schedule"],
-  ["Nov 25","<b>RHONY</b> skipped Nov 24 for Thanksgiving week; returns Dec 1 with Ep. 12 and its After Show","li","https://whenitsout.com/tv/channel/bravo/"],
-  ["Nov 25","<b>WWHL</b> off for Thanksgiving week (Nov 22\u201328); last new episode listed Nov 19","rep","https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112"],
+  ["Nov 25","<b>RHONY</b> skipped Nov 24 for Thanksgiving week; returns Dec 1 with Ep. 12 and its After Show","ok","https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/16/episodes/echoes-of-the-past-episode-12/2bb9f0cd-eb45-3071-bbe6-40e66f762271"],
+  ["Nov 25","<b>WWHL</b> off for Thanksgiving week (Nov 22\u201328); last new episode listed Nov 19","ok","https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112"],
   ["Nov 20","<b>Wife Swap S2</b> takes Wed 9:00 PM from Dec 30, Small Town Trouble's slot. STT's end date isn't announced","ok","https://www.bravotv.com/the-daily-dish/wife-swap-real-housewives-edition-season-2-everything-to-know"],
   ["Nov 16","<b>RHONJ S15</b> pushed from December to Tue Jan 19","ok","https://www.bravotv.com/the-daily-dish/when-does-rhonj-season-15-premiere-air-date-revealed"],
   ["Nov","<b>Still Flipping Out</b> S1 ended; Mon 9:00 PM is open","li","https://whenitsout.com/tv/channel/bravo/"]

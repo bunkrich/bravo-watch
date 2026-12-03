@@ -102,5 +102,22 @@ let arch=[];try{arch=JSON.parse(fs.readFileSync(__dirname+"/history.json","utf8"
   if(!ctx.FULL||!ctx.FULL[k[1]])errs.push(`${id}: show "${k[1]}" isn't in FULL`);
   if(typeof k[2]!=="string"||!k[2].trim())errs.push(`${id}: needs a reason (e.g. "Christmas break")`);
   if(ctx.EPISODES.some(e=>e[0]===k[0]&&e[2]===k[1]))errs.push(`${id}: ${k[1]} also has an episode on ${k[0]}; remove one or the other`)});
+/* Settle the past: once something has aired, "TV listing" or "Reported" is no longer true. Peacock posts each episode the
+   next morning, so by the second morning after a date every past row must be settled: "ok" (confirmed by Bravo or Peacock),
+   "chk" (sources still disagree; say so), or removed / moved to SKIPS if it never aired. Covers EPISODES, WWHL airings,
+   guests and off weeks, EVENTS, and archived rows in history.json that data.js no longer refreshes. */
+{const cut=plus(today,-2),open=s=>s==="li"||s==="rep",fix=`settle it against Peacock/Bravo: "ok", "chk", or remove it`;
+ ctx.EPISODES.forEach(e=>{if(e[0]<=cut&&open(e[4]))errs.push(`EPISODES ${e[2]} ${e[0]} aired but is still "${e[4]}"; ${fix}`)});
+ Object.entries(W.airings||{}).forEach(([n,a])=>{if(n<=cut&&open(a[2]))errs.push(`WWHL.airings["${n}"] aired but is still "${a[2]}"; ${fix}`)});
+ Object.entries(W.guests||{}).forEach(([n,g])=>{if(n<=cut&&open(g[1]))errs.push(`WWHL.guests["${n}"] aired but is still "${g[1]}"; ${fix}`)});
+ (W.off||[]).forEach(o=>{if(o[1]<=cut&&open(o[3]))errs.push(`WWHL.off ${o[0]}..${o[1]} is over but still "${o[3]}"; ${fix}`)});
+ (ctx.EVENTS||[]).forEach(e=>{if(isDate(e[0])&&e[0]<=cut&&open(e[3]))errs.push(`EVENTS "${e[1]}" (${e[0]}) is past but still "${e[3]}"; ${fix}`)});
+ const live=new Set(ctx.EPISODES.map(e=>{const m=/^S(\d+) E(\d+(?:[–-]\d+)?)/.exec(e[3]||"");return m?`${e[2]}|S${m[1]}E${m[2]}`:`${e[2]}|${e[0]}`}));
+ arch.forEach(e=>{const m=/^S(\d+) E(\d+(?:[–-]\d+)?)/.exec(e[3]||"");const k=m?`${e[2]}|S${m[1]}E${m[2]}`:`${e[2]}|${e[0]}`;
+   if(!live.has(k)&&e[0]<=cut&&open(e[4]))errs.push(`history.json ${e[2]} ${e[0]} is still "${e[4]}"; settle it in history.json`)});
+ let hw={};try{hw=JSON.parse(fs.readFileSync(__dirname+"/history.json","utf8")).wwhl||{}}catch(e){}
+ Object.entries(hw).forEach(([n,v])=>{if(n>cut||(W.airings||{})[n]||(W.guests||{})[n])return;
+   if(open(v.st))errs.push(`history.json WWHL ${n} airtime is still "${v.st}"; settle it in history.json`);
+   if(open(v.gst))errs.push(`history.json WWHL ${n} guests are still "${v.gst}"; settle it in history.json`)});}
 if(errs.length){console.error("FRESHNESS CHECK FAILED:\n- "+errs.join("\n- "));process.exit(1)}
 console.log("freshness check ok");

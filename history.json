@@ -29,7 +29,7 @@
 ["2026-11-09","","Below Deck","S13 E5 · Knot So Innocent","ok","",null,"https://www.peacocktv.com/watch-online/tv/below-deck/7650158968969233112/seasons/13/episodes/knot-so-innocent-episode-5/4d729da0-8de9-32e1-9fcd-0e88c73f80cf"],
 ["2026-11-10","","RHONY","S16 E10 · Joke's on You","ok","",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/16/episodes/jokes-on-you-episode-10/5417c8e4-714d-349d-a66e-4ce67d28ce92"],
 ["2026-11-11","","RHOSLC","S7 E9 · Feed Her to the Sharks","ok","",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-salt-lake-city/8062314053813296112/seasons/7/episodes/feed-her-to-the-sharks-episode-9/9d88e257-49de-3e76-8044-8765311dc8db"],
-["2026-11-12","21:00","Southern Charm","S12 E1 · Grey Area Gardens","chk","",null,"https://www.peacocktv.com/watch-online/tv/southern-charm/8058982241606202112/seasons/12/episodes/grey-area-gardens-episode-1/b8eb8fcc-d71f-331f-9c46-3d5cb3fdddbb"],
+["2026-11-12","21:00","Southern Charm","S12 E1 · Grey Area Gardens","ok","",null,"https://www.peacocktv.com/watch-online/tv/southern-charm/8058982241606202112/seasons/12/episodes/grey-area-gardens-episode-1/b8eb8fcc-d71f-331f-9c46-3d5cb3fdddbb"],
 ["2026-11-15","","RHOP","S11 E6 · Something in the Water","ok","",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-potomac/8038056425113847112/seasons/11/episodes/something-in-the-water-episode-6/2bafa02e-f3c0-39d7-b4ce-4eec887067a0"],
 ["2026-11-16","","Below Deck","S13 E6 · Over the Rainbeau","ok","",null,"https://www.peacocktv.com/watch-online/tv/below-deck/7650158968969233112/seasons/13/episodes/over-the-rainbeau-episode-6/d3740e7e-b789-3b9d-ab5a-ca4baef2af07"],
 ["2026-11-17","20:00","RHONY","S16 E11 · Peeling Back the Layers · 90 minutes","ok","Erika reveals she's met her surrogate, and the group starts questioning her parenting plans.",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/16/episodes/peeling-back-the-layers-episode-11/8f3933c6-c270-35b2-9aa7-b801c9e65af0"],
@@ -54,9 +54,9 @@
 "2026-11-18":{"guests":"Julia Garner & Mary Cosby","st":"ok","ep":190},
 "2026-11-19":{"guests":"Jennifer Lawrence & Josh Hutcherson","st":"ok","ep":191},
 "2026-11-29":{"ep":192,"at":"2026-11-30 03:00","st":"ok","guests":"Ella Stiller & Tia Glover","gst":"ok"},
-"2026-11-30":{"ep":193,"at":"2026-11-30 21:00","st":"ok","guests":"Malin Akerman & Brittany Snow","gst":"li"},
-"2026-12-01":{"ep":194,"at":"2026-12-02 03:30","st":"ok","guests":"Erika Hammond & Brad Goreski","gst":"li"},
-"2026-12-02":{"ep":195,"at":"2026-12-02 22:00","st":"ok","guests":"Idris Elba & Natalie Portman","gst":"li"}
+"2026-11-30":{"ep":193,"at":"2026-11-30 21:00","st":"ok","guests":"Malin Akerman & Brittany Snow","gst":"ok"},
+"2026-12-01":{"ep":194,"at":"2026-12-02 03:30","st":"ok","guests":"Erika Hammond & Brad Goreski","gst":"ok"},
+"2026-12-02":{"ep":195,"at":"2026-12-02 22:00","st":"ok","guests":"Idris Elba & Natalie Portman","gst":"ok"}
 },
 "sources":{
 "Below Deck S13":"Titles + links: Peacock season 13 episode pages. Air dates + titles: TVmaze (tvmaze.com/shows/2900) and Wikipedia episode list. Premiere time: Bravo Daily Dish 'Everything to Know About Below Deck Season 13'.",
@@ -64,6 +64,6 @@
 "RHONY S16 E11":"Status ok: title and date confirmed by Peacock and TVmaze (was li).",
 "RHOP S11":"Titles + links: Peacock season 11 episode pages (E6 link not found). Air dates + titles: TVmaze (tvmaze.com/shows/10040) and Wikipedia episode list; E6 also DirecTV guide. Premiere time: Bravo Daily Dish 'How to Watch RHOP Season 11'.",
 "RHOSLC S7":"Titles + links: Peacock season 7 episode pages. Air dates: TVmaze (tvmaze.com/shows/49980). Premiere time: Bravo Daily Dish 'How to Watch RHOSLC Season 7'.",
-"Southern Charm S12":"E1 title + link: Peacock ('Grey Area Gardens'; TVmaze says 'Before We Move On', so status chk, Peacock wins). Air date: TVmaze (tvmaze.com/shows/3248). Premiere time: Bravo Daily Dish 'How to Watch Southern Charm Season 12'.",
+"Southern Charm S12":"E1 title + link: Peacock ('Grey Area Gardens'; TVmaze says 'Before We Move On', Peacock is official, so settled ok on Dec 3). Air date: TVmaze (tvmaze.com/shows/3248). Premiere time: Bravo Daily Dish 'How to Watch Southern Charm Season 12'.",
 "WWHL Nov 15-19":"Guests: Seat42F weekly lineup; Nov 16 + 17 also Peacock episode pages. Episode numbers 187-191: Peacock (187-189) and Seat42F (23187-23191)."
 }}
