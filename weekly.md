@@ -11,10 +11,9 @@
 | Wed 12/2 | 8:00 PM | RHOSLC | S7 E12 · Lei Down the Law | [Thu 12/3, 6 AM](https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-salt-lake-city/8062314053813296112/seasons/7/episodes/lei-down-the-law-episode-12/0eee525e-c349-3d39-a27a-aec6061c169d) |
 | Wed 12/2 | 9:00 PM | Small Town Trouble: Texas | S1 E3 · All Hail the Corn Queen | Thu 12/3, 6 AM |
 | Wed 12/2 | 10:00 PM | WWHL | Idris Elba & Natalie Portman | Thu 12/3, 6 AM |
-| Thu 12/3 | 8:00 PM | Southern Charm | S12 E4 · A Historic Divide | Fri 12/4, 6 AM |
-| Thu 12/3 | Fri 12/4 3:30 AM | WWHL | Gail Simmons & Austen Kroll † | Fri 12/4, 6 AM |
+| Thu 12/3 | 8:00 PM | Southern Charm | S12 E4 · A Historic Divide | [Fri 12/4, 6 AM](https://www.peacocktv.com/watch-online/tv/southern-charm/8058982241606202112/seasons/12/episodes/a-historic-divide-episode-4/1b8fad3a-6696-3865-88ac-e761f85ef3cc) |
+| Thu 12/3 | Fri 12/4 3:30 AM | WWHL | Gail Simmons & Austen Kroll | Fri 12/4, 6 AM |
 
 All times Eastern. New episodes usually hit Peacock at 6 AM ET the morning after.
-† From TV listings or press; not yet confirmed by Bravo.
 
-^(Schedule via) [^(Clubhouse Tonight)](https://clubhousetonight.com) ^(· free, fan-made, updated daily · Dec 3)
+^(Schedule via) [^(Clubhouse Tonight)](https://clubhousetonight.com) ^(· free, fan-made, updated daily · Dec 4)

@@ -6,9 +6,8 @@
 | Mon 11/30 | 9:00 PM | WWHL | Malin Akerman & Brittany Snow | Tue 12/1, 6 AM |
 | Tue 12/1 | Wed 12/2 3:30 AM | WWHL | Erika Hammond & Brad Goreski | Wed 12/2, 6 AM |
 | Wed 12/2 | 10:00 PM | WWHL | Idris Elba & Natalie Portman | Thu 12/3, 6 AM |
-| Thu 12/3 | Fri 12/4 3:30 AM | WWHL | Gail Simmons & Austen Kroll † | Fri 12/4, 6 AM |
+| Thu 12/3 | Fri 12/4 3:30 AM | WWHL | Gail Simmons & Austen Kroll | Fri 12/4, 6 AM |
 
 All times Eastern. New episodes usually hit Peacock at 6 AM ET the morning after.
-† From TV listings or press; not yet confirmed by Bravo.
 
-^(Schedule via) [^(Clubhouse Tonight)](https://clubhousetonight.com/wwhl) ^(· free, fan-made, updated daily · Dec 3)
+^(Schedule via) [^(Clubhouse Tonight)](https://clubhousetonight.com/wwhl) ^(· free, fan-made, updated daily · Dec 4)
