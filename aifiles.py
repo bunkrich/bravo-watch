@@ -21,7 +21,61 @@ def _guests(t):
     return "guests not announced yet" if t == "Guests TBA" else f"Guests: {t}"
 
 
+def _lineup(d):
+    """'RHOP 8:00 PM', 'WWHL late (Gail Simmons & Austen Kroll)': fan names keep the search snippet short."""
+    out = []
+    for x in d["bravo"]:
+        t = x["time"] if x["time"][:1].isdigit() else "late"  # an overnight WWHL ('Mon 3:31 AM') belongs to the night before
+        if x["show"] == "WWHL":
+            g = x["title"]
+            out.append(f"WWHL {t}" + ("" if g == "Guests TBA" else f" ({g})"))
+        else:
+            out.append(f"{x['show']} {t}")
+    return out
+
+
+DESC_TAIL = "New episodes, WWHL guests & Peacock drops, updated every morning."
+DESC_MAX = 160  # Google cuts snippets at roughly 155–160 characters
+
+
+def describe(days, today, nice):
+    """The homepage's meta description, rebuilt every morning with tonight's and tomorrow's real lineup.
+    Always dated, so a search snippet Google hasn't refreshed yet reads as old instead of wrong."""
+    by = {d["date"]: d for d in days}
+    tstr, tom = today.isoformat(), (today + dt.timedelta(days=1)).isoformat()
+    tn, tm = by.get(tstr, {"bravo": [], "peacock": []}), by.get(tom, {"bravo": [], "peacock": []})
+    a, b = _lineup(tn), _lineup(tm)
+    parts = []
+    lead = f"Tonight on Bravo, {nice(tstr)} (ET): "
+    if a:
+        while len(a) > 1 and len(lead + ", ".join(a)) > DESC_MAX - 20:
+            a.pop()  # very busy night: keep the earliest shows
+        parts.append(lead + ", ".join(a))
+    else:
+        parts.append(lead + "no new episodes")
+    if b:
+        parts.append("Tomorrow: " + ", ".join(b))
+    else:
+        nxt = next((d for d in days if d["date"] > tom and d["bravo"]), None)
+        parts.append("Tomorrow: no new episodes" if not nxt else
+                     f"Next new episode: {_lineup(nxt)[0]}, {nice(nxt['date'])}")
+    if not tn["bravo"] and tn["peacock"]:
+        parts.append("New on Peacock today: " + ", ".join(dict.fromkeys(x["show"] for x in tn["peacock"])))
+    parts.append(DESC_TAIL)
+    out = parts[0]
+    for p_ in parts[1:]:
+        # pieces are added in priority order; one that won't fit is skipped (a shorter later one may still fit)
+        if len(out + ". " + p_) <= DESC_MAX:
+            out += ". " + p_
+    return out if out.endswith(".") else out + "."
+
+
+DESC = ""  # set by write(); build.py puts it in the homepage <head>
+
+
 def write(c, days, pages, page_names, today, fn, nice, t12):
+    global DESC
+    DESC = describe(days, today, nice)
     upd = nice(c["UPDATED"], True)
     tstr = today.isoformat()
     last = (today + dt.timedelta(days=6)).isoformat()
