@@ -36,7 +36,7 @@ def build(c, sp, active, cvars):
     skips = c.get("SKIPS") or []
     w = c["WWHL"]
     airings = w.get("airings") or {}
-    tag = lambda st: {"li": "TV listing", "rep": "Reported", "chk": "Unconfirmed"}.get(st, "")
+    tag = lambda st: {"li": "Listing", "rep": "Reported", "chk": "Unconfirmed"}.get(st, "")
     dow = lambda d: d.strftime("%a")
 
     def rows_for(d):
@@ -102,12 +102,34 @@ def build(c, sp, active, cvars):
             return "No new Bravo episodes listed."
         return f"No regular Bravo shows on {d.strftime('%A')}s, and nothing extra is listed yet."
 
-    cards = []
+    def pending(d, rs):
+        """Nothing known yet: only usual slots awaiting listings, or an empty night past LISTED_THROUGH."""
+        return all(r[2] == "tba" for r in rs) and (rs or d.isoformat() > listed)
+
+    def wait_li(d, rs):
+        hol = NAMES.get((d.month, d.day))
+        slots = " · ".join(f'<a href="/{sp.slug(r[1])}" style="{cvars(r[1])}">{e(r[1])}</a> {e(t12(r[5]))}' for r in rs)
+        what = f'<span class="hw">Usual: {slots}</span>' if rs else '<span class="hw">No regular shows</span>'
+        return (f'<li id="{d.isoformat()}"><b>{e(nice(d.isoformat()))}</b>' + (f' <span class="hol">{e(hol)}</span>' if hol else "") + what + '</li>')
+
+    # Chronological. Nights with something confirmed get a full card; runs of nights still waiting on listings
+    # share one compact card, so the page isn't a long stack of empty boxes.
+    cards, run_ = [], []
+    def flush():
+        if run_:
+            span = nice(run_[0][0].isoformat()) + (f" – {nice(run_[-1][0].isoformat())}" if len(run_) > 1 else "")
+            cards.append(f'<section class="card wait"><h2>Not listed yet <span class="mut">· {e(span)}</span></h2><ul class="wl">{"".join(wait_li(d, rs) for d, rs in run_)}</ul></section>')
+            run_.clear()
     for d, rs in plan:
+        if pending(d, rs):
+            run_.append((d, rs))
+            continue
+        flush()
         hol = NAMES.get((d.month, d.day))
         head = f'{e(nice(d.isoformat()))}' + (f' <span class="hol">{e(hol)}</span>' if hol else "")
         body = "".join(li(r) for r in rs) or f'<li class="skip"><span class="hw">{e(empty(d))}</span></li>'
         cards.append(f'<section class="card day{" holi" if hol else ""}" id="{d.isoformat()}"><h2>{head}</h2><ul class="hl">{body}</ul></section>')
+    flush()
 
     def answer(d):
         rs = dict(plan)[d]
@@ -153,10 +175,13 @@ def build(c, sp, active, cvars):
     nav = "".join(f'<a href="/{sp.slug(x)}" style="{cvars(x)}">{e(fn(x) if len(fn(x)) <= 28 else x)}</a>' for x in active)
     css = sp.CSS + """
 .hl{list-style:none;margin:0;padding:0}.hl li{display:grid;grid-template-columns:minmax(120px,190px) 1fr;gap:2px 14px;padding:10px 0;border-top:1px solid var(--line)}.hl li:first-child{border-top:0}
-.hs a{font-weight:750;text-decoration:none;display:inline-flex;align-items:center;gap:7px}.hs a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c1);box-shadow:0 0 5px -1px var(--c1)}
+.hs a{position:relative;font-weight:750;text-decoration:none;display:inline-flex;align-items:center;gap:7px}.hs a::after{content:"";position:absolute;inset:-10px -2px}.hs a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c1);box-shadow:0 0 5px -1px var(--c1)}
 .hs a:hover{text-decoration:underline;text-underline-offset:3px}.hw{color:var(--mut);font-size:15px}.new .hw b{color:var(--ink)}.new .hw{color:var(--ink)}.tba .hw{color:var(--dim);font-style:italic}
 .hol{display:inline-block;margin-left:8px;padding:2px 10px;border-radius:99px;font-size:12.5px;font-weight:800;color:#1a0d00;background:linear-gradient(90deg,#ffd25a,#ff9d4f);vertical-align:2px}
 .card.holi{border-color:rgba(255,210,90,.45)}.ly{margin:0;padding-left:18px;color:var(--mut)}.ly a{color:var(--ink)}
+.wl{list-style:none;margin:0;padding:0}.wl li{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:8px 0;border-top:1px solid var(--line);font-size:14.5px}.wl li:first-child{border-top:0}
+.wl b{min-width:118px}.wl .hw{font-size:14px;color:var(--dim)}.wl a{color:var(--mut);text-decoration:none;font-weight:700;display:inline-flex;align-items:center;min-height:32px;position:relative}.wl a::after{content:"";position:absolute;inset:-6px -2px}.wl a:hover{text-decoration:underline}
+.wait h2 .mut{font-weight:600;font-size:15px}
 @media(max-width:560px){.hl li{grid-template-columns:1fr}}"""
     page = f"""<!DOCTYPE html>
 <html lang="en">

@@ -128,14 +128,14 @@ a{color:inherit}:focus-visible{outline:2px solid var(--c1);outline-offset:2px}[h
 .wrap{width:min(820px,100% - 2*max(16px,4vw,env(safe-area-inset-left),env(safe-area-inset-right)));margin-inline:auto}
 .bar{position:sticky;top:0;z-index:5;background:rgba(7,4,26,.6);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);border-bottom:1px solid var(--line)}
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;min-height:60px;gap:12px}
-.brand{font-weight:800;letter-spacing:-.025em;font-size:20px;text-decoration:none;white-space:nowrap}
+.brand{display:inline-flex;align-items:center;min-height:44px;font-weight:800;letter-spacing:-.025em;font-size:20px;text-decoration:none;white-space:nowrap}
 .brand span{color:#ff4fae;background:linear-gradient(90deg,#ff4fae,#ffd25a);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
 @media(max-width:360px){.brand{font-size:17px}.back{padding:0 8px!important;font-size:13px!important}}
-.back{display:inline-flex;align-items:center;min-height:40px;font-size:14px;font-weight:650;color:var(--mut);text-decoration:none;padding:0 14px;border-radius:99px}.back:hover{background:rgba(255,255,255,.1);color:var(--ink)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:650;color:var(--mut);text-decoration:none;padding:0 14px;border-radius:99px}.back:hover{background:rgba(255,255,255,.1);color:var(--ink)}
 .hero{display:flex;gap:18px;align-items:center;margin:34px 0 8px}
 .badge{flex:none;width:64px;height:64px;border-radius:18px;display:grid;place-items:center;font:800 17px/1 var(--font);letter-spacing:-.01em;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4);background:linear-gradient(145deg,var(--c1),var(--c2));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -10px 18px rgba(0,0,0,.18),0 0 0 1px rgba(255,255,255,.12),0 4px 18px -8px var(--c1)}
 .badge.sm{font-size:13.5px}.badge.ink{color:#160c02;text-shadow:0 1px 0 rgba(255,255,255,.35)}
-h1{font-size:clamp(27px,4.6vw,40px);line-height:1.1;letter-spacing:-.03em;margin:0;text-wrap:balance}
+h1{font-size:clamp(27px,4.6vw,40px);line-height:1.1;letter-spacing:-.03em;margin:0;text-wrap:balance}h1 .fnm{display:block;margin-top:6px;font-size:15px;font-weight:650;letter-spacing:0;color:var(--mut)}
 .lead{color:var(--mut);margin:8px 0 24px;font-size:16.5px;text-wrap:pretty}
 .card{background:var(--glass);border:1px solid var(--line);border-radius:22px;padding:20px 22px;margin:0 0 14px;box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 32px rgba(0,0,0,.28);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
 .card.next{border-color:color-mix(in srgb,var(--c1) 55%,transparent);background:linear-gradient(160deg,color-mix(in srgb,var(--c1) 16%,transparent),var(--glass) 60%);box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 0 32px -18px var(--c1),0 12px 32px rgba(0,0,0,.28)}
@@ -162,15 +162,14 @@ ul.eps{list-style:none;margin:0;padding:0}ul.eps li{display:grid;grid-template-c
 .dt{font-weight:700;font-size:14px}.dt span{display:block;color:#ffd25a;font:700 14px/1.4 var(--num)}
 .ep b{display:block}.ep .syn{color:var(--mut);font-size:14px;text-wrap:pretty}
 @media(max-width:560px){ul.eps li{grid-template-columns:1fr}.hero{gap:14px;margin-top:26px}.badge{width:56px;height:56px;border-radius:16px;font-size:15px}.card{padding:18px}}
-.pk{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-top:8px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:800;text-decoration:none;background:rgba(255,255,255,.08);border:1px solid var(--line)}
+.pk{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:36px;margin-top:8px;padding:0 14px;border-radius:99px;font-size:13px;font-weight:800;text-decoration:none;background:rgba(255,255,255,.08);border:1px solid var(--line)}a.pk::after{content:"";position:absolute;inset:-4px -2px}/* 44px tap target */
 .pk.pko{color:var(--pea1);background:rgba(255,224,0,.10);border:1px solid rgba(255,224,0,.38)}.pk.pko:hover,.pk.pko:focus-visible{color:#1a1200;background:linear-gradient(90deg,var(--pea1),var(--pea2));border-color:transparent}
-.pk.live{color:#1a1200;background:linear-gradient(90deg,var(--pea1),var(--pea2));border:0;box-shadow:0 0 18px -4px var(--pea2)}
-.pk::after{content:"";position:absolute;inset:-4px 0}/* 36px pill, 44px tap target */
+.pk.live{color:#1a1200;background:linear-gradient(90deg,var(--pea1),var(--pea2));border:0;box-shadow:0 0 16px -4px var(--pea2)}
 .tag{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.1);color:var(--mut);margin-left:6px;vertical-align:1px}
-.shows{display:flex;flex-wrap:wrap;gap:8px}.shows a{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:14px;font-weight:700;text-decoration:none;transition:border-color .2s,box-shadow .2s}
+.shows{display:flex;flex-wrap:wrap;gap:8px}.shows a{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0 14px;border-radius:99px;background:rgba(255,255,255,.07);border:1px solid var(--line);font-size:14px;font-weight:700;text-decoration:none;transition:border-color .2s,box-shadow .2s}
 .shows a::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c1);box-shadow:0 0 5px -1px var(--c1)}
 .shows a:hover{border-color:var(--c1);box-shadow:0 0 16px -6px var(--c1)}
-.cta{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 20px;border-radius:99px;background:linear-gradient(90deg,#ff4fae,#ffd25a);color:#140b24;font-weight:800;text-decoration:none;box-shadow:0 0 22px -6px #ff4fae}
+.cta{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 20px;border-radius:99px;background:linear-gradient(90deg,#ff4fae,#ffd25a);color:#140b24;font-weight:800;text-decoration:none;}
 footer{padding:22px 0 calc(48px + env(safe-area-inset-bottom));color:var(--dim);font-size:13px}footer a{color:var(--mut)}
 /* wide screens (Dec 3): episodes on the left, cast / After Show / Quick Answers / more shows on the right; phones keep one column in the same order */
 @media(min-width:1100px){.wrap{width:min(1240px,100% - 2*max(32px,4vw,env(safe-area-inset-left),env(safe-area-inset-right)))}.cols{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:0 18px;align-items:start}.hero{margin-top:42px}.lead{max-width:62ch}}
@@ -277,7 +276,7 @@ def run():
         elif url:
             btn = (f'<a class="pk live" href="{e(url)}">▶ Watch on Peacock</a>' if live
                    else f'<a class="pk" href="{e(url)}">Peacock · {e(D(drop).strftime("%a"))} 6 AM</a>')
-        status = {"li": "TV listing", "rep": "Reported", "chk": "Unconfirmed"}.get(ep[4], "")
+        status = {"li": "Listing", "rep": "Reported", "chk": "Unconfirmed"}.get(ep[4], "")
         tag = f'<span class="tag">{status}</span>' if status and not past else ""
         # an aired episode with no confirmed time just shows its date (never "TBA" for something that already aired)
         tm = f'<span>{e(t12(ep[1]))}</span>' if ep[1] or not past else ""
@@ -380,7 +379,8 @@ def run():
                 a = wwhl_airing(w, d)
                 g = w.get("guests", {}).get(d)
                 start, end = ww_window(a)
-                who = f"Guests: {e(g[0])}" if g else "Guests not announced yet"
+                gw = {"li": "Listing", "rep": "Reported", "chk": "Unconfirmed"}.get(g[1], "") if g else ""
+                who = (f"Guests: {e(g[0])}" + (f'<span class="tag">{gw}</span>' if gw else "")) if g else "Guests not announced yet"
                 return (f'<section class="card next" data-key="{e(d)}" data-start="{e(start)}" data-end="{e(end)}" data-ans="{e(ww_ans(d))}"{" hidden" if hidden else ""}><div class="k">{e(label)}</div>'
                         f'<div class="when">{e(nice(d))} · {e(wwhl_when(d, a[1]).replace("Late " + D(d).strftime("%a") + " · ", "late night, "))}</div><div class="ttl">{who}</div>'
                         f'<p class="mut">Episode {e(a[0])} · on Peacock {e(nice((D(d) + dt.timedelta(days=1)).isoformat()))} at 6:00 AM ET.</p></section>')
@@ -460,13 +460,16 @@ def run():
                 if not n[1]:
                     st = en  # no confirmed clock: never show "On now" for it
                 when_ = ("tonight" if n[0] == tstr else nice(n[0])) + at_time(n[1])
+                when_card = ("Tonight" if n[0] == tstr else nice(n[0])) + (f" · {t12(n[1])} ET" if n[1] else " · time TBA")
+                st_word = {"li": "Listing", "rep": "Reported", "chk": "Unconfirmed"}.get(n[4], "")
+                st_tag = f'<span class="tag">{st_word}</span>' if st_word else ""
                 what = "Season premiere" if ep_phrase(n).endswith("premiere") else "Next new episode"
                 ans = (f"<b>{what}: {e(when_)}</b> on Bravo · "
                        + ("already streaming on Peacock." if streaming(n) else f"streaming on Peacock {e('tomorrow' if n[0] == tstr else nice(drop))} at 6 AM."))
                 answers.append(ans)
                 attrs = f' data-key="{e(n[0] + n[1])}" data-start="{e(st)}" data-end="{e(en)}" data-ans="{e(ans)}"' + (" hidden" if hidden else "")
                 return (f'<section class="card next"{attrs}><div class="k">{e(label)}</div>'
-                        f'<div class="ttl">{e(n[3])}</div>{syn}{pk}</section>')
+                        f'<div class="when">{e(when_card)}</div><div class="ttl">{e(n[3])}{st_tag}</div>{syn}{pk}</section>')
             if up:
                 sections.append(next_card(up[0], "Tonight's new episode" if up[0][0] == tstr else "Next new episode"))
                 for n2 in up[1:]:
@@ -634,7 +637,7 @@ def run():
 <body data-show="{e(s)}" style="{cvars(s)}">
 <div class="bar"><div class="wrap"><a class="brand" href="/">Clubhouse <span>Tonight</span></a><a class="back" href="/">← Tonight's schedule</a></div></div>
 <main class="wrap">
-  <div class="hero">{badge(s)}<h1>{e(name)}</h1></div>
+  <div class="hero">{badge(s)}<h1>{e(s)}{f'<span class="fnm">{e(name)}</span>' if name != s else ""}</h1></div>
   <p class="lead">{lead}</p>
   <div class="cols"><div class="cm">
   {''.join(x for x in sections if 'class="card side' not in x) or '<section class="card"><p class="mut">No new episodes on the schedule right now.</p></section>'}
