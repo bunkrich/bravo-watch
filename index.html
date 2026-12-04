@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Clubhouse">
 <meta name="format-detection" content="telephone=no">
 <title>Bravo Schedule Tonight & This Week · Clubhouse Tonight</title>
-<meta name="description" content="Bravo TV shows tonight and all week: every new episode's air time, WWHL guests, After Shows and when each one hits Peacock. Free, updated every morning.">
+<meta name="description" content="Tonight on Bravo, Fri, Dec 4 (ET): no new episodes. Next new episode: RHOP 8:00 PM, Sun, Dec 6. New on Peacock today: Southern Charm, WWHL.">
 <link rel="canonical" href="https://clubhousetonight.com/">
 <meta name="robots" content="max-image-preview:large">
 <meta name="msvalidate.01" content="7765178C1DBE782AD28A32F0FE0C4DCD">
@@ -18,7 +18,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Clubhouse Tonight">
 <meta property="og:title" content="Clubhouse Tonight · What's on Bravo tonight">
-<meta property="og:description" content="What's on Bravo the next 7 nights, upcoming premieres, WWHL guests and Peacock drops. Updated daily.">
+<meta property="og:description" content="Tonight on Bravo, Fri, Dec 4 (ET): no new episodes. Next new episode: RHOP 8:00 PM, Sun, Dec 6. New on Peacock today: Southern Charm, WWHL.">
 <meta property="og:url" content="https://clubhousetonight.com/">
 <meta property="og:image" content="https://clubhousetonight.com/og.jpg?v=3">
 <meta property="og:image:width" content="1200">
@@ -254,13 +254,13 @@ a.pk:hover{border-color:var(--pea1);color:#fff}
   
   .days .more{margin-left:calc(-1 * (var(--bd) + 9px))}
   
-  .days:has(> .day:nth-child(7n+1).act){grid-template-columns:minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+2).act){grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+3).act){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+4).act){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+5).act){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+6).act){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+7).act){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr)}
+  .days[data-wide="1"]{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="2"]{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="3"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="4"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="5"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="6"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr)}
+  .days[data-wide="7"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr)}
   .days .day{transition:border-color .25s var(--ease),background-color .25s var(--ease)}
   .days .day:hover{border-color:var(--line2)}
 }
@@ -516,7 +516,7 @@ h1,h2,h3{text-wrap:balance}
 <section id="coming" aria-labelledby="cmT"><div class="wrap">
   <h2 id="cmT"><svg class="i" aria-hidden="true"><use href="#i-spark"/></svg>Coming Up</h2>
   <div class="grid" id="prem" style="--min:340px;align-items:start"><article class="prem glass" style="--c1:#ffe14a;--c2:#ff8a00"><div class="ph"><span class="badge ink" style="--c1:#ffe14a;--c2:#ff8a00" aria-hidden="true">WS</span><div><h3>Wife Swap: The Real Housewives Edition S2</h3><div class="ds">Wed, Dec 30 · 9:00 PM · two-episode premiere, then Wednesdays</div></div></div>
-<div class="cd" id="cd0" role="timer" aria-label="Countdown to Wife Swap: The Real Housewives Edition S2"><div><b>3</b><span>weeks</span></div><div><b>5</b><span>days</span></div><div><b>9</b><span>hrs</span></div></div><ul class="list"><li><b>Dec 30</b><span>Lisa Barlow and Angela Oakley</span></li><li><b>Jan 6</b><span>Gina Kirschenheiter</span></li><li><b>Jan 13</b><span>Stephanie Hollman</span></li><li><b>Jan 20</b><span>Phaedra Parks</span></li><li><b>Jan 27</b><span>Crystal Kung-Minkoff · finale</span></li></ul><div class="metaln" style="margin-top:0"><span class="pill p-ok"><svg class="i" aria-hidden="true"><use href="#i-check"></use></svg>Confirmed</span><a class="pk trl" href="https://www.bravotv.com/the-daily-dish/wife-swap-real-housewives-edition-season-2-everything-to-know"><svg class="i" aria-hidden="true"><use href="#i-film"></use></svg>Trailer</a></div></article><article class="prem glass" style="--c1:#ffa451;--c2:#6d2fb0"><div class="ph"><span class="badge ink" style="--c1:#ffa451;--c2:#6d2fb0" aria-hidden="true">NJ</span><div><h3>The Real Housewives of New Jersey S15</h3><div class="ds">Tue, Jan 19 · Time not announced yet</div></div></div>
+<div class="cd" id="cd0" role="timer" aria-label="Countdown to Wife Swap: The Real Housewives Edition S2"><div><b>3</b><span>weeks</span></div><div><b>5</b><span>days</span></div><div><b>4</b><span>hrs</span></div></div><ul class="list"><li><b>Dec 30</b><span>Lisa Barlow and Angela Oakley</span></li><li><b>Jan 6</b><span>Gina Kirschenheiter</span></li><li><b>Jan 13</b><span>Stephanie Hollman</span></li><li><b>Jan 20</b><span>Phaedra Parks</span></li><li><b>Jan 27</b><span>Crystal Kung-Minkoff · finale</span></li></ul><div class="metaln" style="margin-top:0"><span class="pill p-ok"><svg class="i" aria-hidden="true"><use href="#i-check"></use></svg>Confirmed</span><a class="pk trl" href="https://www.bravotv.com/the-daily-dish/wife-swap-real-housewives-edition-season-2-everything-to-know"><svg class="i" aria-hidden="true"><use href="#i-film"></use></svg>Trailer</a></div></article><article class="prem glass" style="--c1:#ffa451;--c2:#6d2fb0"><div class="ph"><span class="badge ink" style="--c1:#ffa451;--c2:#6d2fb0" aria-hidden="true">NJ</span><div><h3>The Real Housewives of New Jersey S15</h3><div class="ds">Tue, Jan 19 · Time not announced yet</div></div></div>
 <div class="cd" id="cd1" role="timer" aria-label="Countdown to The Real Housewives of New Jersey S15"><div><b>6</b><span>weeks</span></div><div><b>4</b><span>days</span></div><div><b>TBA</b><span>time</span></div></div><ul class="list"><li><b>Cast</b><span>Teresa, Melissa and Dolores, plus five new Housewives</span></li></ul><div class="metaln" style="margin-top:0"><span class="pill p-ok"><svg class="i" aria-hidden="true"><use href="#i-check"></use></svg>Confirmed</span></div></article></div>
 </div></section>
 
@@ -679,6 +679,13 @@ let VIEW="bravo";try{const q=new URLSearchParams(location.search).get("view");VI
 let PAST=false;
 const FIRST_EP=EPISODES.map(e=>e[0]).sort()[0]||today;
 const byDate=d=>EPISODES.filter(e=>e[0]===d).sort((a,b)=>a[1].localeCompare(b[1]));
+/* desktop strip: which column is wide. The day opened last wins; close it and the next most recent open day takes over.
+   Remembered by date, so it survives re-renders (view switch, past toggle). */
+let WIDE=[];
+function setWide(){const box=$("days"),days=[...box.children],openD=new Set(days.filter(el=>el.querySelector(".xr.open")).map(el=>el.dataset.date));
+  WIDE=WIDE.filter(d=>openD.has(d));if(!WIDE.length&&openD.size)WIDE.push([...openD][0]);
+  const i=WIDE.length?days.findIndex(el=>el.dataset.date===WIDE[WIDE.length-1]):-1;
+  if(i>=0)box.dataset.wide=i%7+1;else delete box.dataset.wide}
 function renderDays(keepOpen){
   const open=keepOpen?[...document.querySelectorAll("#days .xr.open .rt")].map(b=>b.getAttribute("aria-controls")):[];
   RID=0;const pk7=VIEW==="peacock";let out="";
@@ -696,20 +703,16 @@ function renderDays(keepOpen){
     out+=`<article class="day glass${i===0?" now":""}${i<0?" past":""}${body?"":" empty"}" data-date="${d}" aria-label="${esc(lbl)}, ${esc(short(d))}"><div class="dh"><b>${esc(lbl)}</b>${q?`<i class="nn${pk7&&body?" lvn":""}">${esc(q)}</i>`:""}<span class="dd">${pk7&&body?"6:00 AM ET · ":""}${esc(short(d))}${!pk7&&i===0?" · ET":""}</span></div>${body}</article>`}
   $("days").innerHTML=out;
   open.forEach(id=>{const b=document.querySelector(`#days [aria-controls="${id}"]`);if(b){b.setAttribute("aria-expanded","true");b.closest(".xr").classList.add("open")}});
-  setAct();
+  setWide();
   $("wkT").textContent=PAST?"Two Weeks":pk7?"Next 7 Days":"Next 7 Nights";
   $("wkV").textContent=pk7?" Peacock":" Bravo";
   const pb=$("pastB");pb.classList.toggle("on",PAST);pb.querySelector(".pl").textContent=PAST?"Back to tonight":"Past 7 days";
   document.documentElement.classList.toggle("pkv",pk7);
   document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===VIEW)));
 }
-/* wide screens widen one day: the one opened most recently that still has an open row (ACT = recently opened dates, newest last) */
-let ACT=[];
-function setAct(){const days=[...document.querySelectorAll("#days .day")];ACT=ACT.filter(d=>days.some(x=>x.dataset.date===d&&x.querySelector(".xr.open")));
-  const a=ACT[ACT.length-1];days.forEach(x=>x.classList.toggle("act",x.dataset.date===a))}
 renderDays();
 $("days").addEventListener("click",e=>{const b=e.target.closest(".rt");if(!b)return;const o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));b.closest(".xr").classList.toggle("open",o);
-  const d=b.closest(".day").dataset.date;ACT=ACT.filter(x=>x!==d);if(o)ACT.push(d);setAct()});
+  const d=b.closest(".day").dataset.date;WIDE=WIDE.filter(x=>x!==d);if(o)WIDE.push(d);setWide()});
 $("pastB").addEventListener("click",()=>{
   PAST=!PAST;
   vt(()=>{
@@ -811,7 +814,7 @@ const freshen=()=>{const n=nyNow();if(stamp(n)!==loadStamp)return location.reloa
 {const nx=now.h<6?etMs(now.d,"06:00"):etMs(addDays(now.d,1),"00:00");setTimeout(freshen,Math.max(1000,nx-Date.now()+1500))}
 /* a new build went live (schedule fix or design update): reload once. Matters most for people who saved the site to their Home Screen,
    where the page can stay open for days and there's no pull-to-refresh. The ?v= on the reload skips any cached copy of the old page. */
-const BUILD="2f204b246691";let lastCheck=0;
+const BUILD="99a0d8013f28";let lastCheck=0;
 try{const u=new URL(location.href);if(u.searchParams.has("v")){u.searchParams.delete("v");history.replaceState(null,"",u.pathname+u.search+u.hash)}}catch(e){}
 const checkBuild=()=>{if(Date.now()-lastCheck<60000||location.protocol==="file:")return;lastCheck=Date.now();
   fetch("/version.txt",{cache:"no-store"}).then(r=>r.ok?r.text():"").then(v=>{v=v.trim();if(!/^[0-9a-f]{12}$/.test(v)||v===BUILD)return;

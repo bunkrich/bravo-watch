@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-title" content="Clubhouse">
 <meta name="format-detection" content="telephone=no">
 <title>Bravo Schedule Tonight & This Week · Clubhouse Tonight</title>
-<meta name="description" content="Bravo TV shows tonight and all week: every new episode's air time, WWHL guests, After Shows and when each one hits Peacock. Free, updated every morning.">
+<meta name="description" content="__DESC__">
 <link rel="canonical" href="https://clubhousetonight.com/">
 <meta name="robots" content="max-image-preview:large">
 <meta name="msvalidate.01" content="7765178C1DBE782AD28A32F0FE0C4DCD">
@@ -18,7 +18,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Clubhouse Tonight">
 <meta property="og:title" content="Clubhouse Tonight · What's on Bravo tonight">
-<meta property="og:description" content="What's on Bravo the next 7 nights, upcoming premieres, WWHL guests and Peacock drops. Updated daily.">
+<meta property="og:description" content="__DESC__">
 <meta property="og:url" content="https://clubhousetonight.com/">
 <meta property="og:image" content="https://clubhousetonight.com/og.jpg?v=3">
 <meta property="og:image:width" content="1200">
@@ -265,16 +265,15 @@ a.pk:hover{border-color:var(--pea1);color:#fff}
   .days .xr.open::before{left:-12px}
   /* the open panel uses the full card width (slides under the badge column) so buttons fit */
   .days .more{margin-left:calc(-1 * (var(--bd) + 9px))}
-  /* the day you opened last gets a wider column (.act, set by the click handler); the other six make room.
-     Only one day is ever .act, so opening several days never fights over the widths.
-     Rows of 7, so the 7n+k rules also work when "Past 7 days" adds a second row. */
-  .days:has(> .day:nth-child(7n+1).act){grid-template-columns:minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+2).act){grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+3).act){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+4).act){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+5).act){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+6).act){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+7).act){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr)}
+  /* the day you opened last gets the one wider column; the other six make room.
+     JS sets data-wide (1-7) so several open days never fight over the width. Rows of 7, so it also works with "Past 7 days". */
+  .days[data-wide="1"]{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="2"]{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="3"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="4"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="5"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="6"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr)}
+  .days[data-wide="7"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr)}
   .days .day{transition:border-color .25s var(--ease),background-color .25s var(--ease)}
   .days .day:hover{border-color:var(--line2)}
 }
@@ -680,6 +679,13 @@ let VIEW="bravo";try{const q=new URLSearchParams(location.search).get("view");VI
 let PAST=false;
 const FIRST_EP=EPISODES.map(e=>e[0]).sort()[0]||today;
 const byDate=d=>EPISODES.filter(e=>e[0]===d).sort((a,b)=>a[1].localeCompare(b[1]));
+/* desktop strip: which column is wide. The day opened last wins; close it and the next most recent open day takes over.
+   Remembered by date, so it survives re-renders (view switch, past toggle). */
+let WIDE=[];
+function setWide(){const box=$("days"),days=[...box.children],openD=new Set(days.filter(el=>el.querySelector(".xr.open")).map(el=>el.dataset.date));
+  WIDE=WIDE.filter(d=>openD.has(d));if(!WIDE.length&&openD.size)WIDE.push([...openD][0]);
+  const i=WIDE.length?days.findIndex(el=>el.dataset.date===WIDE[WIDE.length-1]):-1;
+  if(i>=0)box.dataset.wide=i%7+1;else delete box.dataset.wide}
 function renderDays(keepOpen){
   const open=keepOpen?[...document.querySelectorAll("#days .xr.open .rt")].map(b=>b.getAttribute("aria-controls")):[];
   RID=0;const pk7=VIEW==="peacock";let out="";
@@ -697,20 +703,16 @@ function renderDays(keepOpen){
     out+=`<article class="day glass${i===0?" now":""}${i<0?" past":""}${body?"":" empty"}" data-date="${d}" aria-label="${esc(lbl)}, ${esc(short(d))}"><div class="dh"><b>${esc(lbl)}</b>${q?`<i class="nn${pk7&&body?" lvn":""}">${esc(q)}</i>`:""}<span class="dd">${pk7&&body?"6:00 AM ET · ":""}${esc(short(d))}${!pk7&&i===0?" · ET":""}</span></div>${body}</article>`}
   $("days").innerHTML=out;
   open.forEach(id=>{const b=document.querySelector(`#days [aria-controls="${id}"]`);if(b){b.setAttribute("aria-expanded","true");b.closest(".xr").classList.add("open")}});
-  setAct();
+  setWide();
   $("wkT").textContent=PAST?"Two Weeks":pk7?"Next 7 Days":"Next 7 Nights";
   $("wkV").textContent=pk7?" Peacock":" Bravo";
   const pb=$("pastB");pb.classList.toggle("on",PAST);pb.querySelector(".pl").textContent=PAST?"Back to tonight":"Past 7 days";
   document.documentElement.classList.toggle("pkv",pk7);
   document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===VIEW)));
 }
-/* wide screens widen one day: the one opened most recently that still has an open row (ACT = recently opened dates, newest last) */
-let ACT=[];
-function setAct(){const days=[...document.querySelectorAll("#days .day")];ACT=ACT.filter(d=>days.some(x=>x.dataset.date===d&&x.querySelector(".xr.open")));
-  const a=ACT[ACT.length-1];days.forEach(x=>x.classList.toggle("act",x.dataset.date===a))}
 renderDays();
 $("days").addEventListener("click",e=>{const b=e.target.closest(".rt");if(!b)return;const o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));b.closest(".xr").classList.toggle("open",o);
-  const d=b.closest(".day").dataset.date;ACT=ACT.filter(x=>x!==d);if(o)ACT.push(d);setAct()});
+  const d=b.closest(".day").dataset.date;WIDE=WIDE.filter(x=>x!==d);if(o)WIDE.push(d);setWide()});
 $("pastB").addEventListener("click",()=>{
   PAST=!PAST;
   vt(()=>{

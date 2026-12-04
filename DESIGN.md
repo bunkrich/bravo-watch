@@ -45,7 +45,7 @@ The rulebook for how the site looks and behaves. Every change to `template.html`
 
 - Content width `min(1200px, 100% − 2×edge)`, edge = `max(16px, 4vw)`, safe-area aware.
 - Day cards: **1 column or a full 7-day strip**, never anything in between.
-- In the strip, only **one** day widens: the one whose row was opened most recently (`.day.act`). Close it and the previously opened day takes over; nothing open, all seven are equal. Never let several open days compete for the width.
+- In the 7-day strip (1440 px+), the day you opened **last** gets the one wider column (JS sets `data-wide`). Close it and the next most recent open day takes over. Never let CSS rule order pick the wide column.
 - Cards are `.glass`: glass fill, 1 px `--line` border, 22 px radius, soft shadow.
 - Spacing inside cards: 12–18 px (`--gap`).
 - Check every change at **430 px (phone), 1180 px (iPad), 1920 px (desktop)** before a PR.
