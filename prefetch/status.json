@@ -1,0 +1,39 @@
+{
+ "date_et": "2026-12-04",
+ "finished_et": "2026-12-04T16:38:01-05:00",
+ "outcome": "ok",
+ "bravo_grid": {
+  "ok": true,
+  "rows": 341,
+  "premieres": 29,
+  "tabs": [
+   "2026-12-03",
+   "2026-12-04",
+   "2026-12-05",
+   "2026-12-06",
+   "2026-12-07",
+   "2026-12-08",
+   "2026-12-09",
+   "2026-12-10",
+   "2026-12-11",
+   "2026-12-12",
+   "2026-12-13",
+   "2026-12-14",
+   "2026-12-15",
+   "2026-12-16",
+   "2026-12-17",
+   "2026-12-18"
+  ],
+  "file": "prefetch/bravo-grid.json",
+  "note": null
+ },
+ "tvmaze": {
+  "state": "ok",
+  "days_ok": 16,
+  "rows": 18,
+  "wwhl_rows": 5,
+  "file": "prefetch/tvmaze-bravo.json"
+ },
+ "errors": [],
+ "how_to_use": "If date_et is today and bravo_grid.ok is true, bravo-grid.json is Bravo's own schedule read this morning (cite https://www.bravotv.com/schedule). Rows with premiere=true are new episodes. tvmaze-bravo.json is a TV listing for cross-checks and WWHL guest hints only; Bravo wins when they disagree."
+}
