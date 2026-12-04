@@ -228,6 +228,18 @@ def run():
         if s and s not in active:
             active.append(s)
     active.append("WWHL")
+    # A show page is permanent once it exists (SEO, Dec 4): when a season wraps the page stays up in a
+    # "between seasons" state instead of turning into a 404, so the ranking it built carries into next season.
+    # Sources: every show in the episode archive, plus every page an earlier build published.
+    onair = list(active)
+    known = {slug(n): n for n in list(shows_meta) + list(full) + [r[2] for r in arch["episodes"]]}
+    try:
+        published = json.load(open("showpages.json"))
+    except (OSError, ValueError):
+        published = []
+    for s in [r[2] for r in arch["episodes"]] + [known.get(p) for p in published]:
+        if s and s not in active:
+            active.append(s)
     page_names = {}
 
     def colours(s):
@@ -350,7 +362,11 @@ def run():
             if m:
                 season = m.group(1)
                 break
-        slots = [(g[0], sl_[0]) for g in c["GRID"] for sl_ in g[1] if sl_[1] == s and "After Show" not in sl_[2]]
+        if not season:  # between seasons: the newest season in the archive
+            seasons = [int(m.group(1)) for r in arch["episodes"] if r[2] == s for m in [re.match(r"S(\d+) E", r[3])] if m]
+            season = str(max(seasons)) if seasons else ""
+        off_air = s not in onair
+        slots =[(g[0], sl_[0]) for g in c["GRID"] for sl_ in g[1] if sl_[1] == s and "After Show" not in sl_[2]]
         days_full = {"Sun": "Sundays", "Mon": "Mondays", "Tue": "Tuesdays", "Wed": "Wednesdays", "Thu": "Thursdays", "Fri": "Fridays", "Sat": "Saturdays"}
         sections = []
 
@@ -445,6 +461,8 @@ def run():
             if slots:
                 when_bits.append(" and ".join(f"{days_full[d]} at {t12(t)}" for d, t in slots) + " on Bravo")
             lead = (f"Season\u00a0{season}" + (" · " if when_bits else "") if season else "") + (when_bits[0].replace(" on Bravo", " ET") if when_bits else ("" if season else "On Bravo")) + "."
+            if off_air:
+                lead = ""  # the answer line already names the season
             answers = []
             def next_card(n, label, hidden=False):
                 drop = drop_of(n)
@@ -480,6 +498,10 @@ def run():
                 d0 = drops[0]
                 ans0 = (f"<b>Latest episode: {e(ep_phrase(d0))}</b> aired {e('tonight' if d0[0] == tstr else nice(d0[0]))} · "
                         f"streaming on Peacock {e(nice(drop_of(d0)))} at 6 AM.")
+            elif off_air and season:
+                last = max((r[0] for r in arch["episodes"] if r[2] == s and re.match(rf"S{season} E", r[3])), default="")
+                ans0 = (f"<b>Season {e(season)} has wrapped</b>" + (f" · the last episode aired {e(nice(last, True))}" if last else "")
+                        + ". No new season is on Bravo's schedule yet; this page updates the morning one is announced.")
             else:
                 ans0 = f"No new {e(s if s != name else name)} episodes on the schedule right now."
             skip_txt = skip_line(s)
@@ -489,6 +511,13 @@ def run():
             for p in prem:
                 eplist = "".join(f'<li><div class="dt">{e(x[0])}</div><div class="ep"><b>{e(x[1])}</b></div></li>' for x in p.get("eps", []))
                 sections.append(f'<section class="card"><h2>Premiere: {e(p["title"])}</h2><p><b>{e(nice(p["date"], True))}</b> · {e(p.get("when", ""))}</p>' + (f'<ul class="eps">{eplist}</ul>' if eplist else "") + '</section>')
+            if off_air:  # what's known about the next season, from RADAR in data.js (same source tags as the homepage)
+                for r in c.get("RADAR", []):
+                    if r[0].startswith(s + " S") or r[0].startswith(name + " S"):
+                        tag = {"rep": "Reported", "chk": "Unconfirmed"}.get(r[2], "")
+                        sections.append(f'<section class="card"><h2>Next Season</h2><p><b>{e(r[0])}</b>: {e(r[1])}'
+                                        + (f'<span class="tag">{tag}</span>' if tag else "")
+                                        + f'</p><p class="mut src"><a href="{e(r[3])}">Source</a></p></section>')
             if up[1:]:
                 # the first item is the episode the card above rolls on to once tonight's airing ends; the roll script hides it then
                 items = "".join(ep_li(x, False).replace("<li>", f'<li data-key="{e(x[0] + x[1])}" data-end="{e(ep_window(x)[1])}">', 1) for x in up[1:])
@@ -507,7 +536,7 @@ def run():
                     first = min(nums) - 1
                     gap = (f'<p class="gap">Episode{"s 1–" if first > 1 else " "}{first if first > 1 else 1} '
                            f'{"are" if first > 1 else "is"} <a href="{e(peacock_url(s))}">streaming on Peacock</a>.</p>')
-                head = f"Season {season} So Far" if this_season else "Recent Episodes"
+                head = (f"Season {season} Episodes" if off_air else f"Season {season} So Far") if this_season else "Recent Episodes"
                 sections.append(f'<section class="card"><h2>{head}</h2>{ep_list(aired)}{gap}</section>')
             cast = cast_of(s, season)
             if cast:
@@ -532,9 +561,12 @@ def run():
                         + ("already streaming on Peacock." if streaming(n0) else f"then hits Peacock {nice(drop_of(n0))} at 6 AM."))
             elif drops:
                 desc = f"Latest {label} episode aired {nice(drops[0][0])}; it hits Peacock {nice(drop_of(drops[0]))} at 6 AM."
+            elif off_air and season:
+                desc = f"{label} Season {season} has wrapped. Every episode, where to stream it on Peacock, and the next season's premiere date once Bravo announces it."
             else:
                 desc = f"No new {label} episodes are on the schedule right now."
-            desc += f" {name} schedule, updated every morning." if label != name else " Air times and Peacock drops, updated every morning."
+            if not (off_air and season):
+                desc += f" {name} schedule, updated every morning." if label != name else " Air times and Peacock drops, updated every morning."
             qa = []
             cap = lambda t: t[0].upper() + t[1:]
             if tonight:
@@ -558,7 +590,7 @@ def run():
             if cast:
                 qa.append((f"Who's in the {label} Season {season} cast?", f"{cast[0]}, per Bravo's official cast announcement."))
 
-        nav = "".join(f'<a href="/{slug(x)}" style="{cvars(x)}">{e(fn(x) if len(fn(x)) <= 28 else x)}</a>' for x in active if x != s)
+        nav = "".join(f'<a href="/{slug(x)}" style="{cvars(x)}">{e(fn(x) if len(fn(x)) <= 28 else x)}</a>' for x in onair if x != s)
         ld = {"@context": "https://schema.org", "@type": "TVSeries", "name": name, "url": f"{SITE}/{sl}",
               "productionCompany": {"@type": "Organization", "name": "Bravo"}}
         if season:
@@ -699,7 +731,7 @@ def run():
                "timezone": "America/New_York", "note": "Times are Eastern. TV days roll over at 6:00 AM ET. New Bravo episodes usually land on Peacock at 6:00 AM ET the next morning.",
                "text": f"{SITE}/tonight.txt", "days": days}, open("schedule.json", "w"), separators=(",", ":"))
     import holiday, sys as _sys
-    holiday.build(c, _sys.modules[__name__], active, cvars)
+    holiday.build(c, _sys.modules[__name__], onair, cvars)
     import aifiles
     aifiles.write(c, days, pages, page_names, today, fn, nice, t12)
     import weekly
