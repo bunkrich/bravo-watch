@@ -4,7 +4,7 @@ import json, os, re, subprocess, sys
 if not os.environ.get("CT_STAGE"):
   import shutil, tempfile, hashlib as _hl
   ROOT=os.getcwd()
-  SKIP={".git","node_modules","__pycache__",".netlify"}
+  SKIP={".git","node_modules","__pycache__",".netlify","prefetch",".github"}
   stage=tempfile.mkdtemp(prefix="ct-build-")
   shutil.copytree(ROOT,stage,dirs_exist_ok=True,ignore=lambda d,names:[n for n in names if n in SKIP or n.endswith(".tmp")])
   r=subprocess.run([sys.executable,"build.py"],cwd=stage,env={**os.environ,"CT_STAGE":"1"})
