@@ -30,7 +30,7 @@ The rulebook for how the site looks and behaves. Every change to `template.html`
 | `--bravo1→2` | `#4dc9ff → #a67aff` | Bravo view accent |
 | `--pea1→2` | `#ffe000 → #ffa800` | Peacock (gold) |
 | `--ok` / `--rep` / `--chk` | green / amber / pink | Source status: official / reported / sources disagree |
-| `--sun` | `#ffd25a` | Air times in lists |
+| `--sun` | `#ffd25a` | Air times only (warm yellow). Never a button or link color |
 | `--r` | `22px` | Card radius |
 | pills | `99px` | Every pill and button is fully rounded |
 | `--ease` | `cubic-bezier(.2,.7,.2,1)` | All transitions |
@@ -45,6 +45,7 @@ The rulebook for how the site looks and behaves. Every change to `template.html`
 
 - Content width `min(1200px, 100% − 2×edge)`, edge = `max(16px, 4vw)`, safe-area aware.
 - Day cards: **1 column or a full 7-day strip**, never anything in between.
+- In the strip, only **one** day widens: the one whose row was opened most recently (`.day.act`). Close it and the previously opened day takes over; nothing open, all seven are equal. Never let several open days compete for the width.
 - Cards are `.glass`: glass fill, 1 px `--line` border, 22 px radius, soft shadow.
 - Spacing inside cards: 12–18 px (`--gap`).
 - Check every change at **430 px (phone), 1180 px (iPad), 1920 px (desktop)** before a PR.
@@ -69,15 +70,19 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 - Retired everywhere (Dec 3): the round icon-only play button (`.pli`). It looked like a different feature and gave no label.
 
 ### 4.2 Buttons and pills
-- Min height 34–36 px visible, **44 px tap target** (pad with `::after` if smaller).
+- Min height 34–36 px visible, **44 px tap target** (pad with `::after` if smaller). Space neighbors so the invisible targets meet but never overlap (pill rows sit 10 px apart; 14 px in the 7-day strip and the lineup).
+- Inline text links (show names in the lineup, history) get the 44 px through vertical padding, so the line still wraps naturally. Links inside a sentence are exempt.
 - Order inside an open row: line 1 = facts (time + source pill such as ✓ Confirmed / Listing); line 2 = actions, primary first on the left, then the text link.
 - Hover/focus: outline pills fill with their gradient; neutral pills brighten the border. Always a visible `:focus-visible` state.
 
 ### 4.3 Status / source pills
-`✓ Confirmed` (ok, green; Bravo or Peacock confirmed it) · `Listing` · `Reported` (amber) · `Unconfirmed` (pink). Small, quiet, never louder than the episode title. Not shown on aired rows in archives.
+`✓ Confirmed` (ok, green; Bravo or Peacock confirmed it) · `Listing` · `Reported` (amber) · `Unconfirmed` (pink, sources disagree). Same words on every page. Small, quiet, never louder than the episode title. Not shown on aired rows in archives.
+- **Anything not confirmed shows its pill on the collapsed row**, next to the summary line, so a quick scan never reads a listing as Bravo's word. The open panel then doesn't repeat it (it shows only `✓ Confirmed`).
+- WWHL keeps guest and airtime confidence apart: an unconfirmed guest pair reads `Guests: Listing`; an unconfirmed time reads `Listing`.
 
 ### 4.4 Rows and drawers
 - Homepage rows: one `row()` builder; each row is a real `<button aria-expanded>` plus a panel.
+- **History:** the button always has a visible label (`Past 7 days`, then `Back to tonight`, which also scrolls Tonight back into view). Icon-only only below 350 px.
 - Long lists: newest 4 shown, the rest in a `<details class="drawer">` ("8 earlier episodes"). Drawer rows look identical to the visible ones.
 - "On now" pulse uses the episode's runtime (default 60, WWHL 30).
 
@@ -93,7 +98,8 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 - **Show color = identity.** Badges, show-page lighting, the "On now" dot. Not for generic buttons.
 - **View accent** (Bravo blue-violet or Peacock gold) drives the switch, progress line and section icons.
 - Text on color must pass WCAG AA (4.5:1 body, 3:1 large).
-- No new glows. Glows are soft (`0 0 16px -4px`) and only on the one bright thing.
+- No new glows. Glows are soft (`0 0 16px -4px`) and only on the one bright thing (the Bravo/Peacock switch thumb, the main Peacock action, the Tonight ring). Section icons, headings, the calendar button and the progress line don't glow.
+- **Time color vs Peacock gold:** times are warm yellow `--sun`; Peacock actions are gold `--pea`. Don't use one for the other's job.
 
 ---
 
@@ -108,7 +114,9 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 
 ## 7. Copy
 
-- Short, plain, fan-friendly. Lead with the fan name (RHONY, not "The Real Housewives of New York City") in titles.
+- Short, plain, fan-friendly. Lead with the fan name (RHONY, not "The Real Housewives of New York City") in titles. Show-page heroes: fan name big, full name underneath.
+- Show pages: the next-episode card carries its own date and time (`Wed, Dec 9 · 8:00 PM ET`), then the title, then Peacock.
+- Holiday page: nights still waiting on listings share one compact "Not listed yet" card per run of nights; nights with anything confirmed get a full card. Always chronological.
 - Synopses in our own words, one or two lines.
 - Numbers and times: `S12 E3`, `8:00 PM ET`, `Fri 6 AM`.
 - No exclamation points in UI. No "click here."
@@ -122,6 +130,7 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 - [ ] `aria-label` on any button whose text doesn't name the episode/show
 - [ ] Contrast AA
 - [ ] Works with JavaScript off (prerendered HTML) and with reduced motion
+- [ ] Failures say so: offline shows "Offline · saved <date>", an unsaved page offline gets the offline page (never the homepage under another address), a failed copy shows a selectable link
 - [ ] Section jumps land correctly at 430 px
 
 ## 9. Before you ship
@@ -131,4 +140,4 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 3. Screenshot 430 / 1180 / 1920.
 4. Open a PR; Brent checks the Netlify preview before merging.
 
-*Last updated Dec 3, 2026 — Peacock buttons unified, section-jump fix.*
+*Last updated Dec 4, 2026 — UX audit pass: one wide day in the strip, collapsed source pills, 44 px targets, labeled History, quieter glows, show-page hero, compact holiday nights, honest offline states.*
