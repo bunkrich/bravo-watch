@@ -56,8 +56,11 @@ for p in old:
 PAGE_SKIP={"CAST","TBA_CHECK","SKIPS","PEACOCK_DROP"}  # show pages / checks only; the homepage script never reads them
 names=re.findall(r'^const\s+([A-Z_][A-Z0-9_]*)\s*=',d,re.M)
 slim=subprocess.run(["node","-e","const s=require('fs').readFileSync(0,'utf8');const n=JSON.parse(process.argv[1]);const o=new Function(s+';return {'+n.join(',')+'}')();process.stdout.write(n.map(k=>'const '+k+'='+JSON.stringify(o[k])+';').join('\\n'))",json.dumps([n for n in names if n not in PAGE_SKIP])],input=d,capture_output=True,text=True,check=True).stdout
+import aifiles, html as _hh
+# tonight's + tomorrow's lineup as the search snippet (aifiles.describe, made during showpages.run above)
+_desc=_hh.escape(aifiles.DESC or "What's new on Bravo tonight and the next 7 nights: air times, WWHL guests and Peacock drops, updated every morning.")
 t_page=re.sub(r'<style>(.*?)</style>',lambda m:'<style>'+re.sub(r'/\*.*?\*/','',m.group(1),flags=re.S)+'</style>',t,flags=re.S)
-open(CAND,"w").write(t_page.replace("/*DATA*/",slim).replace("__BUILD__",BUILD).replace("__PAGES__",json.dumps(pages)).replace("__UPDATED__",lm))
+open(CAND,"w").write(t_page.replace("/*DATA*/",slim).replace("__BUILD__",BUILD).replace("__PAGES__",json.dumps(pages)).replace("__UPDATED__",lm).replace("__DESC__",_desc))
 
 # widget setup page (code embedded from widget.js so it never drifts)
 import html as _h

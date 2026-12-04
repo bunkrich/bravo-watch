@@ -37,7 +37,7 @@ ol{margin:0;padding-left:22px}li{margin:8px 0}b{color:var(--ink)}.mut{color:var(
 .btn2{background:rgba(255,255,255,.1);color:var(--ink);border:1px solid var(--line)}
 .row{display:flex;gap:10px;flex-wrap:wrap;margin:6px 0 4px}
 textarea{width:100%;height:160px;margin-top:12px;font:12px/1.4 ui-monospace,Menlo,monospace;color:var(--mut);background:rgba(0,0,0,.3);border:1px solid var(--line);border-radius:14px;padding:12px}
-.ok{display:none;color:#9ff5cf;font-weight:700;margin-left:4px}.copied .ok{display:inline}
+.ok{color:var(--mut);font-weight:700}.ok:empty{display:none}
 code{font-family:ui-monospace,Menlo,monospace;background:rgba(255,255,255,.08);padding:1px 6px;border-radius:6px;overflow-wrap:anywhere}
 footer{padding:22px 0 48px;color:var(--dim);font-size:13px}
 </style>
@@ -56,13 +56,13 @@ footer{padding:22px 0 48px;color:var(--dim);font-size:13px}
 
   <section class="card" id="code">
     <h2>2. Copy the widget</h2>
-    <div class="row"><button class="btn" id="copy" type="button">Copy widget code</button><span class="ok">Copied ✓</span></div>
+    <div class="row"><button class="btn" id="copy" type="button">Copy widget code</button><span class="ok" id="copyStatus" role="status"></span></div>
     <ol>
       <li>Open <b>Scriptable</b> and tap <b>+</b> (top right).</li>
       <li>Paste the code, then tap the title at the top and name it <b>Clubhouse Tonight</b>.</li>
       <li>Tap <b>▶</b> to preview it, then <b>Done</b>.</li>
     </ol>
-    <textarea id="src" readonly>/*WIDGET_CODE*/</textarea>
+    <textarea id="src" aria-label="Scriptable widget code" readonly>/*WIDGET_CODE*/</textarea>
   </section>
 
   <section class="card">
@@ -84,7 +84,8 @@ footer{padding:22px 0 48px;color:var(--dim);font-size:13px}
 <script>
 document.getElementById("copy").addEventListener("click",async()=>{const t=document.getElementById("src");let ok=false;
 try{await navigator.clipboard.writeText(t.value);ok=true}catch(e){t.select();try{ok=document.execCommand("copy")}catch(_){}}
-if(ok)document.getElementById("code").classList.add("copied");try{window.umami&&umami.track("widget_copy")}catch(e){}});
+document.getElementById("copyStatus").textContent=ok?"Copied ✓":"Select the widget code below and copy it manually.";
+if(ok){try{window.umami&&umami.track("widget_copy")}catch(e){}}});
 (()=>{let me=false;try{me=!!localStorage.getItem("umami.disabled")}catch(e){}if(me||!["clubhousetonight.com","www.clubhousetonight.com"].includes(location.hostname))return;
 const c=document.createElement("script");c.defer=true;c.src="https://static.cloudflareinsights.com/beacon.min.js";c.dataset.cfBeacon=JSON.stringify({token:"e327c2f1f9b24f13bec12fed2dfbdeb0"});document.head.appendChild(c);
 const s=document.createElement("script");s.defer=true;s.src="https://cloud.umami.is/script.js";s.dataset.websiteId="cfb9dce1-a6ac-41b5-8f97-0c982d277fe9";s.dataset.domains="clubhousetonight.com,www.clubhousetonight.com";document.head.appendChild(s)})();

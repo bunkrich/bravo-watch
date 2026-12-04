@@ -2,10 +2,13 @@
    build.py fills in BUILD and PAGES and writes sw.js. Every build gets its own cache, so a cached page
    always matches one published build (never a mix). When a new build deploys, sw.js changes, the
    browser installs the new worker in the background, and open pages reload once onto the new build. */
-const BUILD="271c293817e1";
+const BUILD="99a0d8013f28";
 const CACHE="ct-"+BUILD;
-const PAGES=["/", "/rhoslc", "/small-town-trouble-texas", "/southern-charm", "/rhop", "/below-deck", "/rhony", "/wife-swap-rh-edition", "/rhonj", "/wwhl", "/holiday-schedule", "/about", "/widget", "/developers"];           /* clean URLs of every page, e.g. "/", "/rhony" */
+const PAGES=["/", "/southern-charm", "/rhop", "/below-deck", "/rhony", "/rhoslc", "/small-town-trouble-texas", "/wife-swap-rh-edition", "/rhonj", "/wwhl", "/holiday-schedule", "/about", "/widget", "/developers"];           /* clean URLs of every page, e.g. "/", "/rhony" */
 const ASSETS=["/icon.svg","/apple-touch-icon.png","/site.webmanifest"];
+const OFFLINE=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Offline · Clubhouse Tonight</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07041a;color:#f7f3ff;font:16px/1.5 system-ui,-apple-system,sans-serif;padding:24px}main{max-width:420px}h1{font-size:24px;margin:0 0 8px}p{color:#b9aed6;margin:0 0 18px}a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#f7f3ff;font-weight:700;text-decoration:none}</style></head>
+<body><main><h1>You're offline</h1><p>This page isn't saved on this device yet. The schedule you last opened is.</p><a href="/">Open the saved schedule</a></main></body></html>`;
 
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(PAGES.concat(ASSETS).map(u=>
@@ -41,7 +44,8 @@ self.addEventListener("fetch",e=>{
         if(r.ok&&!r.redirected&&PAGES.includes(url.pathname))c.put(url.pathname,r.clone());
         return r;
       }catch(err){
-        return (await c.match("/"))||Response.error();            /* offline: show the schedule */
+        /* offline and this page isn't saved: say so plainly (never show the homepage under another page's address) */
+        return new Response(OFFLINE,{status:503,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
       }
     })());
     return;
