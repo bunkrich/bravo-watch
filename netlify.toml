@@ -192,3 +192,22 @@
   [headers.values]
     Content-Type = "text/plain; charset=utf-8"
     Access-Control-Allow-Origin = "*"
+    X-Robots-Tag = "noindex"
+
+# Raw data feeds stay readable by apps, but out of Google's results (the HTML pages are what should rank)
+[[headers]]
+  for = "/*.json"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/tonight.txt"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/version.txt"
+  [headers.values]
+    X-Robots-Tag = "noindex"
+[[headers]]
+  for = "/calendar.ics"
+  [headers.values]
+    X-Robots-Tag = "noindex"
