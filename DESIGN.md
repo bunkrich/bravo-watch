@@ -45,6 +45,7 @@ The rulebook for how the site looks and behaves. Every change to `template.html`
 
 - Content width `min(1200px, 100% − 2×edge)`, edge = `max(16px, 4vw)`, safe-area aware.
 - Day cards: **1 column or a full 7-day strip**, never anything in between.
+- In the 7-day strip (1440 px+), the day you opened **last** gets the one wider column (JS sets `data-wide`). Close it and the next most recent open day takes over. Never let CSS rule order pick the wide column.
 - Cards are `.glass`: glass fill, 1 px `--line` border, 22 px radius, soft shadow.
 - Spacing inside cards: 12–18 px (`--gap`).
 - Check every change at **430 px (phone), 1180 px (iPad), 1920 px (desktop)** before a PR.
@@ -69,12 +70,13 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 - Retired everywhere (Dec 3): the round icon-only play button (`.pli`). It looked like a different feature and gave no label.
 
 ### 4.2 Buttons and pills
-- Min height 34–36 px visible, **44 px tap target** (pad with `::after` if smaller).
+- Min height 34–36 px visible, **44 px tap target** (pad with `::after` if smaller). On touch screens (`pointer:coarse`) pills are 40 px plus a 2 px invisible edge, which stays inside the 6 px row gap so targets never overlap. Inline links that must stay inline (lineup show names) get vertical padding, which grows the hit area without moving text.
 - Order inside an open row: line 1 = facts (time + source pill such as ✓ Confirmed / Listing); line 2 = actions, primary first on the left, then the text link.
 - Hover/focus: outline pills fill with their gradient; neutral pills brighten the border. Always a visible `:focus-visible` state.
 
 ### 4.3 Status / source pills
 `✓ Confirmed` (ok, green; Bravo or Peacock confirmed it) · `Listing` · `Reported` (amber) · `Unconfirmed` (pink). Small, quiet, never louder than the episode title. Not shown on aired rows in archives.
+- **Guest confidence shows before you open a row.** If WWHL guests come from a listing or report (not ✓ Confirmed), the collapsed row shows a small tag (`.gq`, same colors as the source pill) before the description, with screen-reader text "guests not confirmed by Bravo yet." Confirmed guests get no tag. Airtime confidence stays in the drawer, separate from guest confidence.
 
 ### 4.4 Rows and drawers
 - Homepage rows: one `row()` builder; each row is a real `<button aria-expanded>` plus a panel.
@@ -131,4 +133,4 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 3. Screenshot 430 / 1180 / 1920.
 4. Open a PR; Brent checks the Netlify preview before merging.
 
-*Last updated Dec 3, 2026 — Peacock buttons unified, section-jump fix.*
+*Last updated Dec 4, 2026 — guest-confidence tag, touch tap targets, stable 7-day strip.*
