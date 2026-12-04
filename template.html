@@ -217,6 +217,7 @@ section h2+*{margin-top:16px}
 /* status pills and links */
 .pill{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:99px;white-space:nowrap}
 .pill svg{width:11px;height:11px;stroke-width:2.8}
+.gq{display:inline-block;font-size:11px;font-weight:700;line-height:1;padding:3px 7px;border-radius:99px;margin-right:6px;vertical-align:1px;white-space:nowrap}
 .p-ok{color:var(--ok);background:rgba(75,232,160,.12)}.p-li{color:#d6ccef;background:rgba(255,255,255,.08)}.p-rep{color:var(--rep);background:rgba(255,181,71,.13)}.p-chk{color:var(--chk);background:rgba(255,112,144,.14)}
 .pk{display:inline-flex;align-items:center;gap:6px;min-height:34px;font-size:12.5px;font-weight:650;color:#ddd3f5;text-decoration:none;padding:0 12px 0 10px;border-radius:99px;background:var(--glass);border:1px solid var(--line);max-width:100%;transition:border-color .2s,color .2s,box-shadow .2s}
 .pk svg{width:12px;height:12px}
@@ -231,7 +232,9 @@ a.pk:hover{border-color:var(--pea1);color:#fff}
 .srcl svg,.intl svg{width:12px;height:12px}
 .srcl:hover,.intl:hover{text-decoration:underline}
 
-@media(pointer:coarse){.pk,.srcl,.intl{min-height:40px}}
+@media(pointer:coarse){.pk,.srcl,.intl{min-height:40px;position:relative}.pk::after,.srcl::after,.intl::after{content:"";position:absolute;inset:-2px 0}
+  /* lineup show names stay inline (so S11 flows after a wrapped name); inline padding grows the hit area without moving text */
+  .sl .who a.pl{padding:13px 0}}
 
 /* phones: Pro Max-size screens (428-440px) get a touch more room to breathe */
 @media(max-width:640px){:root{--bd:40px}.day{padding:2px 14px 6px}.xr.open::before{left:-14px}}
@@ -263,15 +266,15 @@ a.pk:hover{border-color:var(--pea1);color:#fff}
   .days .xr.open::before{left:-12px}
   /* the open panel uses the full card width (slides under the badge column) so buttons fit */
   .days .more{margin-left:calc(-1 * (var(--bd) + 9px))}
-  /* the day you open gets a wider column; the other six make room.
-     Rows of 7, so the 7n+k rules also work when "Past 7 days" adds a second row. */
-  .days:has(> .day:nth-child(7n+1) .xr.open){grid-template-columns:minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+2) .xr.open){grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+3) .xr.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+4) .xr.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+5) .xr.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+6) .xr.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr)}
-  .days:has(> .day:nth-child(7n+7) .xr.open){grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr)}
+  /* the day you opened last gets the one wider column; the other six make room.
+     JS sets data-wide (1-7) so several open days never fight over the width. Rows of 7, so it also works with "Past 7 days". */
+  .days[data-wide="1"]{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="2"]{grid-template-columns:minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="3"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="4"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="5"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr) minmax(0,1fr)}
+  .days[data-wide="6"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr) minmax(0,1fr)}
+  .days[data-wide="7"]{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,1fr) minmax(0,2.1fr)}
   .days .day{transition:border-color .25s var(--ease),background-color .25s var(--ease)}
   .days .day:hover{border-color:var(--line2)}
 }
@@ -636,11 +639,13 @@ const wwFor=d=>{const a=(WWHL.airings||{})[d],g=WWHL.guests[d],off=WWHL.off.find
   const at=a?a[1]:"",ad=at.slice(0,10),late=!!at&&ad>d;
   const when=at?(late?`Late ${fd(d,{weekday:"short"})} · airs ${fd(ad,{weekday:"short"})} ${tTxt(at.slice(11))} ET`:""):""; /* a primetime airing already shows its time; only after-midnight nights need the note */
   const live=!!at&&airing(ad,at.slice(11),+(a&&a[3])||30);
-  return{nm:g?g[0]:"Guests TBA",live,ds:g?"Watch What Happens Live":"Watch What Happens Live · guests not announced yet",st:g?g[1]:a?a[2]:null,when,
+  const gu=g&&g[1]!=="ok"&&ST[g[1]]?g[1]:""; /* guests from a listing/report: say so before the row is opened */
+  return{nm:g?g[0]:"Guests TBA",gu,live,ds:g?"Watch What Happens Live":"Watch What Happens Live · guests not announced yet",st:g?g[1]:a?a[2]:null,when,
     tm:at?(late?`<span class="ovn">${esc(fd(ad,{weekday:"short"}))}</span> `:"")+tH(at.slice(11)):""}};
+const guTag=w=>w.gu?`<span class="gq p-${w.gu}">${esc(ST[w.gu][0])}<span class="vh">: guests not confirmed by Bravo yet</span></span>`:"";
 const wwRow=(w,d)=>w.off
   ?`<div class="wwq">${ic("mic")}<div><div><b>WWHL</b> · ${esc(w.ds)}</div><div class="metaln" style="margin-top:6px">${pill(w.st)}</div></div></div>`
-  :row({show:"WWHL",cls:w.live?" onnow":"",name:`<span class="vh">WWHL: </span>${esc(w.nm)}${w.live?'<span class="vh">, on now</span>':""}`,time:w.tm+(w.live?'<span class="onair" aria-hidden="true">On now</span>':""),desc:esc(w.when||w.ds),
+  :row({show:"WWHL",cls:w.live?" onnow":"",name:`<span class="vh">WWHL: </span>${esc(w.nm)}${w.live?'<span class="vh">, on now</span>':""}`,time:w.tm+(w.live?'<span class="onair" aria-hidden="true">On now</span>':""),desc:guTag(w)+esc(w.when||w.ds),
     more:`${w.when?`<div class="syn">${esc(w.ds)}</div>`:""}<div class="metaln">${w.st?`<span class="mi">${pill(w.st)}</span>`:""}${pk(d,"WWHL")}<a class="intl" href="/wwhl">${ic("list")}All guests</a></div>`});
 
 /* After Show rows: same night as a new episode of that show */
@@ -653,7 +658,7 @@ const pkStatus=(live,u,drop)=>u?(live?`<a class="pk live" href="${esc(u)}">${ic(
 const pkRow=e=>{const drop=dropOf(e),live=isLive(drop);return row({show:e[2],name:esc(e[2]),
   time:"",desc:esc(e[3]),
   more:`${fnLine(e[2])}${e[5]?`<div class="syn">${esc(e[5])}</div>`:""}<div class="metaln"><span class="mi"><span class="aired">${ic("tv")}${e[6]?"Early drop · airs on Bravo":"Aired on Bravo"} ${esc(fd(e[0],{weekday:"short"}))} ${esc(tTxt(e[1]))}</span></span>${pkStatus(live,peacockUrl(e[2],e[7]),drop)}${showLink(e[2])}</div>`})};
-const wwPkRow=(w,d)=>{const live=isLive(d);return row({show:"WWHL",name:`<span class="vh">WWHL: </span>${esc(w.nm)}`,time:"",desc:"Watch What Happens Live",
+const wwPkRow=(w,d)=>{const live=isLive(d);return row({show:"WWHL",name:`<span class="vh">WWHL: </span>${esc(w.nm)}`,time:"",desc:guTag(w)+"Watch What Happens Live",
   more:`<div class="metaln">${w.st?`<span class="mi">${pill(w.st)}</span>`:""}${pkStatus(live,WWHL.peacock,d)}<a class="intl" href="/wwhl">${ic("list")}All guests</a></div>`})};
 
 const asPkRows=d=>AFTERSHOWS.filter(a=>a.on&&a.pk&&EPISODES.some(e=>e[2]===a.show&&e[0]===addDays(d,-1))).map(a=>{const live=isLive(d);return row({show:a.show,badgeHtml:badge(a.show,ic("chat")),
@@ -665,6 +670,13 @@ let VIEW="bravo";try{const q=new URLSearchParams(location.search).get("view");VI
 let PAST=false;
 const FIRST_EP=EPISODES.map(e=>e[0]).sort()[0]||today;
 const byDate=d=>EPISODES.filter(e=>e[0]===d).sort((a,b)=>a[1].localeCompare(b[1]));
+/* desktop strip: which column is wide. The day opened last wins; close it and the next most recent open day takes over.
+   Remembered by date, so it survives re-renders (view switch, past toggle). */
+let WIDE=[];
+function setWide(){const box=$("days"),days=[...box.children],openD=new Set(days.filter(el=>el.querySelector(".xr.open")).map(el=>el.dataset.date));
+  WIDE=WIDE.filter(d=>openD.has(d));if(!WIDE.length&&openD.size)WIDE.push([...openD][0]);
+  const i=WIDE.length?days.findIndex(el=>el.dataset.date===WIDE[WIDE.length-1]):-1;
+  if(i>=0)box.dataset.wide=i%7+1;else delete box.dataset.wide}
 function renderDays(keepOpen){
   const open=keepOpen?[...document.querySelectorAll("#days .xr.open .rt")].map(b=>b.getAttribute("aria-controls")):[];
   RID=0;const pk7=VIEW==="peacock";let out="";
@@ -682,6 +694,7 @@ function renderDays(keepOpen){
     out+=`<article class="day glass${i===0?" now":""}${i<0?" past":""}${body?"":" empty"}" data-date="${d}" aria-label="${esc(lbl)}, ${esc(short(d))}"><div class="dh"><b>${esc(lbl)}</b>${q?`<i class="nn${pk7&&body?" lvn":""}">${esc(q)}</i>`:""}<span class="dd">${pk7&&body?"6:00 AM ET · ":""}${esc(short(d))}${!pk7&&i===0?" · ET":""}</span></div>${body}</article>`}
   $("days").innerHTML=out;
   open.forEach(id=>{const b=document.querySelector(`#days [aria-controls="${id}"]`);if(b){b.setAttribute("aria-expanded","true");b.closest(".xr").classList.add("open")}});
+  setWide();
   $("wkT").textContent=PAST?"Two Weeks":pk7?"Next 7 Days":"Next 7 Nights";
   $("wkV").textContent=pk7?" Peacock":" Bravo";
   const pb=$("pastB");pb.setAttribute("aria-pressed",String(PAST));pb.lastChild.textContent=PAST?" Hide past 7 days":" Past 7 days";
@@ -689,7 +702,8 @@ function renderDays(keepOpen){
   document.querySelectorAll(".seg button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===VIEW)));
 }
 renderDays();
-$("days").addEventListener("click",e=>{const b=e.target.closest(".rt");if(!b)return;const o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));b.closest(".xr").classList.toggle("open",o)});
+$("days").addEventListener("click",e=>{const b=e.target.closest(".rt");if(!b)return;const o=b.getAttribute("aria-expanded")!=="true";b.setAttribute("aria-expanded",String(o));b.closest(".xr").classList.toggle("open",o);
+  const d=b.closest(".day").dataset.date;WIDE=WIDE.filter(x=>x!==d);if(o)WIDE.push(d);setWide()});
 $("pastB").addEventListener("click",()=>{
   PAST=!PAST;
   vt(()=>{
