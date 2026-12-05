@@ -1,0 +1,7 @@
+source_name,fact_type,graded,correct,wrong,changed_at_source,unverifiable,accuracy_pct,first_graded,last_graded
+bravo_schedule,all,1,1,0,0,0,100.0,2026-12-05,2026-12-05
+bravo_schedule,episode_title,1,1,0,0,0,100.0,2026-12-05,2026-12-05
+peacock,all,2,2,0,0,0,100.0,2026-12-05,2026-12-05
+peacock,peacock_link,2,2,0,0,0,100.0,2026-12-05,2026-12-05
+tvmaze,all,1,1,0,0,0,100.0,2026-12-05,2026-12-05
+tvmaze,episode_title,1,1,0,0,0,100.0,2026-12-05,2026-12-05

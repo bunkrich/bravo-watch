@@ -1,0 +1,5 @@
+date_graded,date_logged,fact_type,show,air_date,value,source_name,verdict,correct_value
+2026-12-05,2026-12-02,peacock_link,RHONY,2026-12-01,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/16/episodes/echoes-of-the-past-episode-12/2bb9f0cd-eb45-3071-bbe6-40e66f762271",peacock,correct,""
+2026-12-05,2026-12-03,peacock_link,RHOSLC,2026-12-02,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-salt-lake-city/8062314053813296112/seasons/7/episodes/lei-down-the-law-episode-12/0eee525e-c349-3d39-a27a-aec6061c169d",peacock,correct,""
+2026-12-05,2026-12-05,episode_title,RHOSLC,2026-12-16,"S7 E14 · Roast Redux",bravo_schedule,correct,""
+2026-12-05,2026-12-05,episode_title,RHOSLC,2026-12-16,"S7 E14 · Roast Redux",tvmaze,correct,""
