@@ -1,13 +1,12 @@
 {
- "date_et": "2026-12-04",
- "finished_et": "2026-12-04T16:38:01-05:00",
+ "date_et": "2026-12-05",
+ "finished_et": "2026-12-05T13:06:14-05:00",
  "outcome": "ok",
  "bravo_grid": {
   "ok": true,
-  "rows": 341,
-  "premieres": 29,
+  "rows": 323,
+  "premieres": 28,
   "tabs": [
-   "2026-12-03",
    "2026-12-04",
    "2026-12-05",
    "2026-12-06",
@@ -30,7 +29,7 @@
  "tvmaze": {
   "state": "ok",
   "days_ok": 16,
-  "rows": 18,
+  "rows": 19,
   "wwhl_rows": 5,
   "file": "prefetch/tvmaze-bravo.json"
  },
