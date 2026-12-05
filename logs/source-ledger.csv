@@ -4,3 +4,15 @@ date_logged,fact_type,show,air_date,value,source_name,source_url,status
 2026-12-04,peacock_link,Southern Charm,2026-12-03,"https://www.peacocktv.com/watch-online/tv/southern-charm/8058982241606202112/seasons/12/episodes/a-historic-divide-episode-4/1b8fad3a-6696-3865-88ac-e761f85ef3cc",peacock,"https://www.peacocktv.com/watch-online/tv/southern-charm/8058982241606202112/seasons/12/episodes/no-bunny-business-episode-3/6503c9b7-62ec-32e3-84b8-18922e6d1b97",ok
 2026-12-04,wwhl_guests,WWHL,2026-12-03,"Gail Simmons & Austen Kroll",peacock,"https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112/seasons/23/episodes/november-29-2026-episode-192/c4665271-9d90-3a4a-a8c5-2517b3280f07",ok
 2026-12-04,wwhl_guests,WWHL,2026-12-03,"Gail Simmons & Austen Kroll",interbridge,"https://interbridge.com/lineupsdate.html",ok
+2026-12-05,wwhl_guests,WWHL,2026-12-06,"Hannah John-Kamen & Robyn Dixon",interbridge,"https://interbridge.com/lineupsdate.html",li
+2026-12-05,wwhl_guests,WWHL,2026-12-06,"Hannah John-Kamen & Robyn Dixon",tvmaze,"https://www.tvmaze.com/episodes/3844243/watch-what-happens-live-23x196-hannah-john-kamen-robyn-dixon",li
+2026-12-05,wwhl_guests,WWHL,2026-12-07,"Moe Vilomar & Capt. Kerry Titheradge",interbridge,"https://interbridge.com/lineupsdate.html",li
+2026-12-05,wwhl_guests,WWHL,2026-12-07,"Moe Vilomar & Capt. Kerry Titheradge",tvmaze,"https://www.tvmaze.com/episodes/3844244/watch-what-happens-live-23x197-moe-vilomar-capt-kerry-titheradge",li
+2026-12-05,wwhl_guests,WWHL,2026-12-08,"Jessel Taank & Devyn Simone",interbridge,"https://interbridge.com/lineupsdate.html",li
+2026-12-05,wwhl_guests,WWHL,2026-12-08,"Jessel Taank & Devyn Simone",tvmaze,"https://www.tvmaze.com/episodes/3844245/watch-what-happens-live-23x198-jessel-taank-devyn-simone",li
+2026-12-05,wwhl_guests,WWHL,2026-12-09,"Gabby Hernandez Huffman & Whitney Rose",interbridge,"https://interbridge.com/lineupsdate.html",li
+2026-12-05,wwhl_guests,WWHL,2026-12-09,"Gabby Hernandez Huffman & Whitney Rose",tvmaze,"https://www.tvmaze.com/episodes/3844246/watch-what-happens-live-23x199-gabby-hernandez-huffman-whitney-rose",li
+2026-12-05,wwhl_guests,WWHL,2026-12-10,"Cameron Diaz & Ezra Frech",interbridge,"https://interbridge.com/lineupsdate.html",li
+2026-12-05,wwhl_guests,WWHL,2026-12-10,"Cameron Diaz & Ezra Frech",tvmaze,"https://www.tvmaze.com/episodes/3844247/watch-what-happens-live-23x200-cameron-diaz-ezra-frech",li
+2026-12-05,episode_title,RHOSLC,2026-12-16,"S7 E14 · Roast Redux",bravo_schedule,"https://www.bravotv.com/schedule",li
+2026-12-05,episode_title,RHOSLC,2026-12-16,"S7 E14 · Roast Redux",tvmaze,"https://www.tvmaze.com/episodes/3825326/the-real-housewives-of-salt-lake-city-7x14-roast-redux",li
