@@ -1,20 +1,48 @@
 {
  "today": "2026-12-06",
- "grid_read_at": "2026-12-06T11:14:42.153Z",
+ "grid_read_at": "2026-12-06T16:38:57.084Z",
  "window": [
   "2026-12-06",
-  "2026-12-17"
+  "2026-12-19"
  ],
- "items": [],
- "counts": {},
- "total": 0,
+ "items": [
+  {
+   "kind": "title",
+   "key": "EP|2026-12-17|Southern Charm",
+   "night": "2026-12-17",
+   "site": null,
+   "grid": "Draggin' A Wagon",
+   "edit": "Southern Charm 2026-12-17: add title \"Draggin' A Wagon\"",
+   "tonight_or_tomorrow": false
+  },
+  {
+   "kind": "missing_episode",
+   "key": "EP|2026-12-19|Extra Mile Club",
+   "night": "2026-12-19",
+   "site": null,
+   "grid": {
+    "time": "10:00",
+    "season": 1,
+    "episode": "10–11",
+    "title": "Extra Mile Club: Belgium Pt. 1 / Extra Mile Club: Belgium Pt. 2",
+    "runtime": 60
+   },
+   "edit": "add EPISODES row [\"2026-12-19\",\"10:00\",\"Extra Mile Club\",\"S1 E10–11 · Extra Mile Club: Belgium Pt. 1 / Extra Mile Club: Belgium Pt. 2\",\"ok\"]",
+   "tonight_or_tomorrow": false
+  }
+ ],
+ "counts": {
+  "title": 1,
+  "missing_episode": 1
+ },
+ "total": 2,
  "tonight_or_tomorrow": 0,
  "skipped_grid_rows": {
   "movie": 2,
   "out_of_scope": 2,
-  "unknown_show": 0,
+  "unknown_show": 2,
   "before_today": 0
  },
  "rules": "Bravo's grid owns date, time, runtime, season/episode and title. Apply each item, or add it to DIFF_DECISIONS in data.js with a reason. Never edits data.js itself. TVmaze is not read here.",
- "generated_at": "2026-12-06T14:30:35+00:00"
+ "generated_at": "2026-12-06T16:39:19+00:00"
 }
