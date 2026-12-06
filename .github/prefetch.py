@@ -119,6 +119,20 @@ def tvmaze(today, errors):
     return rows, days_ok
 
 
+def reconcile_step(errors):
+    """Compare the saved grid with data.js (reconcile.py) and write prefetch/diff.json. Never fails the prefetch."""
+    try:
+        r = subprocess.run([sys.executable, "reconcile.py"], capture_output=True, text=True, timeout=120)
+        if r.returncode:
+            raise RuntimeError((r.stderr or r.stdout).strip()[:300])
+        d = load(f"{OUT}/diff.json") or {}
+        return {"ok": True, "file": f"{OUT}/diff.json", "items": d.get("total"), "tonight_or_tomorrow": d.get("tonight_or_tomorrow"),
+                "grid_read_at": d.get("grid_read_at")}
+    except Exception as e:  # noqa: BLE001
+        errors.append(f"reconcile: {e}")
+        return {"ok": False, "file": None, "note": str(e)[:300]}
+
+
 def main():
     os.makedirs(OUT, exist_ok=True)
     start = now_et()
@@ -161,8 +175,10 @@ def main():
                       "schedule (cite https://www.bravotv.com/schedule); rows with premiere=true are new episodes; re-confirm tonight's "
                       "rows on Bravo's live schedule page when it can be read (the live page wins). Older than 36 hours: cross-check only. "
                       "The daily refresh starts a fresh run itself (workflow_dispatch) before reading this. tvmaze-bravo.json is a TV "
-                      "listing for cross-checks and WWHL guest hints only, under the same 36-hour rule; Bravo wins when they disagree.",
+                      "listing for cross-checks and WWHL guest hints only, under the same 36-hour rule; Bravo wins when they disagree. "
+                      "diff.json (reconcile.py) lists every place data.js differs from this grid: apply each item or record why not.",
     }
+    status["diff"] = reconcile_step(errors)
     save(f"{OUT}/status.json", status)
 
     log = f"{OUT}/run-log.csv"
