@@ -23,7 +23,7 @@ DAYS = 16
 UA = "ClubhouseTonight-prefetch/1.0 (+https://clubhousetonight.com; github.com/bunkrich/bravo-watch)"
 LOG_FIELDS = ["date_et", "started_et", "finished_et", "outcome", "bravo_grid", "bravo_rows", "bravo_premieres",
               "bravo_changed", "tvmaze", "tvmaze_days_ok", "tvmaze_rows", "tvmaze_wwhl_rows", "tvmaze_changed",
-              "needs_brent", "errors"]
+              "needs_brent", "errors", "diff_items", "diff_tonight_tomorrow"]
 
 
 def now_et():
@@ -194,6 +194,7 @@ def main():
             "tvmaze": tv_state, "tvmaze_days_ok": days_ok, "tvmaze_rows": len(tv_rows), "tvmaze_wwhl_rows": wwhl,
             "tvmaze_changed": tv_changed, "needs_brent": "yes" if outcome == "failed" else "no",
             "errors": " | ".join(errors)[:500],
+            "diff_items": status["diff"].get("items", ""), "diff_tonight_tomorrow": status["diff"].get("tonight_or_tomorrow", ""),
         })
     print(json.dumps({k: status[k] for k in ("outcome", "bravo_grid", "tvmaze", "errors")}, indent=1))
     return 0
