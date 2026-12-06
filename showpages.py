@@ -205,7 +205,7 @@ const roll=()=>{const n=Date.now();let cur=C.find(c=>Date.parse(c.dataset.end)>n
 if(!cur){cur=C[C.length-1];cur.hidden=false;const k=cur.querySelector(".k");if(k)k.textContent="Latest episode \u00b7 aired"}
 else if(Date.parse(cur.dataset.start)<=n){const k=cur.querySelector(".k");if(k)k.textContent="On now"}
 const A=document.getElementById("ans");if(A&&cur.dataset.ans){if(Date.parse(cur.dataset.end)>n)A.innerHTML=Date.parse(cur.dataset.start)<=n?cur.dataset.ans.replace(/^<b>(Next new episode|Season premiere|Next WWHL)/,"<b>On now"):cur.dataset.ans;else A.textContent="No new episode listed yet. This page updates every morning."}
-document.querySelectorAll("li[data-end]").forEach(li=>{li.hidden=Date.parse(li.dataset.end)<=n||li.dataset.key===cur.dataset.key});
+document.querySelectorAll("li[data-key]").forEach(li=>{li.hidden=(!!li.dataset.end&&Date.parse(li.dataset.end)<=n)||li.dataset.key===cur.dataset.key});
 document.querySelectorAll("ul.roll").forEach(u=>{u.closest(".card").hidden=![...u.children].some(li=>!li.hidden)})};
 roll();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")roll()});setInterval(roll,60000)})();</script>"""
 
@@ -388,7 +388,7 @@ def run():
             def ww_ans(d):
                 """The one-line answer at the top of the page for a WWHL night (rolls forward with the cards)."""
                 g = w.get("guests", {}).get(d)
-                src = "" if not g or g[1] == "ok" else " (from TV listings; Bravo hasn't confirmed yet)"
+                src = "" if not g or g[1] == "ok" else " (from TV listings)"
                 return f"<b>Next WWHL: {e(ww_when_txt(d))}</b> · " + (f"guests {e(g[0])}{src}." if g else "guests not announced yet.")
 
             def card(d, label, hidden=False):
@@ -415,7 +415,9 @@ def run():
                     icon = (f'<a class="pk pko" href="{e(w.get("peacock"))}" aria-label="{e("Watch the " + nice(d) + " WWHL on Peacock")}">▶ Watch on Peacock</a>'
                             if live and w.get("peacock") else "")
                     body = (f'<b>{e(g[0]) if g else "Guests not announced yet"}</b>' + (f'<div class="syn">Episode {e(a[0])}</div>' if a else ""))
-                    return (f'<li><div class="dt">{e(nice(d))}<span>{tm}</span></div>'
+                    # the list never repeats the card above: tonight's row starts hidden, and the roll script swaps it as the card rolls on
+                    key = f' data-key="{e(d)}"' + (" hidden" if upn and d == upn[0] else "") if d in upn else ""
+                    return (f'<li{key}><div class="dt">{e(nice(d))}<span>{tm}</span></div>'
                             + f'<div class="ep">{body}{icon}</div></li>')
                 sections.append(f'<section class="card"><h2>WWHL Nights &amp; Guests</h2><ul class="eps">{"".join(li(d) for d in [x for x in nights if x >= tstr] + sorted([x for x in nights if x < tstr], reverse=True))}</ul></section>')
             # older nights from the archive: who was on, newest first
