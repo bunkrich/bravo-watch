@@ -1,0 +1,117 @@
+"""Tests for reconcile.py, built from the Dec 5, 2026 snapshot (spec item 7).
+
+Fixtures in tests/fixtures/dec5/: bravo-grid.json and tvmaze-bravo.json from commit 03b2772 (grid read Dec 5, 1:05 PM ET),
+and data.js from the commit before it (the site as it stood when the daily run missed things).
+Run: python3 -m unittest discover tests
+"""
+import copy, json, os, sys, unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, os.path.dirname(HERE))
+import reconcile  # noqa: E402
+
+FX = os.path.join(HERE, "fixtures", "dec5")
+
+
+class Dec5(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(FX, "bravo-grid.json")) as f:
+            cls.grid = json.load(f)
+        cls.data = reconcile.load_data(os.path.join(FX, "data.js"))
+        cls.diff = reconcile.reconcile(cls.grid, cls.data, "2026-12-05")
+        cls.by_key = {}
+        for it in cls.diff["items"]:
+            cls.by_key.setdefault(it["key"], []).append(it)
+
+    def kinds(self, key):
+        return {it["kind"] for it in self.by_key.get(key, [])}
+
+    def test_southern_charm_stays_8pm(self):
+        self.assertNotIn("time", self.kinds("EP|2026-12-10|Southern Charm"))
+        sc17 = self.by_key["EP|2026-12-17|Southern Charm"][0]
+        self.assertEqual(sc17["kind"], "missing_episode")
+        self.assertEqual(sc17["grid"]["time"], "20:00")
+
+    def test_wwhl_dec_14_to_16_in_diff(self):
+        for night in ("2026-12-14", "2026-12-15", "2026-12-16"):
+            self.assertIn("wwhl_missing", self.kinds(f"WWHL|{night}"), night)
+        self.assertEqual(self.by_key["WWHL|2026-12-15"][0]["grid"]["airtime"], "2026-12-16 03:30")
+
+    def test_runtimes(self):
+        rh = [i for i in self.by_key["EP|2026-12-15|RHONY"] if i["kind"] == "runtime"][0]
+        st = [i for i in self.by_key["EP|2026-12-16|Small Town Trouble: Texas"] if i["kind"] == "runtime"][0]
+        self.assertEqual((rh["site"], rh["grid"]), (60, 90))
+        self.assertEqual((st["site"], st["grid"]), (60, 75))
+
+    def test_tvmaze_never_becomes_an_edit(self):
+        # TVmaze listed a placeholder RHONJ S15 E1 on Dec 17 and WWHL numbers one behind Bravo's.
+        self.assertFalse(any("RHONJ" in it["key"] for it in self.diff["items"]))
+        for it in self.diff["items"]:
+            if it["kind"] == "wwhl_missing":
+                self.assertEqual(it["grid"]["episode"], {"2026-12-14": 203, "2026-12-15": 204, "2026-12-16": 205, "2026-12-17": 206}[it["night"]])
+
+    def test_movies_and_out_of_scope_ignored(self):
+        self.assertGreater(self.diff["skipped_grid_rows"]["movie"], 0)
+        self.assertGreater(self.diff["skipped_grid_rows"]["out_of_scope"], 0)
+        self.assertFalse(any("Married" in it["key"] for it in self.diff["items"]))
+
+    def test_placeholder_title_dot_ignored(self):
+        self.assertNotIn("title", self.kinds("EP|2026-12-15|RHONY"))
+
+    def test_exact_count(self):
+        self.assertEqual(self.diff["counts"], {"runtime": 2, "missing_episode": 1, "wwhl_missing": 4})
+
+
+class Synthetic(unittest.TestCase):
+    """Mismatches the Dec 5 snapshot didn't happen to contain."""
+
+    @classmethod
+    def setUpClass(cls):
+        with open(os.path.join(FX, "bravo-grid.json")) as f:
+            cls.grid = json.load(f)
+        cls.base = reconcile.load_data(os.path.join(FX, "data.js"))
+
+    def run_with(self, mutate):
+        d = copy.deepcopy(self.base)
+        mutate(d)
+        return reconcile.reconcile(self.grid, d, "2026-12-05")["items"]
+
+    def ep(self, d, night, show):
+        return next(e for e in d["EPISODES"] if e[0] == night and e[2] == show)
+
+    def test_time_number_title(self):
+        def m(d):
+            e = self.ep(d, "2026-12-07", "Below Deck")
+            e[1] = "21:00"
+            e[3] = "S13 E8 · Wrong Title"
+        items = {i["kind"]: i for i in self.run_with(m) if i["key"] == "EP|2026-12-07|Below Deck"}
+        self.assertEqual(items["time"]["grid"], "20:00")
+        self.assertEqual(items["episode_number"]["grid"], "S13 E9")
+        self.assertEqual(items["title"]["grid"].lower(), "smoke and mirrors")
+
+    def test_title_case_only_is_not_a_change(self):
+        def m(d):
+            e = self.ep(d, "2026-12-07", "Below Deck")
+            e[3] = "S13 E9 · SMOKE AND MIRRORS"
+        self.assertFalse(any(i["kind"] == "title" and i["night"] == "2026-12-07" for i in self.run_with(m)))
+
+    def test_extra_episode_and_wwhl(self):
+        def m(d):
+            d["EPISODES"].append(["2026-12-11", "20:00", "Southern Charm", "S12 E9", "li", ""])
+            d["WWHL"]["airings"]["2026-12-07"][0] = 999
+            d["WWHL"]["airings"]["2026-12-12"] = [300, "2026-12-12 23:00", "li"]
+        kinds = {(i["kind"], i["night"]) for i in self.run_with(m)}
+        self.assertIn(("extra_episode", "2026-12-11"), kinds)
+        self.assertIn(("wwhl_number", "2026-12-07"), kinds)
+        self.assertIn(("wwhl_extra", "2026-12-12"), kinds)
+
+    def test_skips_silence_extra(self):
+        def m(d):
+            d["EPISODES"].append(["2026-12-11", "20:00", "Southern Charm", "S12 E9", "li", ""])
+            d["SKIPS"].append(["2026-12-11", "Southern Charm", "test"])
+        self.assertFalse(any(i["kind"] == "extra_episode" for i in self.run_with(m)))
+
+
+if __name__ == "__main__":
+    unittest.main()
