@@ -172,15 +172,82 @@ def reconcile(grid, data, today):
     }
 
 
+def read_date_et(read_at):
+    """The ET calendar date a grid was read on (its read_at is UTC)."""
+    t = dt.datetime.fromisoformat(read_at.replace("Z", "+00:00"))
+    try:
+        from zoneinfo import ZoneInfo
+        return t.astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    except Exception:
+        return (t - dt.timedelta(hours=5)).date().isoformat()
+
+
+def stamp(grid, data, today, checked_path):
+    """Record in checked.json that every future EPISODES row and WWHL airing that matches Bravo's grid exactly was checked
+    against it, dated by the day the grid was read (not today), so check.js's freshness clock stays honest. Rows with any
+    diff item are not stamped. Past keys are pruned. Returns (stamped, pruned)."""
+    try:
+        with open(checked_path) as f:
+            ch = json.load(f)
+    except FileNotFoundError:
+        ch = {}
+    facts = ch.setdefault("facts", {})
+    ch.setdefault("decisions", {})
+    if not grid.get("read_at"):
+        return 0, 0
+    when = read_date_et(grid["read_at"])
+    diff = reconcile(grid, data, today)
+    bad = {it["key"] for it in diff["items"]}
+    full = {norm(v): k for k, v in data["FULL"].items()}
+    full.update({norm(k): k for k in data["SHOWS"]})
+    keys = set()
+    for r in grid.get("rows", []):
+        if not r.get("premiere") or r["night"] < today:
+            continue
+        if norm(r["show"]) == norm(WWHL):
+            if r["night"] in data["WWHL"].get("airings", {}):
+                keys.add(f"WWHL|{r['night']}")
+        elif r.get("season") is not None:
+            show = full.get(norm(r["show"]))
+            if show and any(e[0] == r["night"] and e[2] == show for e in data["EPISODES"]):
+                keys.add(f"EP|{r['night']}|{show}")
+    stamped = 0
+    for k in sorted(keys - bad):
+        old = facts.get(k)
+        if not old or old[1] < when or (old[1] == when and old[0] != "bravo_schedule"):
+            facts[k] = ["bravo_schedule", when]
+            stamped += 1
+    pruned = 0
+    for k in list(facts):
+        parts = k.split("|")
+        if parts[0] in ("EP", "WWHL", "WG") and len(parts) > 1 and parts[1] < today:
+            del facts[k]
+            pruned += 1
+    for k in list(ch["decisions"]):
+        parts = k.split("|")
+        if len(parts) > 1 and re.match(r"\d{4}-\d{2}-\d{2}$", parts[1]) and parts[1] < today:
+            del ch["decisions"][k]
+    ch["facts"] = dict(sorted(facts.items()))
+    with open(checked_path, "w") as f:
+        f.write(json.dumps(ch, indent=1, ensure_ascii=False) + "\n")
+    return stamped, pruned
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--today", default=today_et())
     ap.add_argument("--grid", default=os.path.join(HERE, "prefetch", "bravo-grid.json"))
     ap.add_argument("--data", default=os.path.join(HERE, "data.js"))
     ap.add_argument("--out", default=os.path.join(HERE, "prefetch", "diff.json"))
+    ap.add_argument("--stamp", action="store_true", help="update checked.json from the grid instead of writing diff.json")
+    ap.add_argument("--checked", default=os.path.join(HERE, "checked.json"))
     a = ap.parse_args(argv)
     with open(a.grid) as f:
         grid = json.load(f)
+    if a.stamp:
+        s, p = stamp(grid, load_data(a.data), a.today, a.checked)
+        print(f"checked.json: stamped {s} grid-matched rows (grid read {grid.get('read_at')}), pruned {p} past keys")
+        return 0
     diff = reconcile(grid, load_data(a.data), a.today)
     diff["generated_at"] = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     text = json.dumps(diff, indent=1, ensure_ascii=False) + "\n"

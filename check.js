@@ -119,5 +119,39 @@ let arch=[];try{arch=JSON.parse(fs.readFileSync(__dirname+"/history.json","utf8"
  Object.entries(hw).forEach(([n,v])=>{if(n>cut||(W.airings||{})[n]||(W.guests||{})[n])return;
    if(open(v.st))errs.push(`history.json WWHL ${n} airtime is still "${v.st}"; settle it in history.json`);
    if(open(v.gst))errs.push(`history.json WWHL ${n} guests are still "${v.gst}"; settle it in history.json`)});}
+/* FACT FRESHNESS (smart-pulls spec items 4-5, Dec 6, 2026). A confirmed tag never stops the clock: every upcoming fact has an
+   entry in checked.json ([source, "YYYY-MM-DD"]) and must have been re-checked recently enough for how soon it airs.
+   build.py stamps rows that match Bravo's grid automatically (dated by the day the grid was read); guests, reunions, premieres
+   and anything confirmed on Bravo's live page are stamped by whoever checks them. Status "chk" rows are exempt (the page
+   already tags them "sources disagree"). Status "ok" needs the fact's owner source; listings can only back li/rep. */
+{let CH={facts:{},decisions:{}};
+ try{CH=JSON.parse(fs.readFileSync(__dirname+"/checked.json","utf8"));CH.facts=CH.facts||{};CH.decisions=CH.decisions||{}}catch(e){errs.push("checked.json is missing or unreadable")}
+ const SCHED=new Set(["bravo_schedule","bravo_schedule_page","bravo_wwhl_page","bravo_daily_dish"]);
+ const NEWS=new Set(["bravo_daily_dish","bravotv","bravo_social","nbcumv"]);
+ const GUEST=new Set(["bravo_daily_dish","bravo_wwhl_page","bravo_wwhl_x","bravo_social"]);
+ const maxAge=(night,kind)=>{const d=days(today,night);
+   if(kind==="WG")return d<=1?1:2;          // guests: checked within a day for tonight/tomorrow, 2 days for later this week
+   if(d<=1)return 0;                         // tonight and tomorrow: checked today
+   if(d<=7)return 2; if(d<=30)return 7; return 14;};
+ const need=(key,night,st,owners,status_row)=>{if(st==="chk")return;const c=CH.facts[key];
+   if(!Array.isArray(c)||c.length<2||!isDate(c[1]))return errs.push(`checked.json has no check date for ${key}: re-check it against its source and record ["source","${today}"], or set it to "chk"`);
+   if(c[1]>today)return errs.push(`checked.json ${key}: check date ${c[1]} is in the future`);
+   const lim=status_row?Math.min(7,maxAge(night)):maxAge(night,key.split("|")[0]);
+   if(days(c[1],today)>lim)errs.push(`${key} was last checked ${c[1]} (${c[0]}); it must be re-checked ${lim===0?"today":`within ${lim} day${lim===1?"":"s"}`} when it airs this soon. Re-check it, or drop it to "chk"`);
+   if(st==="ok"&&!String(c[0]).split("+").some(s=>owners.has(s)))errs.push(`${key} is "ok" but was last checked against ${c[0]}, which isn't an owner source for it (${[...owners].join(", ")}). Confirm it with the owner or use li/rep`);};
+ ctx.EPISODES.forEach(e=>{if(e[0]>=today)need(`EP|${e[0]}|${e[2]}`,e[0],e[4],SCHED)});
+ Object.entries(W.airings||{}).forEach(([n,a])=>{if(n>=today)need(`WWHL|${n}`,n,a[2],SCHED)});
+ Object.entries(W.guests||{}).forEach(([n,g])=>{if(n>=today&&n<=plus(today,6))need(`WG|${n}`,n,g[1],GUEST)});
+ (ctx.REUNIONS||[]).forEach(r=>need(`REUNION|${r[0]}`,plus(today,30),r[3],NEWS,true));
+ (ctx.PREMIERES||[]).forEach(p=>need(`PREMIERE|${p.date}|${p.show}`,p.date,p.st,NEWS,true));
+ /* Bravo's grid owns tonight's and tomorrow's schedule: any difference reconcile.py still finds for those nights must be
+    applied, or explained in checked.json "decisions" ("key|kind": "reason"). Only runs with a grid read in the last 36 hours. */
+ const root=process.env.CT_ROOT||__dirname,gp=root+"/prefetch/bravo-grid.json";
+ try{const g=JSON.parse(fs.readFileSync(gp,"utf8"));
+   if(g.read_at&&(Date.now()-new Date(g.read_at).getTime())<36*3600e3){
+     const out=require("child_process").execFileSync("python3",[__dirname+"/reconcile.py","--grid",gp,"--data",__dirname+"/data.js","--today",today,"--out","-"],{encoding:"utf8"});
+     JSON.parse(out).items.filter(it=>it.tonight_or_tomorrow&&!CH.decisions[`${it.key}|${it.kind}`]).forEach(it=>
+       errs.push(`Bravo's grid (read ${g.read_at}) differs for ${it.key}: ${it.edit}. Apply it, or add "${it.key}|${it.kind}": "reason" to checked.json decisions`));}
+ }catch(e){if(e.code!=="ENOENT")errs.push(`grid comparison (reconcile.py) failed: ${String(e.message).split("\n")[0]}`)}}
 if(errs.length){console.error("FRESHNESS CHECK FAILED:\n- "+errs.join("\n- "));process.exit(1)}
 console.log("freshness check ok");

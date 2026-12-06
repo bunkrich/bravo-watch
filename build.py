@@ -7,7 +7,7 @@ if not os.environ.get("CT_STAGE"):
   SKIP={".git","node_modules","__pycache__",".netlify","prefetch",".github","tests"}
   stage=tempfile.mkdtemp(prefix="ct-build-")
   shutil.copytree(ROOT,stage,dirs_exist_ok=True,ignore=lambda d,names:[n for n in names if n in SKIP or n.endswith(".tmp")])
-  r=subprocess.run([sys.executable,"build.py"],cwd=stage,env={**os.environ,"CT_STAGE":"1"})
+  r=subprocess.run([sys.executable,"build.py"],cwd=stage,env={**os.environ,"CT_STAGE":"1","CT_ROOT":ROOT})
   if r.returncode:
     shutil.rmtree(stage,ignore_errors=True); sys.exit("build stopped: nothing was changed (see the errors above)")
   import validate
@@ -31,6 +31,9 @@ if not os.environ.get("CT_STAGE"):
   shutil.rmtree(stage,ignore_errors=True)
   print("published the checked build")
   sys.exit(0)
+# Record that every upcoming row matching Bravo's grid was checked against it (dated by the grid's read day; see reconcile.py).
+_grid=os.path.join(os.environ.get("CT_ROOT",os.getcwd()),"prefetch","bravo-grid.json")
+if os.path.exists(_grid): subprocess.run([sys.executable,"reconcile.py","--stamp","--grid",_grid])
 if subprocess.run(['node','check.js']).returncode: sys.exit('build stopped: fix the freshness errors above')
 t=open("template.html").read(); d=open("data.js").read()
 # Build into a candidate file; index.html is only replaced once the prerender succeeds (see the end).

@@ -115,3 +115,28 @@ class Synthetic(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class Stamp(unittest.TestCase):
+    """reconcile.py --stamp: only rows that match the grid get a check date, dated by the grid's read day."""
+
+    def test_stamp_dec5(self):
+        import tempfile
+        with open(os.path.join(FX, "bravo-grid.json")) as f:
+            grid = json.load(f)
+        data = reconcile.load_data(os.path.join(FX, "data.js"))
+        path = os.path.join(tempfile.mkdtemp(), "checked.json")
+        with open(path, "w") as f:
+            json.dump({"facts": {"EP|2026-12-01|RHONY": ["bravo_schedule", "2026-11-30"],
+                                 "REUNION|RHONY": ["bravo_daily_dish", "2026-12-04"]}, "decisions": {}}, f)
+        stamped, pruned = reconcile.stamp(grid, data, "2026-12-05", path)
+        with open(path) as f:
+            facts = json.load(f)["facts"]
+        self.assertEqual(facts["EP|2026-12-10|Southern Charm"], ["bravo_schedule", "2026-12-05"])  # read 1:05 PM ET Dec 5
+        self.assertNotIn("EP|2026-12-15|RHONY", facts)          # runtime mismatch: not stamped
+        self.assertNotIn("WWHL|2026-12-14", facts)              # missing on the site: nothing to stamp
+        self.assertIn("WWHL|2026-12-07", facts)
+        self.assertNotIn("EP|2026-12-01|RHONY", facts)          # past key pruned
+        self.assertEqual(facts["REUNION|RHONY"], ["bravo_daily_dish", "2026-12-04"])  # untouched
+        self.assertEqual(pruned, 1)
+        self.assertGreater(stamped, 5)
