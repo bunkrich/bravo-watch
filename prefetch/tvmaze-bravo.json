@@ -3,9 +3,8 @@
  "license": "CC BY-SA 4.0 (https://www.tvmaze.com/api#licensing)",
  "attribution": "Data from TVmaze (https://www.tvmaze.com)",
  "use": "cross-check only; a TV listing, not Bravo's word",
- "read_at": "2026-12-06T03:12:28+00:00",
+ "read_at": "2026-12-06T11:15:04+00:00",
  "days": [
-  "2026-12-05",
   "2026-12-06",
   "2026-12-07",
   "2026-12-08",
@@ -20,7 +19,8 @@
   "2026-12-17",
   "2026-12-18",
   "2026-12-19",
-  "2026-12-20"
+  "2026-12-20",
+  "2026-12-21"
  ],
  "days_ok": 16,
  "rows": [
@@ -232,6 +232,17 @@
    "title": "Glitch Please",
    "summary": "Tia invites the ladies to join her in London and questions arise as to who will be in attendance. Courtney and Alexis air their grievances following their double date with the Rusches. Ashley has a hard conversation with her boyfriend, Josh. The ladies continue to help Stacey prepare for her wedding, but a strange line of questioning sends her bachelorette party off the rails.",
    "url": "https://www.tvmaze.com/episodes/3837829/the-real-housewives-of-potomac-11x11-glitch-please"
+  },
+  {
+   "date": "2026-12-21",
+   "time": "20:00",
+   "runtime": 60,
+   "show": "Below Deck",
+   "season": 13,
+   "episode": 11,
+   "title": "New Sheriff on Deck",
+   "summary": "Capt. Kerry worries about Chef Moe as things heat up in the galley. One crew member of the interior is left heartbroken, causing tension for the interior. A change in leadership causes problems on day one.",
+   "url": "https://www.tvmaze.com/episodes/3848579/below-deck-13x11-new-sheriff-on-deck"
   }
  ]
 }

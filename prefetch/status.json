@@ -1,13 +1,12 @@
 {
- "date_et": "2026-12-05",
- "finished_et": "2026-12-05T22:12:28-05:00",
+ "date_et": "2026-12-06",
+ "finished_et": "2026-12-06T06:15:04-05:00",
  "outcome": "ok",
  "bravo_grid": {
   "ok": true,
-  "rows": 323,
-  "premieres": 28,
+  "rows": 304,
+  "premieres": 26,
   "tabs": [
-   "2026-12-04",
    "2026-12-05",
    "2026-12-06",
    "2026-12-07",
@@ -29,10 +28,10 @@
  "tvmaze": {
   "state": "ok",
   "days_ok": 16,
-  "rows": 19,
+  "rows": 20,
   "wwhl_rows": 5,
   "file": "prefetch/tvmaze-bravo.json"
  },
  "errors": [],
- "how_to_use": "If date_et is today and bravo_grid.ok is true, bravo-grid.json is Bravo's own schedule read this morning (cite https://www.bravotv.com/schedule). Rows with premiere=true are new episodes. tvmaze-bravo.json is a TV listing for cross-checks and WWHL guest hints only; Bravo wins when they disagree."
+ "how_to_use": "Freshness goes by bravo-grid.json's read_at, not date_et. Read within the last 36 hours: it is Bravo's own schedule (cite https://www.bravotv.com/schedule); rows with premiere=true are new episodes; re-confirm tonight's rows on Bravo's live schedule page when it can be read (the live page wins). Older than 36 hours: cross-check only. The daily refresh starts a fresh run itself (workflow_dispatch) before reading this. tvmaze-bravo.json is a TV listing for cross-checks and WWHL guest hints only, under the same 36-hour rule; Bravo wins when they disagree."
 }
