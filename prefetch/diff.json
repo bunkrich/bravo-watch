@@ -1,6 +1,6 @@
 {
  "today": "2026-12-06",
- "grid_read_at": "2026-12-06T17:30:17.683Z",
+ "grid_read_at": "2026-12-06T18:19:39.006Z",
  "window": [
   "2026-12-06",
   "2026-12-19"
@@ -44,5 +44,5 @@
   "before_today": 0
  },
  "rules": "Bravo's grid owns date, time, runtime, season/episode and title. Apply each item, or add it to DIFF_DECISIONS in data.js with a reason. Never edits data.js itself. TVmaze is not read here.",
- "generated_at": "2026-12-06T17:30:43+00:00"
+ "generated_at": "2026-12-06T18:20:03+00:00"
 }
