@@ -8,3 +8,6 @@ date,run,source,error,impact,resolved
 2026-12-05,prefetch,github_schedule,"Scheduled run started 8h45m late (cron 09:20 UTC, ran 18:05 UTC)","Daily at 6:13 AM found no fresh Bravo grid",fix pending: PR #40 (backup crons) + daily task now starts the prefetch itself
 2026-12-05,daily,bravo_grid_js,"page.goto net::ERR_TUNNEL_CONNECTION_FAILED (backfilled)","Missed WWHL Dec 14-16 airtimes and RHONY E14/STT E5 runtimes",yes: weekly deep dive fixed them Dec 5
 2026-12-05,weekly,deadline,"WebFetch client_error","None (Bravo's own BravoCon page covered it)",n/a: site error
+2026-12-06,daily,bravo_schedule,"WebFetch returned a stored copy retrieved 2026-12-05 11:14 UTC (Saturday grid)","Tonight not re-checked live; prefetch grid (0 h old) stands",yes: fresh prefetch grid
+2026-12-06,daily,bravo_wwhl_page,"WebFetch returned a stored copy retrieved 2026-12-05 11:14 UTC","None, it matched E197 3:31 AM on the grid",yes: fresh prefetch grid
+2026-12-06,daily,interbridge,"Not returned by WebSearch (interbridge lineups late night)","No second check of Dec 6-10 guests today; Dec 3 read + TVmaze still stand",yes: guests already li

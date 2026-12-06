@@ -13,8 +13,8 @@
    and whenitsout for later nights ("li" until Bravo confirms). To get bravotv.com/schedule as a search result, search
    "Bravo TV schedule today what's on Bravo tonight listings bravotv.com/schedule". Peacock links: search "peacocktv.com <show>
    season <N>", fetch that season page and copy each episode link exactly as it appears. Times are written "8:00 PM". */
-const UPDATED = "2026-12-05";
-const TBA_CHECK = {date:"2026-12-05", sources:["Bravo schedule page (bravotv.com/schedule)","Bravo WWHL schedule page","Bravo Daily Dish (Who's on WWHL)","Interbridge","LateNighter","Seat42F","TV Buzz Daily","TVmaze (prefetch, read Dec 4)","Peacock"], note:"WWHL guests for Dec 6-10 now listed (li): Interbridge (updated Dec 3) and TVmaze agree on all five nights; Bravo hasn't posted them. Bravo's Who's on WWHL page has no weekly list; LateNighter, Seat42F (newest Nov 15-19) and TV Buzz Daily had nothing for these nights in search. Tonight (Sat Dec 5) has no new Bravo episodes on Bravo's schedule page. bravo_grid.js could not reach bravotv.com (ERR_TUNNEL_CONNECTION_FAILED) and this morning's prefetch didn't run, so Dec 14-17 WWHL airtimes and Southern Charm E6 (Dec 17) stay off. STT E3 still not on Peacock in search."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
+const UPDATED = "2026-12-06";
+const TBA_CHECK = {date:"2026-12-06", sources:["Bravo schedule (prefetch grid read 2026-12-06 11:14 UTC)","Bravo WWHL schedule page","Bravo Daily Dish (Who's on WWHL)","TVmaze (prefetch, read Dec 6)","Peacock","Interbridge (search)"], note:"Nothing TBA in the next 7 nights: every episode has a Bravo airtime and WWHL guests for Dec 6-10 stay li (Interbridge Dec 3 + TVmaze agree; TVmaze still agrees today). Bravo hasn't posted a weekly guest list, Interbridge didn't come back in search, and Dec 13-17 WWHL guests aren't out anywhere yet. Bravo's live schedule pages served a Dec 5 cached copy, consistent with the grid. Peacock pages for STT E3, RHOP E9 and Below Deck E9 not in search yet."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
 const LISTED_THROUGH = "2026-12-18";
 const SKIPS = []; /* ["YYYY-MM-DD","Show","why"]: a night Bravo really skips a show that has a weekly GRID slot (holiday, special). check.js fails on a missing weekly episode otherwise. */ /* last date episode listings are filled in */
 const SHOWS = { /* code, colour pair [bright, deep] taken from each show's current Bravo key art/logo, icon, Peacock page */
@@ -181,12 +181,12 @@ const CHANGES = [ /* logged, change (may use <b>), status, source URL */
   ["Nov","<b>Still Flipping Out</b> S1 ended; Mon 9:00 PM is open","li","https://whenitsout.com/tv/channel/bravo/"]
 ];
 const RADAR = [ /* item, detail, status, source URL, last verified (YYYY-MM-DD). Remove an item the day it premieres and add it to HISTORY. check.js fails the build if any item is unverified for 7+ days. */
-  ["RHOBH S16","Expected February, after RHOSLC; Leah Remini and Tracy Tutor reported joining","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-05"],
-  ["RHOA S18","Expected March, after RHOP","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-05"],
-  ["RHORI S2","Renewed in May; expected April","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-05"],
-  ["Summer House S11","Filmed this summer, with a Below Deck Med crossover; 2027, no date yet","ok","https://www.bravotv.com/the-daily-dish/below-deck-mediterranean-summer-house-crossover-preview-video-details","2026-12-05"],
-  ["Married to Medicine S13","Renewed at May upfronts; no date yet","ok","https://www.nbcuniversal.com/article/bravo-unveils-new-series-vanderpump-rules-lisa-las-vegas-and-secrets-lies-texas-wives-alongside","2026-12-05"],
-  ["Holiday weeks","Skips around Christmas and New Year's not announced yet","chk","https://www.bravotv.com/the-daily-dish/bravo-winter-2026-schedule-full-lineup","2026-12-05"]
+  ["RHOBH S16","Expected February, after RHOSLC; Leah Remini and Tracy Tutor reported joining","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-06"],
+  ["RHOA S18","Expected March, after RHOP","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-06"],
+  ["RHORI S2","Renewed in May; expected April","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-06"],
+  ["Summer House S11","Filmed this summer, with a Below Deck Med crossover; 2027, no date yet","ok","https://www.bravotv.com/the-daily-dish/below-deck-mediterranean-summer-house-crossover-preview-video-details","2026-12-06"],
+  ["Married to Medicine S13","Renewed at May upfronts; no date yet","ok","https://www.nbcuniversal.com/article/bravo-unveils-new-series-vanderpump-rules-lisa-las-vegas-and-secrets-lies-texas-wives-alongside","2026-12-06"],
+  ["Holiday weeks","Skips around Christmas and New Year's not announced yet","chk","https://www.bravotv.com/the-daily-dish/bravo-winter-2026-schedule-full-lineup","2026-12-06"]
 ];
 const SOURCES = [
   ["Bravo: Winter 2026 schedule","https://www.bravotv.com/the-daily-dish/bravo-winter-2026-schedule-full-lineup"],
