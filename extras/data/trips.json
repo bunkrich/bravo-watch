@@ -1,0 +1,3992 @@
+{
+ "generated": "2026-12-06",
+ "note": "Public places only; no homes or private addresses. status: confirmed = a source states it; title-only = Wikipedia episode title points to it; unconfirmed = needs a check. Hooks are original text.",
+ "trips": [
+  {
+   "franchise": "RHOBH",
+   "season": 2,
+   "year": 2011,
+   "destination": "Lanai, Hawaii",
+   "country": "USA",
+   "episodes": "S2 E17",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "A quiet Hawaiian island resort, and anything but a quiet week.",
+   "stops": [
+    {
+     "name": "Four Seasons Resort Lanai",
+     "type": "resort",
+     "lat": 20.744,
+     "lng": -156.8895,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-2-000"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 3,
+   "year": 2012,
+   "destination": "Paris, France",
+   "country": "France",
+   "episodes": "S3 E15–16",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "Left Bank hotel, river cruise and a side trip to the Riviera.",
+   "stops": [
+    {
+     "name": "Hôtel Lutetia",
+     "type": "hotel",
+     "lat": 48.851,
+     "lng": 2.327,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Eiffel Tower",
+     "type": "landmark",
+     "lat": 48.8584,
+     "lng": 2.2945,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Seine riverfront",
+     "type": "landmark",
+     "lat": 48.8566,
+     "lng": 2.3412,
+     "precision": "city",
+     "status": "confirmed"
+    },
+    {
+     "name": "Saint-Tropez",
+     "type": "city",
+     "lat": 43.2727,
+     "lng": 6.6406,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-3-001"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 4,
+   "year": 2013,
+   "destination": "Puerto Rico",
+   "country": "USA",
+   "episodes": "S4",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "An island getaway; the source names no city or hotel.",
+   "stops": [
+    {
+     "name": "Puerto Rico",
+     "type": "region",
+     "lat": 18.22,
+     "lng": -66.59,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-4-002"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 5,
+   "year": 2014,
+   "destination": "Amsterdam, Netherlands",
+   "country": "Netherlands",
+   "episodes": "S5 E15–17",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "Canals, a famous district and a family visit nearby.",
+   "stops": [
+    {
+     "name": "Amsterdam",
+     "type": "city",
+     "lat": 52.3676,
+     "lng": 4.9041,
+     "precision": "city",
+     "status": "confirmed"
+    },
+    {
+     "name": "Red Light District",
+     "type": "landmark",
+     "lat": 52.3731,
+     "lng": 4.8988,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Papendrecht",
+     "type": "city",
+     "lat": 51.8333,
+     "lng": 4.6833,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-5-003"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 6,
+   "year": 2015,
+   "destination": "Tuscany, Italy",
+   "country": "Italy",
+   "episodes": "S6 E2",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Beverly_Hills_season_6",
+   "hook": "A two-couple Italian countryside trip before the group travels.",
+   "stops": [
+    {
+     "name": "Tuscany",
+     "type": "region",
+     "lat": 43.35,
+     "lng": 11.0,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-6-004"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 6,
+   "year": 2015,
+   "destination": "The Hamptons, New York",
+   "country": "USA",
+   "episodes": "S6 E6–8",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Beverly_Hills_season_6",
+   "hook": "East End cover party, a pop-up shop and a book signing.",
+   "stops": [
+    {
+     "name": "The Hamptons",
+     "type": "region",
+     "lat": 40.9634,
+     "lng": -72.1848,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-6-005"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 6,
+   "year": 2015,
+   "destination": "Dubai, UAE",
+   "country": "UAE",
+   "episodes": "S6 E17–19",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "Palm-island resort, desert driving, souks and a yacht dinner.",
+   "stops": [
+    {
+     "name": "Atlantis, The Palm",
+     "type": "resort",
+     "lat": 25.1304,
+     "lng": 55.1171,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Burj Khalifa",
+     "type": "landmark",
+     "lat": 25.1972,
+     "lng": 55.2744,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Dubai Harbour",
+     "type": "landmark",
+     "lat": 25.0925,
+     "lng": 55.1381,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-6-006"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 7,
+   "year": 2016,
+   "destination": "Punta Mita, Mexico",
+   "country": "Mexico",
+   "episodes": "S7",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "Pacific-coast Mexico, first trip of two that season.",
+   "stops": [
+    {
+     "name": "Punta Mita",
+     "type": "city",
+     "lat": 20.7748,
+     "lng": -105.518,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-7-007"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 7,
+   "year": 2016,
+   "destination": "Hong Kong",
+   "country": "China",
+   "episodes": "S7 E15–16",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "Skyline fireworks and a big day out at the Big Buddha.",
+   "stops": [
+    {
+     "name": "Tian Tan Buddha (Big Buddha)",
+     "type": "landmark",
+     "lat": 22.254,
+     "lng": 113.905,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Hong Kong",
+     "type": "city",
+     "lat": 22.3193,
+     "lng": 114.1694,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-7-008"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 8,
+   "year": 2017,
+   "destination": "Las Vegas, Nevada",
+   "country": "USA",
+   "episodes": "S8 E2",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Beverly_Hills_episodes",
+   "hook": "A Vegas weekend, per the episode title.",
+   "stops": [
+    {
+     "name": "Las Vegas Strip",
+     "type": "city",
+     "lat": 36.1147,
+     "lng": -115.1728,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhobh-8-009"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 8,
+   "year": 2017,
+   "destination": "Berlin, Germany",
+   "country": "Germany",
+   "episodes": "S8 E15–16",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "A European city break, schnitzel included.",
+   "stops": [
+    {
+     "name": "Berlin",
+     "type": "city",
+     "lat": 52.52,
+     "lng": 13.405,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-8-010"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 9,
+   "year": 2019,
+   "destination": "Nassau, Bahamas",
+   "country": "Bahamas",
+   "episodes": "S9 E3–4",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Beverly_Hills_season_9",
+   "hook": "A private jet to New Providence and a big resort stay.",
+   "stops": [
+    {
+     "name": "Baha Mar",
+     "type": "resort",
+     "lat": 25.0683,
+     "lng": -77.412,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-9-011"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 9,
+   "year": 2019,
+   "destination": "Provence, France",
+   "country": "France",
+   "episodes": "S9 E18",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "Lavender country, a château stay and a day in Avignon.",
+   "stops": [
+    {
+     "name": "Avignon",
+     "type": "city",
+     "lat": 43.9493,
+     "lng": 4.8055,
+     "precision": "city",
+     "status": "confirmed"
+    },
+    {
+     "name": "Mont Ventoux area (château stay)",
+     "type": "area",
+     "lat": 44.17,
+     "lng": 5.28,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-9-012"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 10,
+   "year": 2020,
+   "destination": "Rome, Italy",
+   "country": "Italy",
+   "episodes": "S10 E12–14",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "Hotel near the Pantheon, the Colosseum and a private shopping night.",
+   "stops": [
+    {
+     "name": "Gran Meliá Rome Villa Agrippina",
+     "type": "hotel",
+     "lat": 41.8957,
+     "lng": 12.4637,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Colosseum",
+     "type": "landmark",
+     "lat": 41.8902,
+     "lng": 12.4922,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Piazza del Popolo",
+     "type": "landmark",
+     "lat": 41.9109,
+     "lng": 12.4763,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-10-013"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 11,
+   "year": 2021,
+   "destination": "Lake Tahoe",
+   "country": "USA",
+   "episodes": "S11",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "A pandemic-era mountain lake trip.",
+   "stops": [
+    {
+     "name": "Lake Tahoe",
+     "type": "region",
+     "lat": 39.0968,
+     "lng": -120.0324,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-11-014"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 11,
+   "year": 2021,
+   "destination": "La Quinta, California",
+   "country": "USA",
+   "episodes": "S11",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "A desert weekend not far from home.",
+   "stops": [
+    {
+     "name": "La Quinta",
+     "type": "city",
+     "lat": 33.6634,
+     "lng": -116.31,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-11-015"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 11,
+   "year": 2021,
+   "destination": "Del Mar, California",
+   "country": "USA",
+   "episodes": "S11 E18",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "A San Diego-area resort to close the season.",
+   "stops": [
+    {
+     "name": "Fairmont Grand Del Mar",
+     "type": "resort",
+     "lat": 32.9406,
+     "lng": -117.1983,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-11-016"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 12,
+   "year": 2022,
+   "destination": "Punta Mita, Mexico",
+   "country": "Mexico",
+   "episodes": "S12",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "Back to the Mexican Pacific, at a beach resort.",
+   "stops": [
+    {
+     "name": "Conrad Punta de Mita",
+     "type": "resort",
+     "lat": 20.8455,
+     "lng": -105.423,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-12-017"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 12,
+   "year": 2022,
+   "destination": "Aspen, Colorado",
+   "country": "USA",
+   "episodes": "S12 E16–18",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "Mountain town, hat shopping and thin air.",
+   "stops": [
+    {
+     "name": "Kemo Sabe (Aspen)",
+     "type": "shop",
+     "lat": 39.1889,
+     "lng": -106.818,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Aspen",
+     "type": "city",
+     "lat": 39.1911,
+     "lng": -106.8175,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-12-018"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 13,
+   "year": 2023,
+   "destination": "Barcelona, Spain",
+   "country": "Spain",
+   "episodes": "S13 E13–14",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "Tapas, Gaudí streets and a big city trip.",
+   "stops": [
+    {
+     "name": "Barcelona",
+     "type": "city",
+     "lat": 41.3874,
+     "lng": 2.1686,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-13-019"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 14,
+   "year": 2024,
+   "destination": "Augusta, Georgia",
+   "country": "USA",
+   "episodes": "S14 E10",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "A Southern stop in golf country.",
+   "stops": [
+    {
+     "name": "Augusta",
+     "type": "city",
+     "lat": 33.4735,
+     "lng": -82.0105,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-14-020"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 14,
+   "year": 2024,
+   "destination": "Saint Lucia",
+   "country": "Saint Lucia",
+   "episodes": "S14 E16–17",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "A Caribbean sendoff to wrap the season.",
+   "stops": [
+    {
+     "name": "Saint Lucia",
+     "type": "region",
+     "lat": 13.9094,
+     "lng": -60.9789,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-14-021"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 15,
+   "year": 2025,
+   "destination": "Sedona, Arizona",
+   "country": "USA",
+   "episodes": "S15",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "Red rocks and desert energy.",
+   "stops": [
+    {
+     "name": "Sedona",
+     "type": "city",
+     "lat": 34.8697,
+     "lng": -111.761,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-15-022"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 15,
+   "year": 2025,
+   "destination": "The Hamptons, New York",
+   "country": "USA",
+   "episodes": "S15",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "East Coast summer houses.",
+   "stops": [
+    {
+     "name": "The Hamptons",
+     "type": "region",
+     "lat": 40.9634,
+     "lng": -72.1848,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-15-023"
+  },
+  {
+   "franchise": "RHOBH",
+   "season": 15,
+   "year": 2025,
+   "destination": "Florence, Italy",
+   "country": "Italy",
+   "episodes": "S15 E15",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "hook": "Tuscany again, with a travel snag on the way.",
+   "stops": [
+    {
+     "name": "Florence",
+     "type": "city",
+     "lat": 43.7696,
+     "lng": 11.2558,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhobh-15-024"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 1,
+   "year": 2008,
+   "destination": "The Hamptons, New York",
+   "country": "USA",
+   "episodes": "S1 E2",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_New_York_City_episodes",
+   "hook": "The summer escape that started it all.",
+   "stops": [
+    {
+     "name": "The Hamptons",
+     "type": "region",
+     "lat": 40.9634,
+     "lng": -72.1848,
+     "precision": "region",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhony-1-025"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 3,
+   "year": 2010,
+   "destination": "St. John, USVI",
+   "country": "USA",
+   "episodes": "S3",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/the-real-housewives-of-new-york-citys-vacations-girls-trip",
+   "hook": "The trip fans still call Scary Island.",
+   "stops": [
+    {
+     "name": "St. John",
+     "type": "region",
+     "lat": 18.3358,
+     "lng": -64.7281,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-3-026"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 4,
+   "year": 2011,
+   "destination": "Morocco",
+   "country": "Morocco",
+   "episodes": "S4 E8–10",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_4",
+   "hook": "Camels, souks and a riad that split the group.",
+   "stops": [
+    {
+     "name": "Marrakech (city not named in source)",
+     "type": "city",
+     "lat": 31.6295,
+     "lng": -7.9811,
+     "precision": "city",
+     "status": "unconfirmed"
+    }
+   ],
+   "id": "rhony-4-027"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 5,
+   "year": 2012,
+   "destination": "St. Barts",
+   "country": "St. Barthélemy",
+   "episodes": "S5 E16",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/the-real-housewives-of-new-york-citys-vacations-girls-trip",
+   "hook": "A Caribbean villa week; the house came back years later.",
+   "stops": [
+    {
+     "name": "St. Barts",
+     "type": "region",
+     "lat": 17.8962,
+     "lng": -62.8498,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-5-028"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 6,
+   "year": 2014,
+   "destination": "The Hamptons, New York",
+   "country": "USA",
+   "episodes": "S6 E4–8",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_6",
+   "hook": "A long stretch of summer at the beach houses.",
+   "stops": [
+    {
+     "name": "The Hamptons",
+     "type": "region",
+     "lat": 40.9634,
+     "lng": -72.1848,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-6-029"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 6,
+   "year": 2014,
+   "destination": "The Berkshires, Massachusetts",
+   "country": "USA",
+   "episodes": "S6 E9–10",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_6",
+   "hook": "A country-house weekend out west.",
+   "stops": [
+    {
+     "name": "Great Barrington",
+     "type": "city",
+     "lat": 42.1959,
+     "lng": -73.3621,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-6-030"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 6,
+   "year": 2014,
+   "destination": "Saratoga Springs, New York",
+   "country": "USA",
+   "episodes": "S6 E13",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_6",
+   "hook": "A day at the races upstate.",
+   "stops": [
+    {
+     "name": "Saratoga Race Course",
+     "type": "venue",
+     "lat": 43.0711,
+     "lng": -73.7714,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-6-031"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 6,
+   "year": 2014,
+   "destination": "Montana",
+   "country": "USA",
+   "episodes": "S6 E15–17",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_6",
+   "hook": "A cattle drive, fly fishing and skeet in Big Sky country.",
+   "stops": [
+    {
+     "name": "Missoula Montana Airport",
+     "type": "airport",
+     "lat": 46.9163,
+     "lng": -114.0906,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-6-032"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 7,
+   "year": 2015,
+   "destination": "The Hamptons, New York",
+   "country": "USA",
+   "episodes": "S7 E1–2",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_7",
+   "hook": "The season opens at the beach.",
+   "stops": [
+    {
+     "name": "The Hamptons",
+     "type": "region",
+     "lat": 40.9634,
+     "lng": -72.1848,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-7-033"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 7,
+   "year": 2015,
+   "destination": "Atlantic City, New Jersey",
+   "country": "USA",
+   "episodes": "S7 E6",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_7",
+   "hook": "A boardwalk birthday night.",
+   "stops": [
+    {
+     "name": "Atlantic City",
+     "type": "city",
+     "lat": 39.3643,
+     "lng": -74.4229,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-7-034"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 7,
+   "year": 2015,
+   "destination": "The Berkshires, Massachusetts",
+   "country": "USA",
+   "episodes": "S7 E9–10",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_7",
+   "hook": "A milestone birthday weekend in the hills.",
+   "stops": [
+    {
+     "name": "Great Barrington",
+     "type": "city",
+     "lat": 42.1959,
+     "lng": -73.3621,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-7-035"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 7,
+   "year": 2015,
+   "destination": "Turks and Caicos",
+   "country": "Turks and Caicos",
+   "episodes": "S7 E12–15",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_7",
+   "hook": "Yacht days and a conch bar night in the islands.",
+   "stops": [
+    {
+     "name": "Providenciales",
+     "type": "city",
+     "lat": 21.7943,
+     "lng": -72.2652,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-7-036"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 7,
+   "year": 2015,
+   "destination": "London, England",
+   "country": "UK",
+   "episodes": "S7 E17",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_7",
+   "hook": "Two castmates take a London side trip.",
+   "stops": [
+    {
+     "name": "London",
+     "type": "city",
+     "lat": 51.5074,
+     "lng": -0.1278,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-7-037"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 8,
+   "year": 2016,
+   "destination": "The Berkshires, Massachusetts",
+   "country": "USA",
+   "episodes": "S8 E9",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/the-real-housewives-of-new-york-citys-vacations-girls-trip",
+   "hook": "A snowy country-house weekend in western Massachusetts.",
+   "stops": [
+    {
+     "name": "Great Barrington",
+     "type": "city",
+     "lat": 42.1959,
+     "lng": -73.3621,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-8-038"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 9,
+   "year": 2017,
+   "destination": "The Hamptons, New York",
+   "country": "USA",
+   "episodes": "S9 E3",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_9",
+   "hook": "Summer weekend at the beach.",
+   "stops": [
+    {
+     "name": "The Hamptons",
+     "type": "region",
+     "lat": 40.9634,
+     "lng": -72.1848,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-9-039"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 9,
+   "year": 2017,
+   "destination": "Vermont",
+   "country": "USA",
+   "episodes": "S9 E13–14",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_9",
+   "hook": "A ski weekend in New England.",
+   "stops": [
+    {
+     "name": "Vermont",
+     "type": "region",
+     "lat": 44.0,
+     "lng": -72.7,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-9-040"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 9,
+   "year": 2017,
+   "destination": "Mexico",
+   "country": "Mexico",
+   "episodes": "S9 E16–18",
+   "status": "confirmed",
+   "source": "https://bravotv.com/the-daily-dish/real-housewives-of-new-york-city-season-9-mexico-trip-the-most-epic-in-show-history",
+   "hook": "Villa week, whale watching and a day out in agave country.",
+   "stops": [
+    {
+     "name": "Tequila, Jalisco",
+     "type": "city",
+     "lat": 20.8826,
+     "lng": -103.8366,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-9-041"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 10,
+   "year": 2018,
+   "destination": "The Hamptons, New York",
+   "country": "USA",
+   "episodes": "S10 E3",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_10",
+   "hook": "Summer kicks off out east.",
+   "stops": [
+    {
+     "name": "The Hamptons",
+     "type": "region",
+     "lat": 40.9634,
+     "lng": -72.1848,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-10-042"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 10,
+   "year": 2018,
+   "destination": "The Berkshires, Massachusetts",
+   "country": "USA",
+   "episodes": "S10 E8–9",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_10",
+   "hook": "Back to the country house.",
+   "stops": [
+    {
+     "name": "Great Barrington",
+     "type": "city",
+     "lat": 42.1959,
+     "lng": -73.3621,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-10-043"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 10,
+   "year": 2018,
+   "destination": "Connecticut",
+   "country": "USA",
+   "episodes": "S10 E12",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_10",
+   "hook": "A spa getaway in New England.",
+   "stops": [
+    {
+     "name": "Connecticut",
+     "type": "region",
+     "lat": 41.6032,
+     "lng": -73.0877,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-10-044"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 10,
+   "year": 2018,
+   "destination": "Cartagena, Colombia",
+   "country": "Colombia",
+   "episodes": "S10 E15–17",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_10",
+   "hook": "Walled old town and a boat day to a private island.",
+   "stops": [
+    {
+     "name": "Cartagena",
+     "type": "city",
+     "lat": 10.391,
+     "lng": -75.4794,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-10-045"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 11,
+   "year": 2019,
+   "destination": "The Hamptons, New York",
+   "country": "USA",
+   "episodes": "S11 E1–3",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_11",
+   "hook": "The season opens at the beach houses.",
+   "stops": [
+    {
+     "name": "The Hamptons",
+     "type": "region",
+     "lat": 40.9634,
+     "lng": -72.1848,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-11-046"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 11,
+   "year": 2019,
+   "destination": "The Berkshires, Massachusetts",
+   "country": "USA",
+   "episodes": "S11 E5–6",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_11",
+   "hook": "Another country weekend.",
+   "stops": [
+    {
+     "name": "Great Barrington",
+     "type": "city",
+     "lat": 42.1959,
+     "lng": -73.3621,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-11-047"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 11,
+   "year": 2019,
+   "destination": "Miami, Florida",
+   "country": "USA",
+   "episodes": "S11",
+   "status": "confirmed",
+   "source": "https://bravotv.com/the-daily-dish/the-real-housewives-of-new-york-city-miami-trip-season-11-secrets",
+   "hook": "A Florida weekend down south.",
+   "stops": [
+    {
+     "name": "Miami",
+     "type": "city",
+     "lat": 25.7617,
+     "lng": -80.1918,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-11-048"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 12,
+   "year": 2020,
+   "destination": "Cancun, Mexico",
+   "country": "Mexico",
+   "episodes": "S12 E16–18",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/index%2Ephp/the-daily-dish/leah-mcsweeney-shares-look-at-rhony-trip-to-mexico",
+   "hook": "Mariachis, cenotes and Yucatán beaches.",
+   "stops": [
+    {
+     "name": "Cancun",
+     "type": "city",
+     "lat": 21.1619,
+     "lng": -86.8515,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-12-049"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 14,
+   "year": 2023,
+   "destination": "The Hamptons, New York",
+   "country": "USA",
+   "episodes": "S14 E2–3",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_14",
+   "hook": "The reboot cast heads out east.",
+   "stops": [
+    {
+     "name": "The Hamptons",
+     "type": "region",
+     "lat": 40.9634,
+     "lng": -72.1848,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-14-050"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 14,
+   "year": 2023,
+   "destination": "Anguilla",
+   "country": "Anguilla",
+   "episodes": "S14 E8–11",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/index%2ephp/the-daily-dish/where-is-the-cast-trip-for-rhony-season-14",
+   "hook": "The reboot cast's first tropical trip, boat day included.",
+   "stops": [
+    {
+     "name": "Anguilla",
+     "type": "region",
+     "lat": 18.2206,
+     "lng": -63.0686,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhony-14-051"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 14,
+   "year": 2023,
+   "destination": "Connecticut",
+   "country": "USA",
+   "episodes": "S14 E14",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_New_York_City_episodes",
+   "hook": "A New England stop, per the episode title.",
+   "stops": [
+    {
+     "name": "Connecticut",
+     "type": "region",
+     "lat": 41.6032,
+     "lng": -73.0877,
+     "precision": "region",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhony-14-052"
+  },
+  {
+   "franchise": "RHONY",
+   "season": 16,
+   "year": 2026,
+   "destination": "Havana, Cuba",
+   "country": "Cuba",
+   "episodes": "S16 E8",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_New_York_City_episodes",
+   "hook": "Old cars and old Havana, per the episode title.",
+   "stops": [
+    {
+     "name": "Havana",
+     "type": "city",
+     "lat": 23.1136,
+     "lng": -82.3666,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhony-16-053"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 3,
+   "year": 2010,
+   "destination": "Palm Springs, California",
+   "country": "USA",
+   "episodes": "S3 E2–3",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_3",
+   "hook": "Two castmates hit a big desert party weekend.",
+   "stops": [
+    {
+     "name": "Palm Springs",
+     "type": "city",
+     "lat": 33.8303,
+     "lng": -116.5453,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-3-054"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 3,
+   "year": 2010,
+   "destination": "Southeast bus tour",
+   "country": "USA",
+   "episodes": "S3 E13–15",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_3",
+   "hook": "A tour bus run from Charlotte to Orlando to Miami Swim Week.",
+   "stops": [
+    {
+     "name": "Charlotte",
+     "type": "city",
+     "lat": 35.2271,
+     "lng": -80.8431,
+     "precision": "city",
+     "status": "confirmed"
+    },
+    {
+     "name": "Orlando",
+     "type": "city",
+     "lat": 28.5383,
+     "lng": -81.3792,
+     "precision": "city",
+     "status": "confirmed"
+    },
+    {
+     "name": "Miami",
+     "type": "city",
+     "lat": 25.7617,
+     "lng": -80.1918,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-3-055"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 4,
+   "year": 2011,
+   "destination": "Miami, Florida",
+   "country": "USA",
+   "episodes": "S4 E2",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_4",
+   "hook": "An early-season girls' weekend in Miami.",
+   "stops": [
+    {
+     "name": "Miami",
+     "type": "city",
+     "lat": 25.7617,
+     "lng": -80.1918,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-4-056"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 4,
+   "year": 2011,
+   "destination": "South Africa",
+   "country": "South Africa",
+   "episodes": "S4 E12–15",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_4",
+   "hook": "Cape Town, then a safari on the Eastern Cape.",
+   "stops": [
+    {
+     "name": "Cape Town",
+     "type": "city",
+     "lat": -33.9249,
+     "lng": 18.4241,
+     "precision": "city",
+     "status": "confirmed"
+    },
+    {
+     "name": "Shamwari Game Reserve",
+     "type": "reserve",
+     "lat": -33.48,
+     "lng": 26.03,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-4-057"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 5,
+   "year": 2012,
+   "destination": "Anguilla",
+   "country": "Anguilla",
+   "episodes": "S5 E7–9",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_5",
+   "hook": "White sand and a famous falling-out.",
+   "stops": [
+    {
+     "name": "Anguilla",
+     "type": "region",
+     "lat": 18.2206,
+     "lng": -63.0686,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-5-058"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 5,
+   "year": 2012,
+   "destination": "Las Vegas, Nevada",
+   "country": "USA",
+   "episodes": "S5 E17",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_5",
+   "hook": "A Vegas trip late in the season.",
+   "stops": [
+    {
+     "name": "Las Vegas Strip",
+     "type": "city",
+     "lat": 36.1147,
+     "lng": -115.1728,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-5-059"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 6,
+   "year": 2013,
+   "destination": "Savannah, Georgia",
+   "country": "USA",
+   "episodes": "S6 E8–9",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_6",
+   "hook": "A road trip with a drag show and a fight on the bus.",
+   "stops": [
+    {
+     "name": "Savannah",
+     "type": "city",
+     "lat": 32.0809,
+     "lng": -81.0912,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-6-060"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 6,
+   "year": 2013,
+   "destination": "Mexico",
+   "country": "Mexico",
+   "episodes": "S6 E17–19",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_6",
+   "hook": "Ranked the wildest RHOA trip in one fan list.",
+   "stops": [
+    {
+     "name": "Mexico (town not named in source)",
+     "type": "country",
+     "lat": 21.0,
+     "lng": -89.6,
+     "precision": "region",
+     "status": "unconfirmed"
+    }
+   ],
+   "id": "rhoa-6-061"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 7,
+   "year": 2014,
+   "destination": "Puerto Rico",
+   "country": "USA",
+   "episodes": "S7 E10",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_7",
+   "hook": "The season's first group getaway.",
+   "stops": [
+    {
+     "name": "Puerto Rico",
+     "type": "region",
+     "lat": 18.22,
+     "lng": -66.59,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-7-062"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 7,
+   "year": 2014,
+   "destination": "Philippines",
+   "country": "Philippines",
+   "episodes": "S7 E19–21",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_7",
+   "hook": "The far-flung trip, volcano included.",
+   "stops": [
+    {
+     "name": "Philippines (city not named)",
+     "type": "country",
+     "lat": 14.5995,
+     "lng": 120.9842,
+     "precision": "region",
+     "status": "unconfirmed"
+    }
+   ],
+   "id": "rhoa-7-063"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 8,
+   "year": 2015,
+   "destination": "Miami, Florida",
+   "country": "USA",
+   "episodes": "S8 E6–7",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_8",
+   "hook": "Miami nights and a yacht day.",
+   "stops": [
+    {
+     "name": "Miami",
+     "type": "city",
+     "lat": 25.7617,
+     "lng": -80.1918,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-8-064"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 8,
+   "year": 2015,
+   "destination": "Jamaica",
+   "country": "Jamaica",
+   "episodes": "S8 E13–15",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_8",
+   "hook": "A couples trip to a Jamaican resort.",
+   "stops": [
+    {
+     "name": "Jamaica",
+     "type": "region",
+     "lat": 18.1096,
+     "lng": -77.2975,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-8-065"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 9,
+   "year": 2016,
+   "destination": "Maui, Hawaii",
+   "country": "USA",
+   "episodes": "S9 E16–18",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_9",
+   "hook": "Hawaii, with a speedboat ride to remember.",
+   "stops": [
+    {
+     "name": "Maui",
+     "type": "region",
+     "lat": 20.7984,
+     "lng": -156.3319,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-9-066"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 10,
+   "year": 2017,
+   "destination": "Barcelona, Spain",
+   "country": "Spain",
+   "episodes": "S10 E14",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Atlanta_episodes",
+   "hook": "A European trip, per the episode title.",
+   "stops": [
+    {
+     "name": "Barcelona",
+     "type": "city",
+     "lat": 41.3874,
+     "lng": 2.1686,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhoa-10-067"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 11,
+   "year": 2018,
+   "destination": "Miami, Florida",
+   "country": "USA",
+   "episodes": "S11 E1–2",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_11",
+   "hook": "The season opens in Miami.",
+   "stops": [
+    {
+     "name": "Miami",
+     "type": "city",
+     "lat": 25.7617,
+     "lng": -80.1918,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-11-068"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 11,
+   "year": 2018,
+   "destination": "Destin, Florida",
+   "country": "USA",
+   "episodes": "S11 E7–8",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_11",
+   "hook": "A Gulf Coast bus trip.",
+   "stops": [
+    {
+     "name": "Destin",
+     "type": "city",
+     "lat": 30.3935,
+     "lng": -86.4958,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-11-069"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 11,
+   "year": 2018,
+   "destination": "Tokyo, Japan",
+   "country": "Japan",
+   "episodes": "S11 E12–14",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_11",
+   "hook": "Neon nights and a samurai lesson.",
+   "stops": [
+    {
+     "name": "Tokyo",
+     "type": "city",
+     "lat": 35.6762,
+     "lng": 139.6503,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-11-070"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 12,
+   "year": 2019,
+   "destination": "New York City",
+   "country": "USA",
+   "episodes": "S12 E3–4",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_12",
+   "hook": "A Pride weekend in Manhattan.",
+   "stops": [
+    {
+     "name": "New York City",
+     "type": "city",
+     "lat": 40.7128,
+     "lng": -74.006,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-12-071"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 12,
+   "year": 2019,
+   "destination": "Toronto, Canada",
+   "country": "Canada",
+   "episodes": "S12 E9–11",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_12",
+   "hook": "Carnival season north of the border.",
+   "stops": [
+    {
+     "name": "Toronto",
+     "type": "city",
+     "lat": 43.6532,
+     "lng": -79.3832,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-12-072"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 12,
+   "year": 2019,
+   "destination": "Greece",
+   "country": "Greece",
+   "episodes": "S12 E17–19",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/rhoa-cast-trip-to-greece-behind-the-scenes-secrets",
+   "hook": "Athens, whitewashed walls, wine and beach days.",
+   "stops": [
+    {
+     "name": "Athens",
+     "type": "city",
+     "lat": 37.9838,
+     "lng": 23.7275,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-12-073"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 14,
+   "year": 2022,
+   "destination": "Montego Bay, Jamaica",
+   "country": "Jamaica",
+   "episodes": "S14 E14",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Atlanta_episodes",
+   "hook": "Jamaica, per the episode title.",
+   "stops": [
+    {
+     "name": "Montego Bay",
+     "type": "city",
+     "lat": 18.4762,
+     "lng": -77.8939,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhoa-14-074"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 15,
+   "year": 2023,
+   "destination": "Birmingham, Alabama",
+   "country": "USA",
+   "episodes": "S15 E4",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_15",
+   "hook": "A quick trip over the state line.",
+   "stops": [
+    {
+     "name": "Birmingham",
+     "type": "city",
+     "lat": 33.5186,
+     "lng": -86.8104,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-15-075"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 16,
+   "year": 2025,
+   "destination": "Nashville, Tennessee",
+   "country": "USA",
+   "episodes": "S16 E7–8",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_16",
+   "hook": "A birthday weekend in Music City.",
+   "stops": [
+    {
+     "name": "Nashville",
+     "type": "city",
+     "lat": 36.1627,
+     "lng": -86.7816,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-16-076"
+  },
+  {
+   "franchise": "RHOA",
+   "season": 16,
+   "year": 2025,
+   "destination": "Grenada",
+   "country": "Grenada",
+   "episodes": "S16 E13–15",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/index%2Ephp/the-daily-dish/rhoa-cast-reveals-grenada-trip-unseen-moments-exclusive",
+   "hook": "The relaunched cast's island trip.",
+   "stops": [
+    {
+     "name": "Grenada",
+     "type": "region",
+     "lat": 12.0561,
+     "lng": -61.7488,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoa-16-077"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 4,
+   "year": 2008,
+   "destination": "Las Vegas, Nevada",
+   "country": "USA",
+   "episodes": "S4 E11",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Orange_County_episodes",
+   "hook": "A Vegas weekend.",
+   "stops": [
+    {
+     "name": "Las Vegas Strip",
+     "type": "city",
+     "lat": 36.1147,
+     "lng": -115.1728,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhoc-4-078"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 5,
+   "year": 2009,
+   "destination": "Florida",
+   "country": "USA",
+   "episodes": "S5 E5",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Orange_County_episodes",
+   "hook": "A Florida stop, per the episode title.",
+   "stops": [
+    {
+     "name": "Florida",
+     "type": "region",
+     "lat": 27.99,
+     "lng": -81.76,
+     "precision": "region",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhoc-5-079"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 6,
+   "year": 2011,
+   "destination": "Seattle, Washington",
+   "country": "USA",
+   "episodes": "S6 E2",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Orange_County_episodes",
+   "hook": "Pacific Northwest weekend.",
+   "stops": [
+    {
+     "name": "Seattle",
+     "type": "city",
+     "lat": 47.6062,
+     "lng": -122.3321,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhoc-6-080"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 7,
+   "year": 2012,
+   "destination": "Catalina Island, California",
+   "country": "USA",
+   "episodes": "S7 E2",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_7",
+   "hook": "Two castmates take a boat out to the island.",
+   "stops": [
+    {
+     "name": "Avalon, Catalina",
+     "type": "city",
+     "lat": 33.3428,
+     "lng": -118.3282,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-7-081"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 7,
+   "year": 2012,
+   "destination": "Santa Barbara, California",
+   "country": "USA",
+   "episodes": "S7 E10",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_7",
+   "hook": "A glamping weekend up the coast.",
+   "stops": [
+    {
+     "name": "Santa Barbara",
+     "type": "city",
+     "lat": 34.4208,
+     "lng": -119.6982,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-7-082"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 7,
+   "year": 2012,
+   "destination": "Las Vegas, Nevada",
+   "country": "USA",
+   "episodes": "S7 E11–12",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_7",
+   "hook": "Vegas nights and a burlesque show.",
+   "stops": [
+    {
+     "name": "Las Vegas Strip",
+     "type": "city",
+     "lat": 36.1147,
+     "lng": -115.1728,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-7-083"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 7,
+   "year": 2012,
+   "destination": "Costa Rica",
+   "country": "Costa Rica",
+   "episodes": "S7 E16–17",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_7",
+   "hook": "Rainforest ziplines and whitewater rafting.",
+   "stops": [
+    {
+     "name": "Costa Rica",
+     "type": "country",
+     "lat": 9.7489,
+     "lng": -83.7534,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-7-084"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 8,
+   "year": 2013,
+   "destination": "Puerto Vallarta, Mexico",
+   "country": "Mexico",
+   "episodes": "S8 E10–11",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_8",
+   "hook": "A bachelorette trip on the Mexican Pacific.",
+   "stops": [
+    {
+     "name": "Puerto Vallarta",
+     "type": "city",
+     "lat": 20.6534,
+     "lng": -105.2253,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-8-085"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 8,
+   "year": 2013,
+   "destination": "Whistler, Canada",
+   "country": "Canada",
+   "episodes": "S8 E15–16",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_8",
+   "hook": "Ski slopes and snowmobiles in British Columbia.",
+   "stops": [
+    {
+     "name": "Whistler",
+     "type": "city",
+     "lat": 50.1163,
+     "lng": -122.9574,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-8-086"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 9,
+   "year": 2014,
+   "destination": "Hawaii",
+   "country": "USA",
+   "episodes": "S9 E1–2",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_9",
+   "hook": "The season opens in Hawaii with a TV cameo.",
+   "stops": [
+    {
+     "name": "Hawaii",
+     "type": "region",
+     "lat": 20.8,
+     "lng": -156.33,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-9-087"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 9,
+   "year": 2014,
+   "destination": "Puerto Vallarta, Mexico",
+   "country": "Mexico",
+   "episodes": "S9 E10–12",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_9",
+   "hook": "A two-couple return to Vallarta.",
+   "stops": [
+    {
+     "name": "Puerto Vallarta",
+     "type": "city",
+     "lat": 20.6534,
+     "lng": -105.2253,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-9-088"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 9,
+   "year": 2014,
+   "destination": "Bali, Indonesia",
+   "country": "Indonesia",
+   "episodes": "S9 E16",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Orange_County_episodes",
+   "hook": "Highs and lows in Bali.",
+   "stops": [
+    {
+     "name": "Bali",
+     "type": "region",
+     "lat": -8.3405,
+     "lng": 115.092,
+     "precision": "region",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhoc-9-089"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 10,
+   "year": 2015,
+   "destination": "Napa Valley, California",
+   "country": "USA",
+   "episodes": "S10 E3",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_10",
+   "hook": "Wine country for a castmate's launch.",
+   "stops": [
+    {
+     "name": "Napa",
+     "type": "city",
+     "lat": 38.2975,
+     "lng": -122.2869,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-10-090"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 10,
+   "year": 2015,
+   "destination": "Tahiti",
+   "country": "French Polynesia",
+   "episodes": "S10 E8–10",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-real-housewives-of-orange-county/photos/behind-the-scenes-the-oc-wives-travel-to-tahiti",
+   "hook": "Overwater bungalows and a swim with sharks.",
+   "stops": [
+    {
+     "name": "Tahiti",
+     "type": "region",
+     "lat": -17.6509,
+     "lng": -149.426,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-10-091"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 11,
+   "year": 2016,
+   "destination": "Glamis Dunes, California",
+   "country": "USA",
+   "episodes": "S11 E9–10",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_11",
+   "hook": "Off-roading in the desert dunes.",
+   "stops": [
+    {
+     "name": "Imperial Sand Dunes (Glamis)",
+     "type": "area",
+     "lat": 32.98,
+     "lng": -115.13,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-11-092"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 11,
+   "year": 2016,
+   "destination": "Ireland",
+   "country": "Ireland",
+   "episodes": "S11 E15–17",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_11",
+   "hook": "A seaside village stay and a pub crawl.",
+   "stops": [
+    {
+     "name": "Greystones",
+     "type": "city",
+     "lat": 53.1442,
+     "lng": -6.0612,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-11-093"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 12,
+   "year": 2017,
+   "destination": "Iceland",
+   "country": "Iceland",
+   "episodes": "S12 E15–16",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_12",
+   "hook": "Glacier hikes and northern chill.",
+   "stops": [
+    {
+     "name": "Iceland",
+     "type": "country",
+     "lat": 64.1466,
+     "lng": -21.9426,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-12-094"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 13,
+   "year": 2018,
+   "destination": "Mexico",
+   "country": "Mexico",
+   "episodes": "S13 E3",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/shannon-beador-tamra-judge-preview-rhoc-season-13-mexico-trip",
+   "hook": "A three-friend girls' weekend south of the border.",
+   "stops": [
+    {
+     "name": "Mexico (town not named in source)",
+     "type": "country",
+     "lat": 22.89,
+     "lng": -109.92,
+     "precision": "region",
+     "status": "unconfirmed"
+    }
+   ],
+   "id": "rhoc-13-095"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 13,
+   "year": 2018,
+   "destination": "Montego Bay, Jamaica",
+   "country": "Jamaica",
+   "episodes": "S13 E13–15",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/index%2ephp/the-real-housewives-of-orange-county/jetset/jamaica-trip-itinerary-jewel-grande-resort-montego-bay",
+   "hook": "River rafting, waterfalls and a big resort.",
+   "stops": [
+    {
+     "name": "Jewel Grande Montego Bay Resort & Spa",
+     "type": "resort",
+     "lat": 18.502,
+     "lng": -77.81,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Martha Brae River",
+     "type": "landmark",
+     "lat": 18.44,
+     "lng": -77.65,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Mystic Mountain",
+     "type": "landmark",
+     "lat": 18.4072,
+     "lng": -77.131,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Dunn's River Falls",
+     "type": "landmark",
+     "lat": 18.4167,
+     "lng": -77.1333,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Doctor's Cave Beach",
+     "type": "landmark",
+     "lat": 18.473,
+     "lng": -77.922,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-13-096"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 14,
+   "year": 2019,
+   "destination": "Miraval, Arizona",
+   "country": "USA",
+   "episodes": "S14 E9",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_14",
+   "hook": "A wellness resort retreat in the desert.",
+   "stops": [
+    {
+     "name": "Miraval Arizona (Tucson)",
+     "type": "resort",
+     "lat": 32.4486,
+     "lng": -110.8937,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-14-097"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 14,
+   "year": 2019,
+   "destination": "Del Mar, California",
+   "country": "USA",
+   "episodes": "S14 E11–12",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_14",
+   "hook": "A birthday trip down the coast.",
+   "stops": [
+    {
+     "name": "Del Mar",
+     "type": "city",
+     "lat": 32.9595,
+     "lng": -117.2653,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-14-098"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 14,
+   "year": 2019,
+   "destination": "Key West, Florida",
+   "country": "USA",
+   "episodes": "S14 E17–19",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_14",
+   "hook": "Parasailing and a sunset cruise in the Keys.",
+   "stops": [
+    {
+     "name": "Key West",
+     "type": "city",
+     "lat": 24.5551,
+     "lng": -81.78,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-14-099"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 15,
+   "year": 2020,
+   "destination": "Lake Arrowhead, California",
+   "country": "USA",
+   "episodes": "S15 E9–10",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_15",
+   "hook": "A pandemic-era mountain getaway.",
+   "stops": [
+    {
+     "name": "Lake Arrowhead",
+     "type": "city",
+     "lat": 34.2483,
+     "lng": -117.1892,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-15-100"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 16,
+   "year": 2021,
+   "destination": "Cabo San Lucas, Mexico",
+   "country": "Mexico",
+   "episodes": "S16 E7–9",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/index%2ephp/the-daily-dish/rhoc-heather-dubrow-gina-kirschenheiter-reveal-secrets-from-season-16-cabo-trip",
+   "hook": "A private jet to a Baja beach trip.",
+   "stops": [
+    {
+     "name": "Cabo San Lucas",
+     "type": "city",
+     "lat": 22.8905,
+     "lng": -109.9167,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-16-101"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 16,
+   "year": 2021,
+   "destination": "Aspen, Colorado",
+   "country": "USA",
+   "episodes": "S16 E15",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_16",
+   "hook": "Snow and après-ski.",
+   "stops": [
+    {
+     "name": "Aspen",
+     "type": "city",
+     "lat": 39.1911,
+     "lng": -106.8175,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-16-102"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 17,
+   "year": 2023,
+   "destination": "Big Sky, Montana",
+   "country": "USA",
+   "episodes": "S17 E6",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Orange_County_episodes",
+   "hook": "Montana mountains, per the episode title.",
+   "stops": [
+    {
+     "name": "Big Sky",
+     "type": "city",
+     "lat": 45.2847,
+     "lng": -111.3681,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhoc-17-103"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 18,
+   "year": 2024,
+   "destination": "Big Bear, California",
+   "country": "USA",
+   "episodes": "S18 E6–7",
+   "status": "confirmed",
+   "source": "https://bravotv.com/the-daily-dish/rhoc-season-18-episode-7-girls-trips-shop-merch",
+   "hook": "The cast splits into two trips; this half heads to the mountains.",
+   "stops": [
+    {
+     "name": "Big Bear Lake",
+     "type": "city",
+     "lat": 34.2439,
+     "lng": -116.9114,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-18-104"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 18,
+   "year": 2024,
+   "destination": "La Quinta, California",
+   "country": "USA",
+   "episodes": "S18 E6–7",
+   "status": "confirmed",
+   "source": "https://bravotv.com/the-daily-dish/rhoc-season-18-episode-7-girls-trips-shop-merch",
+   "hook": "The other half of the split goes to the desert.",
+   "stops": [
+    {
+     "name": "La Quinta",
+     "type": "city",
+     "lat": 33.6634,
+     "lng": -116.31,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoc-18-105"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 19,
+   "year": 2025,
+   "destination": "New Orleans, Louisiana",
+   "country": "USA",
+   "episodes": "S19 E5–6",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Orange_County_episodes",
+   "hook": "Jazz, voodoo shops and the French Quarter, per the titles.",
+   "stops": [
+    {
+     "name": "New Orleans",
+     "type": "city",
+     "lat": 29.9511,
+     "lng": -90.0715,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhoc-19-106"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 19,
+   "year": 2025,
+   "destination": "The Netherlands",
+   "country": "Netherlands",
+   "episodes": "S19 E15–16",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Orange_County_episodes",
+   "hook": "Tulips and Dutch puns, per the episode titles.",
+   "stops": [
+    {
+     "name": "Amsterdam (city not confirmed)",
+     "type": "city",
+     "lat": 52.3676,
+     "lng": 4.9041,
+     "precision": "city",
+     "status": "unconfirmed"
+    }
+   ],
+   "id": "rhoc-19-107"
+  },
+  {
+   "franchise": "RHOC",
+   "season": 20,
+   "year": 2026,
+   "destination": "Hawaii",
+   "country": "USA",
+   "episodes": "S20 E12",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Orange_County_episodes",
+   "hook": "Leis and island time, per the episode title.",
+   "stops": [
+    {
+     "name": "Hawaii",
+     "type": "region",
+     "lat": 20.8,
+     "lng": -156.33,
+     "precision": "region",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhoc-20-108"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 2,
+   "year": 2010,
+   "destination": "Venice, Italy",
+   "country": "Italy",
+   "episodes": "S2 E14",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_2",
+   "hook": "Canals and gondolas on a family trip to Italy.",
+   "stops": [
+    {
+     "name": "Venice",
+     "type": "city",
+     "lat": 45.4408,
+     "lng": 12.3155,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhonj-2-109"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 2,
+   "year": 2010,
+   "destination": "Naples, Italy",
+   "country": "Italy",
+   "episodes": "S2 E14–15",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_2",
+   "hook": "A cruise stop and a visit to a family village.",
+   "stops": [
+    {
+     "name": "Naples",
+     "type": "city",
+     "lat": 40.8518,
+     "lng": 14.2681,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhonj-2-110"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 3,
+   "year": 2011,
+   "destination": "The Catskills, New York",
+   "country": "USA",
+   "episodes": "S3 E7",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_3",
+   "hook": "A mountain weekend upstate.",
+   "stops": [
+    {
+     "name": "The Catskills",
+     "type": "region",
+     "lat": 42.1,
+     "lng": -74.4,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhonj-3-111"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 3,
+   "year": 2011,
+   "destination": "Punta Cana, Dominican Republic",
+   "country": "Dominican Republic",
+   "episodes": "S3 E17",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_3",
+   "hook": "A Caribbean group trip to end the season.",
+   "stops": [
+    {
+     "name": "Punta Cana",
+     "type": "city",
+     "lat": 18.5601,
+     "lng": -68.3725,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhonj-3-112"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 5,
+   "year": 2013,
+   "destination": "Lake George, New York",
+   "country": "USA",
+   "episodes": "S5 E7–9",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_5",
+   "hook": "A castle-style hotel and ice fishing.",
+   "stops": [
+    {
+     "name": "Lake George",
+     "type": "city",
+     "lat": 43.4262,
+     "lng": -73.7123,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhonj-5-113"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 5,
+   "year": 2013,
+   "destination": "Tucson, Arizona",
+   "country": "USA",
+   "episodes": "S5 E13–15",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_5",
+   "hook": "A spa retreat with equine therapy at a desert ranch.",
+   "stops": [
+    {
+     "name": "Tucson",
+     "type": "city",
+     "lat": 32.2226,
+     "lng": -110.9747,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhonj-5-114"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 6,
+   "year": 2014,
+   "destination": "Florida",
+   "country": "USA",
+   "episodes": "S6 E10–12",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_6",
+   "hook": "A Florida trip with gators; the town isn't named.",
+   "stops": [
+    {
+     "name": "Florida",
+     "type": "region",
+     "lat": 27.99,
+     "lng": -81.76,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhonj-6-115"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 7,
+   "year": 2016,
+   "destination": "Vermont",
+   "country": "USA",
+   "episodes": "S7 E11–12",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_7",
+   "hook": "A mountaintop resort weekend.",
+   "stops": [
+    {
+     "name": "Vermont",
+     "type": "region",
+     "lat": 44.0,
+     "lng": -72.7,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhonj-7-116"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 8,
+   "year": 2017,
+   "destination": "Boca Raton, Florida",
+   "country": "USA",
+   "episodes": "S8 E1–2",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_8",
+   "hook": "The season opens in Boca.",
+   "stops": [
+    {
+     "name": "Boca Raton",
+     "type": "city",
+     "lat": 26.3683,
+     "lng": -80.1289,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhonj-8-117"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 8,
+   "year": 2017,
+   "destination": "Milan, Italy",
+   "country": "Italy",
+   "episodes": "S8 E10–11",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_8",
+   "hook": "Fashion capital trip.",
+   "stops": [
+    {
+     "name": "Milan",
+     "type": "city",
+     "lat": 45.4642,
+     "lng": 9.19,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhonj-8-118"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 9,
+   "year": 2018,
+   "destination": "Bimini, Bahamas",
+   "country": "Bahamas",
+   "episodes": "S9 E8",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_New_Jersey_episodes",
+   "hook": "A short hop to the Bahamas, per the episode title.",
+   "stops": [
+    {
+     "name": "Bimini",
+     "type": "region",
+     "lat": 25.727,
+     "lng": -79.296,
+     "precision": "region",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhonj-9-119"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 9,
+   "year": 2018,
+   "destination": "Cabo San Lucas, Mexico",
+   "country": "Mexico",
+   "episodes": "S9 E12–13",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_New_Jersey_episodes",
+   "hook": "Camels and catfights in Cabo, per the titles.",
+   "stops": [
+    {
+     "name": "Cabo San Lucas",
+     "type": "city",
+     "lat": 22.8905,
+     "lng": -109.9167,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhonj-9-120"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 10,
+   "year": 2019,
+   "destination": "Jamaica",
+   "country": "Jamaica",
+   "episodes": "S10 E4",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_10",
+   "hook": "A birthday trip to the island.",
+   "stops": [
+    {
+     "name": "Jamaica",
+     "type": "region",
+     "lat": 18.1096,
+     "lng": -77.2975,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhonj-10-121"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 10,
+   "year": 2019,
+   "destination": "The Hamptons, New York",
+   "country": "USA",
+   "episodes": "S10 E11–12",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_10",
+   "hook": "A Hamptons weekend, per the episode titles.",
+   "stops": [
+    {
+     "name": "The Hamptons",
+     "type": "region",
+     "lat": 40.9634,
+     "lng": -72.1848,
+     "precision": "region",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhonj-10-122"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 12,
+   "year": 2022,
+   "destination": "Nashville, Tennessee",
+   "country": "USA",
+   "episodes": "S12 E11–13",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_12",
+   "hook": "Honky-tonks and a famous blowup, per the titles.",
+   "stops": [
+    {
+     "name": "Nashville",
+     "type": "city",
+     "lat": 36.1627,
+     "lng": -86.7816,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhonj-12-123"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 13,
+   "year": 2023,
+   "destination": "Ireland",
+   "country": "Ireland",
+   "episodes": "S13",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/index%2ephp/the-real-housewives-of-new-jersey/style-living/rhonj-trip-to-ireland-restaurants-bars-castle",
+   "hook": "A castle stay and pub nights in Dublin.",
+   "stops": [
+    {
+     "name": "Ballinlough Castle",
+     "type": "castle",
+     "lat": 53.66,
+     "lng": -7.05,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Café en Seine",
+     "type": "restaurant",
+     "lat": 53.3405,
+     "lng": -6.26,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Sheehan's Pub",
+     "type": "bar",
+     "lat": 53.341,
+     "lng": -6.2598,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Ha'penny Bridge",
+     "type": "landmark",
+     "lat": 53.3464,
+     "lng": -6.2632,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Powerscourt Centre",
+     "type": "landmark",
+     "lat": 53.3424,
+     "lng": -6.2627,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhonj-13-124"
+  },
+  {
+   "franchise": "RHONJ",
+   "season": 14,
+   "year": 2024,
+   "destination": "Tulum, Mexico",
+   "country": "Mexico",
+   "episodes": "S14 E8",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_14",
+   "hook": "Riviera Maya beaches, per the episode title.",
+   "stops": [
+    {
+     "name": "Tulum",
+     "type": "city",
+     "lat": 20.2114,
+     "lng": -87.4654,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhonj-14-125"
+  },
+  {
+   "franchise": "RHOP",
+   "season": 1,
+   "year": 2016,
+   "destination": "Delaware beaches",
+   "country": "USA",
+   "episodes": "S1",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/cast-trips-rhop-seasons-episode-photos",
+   "hook": "Beach-town weekend with a drag show night out.",
+   "stops": [
+    {
+     "name": "Bethany Beach",
+     "type": "city",
+     "lat": 38.5396,
+     "lng": -75.0552,
+     "precision": "city",
+     "status": "confirmed"
+    },
+    {
+     "name": "Blue Moon, Rehoboth Beach",
+     "type": "restaurant",
+     "lat": 38.7196,
+     "lng": -75.079,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhop-1-126"
+  },
+  {
+   "franchise": "RHOP",
+   "season": 2,
+   "year": 2017,
+   "destination": "Bermuda",
+   "country": "Bermuda",
+   "episodes": "S2 E10",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/cast-trips-rhop-seasons-episode-photos",
+   "hook": "Sailing, jet skis and a Bermuda Triangle joke.",
+   "stops": [
+    {
+     "name": "Bermuda",
+     "type": "region",
+     "lat": 32.2949,
+     "lng": -64.7814,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhop-2-127"
+  },
+  {
+   "franchise": "RHOP",
+   "season": 3,
+   "year": 2018,
+   "destination": "Nemacolin, Pennsylvania",
+   "country": "USA",
+   "episodes": "S3 E7",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/cast-trips-rhop-seasons-episode-photos",
+   "hook": "A resort weekend of shooting, fishing and obstacle courses.",
+   "stops": [
+    {
+     "name": "Nemacolin",
+     "type": "resort",
+     "lat": 39.799,
+     "lng": -79.5489,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhop-3-128"
+  },
+  {
+   "franchise": "RHOP",
+   "season": 3,
+   "year": 2018,
+   "destination": "Cannes, France",
+   "country": "France",
+   "episodes": "S3 E14–16",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/cast-trips-rhop-seasons-episode-photos",
+   "hook": "Riviera perfume shops and a burlesque birthday.",
+   "stops": [
+    {
+     "name": "Cannes",
+     "type": "city",
+     "lat": 43.5528,
+     "lng": 7.0174,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhop-3-129"
+  },
+  {
+   "franchise": "RHOP",
+   "season": 4,
+   "year": 2019,
+   "destination": "New Orleans, Louisiana",
+   "country": "USA",
+   "episodes": "S4 E5–6",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Potomac_episodes",
+   "hook": "Bayous and beignets, per the episode titles.",
+   "stops": [
+    {
+     "name": "New Orleans",
+     "type": "city",
+     "lat": 29.9511,
+     "lng": -90.0715,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhop-4-130"
+  },
+  {
+   "franchise": "RHOP",
+   "season": 4,
+   "year": 2019,
+   "destination": "Cayman Islands",
+   "country": "Cayman Islands",
+   "episodes": "S4 E15–16",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/cast-trips-rhop-seasons-episode-photos",
+   "hook": "Caribbean resort trip.",
+   "stops": [
+    {
+     "name": "Grand Cayman",
+     "type": "region",
+     "lat": 19.3133,
+     "lng": -81.2546,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhop-4-131"
+  },
+  {
+   "franchise": "RHOP",
+   "season": 5,
+   "year": 2020,
+   "destination": "Portugal",
+   "country": "Portugal",
+   "episodes": "S5 E15–16",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/cast-trips-rhop-seasons-episode-photos",
+   "hook": "Portugal, with poncha on the menu.",
+   "stops": [
+    {
+     "name": "Madeira (island inferred, unconfirmed)",
+     "type": "region",
+     "lat": 32.6669,
+     "lng": -16.9241,
+     "precision": "region",
+     "status": "unconfirmed"
+    }
+   ],
+   "id": "rhop-5-132"
+  },
+  {
+   "franchise": "RHOP",
+   "season": 6,
+   "year": 2021,
+   "destination": "Eastern Shore, Maryland",
+   "country": "USA",
+   "episodes": "S6 E13",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/cast-trips-rhop-seasons-episode-photos",
+   "hook": "A couples trip close to home.",
+   "stops": [
+    {
+     "name": "Maryland Eastern Shore",
+     "type": "region",
+     "lat": 38.7854,
+     "lng": -76.2233,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhop-6-133"
+  },
+  {
+   "franchise": "RHOP",
+   "season": 7,
+   "year": 2022,
+   "destination": "Miami, Florida",
+   "country": "USA",
+   "episodes": "S7 E9",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/cast-trips-rhop-seasons-episode-photos",
+   "hook": "A Miami weekend hosted by a castmate.",
+   "stops": [
+    {
+     "name": "Miami",
+     "type": "city",
+     "lat": 25.7617,
+     "lng": -80.1918,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhop-7-134"
+  },
+  {
+   "franchise": "RHOP",
+   "season": 8,
+   "year": 2023,
+   "destination": "Austin, Texas",
+   "country": "USA",
+   "episodes": "S8 E5–8",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Potomac_season_8",
+   "hook": "Tequila tasting, boot shopping, chicken bingo and a drag show.",
+   "stops": [
+    {
+     "name": "Austin",
+     "type": "city",
+     "lat": 30.2672,
+     "lng": -97.7431,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhop-8-135"
+  },
+  {
+   "franchise": "RHOP",
+   "season": 9,
+   "year": 2024,
+   "destination": "Panama",
+   "country": "Panama",
+   "episodes": "S9 E11–13",
+   "status": "confirmed",
+   "source": "https://www.realitytea.com/?p=864028",
+   "hook": "A surprise trip billed as a liberation celebration.",
+   "stops": [
+    {
+     "name": "Panama City",
+     "type": "city",
+     "lat": 8.9824,
+     "lng": -79.5199,
+     "precision": "city",
+     "status": "unconfirmed"
+    }
+   ],
+   "id": "rhop-9-136"
+  },
+  {
+   "franchise": "RHOSLC",
+   "season": 1,
+   "year": 2020,
+   "destination": "Las Vegas, Nevada",
+   "country": "USA",
+   "episodes": "S1",
+   "status": "confirmed",
+   "source": "https://thegrio.com/2021/01/21/rhoslc-no-mary-cosby-vegas-cast-trip/",
+   "hook": "The first cast trip, to Vegas.",
+   "stops": [
+    {
+     "name": "Las Vegas Strip",
+     "type": "city",
+     "lat": 36.1147,
+     "lng": -115.1728,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoslc-1-137"
+  },
+  {
+   "franchise": "RHOSLC",
+   "season": 2,
+   "year": 2021,
+   "destination": "Vail, Colorado",
+   "country": "USA",
+   "episodes": "S2 E10",
+   "status": "confirmed",
+   "source": "https://bravotv.com/the-daily-dish/meredith-marks-previews-rhoslc-vail-trip",
+   "hook": "A Colorado ski-town trip.",
+   "stops": [
+    {
+     "name": "Vail",
+     "type": "city",
+     "lat": 39.6403,
+     "lng": -106.3742,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoslc-2-138"
+  },
+  {
+   "franchise": "RHOSLC",
+   "season": 2,
+   "year": 2021,
+   "destination": "Zion, Utah",
+   "country": "USA",
+   "episodes": "S2 E16",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/rhoslc-heather-gay-reacts-zion-trip-recap",
+   "hook": "Red-rock canyon country.",
+   "stops": [
+    {
+     "name": "Zion National Park",
+     "type": "landmark",
+     "lat": 37.2982,
+     "lng": -113.0263,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoslc-2-139"
+  },
+  {
+   "franchise": "RHOSLC",
+   "season": 3,
+   "year": 2022,
+   "destination": "Scottsdale, Arizona",
+   "country": "USA",
+   "episodes": "S3 E3",
+   "status": "confirmed",
+   "source": "https://www.yahoo.com/entertainment/real-housewives-salt-lake-city-020006514.html",
+   "hook": "A party bike through Old Town and a rodeo night.",
+   "stops": [
+    {
+     "name": "Arizona Party Bike, Old Town Scottsdale",
+     "type": "activity",
+     "lat": 33.494,
+     "lng": -111.926,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Corona Ranch and Rodeo Grounds",
+     "type": "venue",
+     "lat": 33.36,
+     "lng": -112.17,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoslc-3-140"
+  },
+  {
+   "franchise": "RHOSLC",
+   "season": 3,
+   "year": 2022,
+   "destination": "San Diego, California",
+   "country": "USA",
+   "episodes": "S3 E8–10",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/the-daily-dish/rhoslc-meredith-marks-lisa-barlow-reflect-on-san-diego-drama",
+   "hook": "A yacht day that went sideways.",
+   "stops": [
+    {
+     "name": "San Diego",
+     "type": "city",
+     "lat": 32.7157,
+     "lng": -117.1611,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoslc-3-141"
+  },
+  {
+   "franchise": "RHOSLC",
+   "season": 4,
+   "year": 2023,
+   "destination": "Palm Springs, California",
+   "country": "USA",
+   "episodes": "S4 E2–4",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Salt_Lake_City_season_4",
+   "hook": "A desert weekend with a drag event.",
+   "stops": [
+    {
+     "name": "Palm Springs",
+     "type": "city",
+     "lat": 33.8303,
+     "lng": -116.5453,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoslc-4-142"
+  },
+  {
+   "franchise": "RHOSLC",
+   "season": 4,
+   "year": 2023,
+   "destination": "Bermuda",
+   "country": "Bermuda",
+   "episodes": "S4 E13–16",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Salt_Lake_City_season_4",
+   "hook": "A birthday trip and a yacht day.",
+   "stops": [
+    {
+     "name": "Bermuda",
+     "type": "region",
+     "lat": 32.2949,
+     "lng": -64.7814,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoslc-4-143"
+  },
+  {
+   "franchise": "RHOSLC",
+   "season": 5,
+   "year": 2024,
+   "destination": "Milwaukee, Wisconsin",
+   "country": "USA",
+   "episodes": "S5 E3–4",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Salt_Lake_City_season_5",
+   "hook": "Courtside seats at a pro basketball game.",
+   "stops": [
+    {
+     "name": "Milwaukee",
+     "type": "city",
+     "lat": 43.0389,
+     "lng": -87.9065,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoslc-5-144"
+  },
+  {
+   "franchise": "RHOSLC",
+   "season": 5,
+   "year": 2024,
+   "destination": "Palm Springs, California",
+   "country": "USA",
+   "episodes": "S5 E8–9",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Salt_Lake_City_season_5",
+   "hook": "Back to the desert, with a racetrack day.",
+   "stops": [
+    {
+     "name": "Palm Springs",
+     "type": "city",
+     "lat": 33.8303,
+     "lng": -116.5453,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoslc-5-145"
+  },
+  {
+   "franchise": "RHOSLC",
+   "season": 5,
+   "year": 2024,
+   "destination": "Puerto Vallarta, Mexico",
+   "country": "Mexico",
+   "episodes": "S5 E13–16",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Salt_Lake_City_season_5",
+   "hook": "A Pacific yacht excursion.",
+   "stops": [
+    {
+     "name": "Puerto Vallarta",
+     "type": "city",
+     "lat": 20.6534,
+     "lng": -105.2253,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoslc-5-146"
+  },
+  {
+   "franchise": "RHOSLC",
+   "season": 6,
+   "year": 2025,
+   "destination": "Canouan, St. Vincent and the Grenadines",
+   "country": "St. Vincent and the Grenadines",
+   "episodes": "S6 E7–9",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Salt_Lake_City_season_6",
+   "hook": "A Caribbean yacht trip in the Grenadines.",
+   "stops": [
+    {
+     "name": "Canouan",
+     "type": "region",
+     "lat": 12.71,
+     "lng": -61.33,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoslc-6-147"
+  },
+  {
+   "franchise": "RHOSLC",
+   "season": 6,
+   "year": 2025,
+   "destination": "Santorini, Greece",
+   "country": "Greece",
+   "episodes": "S6 E13–16",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Salt_Lake_City_season_6",
+   "hook": "Cliffside white villages to end the season.",
+   "stops": [
+    {
+     "name": "Santorini",
+     "type": "region",
+     "lat": 36.3932,
+     "lng": 25.4615,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhoslc-6-148"
+  },
+  {
+   "franchise": "RHOM",
+   "season": 1,
+   "year": 2011,
+   "destination": "Aspen, Colorado",
+   "country": "USA",
+   "episodes": "S1",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/index%2Ephp/the-daily-dish/every-cast-trip-on-the-real-housewives-of-miami",
+   "hook": "A castmate's mountain wedding.",
+   "stops": [
+    {
+     "name": "Aspen",
+     "type": "city",
+     "lat": 39.1911,
+     "lng": -106.8175,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhom-1-149"
+  },
+  {
+   "franchise": "RHOM",
+   "season": 2,
+   "year": 2012,
+   "destination": "Bimini, Bahamas",
+   "country": "Bahamas",
+   "episodes": "S2",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/index%2Ephp/the-daily-dish/every-cast-trip-on-the-real-housewives-of-miami",
+   "hook": "Boats on the bay and a beach conch stand.",
+   "stops": [
+    {
+     "name": "Bimini Bay",
+     "type": "area",
+     "lat": 25.75,
+     "lng": -79.27,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhom-2-150"
+  },
+  {
+   "franchise": "RHOM",
+   "season": 3,
+   "year": 2013,
+   "destination": "Las Vegas and San Diego",
+   "country": "USA",
+   "episodes": "S3",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/index%2Ephp/the-daily-dish/every-cast-trip-on-the-real-housewives-of-miami",
+   "hook": "A bachelorette suite in Vegas, then a drive to San Diego.",
+   "stops": [
+    {
+     "name": "Palms Casino Resort",
+     "type": "resort",
+     "lat": 36.1145,
+     "lng": -115.1948,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "San Diego",
+     "type": "city",
+     "lat": 32.7157,
+     "lng": -117.1611,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhom-3-151"
+  },
+  {
+   "franchise": "RHOM",
+   "season": 4,
+   "year": 2021,
+   "destination": "Montauk, New York",
+   "country": "USA",
+   "episodes": "S4 E9",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/index%2Ephp/the-daily-dish/every-cast-trip-on-the-real-housewives-of-miami",
+   "hook": "Boxing lessons and clambakes at the tip of Long Island.",
+   "stops": [
+    {
+     "name": "Montauk",
+     "type": "city",
+     "lat": 41.0359,
+     "lng": -71.9545,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhom-4-152"
+  },
+  {
+   "franchise": "RHOM",
+   "season": 5,
+   "year": 2022,
+   "destination": "Key West, Florida",
+   "country": "USA",
+   "episodes": "S5",
+   "status": "confirmed",
+   "source": "https://cordcutting.com/what-to-watch/real-housewives-cast-trips-ranked",
+   "hook": "A Keys weekend.",
+   "stops": [
+    {
+     "name": "Key West",
+     "type": "city",
+     "lat": 24.5551,
+     "lng": -81.78,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhom-5-153"
+  },
+  {
+   "franchise": "RHOM",
+   "season": 5,
+   "year": 2022,
+   "destination": "Nassau, Bahamas",
+   "country": "Bahamas",
+   "episodes": "S5 E13",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/index%2Ephp/the-daily-dish/every-cast-trip-on-the-real-housewives-of-miami",
+   "hook": "A presidential suite and a candlelit beach dinner.",
+   "stops": [
+    {
+     "name": "Baha Mar",
+     "type": "resort",
+     "lat": 25.0683,
+     "lng": -77.412,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhom-5-154"
+  },
+  {
+   "franchise": "RHOM",
+   "season": 6,
+   "year": 2023,
+   "destination": "Palm Beach, Florida",
+   "country": "USA",
+   "episodes": "S6 E8",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Miami_episodes",
+   "hook": "Palm Beach, per the episode title.",
+   "stops": [
+    {
+     "name": "Palm Beach",
+     "type": "city",
+     "lat": 26.7056,
+     "lng": -80.0364,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhom-6-155"
+  },
+  {
+   "franchise": "RHOM",
+   "season": 6,
+   "year": 2023,
+   "destination": "Mexico City, Mexico",
+   "country": "Mexico",
+   "episodes": "S6 E13–16",
+   "status": "confirmed",
+   "source": "https://www.bravotv.com/index%2Ephp/the-daily-dish/every-cast-trip-on-the-real-housewives-of-miami",
+   "hook": "The cathedral, a gondola ride and Day of the Dead season.",
+   "stops": [
+    {
+     "name": "Mexico City Metropolitan Cathedral",
+     "type": "landmark",
+     "lat": 19.4346,
+     "lng": -99.1332,
+     "precision": "venue",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhom-6-156"
+  },
+  {
+   "franchise": "RHOM",
+   "season": 7,
+   "year": 2025,
+   "destination": "Milan, Italy",
+   "country": "Italy",
+   "episodes": "S7 E2",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Miami_season_7",
+   "hook": "Two castmates sit front row at a fashion show.",
+   "stops": [
+    {
+     "name": "Milan",
+     "type": "city",
+     "lat": 45.4642,
+     "lng": 9.19,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhom-7-157"
+  },
+  {
+   "franchise": "RHOM",
+   "season": 7,
+   "year": 2025,
+   "destination": "Seville and Marbella, Spain",
+   "country": "Spain",
+   "episodes": "S7 E10–13",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Miami_season_7",
+   "hook": "Seville's grand plaza, then a split-off run to the coast.",
+   "stops": [
+    {
+     "name": "Plaza de España, Seville",
+     "type": "landmark",
+     "lat": 37.3772,
+     "lng": -5.9869,
+     "precision": "venue",
+     "status": "confirmed"
+    },
+    {
+     "name": "Seville",
+     "type": "city",
+     "lat": 37.3891,
+     "lng": -5.9845,
+     "precision": "city",
+     "status": "confirmed"
+    },
+    {
+     "name": "Marbella",
+     "type": "city",
+     "lat": 36.5101,
+     "lng": -4.8825,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhom-7-158"
+  },
+  {
+   "franchise": "RHOD",
+   "season": 1,
+   "year": 2016,
+   "destination": "Austin, Texas",
+   "country": "USA",
+   "episodes": "S1 E9",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Dallas_season_1",
+   "hook": "A lake weekend near the capital; the house itself isn't pinned.",
+   "stops": [
+    {
+     "name": "Austin",
+     "type": "city",
+     "lat": 30.2672,
+     "lng": -97.7431,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhod-1-159"
+  },
+  {
+   "franchise": "RHOD",
+   "season": 2,
+   "year": 2017,
+   "destination": "Memphis, Tennessee",
+   "country": "USA",
+   "episodes": "S2 E5",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Dallas_season_2",
+   "hook": "Walking in Memphis, per the episode title.",
+   "stops": [
+    {
+     "name": "Memphis",
+     "type": "city",
+     "lat": 35.1495,
+     "lng": -90.049,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhod-2-160"
+  },
+  {
+   "franchise": "RHOD",
+   "season": 2,
+   "year": 2017,
+   "destination": "Mexico",
+   "country": "Mexico",
+   "episodes": "S2 E7–8",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Dallas_season_2",
+   "hook": "A Mexico getaway, per the titles.",
+   "stops": [
+    {
+     "name": "Mexico (town unconfirmed)",
+     "type": "country",
+     "lat": 20.63,
+     "lng": -87.08,
+     "precision": "region",
+     "status": "unconfirmed"
+    }
+   ],
+   "id": "rhod-2-161"
+  },
+  {
+   "franchise": "RHOD",
+   "season": 3,
+   "year": 2018,
+   "destination": "Beaver Creek, Colorado",
+   "country": "USA",
+   "episodes": "S3 E3",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Dallas_season_3",
+   "hook": "A Colorado ski weekend, per the title.",
+   "stops": [
+    {
+     "name": "Beaver Creek",
+     "type": "city",
+     "lat": 39.6042,
+     "lng": -106.5165,
+     "precision": "city",
+     "status": "unconfirmed"
+    }
+   ],
+   "id": "rhod-3-162"
+  },
+  {
+   "franchise": "RHOD",
+   "season": 3,
+   "year": 2018,
+   "destination": "Copenhagen, Denmark",
+   "country": "Denmark",
+   "episodes": "S3 E12–13",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Dallas_season_3",
+   "hook": "Scandinavia, and something rotten in it.",
+   "stops": [
+    {
+     "name": "Copenhagen",
+     "type": "city",
+     "lat": 55.6761,
+     "lng": 12.5683,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhod-3-163"
+  },
+  {
+   "franchise": "RHOD",
+   "season": 4,
+   "year": 2019,
+   "destination": "Bangkok, Thailand",
+   "country": "Thailand",
+   "episodes": "S4 E12–14",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Dallas_season_4",
+   "hook": "Thailand, the show's last big trip.",
+   "stops": [
+    {
+     "name": "Bangkok",
+     "type": "city",
+     "lat": 13.7563,
+     "lng": 100.5018,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhod-4-164"
+  },
+  {
+   "franchise": "RHOD",
+   "season": 4,
+   "year": 2019,
+   "destination": "San Antonio, Texas",
+   "country": "USA",
+   "episodes": "S4 E15",
+   "status": "unconfirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Dallas_season_4",
+   "hook": "A Texas stop implied by an Alamo title.",
+   "stops": [
+    {
+     "name": "The Alamo",
+     "type": "landmark",
+     "lat": 29.426,
+     "lng": -98.4861,
+     "precision": "venue",
+     "status": "unconfirmed"
+    }
+   ],
+   "id": "rhod-4-165"
+  },
+  {
+   "franchise": "RHOD",
+   "season": 5,
+   "year": 2020,
+   "destination": "Austin, Texas",
+   "country": "USA",
+   "episodes": "S5 E7–8",
+   "status": "title-only",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Dallas_season_5",
+   "hook": "Back to Austin, per the titles.",
+   "stops": [
+    {
+     "name": "Austin",
+     "type": "city",
+     "lat": 30.2672,
+     "lng": -97.7431,
+     "precision": "city",
+     "status": "title-only"
+    }
+   ],
+   "id": "rhod-5-166"
+  },
+  {
+   "franchise": "RHUGT",
+   "season": 1,
+   "year": 2021,
+   "destination": "Turks and Caicos",
+   "country": "Turks and Caicos",
+   "episodes": "S1",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_Ultimate_Girls_Trip",
+   "hook": "The first all-franchise villa trip.",
+   "stops": [
+    {
+     "name": "Providenciales",
+     "type": "city",
+     "lat": 21.7943,
+     "lng": -72.2652,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhugt-1-167"
+  },
+  {
+   "franchise": "RHUGT",
+   "season": 2,
+   "year": 2022,
+   "destination": "Great Barrington, Massachusetts",
+   "country": "USA",
+   "episodes": "S2 (Ex-Wives Club)",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_Ultimate_Girls_Trip",
+   "hook": "Ex-wives at a Berkshires country estate.",
+   "stops": [
+    {
+     "name": "Great Barrington",
+     "type": "city",
+     "lat": 42.1959,
+     "lng": -73.3621,
+     "precision": "city",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhugt-2-168"
+  },
+  {
+   "franchise": "RHUGT",
+   "season": 3,
+   "year": 2023,
+   "destination": "Thailand",
+   "country": "Thailand",
+   "episodes": "S3",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_Ultimate_Girls_Trip",
+   "hook": "Five franchises, one Thai getaway.",
+   "stops": [
+    {
+     "name": "Thailand (resort not named)",
+     "type": "country",
+     "lat": 9.512,
+     "lng": 100.0136,
+     "precision": "region",
+     "status": "unconfirmed"
+    }
+   ],
+   "id": "rhugt-3-169"
+  },
+  {
+   "franchise": "RHUGT",
+   "season": 4,
+   "year": 2023,
+   "destination": "St. Barts",
+   "country": "St. Barthélemy",
+   "episodes": "S4 (RHONY Legacy)",
+   "status": "confirmed",
+   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_Ultimate_Girls_Trip",
+   "hook": "Original New York cast back at the St. Barts house.",
+   "stops": [
+    {
+     "name": "St. Barts",
+     "type": "region",
+     "lat": 17.8962,
+     "lng": -62.8498,
+     "precision": "region",
+     "status": "confirmed"
+    }
+   ],
+   "id": "rhugt-4-170"
+  }
+ ]
+}
