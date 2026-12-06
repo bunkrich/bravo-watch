@@ -71,7 +71,7 @@ const TRAILERS = { /* show -> official trailer page */
 };
 const REUNIONS = [ /* show, title, status text, st, source URL */
   ["RHONY","RHONY Season 16 reunion","Taped Nov 19 in NYC; air date and number of parts not announced","ok","https://www.bravotv.com/index%2ephp/the-daily-dish/rhony-season-16-reunion-everything-to-know"],
-  ["RHOSLC","RHOSLC Season 7 reunion","In the works: Bravo invited fans to vote on a reunion question on Oct 30; no taping or air date announced","ok","https://www.bravotv.com/the-daily-dish/real-housewives-of-salt-lake-city-reunion-question-voting"],
+  ["RHOSLC","RHOSLC Season 7 reunion","Taped Dec 3 in NYC; air date and number of parts not announced","ok","https://www.bravotv.com/the-daily-dish/rhoslc-season-7-reunion-everything-to-know"],
   ["RHOP","RHOP Season 11 reunion","Nothing announced yet","chk",""]
 ];
 const PEACOCK_DROP = "06:00"; /* new episodes land on Peacock the next morning */

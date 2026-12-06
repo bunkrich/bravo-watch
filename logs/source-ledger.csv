@@ -16,3 +16,4 @@ date_logged,fact_type,show,air_date,value,source_name,source_url,status
 2026-12-05,wwhl_guests,WWHL,2026-12-10,"Cameron Diaz & Ezra Frech",tvmaze,"https://www.tvmaze.com/episodes/3844247/watch-what-happens-live-23x200-cameron-diaz-ezra-frech",li
 2026-12-05,episode_title,RHOSLC,2026-12-16,"S7 E14 · Roast Redux",bravo_schedule,"https://www.bravotv.com/schedule",li
 2026-12-05,episode_title,RHOSLC,2026-12-16,"S7 E14 · Roast Redux",tvmaze,"https://www.tvmaze.com/episodes/3825326/the-real-housewives-of-salt-lake-city-7x14-roast-redux",li
+2026-12-06,reunion_status,RHOSLC,2026-12-03,"Taped Dec 3 in NYC; air date not announced",bravo_daily_dish,"https://www.bravotv.com/the-daily-dish/rhoslc-season-7-reunion-everything-to-know",ok
