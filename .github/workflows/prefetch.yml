@@ -4,8 +4,14 @@
 name: Morning prefetch
 
 on:
+  # GitHub's scheduler is best effort: on Dec 5, 2026 the 9:20 UTC run didn't start until 18:05 UTC. So there are
+  # several backup times, and the daily refresh also starts this workflow itself (workflow_dispatch) when it begins.
+  # Each run takes about a minute and only commits when something changed.
   schedule:
-    - cron: "20 9 * * *"   # 4:20 AM EST / 5:20 AM EDT (GitHub can start scheduled runs late, so leave room)
+    - cron: "47 7 * * *"   # 2:47 AM EST / 3:47 AM EDT
+    - cron: "47 8 * * *"   # 3:47 AM EST / 4:47 AM EDT
+    - cron: "47 9 * * *"   # 4:47 AM EST / 5:47 AM EDT
+    - cron: "37 10 * * *"  # 5:37 AM EST / 6:37 AM EDT
   workflow_dispatch: {}
 
 permissions:
