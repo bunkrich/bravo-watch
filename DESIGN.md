@@ -85,6 +85,7 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 - **History:** the button always has a visible label (`Past 7 days`, then `Back to tonight`, which also scrolls Tonight back into view). Icon-only only below 350 px.
 - Long lists: newest 4 shown, the rest in a `<details class="drawer">` ("8 earlier episodes"). Drawer rows look identical to the visible ones.
 - "On now" pulse uses the episode's runtime (default 60, WWHL 30).
+- **Show pages: a list never repeats the next-up card.** The airing in the "Tonight / Next episode" card is hidden from the list below it (`data-key` on the row); the roll script brings it back once the card rolls on. The answer line plus the card is enough. (Brent, Dec 6)
 
 ### 4.5 Top bar and section jumps
 - Sticky glass bar. On phones it hides on scroll down and returns on scroll up.

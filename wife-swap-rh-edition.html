@@ -98,7 +98,7 @@ const roll=()=>{const n=Date.now();let cur=C.find(c=>Date.parse(c.dataset.end)>n
 if(!cur){cur=C[C.length-1];cur.hidden=false;const k=cur.querySelector(".k");if(k)k.textContent="Latest episode · aired"}
 else if(Date.parse(cur.dataset.start)<=n){const k=cur.querySelector(".k");if(k)k.textContent="On now"}
 const A=document.getElementById("ans");if(A&&cur.dataset.ans){if(Date.parse(cur.dataset.end)>n)A.innerHTML=Date.parse(cur.dataset.start)<=n?cur.dataset.ans.replace(/^<b>(Next new episode|Season premiere|Next WWHL)/,"<b>On now"):cur.dataset.ans;else A.textContent="No new episode listed yet. This page updates every morning."}
-document.querySelectorAll("li[data-end]").forEach(li=>{li.hidden=Date.parse(li.dataset.end)<=n||li.dataset.key===cur.dataset.key});
+document.querySelectorAll("li[data-key]").forEach(li=>{li.hidden=(!!li.dataset.end&&Date.parse(li.dataset.end)<=n)||li.dataset.key===cur.dataset.key});
 document.querySelectorAll("ul.roll").forEach(u=>{u.closest(".card").hidden=![...u.children].some(li=>!li.hidden)})};
 roll();document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")roll()});setInterval(roll,60000)})();</script>
 <script type="speculationrules">{"prerender":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/me"}},{"not":{"href_matches":"/*\\.*"}}]},"eagerness":"moderate"}]}</script>
