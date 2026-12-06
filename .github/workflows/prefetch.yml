@@ -5,6 +5,7 @@ name: Morning prefetch
 
 on:
   schedule:
+    - cron: "20 7 * * *"   # 2:20 AM EST / 3:20 AM EDT: backup, because GitHub ran the Dec 5 schedule 8h45m late
     - cron: "20 9 * * *"   # 4:20 AM EST / 5:20 AM EDT (GitHub can start scheduled runs late, so leave room)
   workflow_dispatch: {}
 
