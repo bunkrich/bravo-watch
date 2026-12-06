@@ -157,9 +157,11 @@ def main():
         "tvmaze": {"state": tv_state, "days_ok": days_ok, "rows": len(tv_rows), "wwhl_rows": wwhl,
                    "file": f"{OUT}/tvmaze-bravo.json" if days_ok else None},
         "errors": errors,
-        "how_to_use": "If date_et is today and bravo_grid.ok is true, bravo-grid.json is Bravo's own schedule read this morning "
-                      "(cite https://www.bravotv.com/schedule). Rows with premiere=true are new episodes. tvmaze-bravo.json is a "
-                      "TV listing for cross-checks and WWHL guest hints only; Bravo wins when they disagree.",
+        "how_to_use": "Freshness goes by bravo-grid.json's read_at, not date_et. Read within the last 36 hours: it is Bravo's own "
+                      "schedule (cite https://www.bravotv.com/schedule); rows with premiere=true are new episodes; re-confirm tonight's "
+                      "rows on Bravo's live schedule page when it can be read (the live page wins). Older than 36 hours: cross-check only. "
+                      "The daily refresh starts a fresh run itself (workflow_dispatch) before reading this. tvmaze-bravo.json is a TV "
+                      "listing for cross-checks and WWHL guest hints only, under the same 36-hour rule; Bravo wins when they disagree.",
     }
     save(f"{OUT}/status.json", status)
 
