@@ -122,12 +122,15 @@ let arch=[];try{arch=JSON.parse(fs.readFileSync(__dirname+"/history.json","utf8"
 /* FACT FRESHNESS (smart-pulls spec items 4-5, Dec 6, 2026). A confirmed tag never stops the clock: every upcoming fact has an
    entry in checked.json ([source, "YYYY-MM-DD"]) and must have been re-checked recently enough for how soon it airs.
    build.py stamps rows that match Bravo's grid automatically (dated by the day the grid was read); guests, reunions, premieres
-   and anything confirmed on Bravo's live page are stamped by whoever checks them. Status "chk" rows are exempt (the page
+   and anything else are stamped by whoever checks them. Status "chk" rows are exempt (the page
    already tags them "sources disagree"). Status "ok" needs the fact's owner source; listings can only back li/rep. */
 {let CH={facts:{},decisions:{}};
  try{CH=JSON.parse(fs.readFileSync(__dirname+"/checked.json","utf8"));CH.facts=CH.facts||{};CH.decisions=CH.decisions||{}}catch(e){errs.push("checked.json is missing or unreadable")}
  const SCHED=new Set(["bravo_schedule","bravo_schedule_page","bravo_wwhl_page","bravo_daily_dish"]);
- const NEWS=new Set(["bravo_daily_dish","bravotv","bravo_social","nbcumv"]);
+ /* Premieres and reunions (D-04 + R-02, Track P1): "ok" only from NBCUniversal's press site (nbcumv), Peacock (peacock) or Bravo's grid
+    (bravo_schedule). The three Bravo-page names stay ONLY so check dates stamped before P1 can run out (14 days at most);
+    the routines no longer open bravotv.com, so nothing new is stamped with them. P3 removes them. */
+ const NEWS=new Set(["nbcumv","peacock","bravo_schedule","bravo_daily_dish","bravotv","bravo_social"]);
  const GUEST=new Set(["bravo_daily_dish","bravo_wwhl_page","bravo_wwhl_x","bravo_social"]);
  const maxAge=(night,kind)=>{const d=days(today,night);
    if(kind==="WG")return d<=1?1:2;          // guests: checked within a day for tonight/tomorrow, 2 days for later this week
