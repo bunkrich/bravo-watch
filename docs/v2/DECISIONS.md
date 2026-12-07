@@ -1,0 +1,229 @@
+# Clubhouse Tonight v2: decisions
+
+Started Dec 7, 2026 (Phase 0). Read with `docs/v2/PLAN.md`.
+
+**The rule for this file.** Only decisions Brent actually made count as decisions. Sections A and B hold those. Section D holds Claude's recommendations that Brent has not answered yet; each one says so. New decisions are added at the bottom of their section with a date. Old entries are never rewritten; a changed decision gets a new entry that names the one it replaces.
+
+**Contents**
+
+- A. Decisions Brent made in Phase 0
+- B. Decisions carried in from before Phase 0
+- C. Challenges raised under the "challenge us" rule
+- D. Recommendations Brent has not answered yet
+- E. Parked ideas and open items
+- F. Phase 0 record
+
+---
+
+## A. Decisions Brent made in Phase 0 (Dec 7, 2026)
+
+Each was asked as one question with Claude's recommendation. Brent agreed with the recommendation in every case.
+
+### D-01. The failure alert uses the Healthchecks alarm
+
+- **Decision.** P1 builds the alert on the Healthchecks alarm that went onto `main` on Dec 7. The earlier idea of 2 or 3 staggered GitHub checks is dropped.
+- **Why.** GitHub's scheduled runs start hours late, so a GitHub schedule can't raise an alarm by 7:30 AM ET (see challenge Ch-1).
+- **What P1 adds.** `manual_help_needed = yes` sends a failure ping. A daily row whose `UPDATED` isn't today sends a failure ping. `partial` never alerts. The logic is replayed against the last 7 days of real rows.
+- **Brent's settings (his account).** Daily check on the schedule `13 6 * * *`, America/New_York, 75 minutes' grace (Brent confirmed this is done). Weekly check on `37 13 * * 6`, America/New_York, 2 hours' grace (not confirmed). The prefetch check stays as it is. Alerts must reach his phone.
+- **Checked.** The three alarm secrets are set, and Brent's manual runs at 12:38 PM ET on Dec 7 pinged all three alarms.
+
+### D-02. No headless Chrome in v2
+
+- **Decision.** v2 drops headless Chrome and the saved-render fallback (`prerendered.json`). The build draws the homepage itself with the same code the browser uses. Homepage parity compares the facts on the page, not raw HTML.
+- **Why.** The daily session has no Chrome, so v1 often ships a day-old baked page. Rendering in the build removes that path.
+
+### D-03. Code applies Bravo's grid, as the first step of the morning routine
+
+- **Decision.** A script runs first each morning. It is not run by the GitHub Action.
+- **It may apply on its own:** times, runtimes, episode numbers, titles, and adding a missing episode or WWHL airing for a show already on the site.
+- **It never does on its own:** delete a row, or add a show the site doesn't know. Those go to the AI with a flag and a written reason.
+- **Undo rule.** After each fix it runs the comparison again. If the difference is still there, it undoes the fix and hands the item to the AI.
+- **Proof.** A replay against the last 7 real mornings, then 1 to 2 live mornings.
+- **Parked.** Letting the 2 PM prefetch apply fixes by itself waits until after cutover and needs its own decision.
+
+### D-04. The AI never opens bravotv.com
+
+- **Decision.** From P1 on, neither routine opens any bravotv.com page.
+- **Tonight's schedule** comes from the Action's grid read that morning.
+- **WWHL guests** stay "Listing" until the episode airs (TVmaze from the prefetch plus one more listing), then settle to "Confirmed" from Peacock's episode page.
+- **Premieres and reunions** are "Confirmed" only from NBCUniversal's press site, Peacock or Bravo's grid. Otherwise they are "Reported".
+- **Cost Brent accepted.** Fewer green "Confirmed" pills.
+- **Why.** Bravo's `robots.txt` blocks AI crawlers by name, and nearly every pipeline failure in the last 14 days was an AI read of a Bravo page (PLAN 9.2).
+- **Not checked.** Whether NBCUniversal's press site is readable by the AI.
+
+### D-05. New meanings for `ok`, `partial` and `failed`
+
+- **Decision.** From P1, with a dated note in the log guide. Old rows are never rewritten.
+- **`ok`:** shipped; nothing left TBA that should be known; no stale fact; no open conflict; no help needed.
+- **`partial`:** shipped, but something on the site is weaker than it should be.
+- **`failed`:** nothing shipped.
+- **An unreadable page** goes only in `fail-log.csv` and no longer changes the outcome by itself.
+- **Why.** All 8 runs since Dec 1 were logged `partial`, so the word had stopped telling Brent anything.
+
+### D-06. Extras joins the site's navigation in Phase 4
+
+- **Decision.** Extras joins the main nav, the footer, `sitemap.xml` and IndexNow in Phase 4, with a shared header showing "Tonight" and "Extras". The header's look is settled in Phase D.
+- **Condition.** The 4 doubtful trip pins and the 1 doubtful trip are marked unverified and hidden by default before Trip Atlas goes in the sitemap. Researching the correct locations stays a separate content task.
+
+### D-07. Order of work and the holiday freeze
+
+- **Order.** Phase 0 PR → P1 into `main` (Brent then switches both scheduled tasks to the repo files; 1 to 2 live mornings) → Phase D mockups alongside P1's live mornings → P2 once P1 is proven (7-morning replay, then 1 to 2 live mornings) → Phase 1 once P1 and P2 are merged and the mockups are approved → Phases 2, 3A, 3B, 4, 5 → P3 after cutover.
+- **Holiday freeze, Dec 20 to Jan 3.** No new pipeline step goes live: P1 and P2 are merged and proven by Fri Dec 18, or they wait until Mon Jan 4. No cutover before Jan 4. Work on the `v2` branch continues.
+
+### D-08. v1 carries the holidays; v2 cuts over in early January
+
+- **Decision.** P1, P2 and the Christmas page are live before Dec 18. v2 cuts over in early January after a few quiet days on the preview.
+
+### D-09. Model and cost for the routines
+
+1. Both routines stay on Opus 5.5 for now.
+2. Cut cost on that model first: code takes the grid work, the routine text gets shorter, and there are fewer steps. The aim is roughly half, measured and not promised.
+3. Trial Sonnet 5.5 on the daily routine for one week, after P2 has run for 2 weeks, with the Saturday deep dive as the judge. Switch only if there are no new errors. Brent flips the setting.
+4. Log the measured cost of every run.
+5. Brent removes the connectors both scheduled tasks don't need, keeping only the one that attaches the repo.
+
+- **Measured.** The Dec 7 daily run cost $2.18 at API list prices (not Brent's bill): 47 steps in about 5.5 minutes, and about 84% of it was context.
+
+### D-10. A public, measured cost log
+
+- **Decision.** A new append-only `logs/cost-log.csv`, one row per run, covering both the routine runs and the build sessions.
+- **Rules.** Each run records the measured numbers of the run before it. Never estimated; blank with a note if a record is unreadable. P1 backfills as far as records still exist.
+- **Public.** The numbers are public in the repo and labelled "API list prices, not my bill".
+- **Later.** `/logs/` is blocked from the site, so the dashboard Brent plans to build later will need a small public summary made from this file. After cutover it replaces the AI's self-counted search and page columns.
+
+### D-11. The theme follows the device, with no switch button
+
+- **Decision.** The site has a light and a dark theme and follows the device's setting. There is no switch button anywhere. The Extras toggle goes away in Phase 4.
+- **How it came up.** Brent asked whether a light mode was needed and said he did not want a button.
+- **Why automatic over dark-only.** The light theme already exists in the Extras styles; following the device is standard practice; and light text on dark is harder to read in daylight. Phase D shows both themes, and Brent can still drop light there.
+- **Cost.** Every screen is designed and checked in both themes, and show colours need a darker version for light mode.
+
+### D-12. Air times use the main text colour
+
+- **Decision.** Air times are in the main text colour, bold, with tabular numerals, in both themes. Gold is for Peacock only. Phase D mocks one alternative beside it: yellow times in dark mode only.
+- **Replaces.** v1's rule that air times are warm yellow (see challenge Ch-2).
+
+### D-13. Nine defaults adopted in one go
+
+Claude recommended these; Brent agreed to all nine.
+
+1. **Parity** builds a throwaway copy of that day's live site with the clock frozen and compares v2 against it. The live site's code is never touched.
+2. **Source files.** New v2 sources live in one folder the public can't open. P1 also blocks two v1 files that anyone can download today (`holiday.py`, `bravo_grid.js`).
+3. **Analytics.** Same two tools, same IDs. Every page reports under one `data-domains` value (`clubhousetonight.com,www.clubhousetonight.com`); today the homepage also lists the old `bravo.bunkrich.com` address.
+4. **Speed check.** v2 pages must reach Lighthouse 95, 100 and 100 as each one moves over. The live site keeps today's thresholds until cutover.
+5. **Homepage size.** The 36,000-byte limit counts the page plus its shared CSS and JS together. If the design can't fit, Claude reports numbers and does not loosen it.
+6. **Extras data files.** Each gets its own build-failing limit: `world.json` 56,000 bytes, `trips.json` 16,000 bytes, both loaded after the page shows.
+7. **Tests** use only what Python and Node ship with. `check.js` stays the one entry point.
+8. **Logs.** Nothing is trimmed until after cutover, and only after Claude has read the Sunday "weekly stats" task. Old rows are never rewritten.
+9. **Phase D starting points.** One design direction, real data from one frozen day, and Trip Atlas as the Extras mockup.
+
+### D-14. The plan is settled
+
+- **Decision.** Brent said the plan is settled. Claude then wrote `PLAN.md` and this file and opened one PR into `v2`.
+
+---
+
+## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)
+
+These came with the master prompt and the run guide. Phase 0 did not reopen them except where section C says so.
+
+| ID | Decision | Date |
+|---|---|---|
+| B-01 | Rebuild the whole site on the same data, with a design phase first | Dec 6 |
+| B-02 | One design system for the whole site: the Extras look | Dec 6 |
+| B-03 | A targeted pipeline upgrade: P1 and P2 alongside the site work, P3 after cutover. The data format stays | Dec 6 |
+| B-04 | Lean first replaces "no cookies ever" (PLAN 2.2) | Dec 6 |
+| B-05 | The Christmas page leads with the top episodes and sourced blurbs, has no planner, and ships to `main` on its own before v2. Shipped Dec 7 | Dec 6 |
+| B-06 | The unlisted beta page (`beta/slc-receipts`) is kept and designed into v2 | Dec 6 |
+| B-07 | Brent or Claude may merge. Claude merges only once Brent says he approves that PR | Dec 6 |
+| B-08 | The run guide sets which model and effort each build session uses | Dec 6 to 7 |
+| B-09 | Claude Code runs in cloud sessions, not on Brent's Mac | Dec 7 |
+| B-10 | v1 is frozen as the branch `v1-prototype` at `28008a3`. No tag; the branch is never moved | Dec 6 |
+| B-11 | Content: RHONY S13E13 "Ho Ho Holidays" counts as "sort-of Christmas"; RHOBH S12E12 is a holiday episode; RHODC S1 is not | Dec 6 to 7 |
+| B-12 | Christmas page Peacock links: the exact episode page when found on Peacock, otherwise the show's verified Peacock page. Never a guessed link | Dec 7 |
+| B-13 | The contracts from the Dec 7 review are hard rules (PLAN 2.7) | Dec 7 |
+| B-14 | No product code until Brent approves the Phase D mockups | Dec 6 |
+
+---
+
+## C. Challenges raised under the "challenge us" rule
+
+### Ch-1. The failure alert should not depend on GitHub's schedule
+
+- **What was decided.** A failure alert by about 7:30 AM ET, to be built from 2 or 3 staggered GitHub checks.
+- **Why it is wrong.** GitHub starts scheduled runs hours late on this repo, so a scheduled check cannot raise an alarm on time.
+- **Evidence.** Scheduled prefetch runs, planned time against actual start: Dec 5, 4:20 AM ET → 1:05 PM ET. Dec 6, 2:47, 3:47, 4:47 and 5:37 AM ET → 11:38 AM, 12:29 PM, 1:18 PM and 1:50 PM ET. Dec 7, none had started by 12:34 PM ET. Runs started by a push or by hand began at once.
+- **Alternative.** A dead man's switch outside GitHub: the routine's own push pings Healthchecks, and Healthchecks raises the alarm when a ping is late or reports failure.
+- **Cost.** One free account in Brent's name, which he had already created.
+- **Outcome.** Accepted by Brent on Dec 7, 2026 (D-01).
+
+### Ch-2. Air times cannot stay warm yellow
+
+- **What was decided.** v1's `DESIGN.md`: air times are warm yellow (`#ffd25a`), and gold is for Peacock only.
+- **Why it is wrong.** v2 has a light theme and one design system, and the two rules can't both hold there.
+- **Evidence.** Yellow `#ffd25a` on the light background `#f5f5f7` has a contrast of 1.32 to 1 (1.44 to 1 on white); readable text needs 4.5 to 1. A readable dark amber (`#9a6a00`, 4.35 to 1 on `#f5f5f7`) is the Extras system's light-mode Peacock gold. In dark mode the Extras Peacock gold is `#ffd25a`, the same value as v1's time yellow.
+- **Alternative.** Times in the main text colour, bold, in both themes; gold stays Peacock-only. One alternative mocked beside it in Phase D: yellow in dark mode only.
+- **Cost.** The dark theme loses some of v1's neon warmth.
+- **Outcome.** Accepted by Brent on Dec 7, 2026 (D-12).
+
+---
+
+## D. Recommendations Brent has not answered yet
+
+These are Claude's calls on things the documents did not settle. None is a decision yet. Each becomes one when Brent says yes, and the entry is then dated. R-01 and R-02 change what the site can show, so they matter most.
+
+| ID | Recommendation | Why | Status |
+|---|---|---|---|
+| R-01 | **A morning with no fresh grid.** Start the grid read again, up to 3 times. If there is still no grid read today and a TV listing agrees with tonight's and tomorrow's rows, tag those rows "Listing" with today's check date and log `partial`. If nothing can be checked, change nothing, set `manual_help_needed = yes` (which raises the alert) and say what is needed | D-04 removes the AI's live check of Bravo's page, which was the fallback. Without a ladder, a failed grid read would block the whole morning's update. This tightens the rule: a row is never shown as confirmed today unless Bravo's grid was read today | Awaiting Brent |
+| R-02 | **Owner sources for premieres and reunions.** Add Peacock and Bravo's grid to the sources that can back "Confirmed", to match D-04's wording. Keep the old Bravo-page sources in the list only until every existing check date has run out (at most 14 days), then remove them in P3 | D-04 named these sources in words; this is the exact change to `check.js`. Adding a source loosens a rule, so it is listed here for an explicit yes | Awaiting Brent |
+| R-03 | **Checks on every PR into `v2`.** One new workflow file on `v2` that runs the tests and parity when a PR opens. No schedule, no secrets, nothing installed beyond what GitHub's runner has. `v2` never edits a workflow that exists on `main` | Proof on every PR instead of only in the session that wrote it | Awaiting Brent |
+| R-04 | **No files move before cutover.** New code goes in `src/`. `build.py`, `check.js` and the kept v1 modules stay where they are | File moves would collide with the daily refresh and Track P on `main` | Awaiting Brent |
+| R-05 | **A stage flag** (preview or live) that one check reads: while preview, the noindex header must be present; once live, the header and `/v2-design/` must be gone | Makes the cutover check enforceable in both directions | Awaiting Brent |
+| R-06 | **The service worker cache name keeps the `ct-` prefix** | v1's and v2's workers then clean up each other's caches, so cutover and rollback are both clean | Awaiting Brent |
+| R-07 | **Homepage parity uses a headless browser** in build sessions and CI only, never in the daily build. If no browser is found, parity fails loudly | v1's homepage is drawn by JavaScript, so its facts can only be read by running it | Awaiting Brent |
+| R-08 | **A build check that append-only logs never lose or change a row** | Turns a written rule into an enforced one. It tightens a rule, so Claude can add it without asking; listed for the record | No answer needed |
+| R-09 | **A new append-only `logs/grid-apply-log.csv`** recording every fix the P2 script applies, undoes or hands over | Proof of what code changed and why | Awaiting Brent |
+| R-10 | **Track P sessions write their build-log entry in the PR body.** The next `v2` session copies it into `BUILD-LOG.md` with the PR link | `BUILD-LOG.md` lives on `v2`; Track P works on `main` | Awaiting Brent |
+| R-11 | **Day-one failure lists.** When the size and title checks first walk `extras/`, the v1 Extras pages already over budget go on a dated list with the phase that fixes each. The check fails if a listed page gets worse, a new page goes over, or the list is not empty at cutover | The alternative is switching the check on late, which would hide new regressions | Awaiting Brent |
+| R-12 | **Doubtful trip pins get an "unverified" flag in `trips.json`** and are hidden by default | The smallest change that meets D-06's condition | Awaiting Brent |
+| R-13 | **Cost-log columns:** `date`, `kind`, `minutes`, `model`, `steps`, `tokens_new`, `tokens_reread`, `tokens_written`, `tokens_out`, `cost_usd_list`, `cost_by_model`, `session`, `note` | Plain names, as Brent asked, and enough for the later dashboard | Awaiting Brent |
+| R-14 | **Shared CSS and JS are served from `/assets/`** with the build ID in the address | A saved page always gets its own build's files | Awaiting Brent |
+| R-15 | **The mockup index has theme and width switches.** They are a review tool for Phase D only | Lets Brent flip through both themes on one phone without changing its settings. The site itself still has no switch (D-11) | Awaiting Brent |
+| R-16 | **D-04 applies to the weekly deep dive too** | The decision said "the AI", and both routines are AI runs | Awaiting Brent |
+| R-17 | **If P2 is not proven by Dec 18,** whether Phase 1 may start before P2 merges is put to Brent at that time | The rule says P1 and P2 merge before Phase 1; the freeze could make that cost two weeks | Not needed unless P2 slips |
+
+---
+
+## E. Parked ideas and open items
+
+**Parked (each needs its own decision later).**
+
+- Letting the 2 PM prefetch Action apply grid fixes by itself. After cutover (D-03).
+- Letting the Action read WWHL guests from Bravo's WWHL page, so guests could be confirmed before airing. Not checked whether that page lists them.
+- The cost dashboard. Brent plans to build it later; the cost log is designed to feed it (D-10).
+- Researching the correct locations for the doubtful trip pins, and the rest of the Extras content backlog (PLAN, Phase 4, "out").
+- Map tiles for Trip Atlas, My Shows, per-show calendars and next-season predictions. Left out on purpose until after cutover.
+
+**Open items for Brent.**
+
+- Confirm the weekly Healthchecks check is on its schedule (D-01).
+- After P1 merges: switch both scheduled tasks to the one-line prompts and remove the unneeded connectors (D-09).
+- Before P3: share the text of the Sunday "weekly stats" task (D-13).
+- Answer the recommendations in section D.
+
+---
+
+## F. Phase 0 record (Dec 7, 2026)
+
+**Read.** Every build script, generator and check (`build.py`, `check.js`, `validate.py`, `reconcile.py`, `history.py`, `calfeed.py`, `showpages.py`, `aifiles.py`, `weekly.py`, `holiday.py`, `prerender.py`); `data.js`, `checked.json`, `history.json` and the prefetch files; `template.html`, the service worker, the widget, the hand-written pages and the beta page; `netlify.toml`, the IndexNow function, `robots.txt` and the manifest; the three workflows; every Extras source, style, script and data file and `extras/BUILD-NOTE.md`; `DESIGN.md`, `README.md`, `CLAUDE.md` and everything in `docs/v1/`; all six logs and the prefetch run log; the live text of both scheduled tasks; and the run guide and phase prompts.
+
+**Measured.** Page and file sizes (PLAN 1). The Dec 7 daily run's cost (D-09). Contrast ratios for the time colours (Ch-2). GitHub's scheduled-run delays (Ch-1).
+
+**Done.**
+
+- Confirmed `v1-prototype` exists at `28008a3`. It was not recreated or moved.
+- Fast-forwarded `v2` to `main` at `82e1f35`. `v2` had no commits of its own, so this was a plain fast-forward and nothing was rebuilt. The existing tests passed (12 of 12) and `check.js` passed.
+- At Brent's instruction, merged the Christmas page PR into `main` once its preview, Netlify checks and speed check had passed.
+- Wrote `docs/v2/PLAN.md` and this file. No product code was written.
+
+**Not tested.** See PLAN section 12. The main ones: the frozen-clock shims are a design, not a prototype; the 36,000-byte homepage budget and the Lighthouse targets can't be measured until pages exist; the cost-log backfill has only been tried on one run; and whether NBCUniversal's press site is readable by the AI is unknown.
