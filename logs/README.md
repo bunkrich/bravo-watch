@@ -168,6 +168,11 @@ measure itself while it is still going, so each run records the run before it (f
 run's commit). If a record can't be read, the row is still added with the number cells blank and a note that starts
 `not measured:`.
 
+Brent also keeps one Google Sheet with the cost of all his scheduled tasks. For a daily or weekly run, `costlog.py add` prints
+the same row in that sheet's shape (`cost sheet row: [...]`: date, start time, task, then the columns below from `minutes` on),
+and the routine appends it there unchanged. This file stays the record; the sheet is a copy. The sheet's id is kept in the
+scheduled task's prompt, not in this public repo.
+
 | Column | Meaning |
 |---|---|
 | `date` | The day the run happened (New York). For a build session: the day of its first commit |

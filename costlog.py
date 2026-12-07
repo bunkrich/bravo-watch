@@ -18,6 +18,10 @@ Each run records the run before it (a run can't measure itself while it is still
      If the record can't be read at all:
      python3 costlog.py add --kind daily --date YYYY-MM-DD --session session_01... --unreadable "exact reason"
 
+A daily or weekly `add` also prints the same row in the 14-cell shape of Brent's cross-project cost sheet
+("cost sheet row: [...]"), for the routine to append to that sheet unchanged. The sheet's id lives in the scheduled
+task's prompt, never in this public repo.
+
 Columns (R-13): date, kind, minutes, model, steps, tokens_new, tokens_reread, tokens_written, tokens_out,
 cost_usd_list, cost_by_model, session, note. See logs/README.md for what each one means.
 The log is append-only (logcheck.py enforces it in every build).
@@ -32,6 +36,7 @@ KINDS = ("daily", "weekly", "build")
 SUBJECT = {"daily": r"^Daily refresh\b", "weekly": r"^Weekly deep dive\b"}
 LOOK_BACK_DAYS = {"daily": 7, "weekly": 21, "build": 14}
 LINK = "https://claude.ai/code/"
+SHEET_TASK = {"daily": "clubhouse-daily", "weekly": "clubhouse-weekly", "build": "clubhouse-build"}
 
 
 class Unreadable(Exception):
@@ -100,6 +105,7 @@ def row_from_results(ccr, kind, date, session, note=""):
     more = bool(ccr.get("has_more"))
     if not results:
         raise Unreadable("no result event in the session record" + (" (older pages not read)" if more else ""))
+    ended = {id(cat): at for at, cat in results}
     turns = []  # (result, usage, started by the schedule?)
     for i, (_, cat) in enumerate(results):
         usage = _usage_of(cat, first_in_session=(i == 0 and not more))
@@ -140,7 +146,10 @@ def row_from_results(ccr, kind, date, session, note=""):
         except (KeyError, TypeError, ValueError):
             raise Unreadable("the result event has no duration or step count")
     by_model = sorted(((c, m) for m, c in per_model.items()), reverse=True)
-    return _row(date, kind, f"{ms / 60000:.1f}", by_model[0][1], str(steps), tot, by_model, session, "; ".join(notes))
+    row = _row(date, kind, f"{ms / 60000:.1f}", by_model[0][1], str(steps), tot, by_model, session, "; ".join(notes))
+    first = counted[0][0]
+    row["_started"] = ny_clock(ended.get(id(first), ""), first.get("duration_ms"))  # not a log column; only for the cost sheet
+    return row
 
 
 def row_from_totals(ccr, kind, date, session, note=""):
@@ -171,6 +180,34 @@ def blank_row(date, kind, session, why):
     row = dict.fromkeys(HEADER, "")
     row.update(date=date, kind=kind, session=LINK + session, note="not measured: " + why)
     return row
+
+
+def ny_clock(ended_iso, duration_ms):
+    """When a turn started, as HH:MM in New York: its end time minus how long it ran. "" if either is unreadable."""
+    try:
+        end = dt.datetime.fromisoformat(str(ended_iso).replace("Z", "+00:00"))
+        start = end - dt.timedelta(milliseconds=float(duration_ms))
+        from zoneinfo import ZoneInfo
+        return start.astimezone(ZoneInfo("America/New_York")).strftime("%H:%M")
+    except Exception:
+        return ""
+
+
+def sheet_row(row):
+    """The row in the 14-cell shape of Brent's cross-project cost sheet (one sheet for all his scheduled tasks):
+    date, start time (New York), task, minutes, model(s), steps, the four token counts, cost, cost by model, session, note.
+    Every number is the log row's own number; nothing is recalculated. Blank cells stay blank."""
+    def num(text, kind):
+        return kind(text) if text != "" else ""
+
+    def short(model):
+        return model[len("claude-"):] if model.startswith("claude-") else model
+
+    pairs = [part.split("=", 1) for part in row["cost_by_model"].split(";") if "=" in part]
+    models = "+".join(sorted(short(m) for m, _ in pairs)) or short(row["model"])
+    return [row["date"], row.get("_started", ""), SHEET_TASK[row["kind"]], num(row["minutes"], float), models, num(row["steps"], int),
+            num(row["tokens_new"], int), num(row["tokens_reread"], int), num(row["tokens_written"], int), num(row["tokens_out"], int),
+            num(row["cost_usd_list"], float), "; ".join(f"{short(m)} ${c}" for m, c in pairs), row["session"], row["note"]]
 
 
 def read_log(path=LOG):
@@ -417,6 +454,8 @@ def main(argv=None):
     out = io.StringIO()
     csv.writer(out, lineterminator="\n").writerow([row[h] for h in HEADER])
     print("added to logs/cost-log.csv: " + out.getvalue().strip())
+    if args.kind != "build":
+        print("cost sheet row: " + json.dumps(sheet_row(row), ensure_ascii=False))
     return 0
 
 
