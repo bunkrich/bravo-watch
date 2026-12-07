@@ -1,5 +1,7 @@
 # Clubhouse Tonight — Weekly Deep Dive (copy)
 
+> **Superseded (Track P1, December 2026).** The routine now lives in [`docs/routines/weekly.md`](../routines/weekly.md), and the scheduled task only points at that file. This copy is kept as history and is no longer updated.
+
 Copy of the scheduled task's instructions. **The live version lives in the scheduled task itself.** Update both together.
 
 - **Name:** 🤖 Clubhouse Tonight weekly deep dive
