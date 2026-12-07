@@ -1243,50 +1243,6 @@
    "id": "rhony-14-051"
   },
   {
-   "franchise": "RHONY",
-   "season": 14,
-   "year": 2023,
-   "destination": "Connecticut",
-   "country": "USA",
-   "episodes": "S14 E14",
-   "status": "title-only",
-   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_New_York_City_episodes",
-   "hook": "A New England stop, per the episode title.",
-   "stops": [
-    {
-     "name": "Connecticut",
-     "type": "region",
-     "lat": 41.6032,
-     "lng": -73.0877,
-     "precision": "region",
-     "status": "title-only"
-    }
-   ],
-   "id": "rhony-14-052"
-  },
-  {
-   "franchise": "RHONY",
-   "season": 16,
-   "year": 2026,
-   "destination": "Havana, Cuba",
-   "country": "Cuba",
-   "episodes": "S16 E8",
-   "status": "title-only",
-   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_New_York_City_episodes",
-   "hook": "Old cars and old Havana, per the episode title.",
-   "stops": [
-    {
-     "name": "Havana",
-     "type": "city",
-     "lat": 23.1136,
-     "lng": -82.3666,
-     "precision": "city",
-     "status": "title-only"
-    }
-   ],
-   "id": "rhony-16-053"
-  },
-  {
    "franchise": "RHOA",
    "season": 3,
    "year": 2010,
@@ -2531,28 +2487,6 @@
    "id": "rhoc-19-107"
   },
   {
-   "franchise": "RHOC",
-   "season": 20,
-   "year": 2026,
-   "destination": "Hawaii",
-   "country": "USA",
-   "episodes": "S20 E12",
-   "status": "title-only",
-   "source": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Orange_County_episodes",
-   "hook": "Leis and island time, per the episode title.",
-   "stops": [
-    {
-     "name": "Hawaii",
-     "type": "region",
-     "lat": 20.8,
-     "lng": -156.33,
-     "precision": "region",
-     "status": "title-only"
-    }
-   ],
-   "id": "rhoc-20-108"
-  },
-  {
    "franchise": "RHONJ",
    "season": 2,
    "year": 2010,
@@ -2935,28 +2869,6 @@
     }
    ],
    "id": "rhonj-13-124"
-  },
-  {
-   "franchise": "RHONJ",
-   "season": 14,
-   "year": 2024,
-   "destination": "Tulum, Mexico",
-   "country": "Mexico",
-   "episodes": "S14 E8",
-   "status": "title-only",
-   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_14",
-   "hook": "Riviera Maya beaches, per the episode title.",
-   "stops": [
-    {
-     "name": "Tulum",
-     "type": "city",
-     "lat": 20.2114,
-     "lng": -87.4654,
-     "precision": "city",
-     "status": "title-only"
-    }
-   ],
-   "id": "rhonj-14-125"
   },
   {
    "franchise": "RHOP",
@@ -3855,28 +3767,6 @@
     }
    ],
    "id": "rhod-4-164"
-  },
-  {
-   "franchise": "RHOD",
-   "season": 4,
-   "year": 2019,
-   "destination": "San Antonio, Texas",
-   "country": "USA",
-   "episodes": "S4 E15",
-   "status": "unconfirmed",
-   "source": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Dallas_season_4",
-   "hook": "A Texas stop implied by an Alamo title.",
-   "stops": [
-    {
-     "name": "The Alamo",
-     "type": "landmark",
-     "lat": 29.426,
-     "lng": -98.4861,
-     "precision": "venue",
-     "status": "unconfirmed"
-    }
-   ],
-   "id": "rhod-4-165"
   },
   {
    "franchise": "RHOD",
