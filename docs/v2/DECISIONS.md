@@ -2,14 +2,14 @@
 
 Started Dec 7, 2026 (Phase 0). Read with `docs/v2/PLAN.md`.
 
-**The rule for this file.** Only decisions Brent actually made count as decisions. Sections A and B hold those. Section D holds Claude's recommendations that Brent has not answered yet; each one says so. New decisions are added at the bottom of their section with a date. Old entries are never rewritten; a changed decision gets a new entry that names the one it replaces.
+**The rule for this file.** Only decisions Brent actually made count as decisions. Sections A and B hold those. Section D holds Claude's recommendations; each one says whether Brent agreed to it by name. New decisions are added at the bottom of their section with a date. Old entries are never rewritten; a changed decision gets a new entry that names the one it replaces.
 
 **Contents**
 
 - A. Decisions Brent made in Phase 0
 - B. Decisions carried in from before Phase 0
 - C. Challenges raised under the "challenge us" rule
-- D. Recommendations Brent has not answered yet
+- D. Claude's recommendations
 - E. Parked ideas and open items
 - F. Phase 0 record
 
@@ -121,6 +121,11 @@ Claude recommended these; Brent agreed to all nine.
 
 - **Decision.** Brent said the plan is settled. Claude then wrote `PLAN.md` and this file and opened one PR into `v2`.
 
+### D-15. The plan is approved
+
+- **Decision.** Brent approved the plan PR on Dec 7, 2026, and agreed to R-01 and R-02 by name. Claude then merged it into `v2`.
+- **What this covers.** Sections A and B are decisions. R-01 and R-02 are now decisions too. R-03 to R-17 are part of the approved plan, but Brent was not asked about each one by name (see section D).
+
 ---
 
 ## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)
@@ -168,28 +173,28 @@ These came with the master prompt and the run guide. Phase 0 did not reopen them
 
 ---
 
-## D. Recommendations Brent has not answered yet
+## D. Claude's recommendations
 
-These are Claude's calls on things the documents did not settle. None is a decision yet. Each becomes one when Brent says yes, and the entry is then dated. R-01 and R-02 change what the site can show, so they matter most.
+These are Claude's calls on things the documents did not settle. R-01 and R-02 change what the site can show, so Brent was asked about them by name and agreed on Dec 7, 2026 (D-15). The rest are part of the plan Brent approved, but he was not asked about each one by name. Phases follow them, each phase PR lists the ones it relied on, and Brent can change any of them at any time.
 
 | ID | Recommendation | Why | Status |
 |---|---|---|---|
-| R-01 | **A morning with no fresh grid.** Start the grid read again, up to 3 times. If there is still no grid read today and a TV listing agrees with tonight's and tomorrow's rows, tag those rows "Listing" with today's check date and log `partial`. If nothing can be checked, change nothing, set `manual_help_needed = yes` (which raises the alert) and say what is needed | D-04 removes the AI's live check of Bravo's page, which was the fallback. Without a ladder, a failed grid read would block the whole morning's update. This tightens the rule: a row is never shown as confirmed today unless Bravo's grid was read today | Awaiting Brent |
-| R-02 | **Owner sources for premieres and reunions.** Add Peacock and Bravo's grid to the sources that can back "Confirmed", to match D-04's wording. Keep the old Bravo-page sources in the list only until every existing check date has run out (at most 14 days), then remove them in P3 | D-04 named these sources in words; this is the exact change to `check.js`. Adding a source loosens a rule, so it is listed here for an explicit yes | Awaiting Brent |
-| R-03 | **Checks on every PR into `v2`.** One new workflow file on `v2` that runs the tests and parity when a PR opens. No schedule, no secrets, nothing installed beyond what GitHub's runner has. `v2` never edits a workflow that exists on `main` | Proof on every PR instead of only in the session that wrote it | Awaiting Brent |
-| R-04 | **No files move before cutover.** New code goes in `src/`. `build.py`, `check.js` and the kept v1 modules stay where they are | File moves would collide with the daily refresh and Track P on `main` | Awaiting Brent |
-| R-05 | **A stage flag** (preview or live) that one check reads: while preview, the noindex header must be present; once live, the header and `/v2-design/` must be gone | Makes the cutover check enforceable in both directions | Awaiting Brent |
-| R-06 | **The service worker cache name keeps the `ct-` prefix** | v1's and v2's workers then clean up each other's caches, so cutover and rollback are both clean | Awaiting Brent |
-| R-07 | **Homepage parity uses a headless browser** in build sessions and CI only, never in the daily build. If no browser is found, parity fails loudly | v1's homepage is drawn by JavaScript, so its facts can only be read by running it | Awaiting Brent |
+| R-01 | **A morning with no fresh grid.** Start the grid read again, up to 3 times. If there is still no grid read today and a TV listing agrees with tonight's and tomorrow's rows, tag those rows "Listing" with today's check date and log `partial`. If nothing can be checked, change nothing, set `manual_help_needed = yes` (which raises the alert) and say what is needed | D-04 removes the AI's live check of Bravo's page, which was the fallback. Without a ladder, a failed grid read would block the whole morning's update. This tightens the rule: a row is never shown as confirmed today unless Bravo's grid was read today | Agreed by Brent, Dec 7, 2026 |
+| R-02 | **Owner sources for premieres and reunions.** Add Peacock and Bravo's grid to the sources that can back "Confirmed", to match D-04's wording. Keep the old Bravo-page sources in the list only until every existing check date has run out (at most 14 days), then remove them in P3 | D-04 named these sources in words; this is the exact change to `check.js`. Adding a source loosens a rule, so it is listed here for an explicit yes | Agreed by Brent, Dec 7, 2026 |
+| R-03 | **Checks on every PR into `v2`.** One new workflow file on `v2` that runs the tests and parity when a PR opens. No schedule, no secrets, nothing installed beyond what GitHub's runner has. `v2` never edits a workflow that exists on `main` | Proof on every PR instead of only in the session that wrote it | In the approved plan; not asked by name |
+| R-04 | **No files move before cutover.** New code goes in `src/`. `build.py`, `check.js` and the kept v1 modules stay where they are | File moves would collide with the daily refresh and Track P on `main` | In the approved plan; not asked by name |
+| R-05 | **A stage flag** (preview or live) that one check reads: while preview, the noindex header must be present; once live, the header and `/v2-design/` must be gone | Makes the cutover check enforceable in both directions | In the approved plan; not asked by name |
+| R-06 | **The service worker cache name keeps the `ct-` prefix** | v1's and v2's workers then clean up each other's caches, so cutover and rollback are both clean | In the approved plan; not asked by name |
+| R-07 | **Homepage parity uses a headless browser** in build sessions and CI only, never in the daily build. If no browser is found, parity fails loudly | v1's homepage is drawn by JavaScript, so its facts can only be read by running it | In the approved plan; not asked by name |
 | R-08 | **A build check that append-only logs never lose or change a row** | Turns a written rule into an enforced one. It tightens a rule, so Claude can add it without asking; listed for the record | No answer needed |
-| R-09 | **A new append-only `logs/grid-apply-log.csv`** recording every fix the P2 script applies, undoes or hands over | Proof of what code changed and why | Awaiting Brent |
-| R-10 | **Track P sessions write their build-log entry in the PR body.** The next `v2` session copies it into `BUILD-LOG.md` with the PR link | `BUILD-LOG.md` lives on `v2`; Track P works on `main` | Awaiting Brent |
-| R-11 | **Day-one failure lists.** When the size and title checks first walk `extras/`, the v1 Extras pages already over budget go on a dated list with the phase that fixes each. The check fails if a listed page gets worse, a new page goes over, or the list is not empty at cutover | The alternative is switching the check on late, which would hide new regressions | Awaiting Brent |
-| R-12 | **Doubtful trip pins get an "unverified" flag in `trips.json`** and are hidden by default | The smallest change that meets D-06's condition | Awaiting Brent |
-| R-13 | **Cost-log columns:** `date`, `kind`, `minutes`, `model`, `steps`, `tokens_new`, `tokens_reread`, `tokens_written`, `tokens_out`, `cost_usd_list`, `cost_by_model`, `session`, `note` | Plain names, as Brent asked, and enough for the later dashboard | Awaiting Brent |
-| R-14 | **Shared CSS and JS are served from `/assets/`** with the build ID in the address | A saved page always gets its own build's files | Awaiting Brent |
-| R-15 | **The mockup index has theme and width switches.** They are a review tool for Phase D only | Lets Brent flip through both themes on one phone without changing its settings. The site itself still has no switch (D-11) | Awaiting Brent |
-| R-16 | **D-04 applies to the weekly deep dive too** | The decision said "the AI", and both routines are AI runs | Awaiting Brent |
+| R-09 | **A new append-only `logs/grid-apply-log.csv`** recording every fix the P2 script applies, undoes or hands over | Proof of what code changed and why | In the approved plan; not asked by name |
+| R-10 | **Track P sessions write their build-log entry in the PR body.** The next `v2` session copies it into `BUILD-LOG.md` with the PR link | `BUILD-LOG.md` lives on `v2`; Track P works on `main` | In the approved plan; not asked by name |
+| R-11 | **Day-one failure lists.** When the size and title checks first walk `extras/`, the v1 Extras pages already over budget go on a dated list with the phase that fixes each. The check fails if a listed page gets worse, a new page goes over, or the list is not empty at cutover | The alternative is switching the check on late, which would hide new regressions | In the approved plan; not asked by name |
+| R-12 | **Doubtful trip pins get an "unverified" flag in `trips.json`** and are hidden by default | The smallest change that meets D-06's condition | In the approved plan; not asked by name |
+| R-13 | **Cost-log columns:** `date`, `kind`, `minutes`, `model`, `steps`, `tokens_new`, `tokens_reread`, `tokens_written`, `tokens_out`, `cost_usd_list`, `cost_by_model`, `session`, `note` | Plain names, as Brent asked, and enough for the later dashboard | In the approved plan; not asked by name |
+| R-14 | **Shared CSS and JS are served from `/assets/`** with the build ID in the address | A saved page always gets its own build's files | In the approved plan; not asked by name |
+| R-15 | **The mockup index has theme and width switches.** They are a review tool for Phase D only | Lets Brent flip through both themes on one phone without changing its settings. The site itself still has no switch (D-11) | In the approved plan; not asked by name |
+| R-16 | **D-04 applies to the weekly deep dive too** | The decision said "the AI", and both routines are AI runs | In the approved plan; not asked by name |
 | R-17 | **If P2 is not proven by Dec 18,** whether Phase 1 may start before P2 merges is put to Brent at that time | The rule says P1 and P2 merge before Phase 1; the freeze could make that cost two weeks | Not needed unless P2 slips |
 
 ---
@@ -209,7 +214,7 @@ These are Claude's calls on things the documents did not settle. None is a decis
 - Confirm the weekly Healthchecks check is on its schedule (D-01).
 - After P1 merges: switch both scheduled tasks to the one-line prompts and remove the unneeded connectors (D-09).
 - Before P3: share the text of the Sunday "weekly stats" task (D-13).
-- Answer the recommendations in section D.
+- Tell Claude if any recommendation from R-03 to R-17 in section D should change.
 
 ---
 

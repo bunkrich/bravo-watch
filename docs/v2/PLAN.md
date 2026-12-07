@@ -1,8 +1,8 @@
 # Clubhouse Tonight v2: the plan
 
-Phase 0 output, written Dec 7, 2026. This is a plan only. No product code exists yet.
+Phase 0 output, written Dec 7, 2026, and approved by Brent the same day. This is a plan only. No product code exists yet.
 
-Read with `docs/v2/DECISIONS.md`, which records every decision with its date. Items marked **(R-nn)** are recommendations that Brent has not yet agreed to; they are listed in DECISIONS.md section D.
+Read with `docs/v2/DECISIONS.md`, which records every decision with its date. Items marked **(R-nn)** are Claude's recommendations, listed in DECISIONS.md section D. Brent agreed to R-01 and R-02 by name; the others are part of the approved plan and he can change any of them.
 
 **Contents**
 
