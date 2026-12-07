@@ -1,7 +1,10 @@
-# Failure alarm for the Claude routines (added Dec 7, 2026; Brent approved).
+# Failure alarm for the Claude routines (added Dec 7, 2026; Brent approved. Decision moved into a tested script in Track P1, D-01).
 # The daily refresh and weekly deep dive run in a cloud sandbox that can't reach the web, so they can't ping
-# Healthchecks.io themselves. Instead, every push to main that adds a row to their logs triggers this workflow,
-# which reads the newest row and pings Healthchecks: success for ok/partial, /fail for failed.
+# Healthchecks.io themselves. Instead, every push to main that adds a row to their logs triggers this workflow.
+# .github/heartbeat.py reads the newest row and decides which ping to send (tests: tests/test_heartbeat.py):
+#   daily refresh    -> FAIL when the row is failed/missed, says manual_help_needed = yes, or UPDATED in data.js isn't today
+#                       (New York date). "partial" never alerts.
+#   weekly deep dive -> FAIL when the row is anything but ok or partial.
 # If a run never pushes at all (usage limit, crash), no ping arrives and Healthchecks alerts Brent after the grace time.
 # Secrets (Settings > Secrets and variables > Actions): HC_DAILY_URL, HC_WEEKLY_URL. Unset = skipped, never an error.
 name: Heartbeat
@@ -32,22 +35,23 @@ jobs:
           HC_WEEKLY_URL: ${{ secrets.HC_WEEKLY_URL }}
           EVENT: ${{ github.event_name }}
         run: |
-          ping_for () {  # $1 = log file, $2 = ping URL, $3 = label
-            local log="$1" url="$2" label="$3"
+          TODAY=$(TZ=America/New_York date +%F)
+          ping_for () {  # $1 = kind (daily or weekly), $2 = log file, $3 = ping URL, $4 = label
+            local kind="$1" log="$2" url="$3" label="$4"
             if [ "$EVENT" = "push" ] && git diff --quiet HEAD~1 HEAD -- "$log" 2>/dev/null; then
               echo "$label: $log unchanged in this push"; return 0
             fi
+            local out verdict reason suffix=""
+            # A broken alert script must never look like a healthy run: any error here becomes a fail ping.
+            out=$(python3 .github/heartbeat.py --kind "$kind" --log "$log" --data data.js --today "$TODAY") \
+              || out=$(printf 'fail\talert script error (.github/heartbeat.py)')
+            verdict=$(printf '%s' "$out" | cut -f1)
+            reason=$(printf '%s' "$out" | cut -f2-)
+            if [ "$verdict" != "success" ]; then verdict="fail"; suffix="/fail"; fi
+            echo "$label ($TODAY): $reason -> ping $verdict"
             if [ -z "$url" ]; then echo "::notice::$label: no Healthchecks URL secret set, skipping"; return 0; fi
-            local row outcome
-            row=$(tail -n 1 "$log")
-            outcome=$(printf '%s' "$row" | cut -d, -f5)
-            case "$outcome" in
-              ok|partial) suffix="" ;;
-              *)          suffix="/fail" ;;
-            esac
-            echo "$label: newest row outcome=$outcome -> ping${suffix:- success}"
-            curl -fsS -m 10 --retry 3 --data-raw "$label $outcome: $row" "$url$suffix" > /dev/null \
+            curl -fsS -m 10 --retry 3 --data-raw "$label $verdict: $reason | $(tail -n 1 "$log")" "$url$suffix" > /dev/null \
               || echo "::warning::$label: Healthchecks ping failed"
           }
-          ping_for logs/ops-log.csv       "$HC_DAILY_URL"  "daily refresh"
-          ping_for logs/deep-dive-log.csv "$HC_WEEKLY_URL" "weekly deep dive"
+          ping_for daily  logs/ops-log.csv       "$HC_DAILY_URL"  "daily refresh"
+          ping_for weekly logs/deep-dive-log.csv "$HC_WEEKLY_URL" "weekly deep dive"
