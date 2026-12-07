@@ -3,7 +3,7 @@
  "license": "CC BY-SA 4.0 (https://www.tvmaze.com/api#licensing)",
  "attribution": "Data from TVmaze (https://www.tvmaze.com)",
  "use": "cross-check only; a TV listing, not Bravo's word",
- "read_at": "2026-12-07T17:39:30+00:00",
+ "read_at": "2026-12-07T21:03:30+00:00",
  "days": [
   "2026-12-07",
   "2026-12-08",
@@ -43,7 +43,7 @@
    "season": 23,
    "episode": 197,
    "title": "Moe Vilomar, Capt. Kerry Titheradge",
-   "summary": null,
+   "summary": "Host Andy Cohen discusses pop-culture events with guests and viewers.",
    "url": "https://www.tvmaze.com/episodes/3844244/watch-what-happens-live-23x197-moe-vilomar-capt-kerry-titheradge"
   },
   {
@@ -65,7 +65,7 @@
    "season": 23,
    "episode": 198,
    "title": "Jessel Taank, Devyn Simone",
-   "summary": null,
+   "summary": "Host Andy Cohen discusses pop-culture events with guests and viewers.",
    "url": "https://www.tvmaze.com/episodes/3844245/watch-what-happens-live-23x198-jessel-taank-devyn-simone"
   },
   {
@@ -98,7 +98,7 @@
    "season": 23,
    "episode": 199,
    "title": "Gabby Hernandez-Huffman, Whitney Rose",
-   "summary": null,
+   "summary": "Host Andy Cohen discusses pop-culture events with guests and viewers.",
    "url": "https://www.tvmaze.com/episodes/3844246/watch-what-happens-live-23x199-gabby-hernandez-huffman-whitney-rose"
   },
   {
@@ -120,7 +120,7 @@
    "season": 23,
    "episode": 200,
    "title": "Cameron Diaz, Ezra Frech",
-   "summary": null,
+   "summary": "Host Andy Cohen discusses pop-culture events with guests and viewers.",
    "url": "https://www.tvmaze.com/episodes/3844247/watch-what-happens-live-23x200-cameron-diaz-ezra-frech"
   },
   {
