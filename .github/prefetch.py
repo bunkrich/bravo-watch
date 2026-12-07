@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 ET = ZoneInfo("America/New_York")
 OUT = "prefetch"
 DAYS = 16
-UA = "ClubhouseTonight-prefetch/1.0 (+https://clubhousetonight.com; github.com/bunkrich/bravo-watch)"
+UA = "ClubhouseTonight-prefetch/1.0 (+https://clubhousetonight.com; github.com/bunkrich/clubhouse-tonight)"
 LOG_FIELDS = ["date_et", "started_et", "finished_et", "outcome", "bravo_grid", "bravo_rows", "bravo_premieres",
               "bravo_changed", "tvmaze", "tvmaze_days_ok", "tvmaze_rows", "tvmaze_wwhl_rows", "tvmaze_changed",
               "needs_brent", "errors", "diff_items", "diff_tonight_tomorrow"]
