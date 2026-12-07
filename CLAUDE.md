@@ -29,6 +29,8 @@ The README explains the design and the build in full. This file holds the rules 
 - No cookies, no cookie banner, no ads. Analytics stay cookie-free.
 - Bravo's own schedule is the top source. Tag anything else (TV listing, press report, sources disagree). Summarize episodes in our own words and link official sources.
 - Keep the honest run log going (`logs/ops-log.csv`, `logs/source-ledger.csv`). It doubles as portfolio evidence.
+- Every PR runs the **Lighthouse** check (`.github/workflows/lighthouse.yml`, budgets in `lighthouserc.json`): performance ≥ 90, accessibility and SEO ≥ 95, ≤ 250 KB per page, zero third-party requests. Make the page leaner rather than loosening a budget; only Brent can OK a budget change.
+- **Failure alarms (Healthchecks.io):** pushing a new row to `logs/ops-log.csv` or `logs/deep-dive-log.csv` triggers `heartbeat.yml`, which pings Healthchecks (ok/partial = success, failed = fail). The prefetch pings at the end of every run. A routine that never pushes = no ping = Brent gets alerted. So the log row must always be pushed, even on a failed run.
 
 ## Talking to Brent
 - Start with a TLDR and use emojis so the main points stand out. Mark every question or decision for him with 💜.

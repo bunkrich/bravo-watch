@@ -52,3 +52,18 @@ jobs:
             sleep 10
           done
           echo "push failed after 3 tries"; exit 1
+
+      # Failure alarm (added Dec 7, 2026): ping Healthchecks.io after every run. Fails if the job failed or Bravo's grid
+      # wasn't read. Secret HC_PREFETCH_URL; unset = skipped. Never fails the workflow.
+      - name: Ping Healthchecks
+        if: always()
+        env:
+          HC_PREFETCH_URL: ${{ secrets.HC_PREFETCH_URL }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          if [ -z "$HC_PREFETCH_URL" ]; then echo "no HC_PREFETCH_URL secret set, skipping"; exit 0; fi
+          grid_ok=$(python3 -c "import json;print(json.load(open('prefetch/status.json'))['bravo_grid']['ok'])" 2>/dev/null || echo False)
+          suffix=""
+          if [ "$JOB_STATUS" != "success" ] || [ "$grid_ok" != "True" ]; then suffix="/fail"; fi
+          echo "job=$JOB_STATUS grid_ok=$grid_ok -> ping${suffix:- success}"
+          curl -fsS -m 10 --retry 3 --data-raw "$(tail -n 1 prefetch/run-log.csv)" "$HC_PREFETCH_URL$suffix" > /dev/null || echo "::warning::Healthchecks ping failed"
