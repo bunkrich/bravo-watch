@@ -6,7 +6,8 @@ This is a copy of the saved instructions for the scheduled task that refreshes t
 - **ID:** trig_01UvLGEcw4VQVe4NF2ZkX1sW
 - **Schedule:** every day at 6:13 AM ET (`CRON_TZ=America/New_York 13 6 * * *`)
 - **Runs:** in the cloud (no Mac needed), auto-approve, model claude-opus-5-5, push notification when done
-- **Last instructions update:** Dec 6, 2026, ~10:30 AM ET (Brent: "yes start on it", PR #44): step 2 allows checked.json; new step 6b CHECK DATES (stamp what you checked; build.py stamps grid-matched rows; re-confirm existing guests daily; li-for-one-day or chk when a fact can't be re-checked); diff decisions go in checked.json; ops-log gets 10 new columns (grid_source … news_changes) and the notes prefix is dropped.
+- **Dec 7, 2026, ~6:00 PM ET:** repo renamed bravo-watch → clubhouse-tonight (Brent asked). Only the repo name changed in the instructions (header, step 1 add_repo, step 2a dispatch/runs URLs). Tested: prefetch dispatch under the new name succeeded, Netlify deployed from the renamed repo.
+- **Last instructions update before that:** Dec 6, 2026, ~10:30 AM ET (Brent: "yes start on it", PR #44): step 2 allows checked.json; new step 6b CHECK DATES (stamp what you checked; build.py stamps grid-matched rows; re-confirm existing guests daily; li-for-one-day or chk when a fact can't be re-checked); diff decisions go in checked.json; ops-log gets 10 new columns (grid_source … news_changes) and the notes prefix is dropped.
 - **Earlier Dec 6 update:** 9:28 AM ET (Brent approved in chat: "skip what we shouldn't look at but let's make sure we can get the info"):
   - Step 2a gains **DIFF FIRST**: apply every item in `prefetch/diff.json` (written by `reconcile.py`, PR #43) when it matches the grid's read_at, or note why an item was rejected; notes start with "diff <applied>/<items>".
   - New step **2c NEWS SWEEP**: daily WebSearch for Bravo news (reunions, premiere dates, breaks, finales, cancellations, time changes, After Shows, casting) for every tracked show; open only individual stories returned by search; never scrape or bulk-fetch bravotv.com. Why: the RHOSLC reunion row said "no taping" for 2 days after Bravo reported the Dec 3 taping. Brent chose this over an automated Daily Dish fetch, because bravotv.com's robots.txt blocks AI crawlers by name.
@@ -18,9 +19,9 @@ This is a copy of the saved instructions for the scheduled task that refreshes t
 
 ---
 
-## Instructions (verbatim, live since Dec 6, ~10:30 AM ET)
+## Instructions (verbatim, live since Dec 7, ~6:00 PM ET)
 
-Daily refresh of Clubhouse Tonight, the Bravo schedule site (live at https://clubhousetonight.com; old addresses bravo.bunkrich.com and bravo-watch.netlify.app redirect there. Deployed by Netlify from GitHub bunkrich/clubhouse-tonight, branch main). Brent's standard: 100% accuracy at all times. A blank is better than a guess.
+Daily refresh of Clubhouse Tonight, the Bravo schedule site (live at https://clubhousetonight.com; old addresses bravo.bunkrich.com and bravo-watch.netlify.app redirect there. Deployed by Netlify from GitHub bunkrich/clubhouse-tonight, branch main; the repo was renamed from bravo-watch on Dec 7, 2026). Brent's standard: 100% accuracy at all times. A blank is better than a guess.
 
 0. First, note the current time (America/New_York). You need it for the ops log in step 10. Throughout the run, keep a tally of what you add, change, fix and couldn't confirm, plus a running count of how many web searches you run and how many pages you open or fetch (Brent uses these to see which parts of the job use the most effort). Also keep a list of every failure you hit (step 10b).
 1. Attach the repo with add_repo (owner bunkrich, repo clubhouse-tonight, access push), clone it, and cd into it.

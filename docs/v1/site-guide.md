@@ -1,7 +1,7 @@
 # Clubhouse Tonight — Site Guide
 
 Live: https://clubhousetonight.com (old bravo.bunkrich.com and bravo-watch.netlify.app redirect here)
-Repo: github.com/bunkrich/clubhouse-tonight (public). `main` auto-deploys to Netlify. Netlify also hosts DNS; domain bought on Namecheap (Nov 2026).
+Repo: github.com/bunkrich/clubhouse-tonight (public; renamed from bravo-watch on Dec 7, 2026, GitHub redirects the old name; never create a new repo called bravo-watch or the redirect breaks). The Netlify site is still named bravo-watch (bravo-watch.netlify.app), on purpose. `main` auto-deploys to Netlify. Netlify also hosts DNS; domain bought on Namecheap (Nov 2026).
 Owner: Brent (@bunkrich). About page has a contact form (Netlify Forms) so his email stays private.
 Related docs: **accounts.md** (where every service lives; all under bunkrich@gmail.com) · **daily-task.md** (daily refresh instructions) · **weekly-deep-dive.md** (Saturday audit + long-range news instructions) · **audit-log.md** (QA passes and fixes) · **ai-seo-plan.md** (AI/SEO files, IndexNow, ideas) · **growth-plan.md** (goals, phases, status). **Design rules live in the repo: `DESIGN.md`** (added Dec 3, PR #27).
 
