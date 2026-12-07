@@ -1,7 +1,7 @@
 # Clubhouse Tonight — Site Guide
 
 Live: https://clubhousetonight.com (old bravo.bunkrich.com and bravo-watch.netlify.app redirect here)
-Repo: github.com/bunkrich/bravo-watch (public). `main` auto-deploys to Netlify. Netlify also hosts DNS; domain bought on Namecheap (Nov 2026).
+Repo: github.com/bunkrich/clubhouse-tonight (public). `main` auto-deploys to Netlify. Netlify also hosts DNS; domain bought on Namecheap (Nov 2026).
 Owner: Brent (@bunkrich). About page has a contact form (Netlify Forms) so his email stays private.
 Related docs: **accounts.md** (where every service lives; all under bunkrich@gmail.com) · **daily-task.md** (daily refresh instructions) · **weekly-deep-dive.md** (Saturday audit + long-range news instructions) · **audit-log.md** (QA passes and fixes) · **ai-seo-plan.md** (AI/SEO files, IndexNow, ideas) · **growth-plan.md** (goals, phases, status). **Design rules live in the repo: `DESIGN.md`** (added Dec 3, PR #27).
 
@@ -61,7 +61,7 @@ Everything uses a **TV day that rolls over at 6 AM ET** (homepage, show pages, w
 3. Pre-renders the candidate with Chrome. Only if all 6 sections render does it replace `index.html`. If Chrome is installed but the render is incomplete, the build fails and the old index.html stays. If Chrome is missing, it reuses the last good render saved in `prerendered.json` (committed), so the page is never shipped empty.
 Then syntax-check scripts: `node -e "const h=require('fs').readFileSync('index.html','utf8');[...h.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach(x=>new Function(x[1]));console.log('ok')"`
 If a push is rejected because main moved, rebase, take origin's generated files (index.html, version.txt, prerendered.json, sw.js), re-run build.py, then push. Same for open PR branches after the 6:13 AM refresh (merge main in; keep the branch's history.json rows).
-**PRs:** open them with `gh api repos/bunkrich/bravo-watch/pulls -f title=… -f head=… -f base=main -F body=@file` (GraphQL `gh pr` commands are blocked in Claude sessions). Netlify posts a deploy preview link on every PR (deploy-preview-N--bravo-watch.netlify.app). Merge once Brent agrees in chat and the preview + checks pass (CLAUDE.md, Dec 3).
+**PRs:** open them with `gh api repos/bunkrich/clubhouse-tonight/pulls -f title=… -f head=… -f base=main -F body=@file` (GraphQL `gh pr` commands are blocked in Claude sessions). Netlify posts a deploy preview link on every PR (deploy-preview-N--bravo-watch.netlify.app). Merge once Brent agrees in chat and the preview + checks pass (CLAUDE.md, Dec 3).
 **Repo access in a chat:** a fresh chat can clone the public repo but can't push until the repo is attached (add_repo). If that is refused, ask Brent to OK it.
 
 ## data.js cheat sheet
