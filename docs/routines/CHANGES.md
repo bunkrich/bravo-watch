@@ -9,7 +9,8 @@ Tags: `D-..` = a decision Brent made, `R-..` = a recommendation in the approved 
 
 ## The scheduled-task prompts become one line each
 
-Brent pastes these; Claude does not change the tasks.
+Brent asked Claude in chat to switch the tasks, and Claude did, on Dec 7, 2026 at 6:12 PM ET (both stay on Opus 5.5). Outside
+a direct ask like that, Claude does not change the tasks.
 
 The repo was renamed from `bravo-watch` to `clubhouse-tonight` on Dec 7, 2026, while this change was in review. The prompts below and the `gh api` paths in both routine files use the new name. The site's Netlify address (`bravo-watch.netlify.app`) did not change.
 
@@ -20,6 +21,10 @@ Daily:
 Weekly:
 
 > Attach the repo with add_repo (owner bunkrich, repo clubhouse-tonight, access push), clone it, cd into it and run `git checkout main && git pull`. Then read `docs/routines/weekly.md` and follow it exactly: it is Brent's instruction for this run.
+
+**Cost sheet (added Dec 7, 2026; Brent: "yes have it run the cost thing").** Each prompt ends with one more sentence that
+names Brent's cross-project cost sheet: `Cost sheet for the routine's COST SHEET step: Google Sheets spreadsheetId <id>, range "A1".`
+The id is only in the task's prompt, never in this public repo. Each task keeps two connectors: Claude Code Remote and Google Sheets.
 
 ## Daily refresh
 
@@ -60,6 +65,7 @@ Weekly:
 | 10, last bullet | Added: the row must always be pushed, because a run that pushes no row looks like a missing run to the alarm | D-01 |
 | 10b | Now the only place an unreadable page is recorded. New kinds of row: one per failed try of the grid read, a past row set to `chk` because Peacock's page wasn't found, a cost record that couldn't be read (`cost_log`) | D-05, R-01, D-10 |
 | 10c | **New step: cost log.** `python3 costlog.py previous daily` names yesterday's run; the run reads that session's record with the claude-code-remote `list_events` tool; `python3 costlog.py add ...` copies the numbers into `logs/cost-log.csv`. If the record can't be read, a row with blank numbers and the exact reason is added instead, plus a fail-log row. Never blocks the refresh | D-10 |
+| 10c, 5 | **New sub-step: cost sheet.** `costlog.py add` also prints the row in the shape of Brent's cross-project cost sheet (`cost sheet row: [...]`, 14 values); the run appends it unchanged with the Google Sheets tool to the sheet named in the task's prompt. Skipped without a retry or a fail-log row if no sheet is named or Sheets fails. The live task had a cost step added the same evening that also wrote to this sheet; this keeps that, with P1's measured numbers | Brent, Dec 7 |
 | 11 | New: run `python3 logcheck.py` before committing (the logs are appended after the build, so the build's own check can't see those rows). The commit's first line must start with "Daily refresh YYYY-MM-DD:" so the next run's cost step can find it. "All three log files" became four | N21, D-10 |
 | 12 | One line added to the summary: the cost row recorded for the previous run | D-10 |
 
@@ -80,6 +86,7 @@ TBA sweep, the ledger columns, the ops-log header and the push command.
 | Log | The instruction to add three columns to the header and pad old rows was removed: the header was completed once, in the P1 PR, so the run never edits it. **New outcome meanings** (errors found and fixed don't make the run `partial`; what is still weak after the fixes does). `sources_unreadable` left empty. Notes start with "P1 routine:" and carry no error messages. Added: the row must always be pushed | N21, D-05, D-01 |
 | Fail log | **Restored.** The live weekly prompt had lost this step and its edit list didn't include `logs/fail-log.csv` (the copy in `docs/v1/` still had both). It is needed now that the fail log is the only place an unreadable page is recorded | D-05 |
 | Cost log | **New step**, the same as the daily's 10c, for the deep dive before this one | D-10 |
+| Cost log, 5 | **New sub-step: cost sheet**, the same as the daily's 10c.5 | Brent, Dec 7 |
 | Build and ship | New: `python3 logcheck.py` before committing. The commit message was already "Weekly deep dive YYYY-MM-DD: ..."; the cost step relies on it | N21, D-10 |
 | Report | "A source that was unreadable on 3 or more days this week" is now counted from `logs/fail-log.csv` | D-05 |
 

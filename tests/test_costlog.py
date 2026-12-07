@@ -269,6 +269,18 @@ class CommandLine(unittest.TestCase):
         r = self.cli("add", "--kind", "daily", "--date", "2026-12-08", "--session", S, "--events", events, "--log", self.log)
         self.assertIn("already logged", r.stdout)
         self.assertEqual(len(self.log_rows()), 1)
+        self.assertNotIn("cost sheet row:", r.stdout)  # a second try never sends the sheet a second row
+
+    def test_add_prints_the_sheet_row_for_a_routine_run(self):
+        events = self.save("events.txt", answer(record(result("2026-12-08T11:18:00Z", since=usage()))))
+        r = self.cli("add", "--kind", "daily", "--date", "2026-12-08", "--session", S, "--events", events, "--log", self.log)
+        line = [l for l in r.stdout.splitlines() if l.startswith("cost sheet row: ")]
+        self.assertEqual(len(line), 1, r.stdout)
+        row = json.loads(line[0][len("cost sheet row: "):])
+        self.assertEqual(len(row), 14)
+        self.assertEqual((row[0], row[2], row[10]), ("2026-12-08", "clubhouse-daily", 1.25))
+        r = self.cli("add", "--kind", "weekly", "--date", "2026-12-12", "--session", S + "W", "--unreadable", "tool refused", "--log", self.log)
+        self.assertIn('cost sheet row: ["2026-12-12", "", "clubhouse-weekly"', r.stdout)
 
     def test_add_from_a_transcript_with_two_pages(self):
         # the tool's answers as they sit in a session transcript: a tool_use line, then its tool_result line
@@ -318,6 +330,52 @@ class CommandLine(unittest.TestCase):
         self.assertNotEqual(self.cli("add", "--kind", "daily", "--date", "Dec 8", "--session", S, "--log", self.log).returncode, 0)
         self.assertNotEqual(self.cli("add", "--kind", "daily", "--date", "2026-12-08", "--session", "nope", "--log", self.log).returncode, 0)
         self.assertNotEqual(self.cli("add", "--kind", "hourly", "--date", "2026-12-08", "--session", S, "--log", self.log).returncode, 0)
+
+
+class SheetRow(unittest.TestCase):
+    """The same row, reshaped for Brent's cross-project cost sheet. Numbers are copied, never recalculated."""
+
+    def test_measured_row_keeps_every_number(self):
+        r = costlog.row_from_results(record(result("2026-12-08T11:18:00Z", since=usage())), "daily", "2026-12-08", S)
+        self.assertEqual(costlog.sheet_row(r), [
+            "2026-12-08", "06:13", "clubhouse-daily", 5.0, "haiku-5-5+opus-5-5", 30, 50, 2050000, 150000, 17000, 1.25,
+            "opus-5-5 $1.0000; haiku-5-5 $0.2500", "https://claude.ai/code/" + S, ""])
+
+    def test_start_time_is_the_counted_turn_not_a_follow_up(self):
+        r = costlog.row_from_results(record(result("2026-12-08T11:18:00Z", since=usage()),
+                                            result("2026-12-08T15:40:00Z", since=usage(), scheduled=False)), "daily", "2026-12-08", S)
+        self.assertEqual(costlog.sheet_row(r)[1], "06:13")
+
+    def test_unreadable_time_is_left_blank_not_guessed(self):
+        r = costlog.row_from_results(record(result("not a time", since=usage())), "weekly", "2026-12-12", S)
+        row = costlog.sheet_row(r)
+        self.assertEqual((row[1], row[2]), ("", "clubhouse-weekly"))
+
+    def test_blank_row_stays_blank(self):
+        row = costlog.sheet_row(costlog.blank_row("2026-12-08", "daily", S, "tool refused"))
+        self.assertEqual(len(row), 14)
+        self.assertEqual(row[3:12], [""] * 9)
+        self.assertEqual(row[13], "not measured: tool refused")
+
+    def test_the_log_file_never_gets_the_start_time(self):
+        d = tempfile.mkdtemp(prefix="ct-cost-sheet-")
+        try:
+            log = os.path.join(d, "cost-log.csv")
+            costlog.append(costlog.row_from_results(record(result("2026-12-08T11:18:00Z", since=usage())), "daily", "2026-12-08", S), log)
+            with open(log, encoding="utf-8", newline="") as f:
+                rows = list(csv.reader(f))
+            self.assertEqual(rows[0], costlog.HEADER)
+            self.assertEqual(len(rows[1]), len(costlog.HEADER))
+        finally:
+            shutil.rmtree(d, ignore_errors=True)
+
+    def test_the_sheet_id_is_not_in_this_public_repo(self):
+        for name in ("daily.md", "weekly.md", "CHANGES.md"):
+            with open(os.path.join(ROOT, "docs", "routines", name), encoding="utf-8") as f:
+                text = f.read()
+            self.assertIsNone(__import__("re").search(r"spreadsheetId[\s:=\"']+[A-Za-z0-9_-]{25,}", text), name)
+        with open(os.path.join(ROOT, "docs", "routines", "daily.md"), encoding="utf-8") as f:
+            self.assertIn("cost sheet row:", f.read())
 
 
 class Previous(unittest.TestCase):
