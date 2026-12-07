@@ -13,9 +13,9 @@
    and whenitsout for later nights ("li" until Bravo confirms). To get bravotv.com/schedule as a search result, search
    "Bravo TV schedule today what's on Bravo tonight listings bravotv.com/schedule". Peacock links: search "peacocktv.com <show>
    season <N>", fetch that season page and copy each episode link exactly as it appears. Times are written "8:00 PM". */
-const UPDATED = "2026-12-06";
-const TBA_CHECK = {date:"2026-12-06", sources:["Bravo schedule (prefetch grid read 2026-12-06 11:14 UTC)","Bravo WWHL schedule page","Bravo Daily Dish (Who's on WWHL)","TVmaze (prefetch, read Dec 6)","Peacock","Interbridge (search)"], note:"Nothing TBA in the next 7 nights: every episode has a Bravo airtime and WWHL guests for Dec 6-10 stay li (Interbridge Dec 3 + TVmaze agree; TVmaze still agrees today). Bravo hasn't posted a weekly guest list, Interbridge didn't come back in search, and Dec 13-17 WWHL guests aren't out anywhere yet. Bravo's live schedule pages served a Dec 5 cached copy, consistent with the grid. Peacock pages for STT E3, RHOP E9 and Below Deck E9 not in search yet."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
-const LISTED_THROUGH = "2026-12-18";
+const UPDATED = "2026-12-07";
+const TBA_CHECK = {date:"2026-12-07", sources:["Bravo schedule (prefetch grid read 2026-12-07 11:14 UTC, this run's dispatch)","Bravo WWHL schedule page (live)","Bravo Daily Dish (Who's on WWHL search)","TVmaze (prefetch, read Dec 7)","Interbridge","LateNighter (search)","Seat42F (search)","TV Buzz Daily (search)","Peacock"], note:"Nothing TBA in the next 7 nights: every episode has a Bravo airtime, and WWHL guests for Dec 7-10 stay li (Interbridge + TVmaze agree). Bravo has no weekly guest post yet; Dec 13-17 guests are not listed anywhere yet (Interbridge has no section past Dec 12; Seat42F/LateNighter/TV Buzz Daily returned no December WWHL page). Bravo's main schedule page served a Dec 5 cached copy. Peacock pages for RHOP E9 not indexed yet."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
+const LISTED_THROUGH = "2026-12-20";
 const SKIPS = []; /* ["YYYY-MM-DD","Show","why"]: a night Bravo really skips a show that has a weekly GRID slot (holiday, special). check.js fails on a missing weekly episode otherwise. */ /* last date episode listings are filled in */
 const SHOWS = { /* code, colour pair [bright, deep] taken from each show's current Bravo key art/logo, icon, Peacock page */
   "WWHL":["WWHL","#22d3f0","#c40e26","mic","https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112"],
@@ -70,7 +70,7 @@ const TRAILERS = { /* show -> official trailer page */
   "Wife Swap: RH Edition":"https://www.bravotv.com/the-daily-dish/wife-swap-real-housewives-edition-season-2-everything-to-know"
 };
 const REUNIONS = [ /* show, title, status text, st, source URL */
-  ["RHONY","RHONY Season 16 reunion","Taped Nov 19 in NYC; air date and number of parts not announced","ok","https://www.bravotv.com/index%2ephp/the-daily-dish/rhony-season-16-reunion-everything-to-know"],
+  ["RHONY","RHONY Season 16 reunion","Taped Nov 19 in NYC; air date and number of parts not announced","ok","https://www.bravotv.com/the-daily-dish/rhony-season-16-reunion-everything-to-know"],
   ["RHOSLC","RHOSLC Season 7 reunion","Taped Dec 3 in NYC; air date and number of parts not announced","ok","https://www.bravotv.com/the-daily-dish/rhoslc-season-7-reunion-everything-to-know"],
   ["RHOP","RHOP Season 11 reunion","Nothing announced yet","chk",""]
 ];
@@ -86,7 +86,7 @@ const WWHL = { /* Watch What Happens Live. Bravo moves its airtime night to nigh
     "2026-12-07":[198,"2026-12-08 03:30","ok"],"2026-12-08":[199,"2026-12-09 03:30","ok"],"2026-12-09":[200,"2026-12-10 03:00","ok"],
     "2026-12-10":[201,"2026-12-10 21:00","ok"],"2026-12-13":[202,"2026-12-14 03:00","ok"],
     "2026-12-14":[203,"2026-12-14 21:00","ok"],"2026-12-15":[204,"2026-12-16 03:30","ok"],"2026-12-16":[205,"2026-12-16 22:15","ok"],
-    "2026-12-17":[206,"2026-12-17 21:00","ok"]
+    "2026-12-17":[206,"2026-12-17 21:00","ok"],"2026-12-20":[207,"2026-12-20 21:00","ok"]
   },
   guests:{ /* viewing night "YYYY-MM-DD":["Guest & Guest","st"]. Guests are confirmed separately from airtimes. */
     "2026-11-29":["Ella Stiller & Tia Glover","ok"],"2026-11-30":["Malin Akerman & Brittany Snow","ok"],
@@ -119,7 +119,7 @@ const EPISODES = [ /* date, time, show, "S E · title · note", status, synopsis
   ["2026-11-30","20:00","Below Deck","S13 E8 \u00b7 Shape Up or Ship Out","ok","",null,"https://www.peacocktv.com/watch-online/tv/below-deck/7650158968969233112/seasons/13/episodes/shape-up-or-ship-out-episode-8/37bbb018-e87a-3c32-92ba-12ec5e4ffda7"],
   ["2026-12-01","20:00","RHONY","S16 E12 \u00b7 Echoes of the Past \u00b7 back after a Thanksgiving-week break","ok","",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/16/episodes/echoes-of-the-past-episode-12/2bb9f0cd-eb45-3071-bbe6-40e66f762271",90],
   ["2026-12-02","20:00","RHOSLC","S7 E12 \u00b7 Lei Down the Law","ok","Day two in Maui puts Heather's behavior under the microscope, Angie confides in Mary about her marriage, Bronwyn, Angie and Whitney land in hot water, and Quai stands her ground.",null,"https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-salt-lake-city/8062314053813296112/seasons/7/episodes/lei-down-the-law-episode-12/0eee525e-c349-3d39-a27a-aec6061c169d"],
-  ["2026-12-02","21:00","Small Town Trouble: Texas","S1 E3 \u00b7 All Hail the Corn Queen","ok","Aaryn and Gabby grow closer, leaving Annari to sort out her feelings; Alli reveals her pageant-queen past, and tension between Hailey and Gabby threatens a Fourth of July party."],
+  ["2026-12-02","21:00","Small Town Trouble: Texas","S1 E3 \u00b7 All Hail the Corn Queen","ok","Aaryn and Gabby grow closer, leaving Annari to sort out her feelings; Alli reveals her pageant-queen past, and tension between Hailey and Gabby threatens a Fourth of July party.",null,"https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112/seasons/1/episodes/all-hail-the-corn-queen-episode-3/1ba12478-1550-3317-920d-ebe6717f73d8"],
   ["2026-12-03","20:00","Southern Charm","S12 E4 \u00b7 A Historic Divide","ok","Whitner hosts a dinner party hoping to win Allie back, while Austen and Shep sit down to talk through their brunch blowup.",null,"https://www.peacocktv.com/watch-online/tv/southern-charm/8058982241606202112/seasons/12/episodes/a-historic-divide-episode-4/1b8fad3a-6696-3865-88ac-e761f85ef3cc",90],
   ["2026-12-06","20:00","RHOP","S11 E9 \u00b7 Sorori-Tea! Fun","ok","Karen and Gizelle tell clashing stories about Wendy's surprise birthday party, Stacey keeps sidestepping questions about her past, and a surprise guest crashes the celebration for Gizelle's daughters.",null,"",90],
   ["2026-12-07","20:00","Below Deck","S13 E9 \u00b7 Smoke and Mirrors","ok","A crew member gets too friendly with the charter guests, spilling secrets and slacking off; Rainbeau and Rosa both lean on Fraser, and two crew couples head out on dates.",null,"",90],
@@ -132,7 +132,8 @@ const EPISODES = [ /* date, time, show, "S E · title · note", status, synopsis
   ["2026-12-15","20:00","RHONY","S16 E14","ok","",null,"",90],
   ["2026-12-16","20:00","RHOSLC","S7 E14 \u00b7 Roast Redux","ok","On the last day in Maui the group splits up and rehashes the roast, news about someone's marriage surfaces, and a rebuttal at the luau reopens old wounds."],
   ["2026-12-16","21:00","Small Town Trouble: Texas","S1 E5","ok","",null,"",75],
-  ["2026-12-17","20:00","Southern Charm","S12 E6","ok","After a reunion that left friendships and situationships up in the air, the group tries to pin down where everyone stands, but fresh feelings and spreading rumors push them to dig for the truth."],
+  ["2026-12-17","20:00","Southern Charm","S12 E6 \u00b7 Draggin' a Wagon","ok","Craig and Austen question Shep's intentions on the guys' trip, and Rodrigo's Cinco de Mayo party sparks an unexpected new romance."],
+  ["2026-12-20","20:00","RHOP","S11 E11 \u00b7 Glitch, Please","ok","Tia invites the group to London and everyone wonders who will actually go, Courtney and Alexis vent after their double date with the Rusches, and Ashley has a hard talk with her boyfriend, Josh."],
   ["2026-12-30","21:00","Wife Swap: RH Edition","S2 E1\u20132 \u00b7 Nine Kids and a Baby Gorgeous / Mommy Cheerest","ok","Lisa Barlow and Angela Oakley swap lives in the two-episode premiere."],
   ["2027-01-06","21:00","Wife Swap: RH Edition","S2 E3 \u00b7 There's No Crying in Trapeze!","ok","Featuring Gina Kirschenheiter."],
   ["2027-01-13","21:00","Wife Swap: RH Edition","S2 E4 \u00b7 Everything's Running Smoothie","ok","Featuring Stephanie Hollman."],
@@ -166,6 +167,7 @@ const GRID = [
   ["Sat",[]]
 ];
 const CHANGES = [ /* logged, change (may use <b>), status, source URL */
+  ["Dec 7","<b>RHOP</b> Ep. 11 \u201cGlitch, Please\u201d set for Sun Dec 20 at 8:00 PM, with a new <b>WWHL</b> at 9:00 PM that night (Bravo\u2019s grid)","ok","https://www.bravotv.com/schedule"],
   ["Dec 5","<b>WWHL</b> Dec 14\u201317 airtimes on Bravo\u2019s grid: Mon 9:00 PM, Tue night 3:30 AM, Wed 10:15 PM, Thu 9:00 PM","ok","https://www.bravotv.com/schedule"],
   ["Dec 5","<b>Southern Charm</b> Ep. 6 set for Thu Dec 17 at 8:00 PM; <b>Small Town Trouble</b> Ep. 5 runs 75 minutes on Dec 16","ok","https://www.bravotv.com/schedule"],
   ["Dec 5","<b>BravoCon 2027</b> dates set: Oct 22\u201324, 2027 at Caesars Forum, Las Vegas","ok","https://www.bravotv.com/the-daily-dish/bravocon-2027-everything-to-know"],
@@ -181,19 +183,19 @@ const CHANGES = [ /* logged, change (may use <b>), status, source URL */
   ["Nov","<b>Still Flipping Out</b> S1 ended; Mon 9:00 PM is open","li","https://whenitsout.com/tv/channel/bravo/"]
 ];
 const RADAR = [ /* item, detail, status, source URL, last verified (YYYY-MM-DD). Remove an item the day it premieres and add it to HISTORY. check.js fails the build if any item is unverified for 7+ days. */
-  ["RHOBH S16","Expected February, after RHOSLC; Leah Remini and Tracy Tutor reported joining","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-06"],
-  ["RHOA S18","Expected March, after RHOP","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-06"],
-  ["RHORI S2","Renewed in May; expected April","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-06"],
-  ["Summer House S11","Filmed this summer, with a Below Deck Med crossover; 2027, no date yet","ok","https://www.bravotv.com/the-daily-dish/below-deck-mediterranean-summer-house-crossover-preview-video-details","2026-12-06"],
-  ["Married to Medicine S13","Renewed at May upfronts; no date yet","ok","https://www.nbcuniversal.com/article/bravo-unveils-new-series-vanderpump-rules-lisa-las-vegas-and-secrets-lies-texas-wives-alongside","2026-12-06"],
-  ["Holiday weeks","Skips around Christmas and New Year's not announced yet","chk","https://www.bravotv.com/the-daily-dish/bravo-winter-2026-schedule-full-lineup","2026-12-06"]
+  ["RHOBH S16","Expected February, after RHOSLC; Leah Remini and Tracy Tutor reported joining","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-07"],
+  ["RHOA S18","Expected March, after RHOP","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-07"],
+  ["RHORI S2","Renewed in May; expected April","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-07"],
+  ["Summer House S11","Filmed this summer, with a Below Deck Med crossover; 2027, no date yet","ok","https://www.bravotv.com/the-daily-dish/below-deck-mediterranean-summer-house-crossover-preview-video-details","2026-12-07"],
+  ["Married to Medicine S13","Renewed at May upfronts; no date yet","ok","https://www.nbcuniversal.com/article/bravo-unveils-new-series-vanderpump-rules-lisa-las-vegas-and-secrets-lies-texas-wives-alongside","2026-12-07"],
+  ["Holiday weeks","Skips around Christmas and New Year's not announced yet","chk","https://www.bravotv.com/the-daily-dish/bravo-winter-2026-schedule-full-lineup","2026-12-07"]
 ];
 const SOURCES = [
   ["Bravo: Winter 2026 schedule","https://www.bravotv.com/the-daily-dish/bravo-winter-2026-schedule-full-lineup"],
   ["Bravo: Wife Swap S2 episode guide","https://www.bravotv.com/the-daily-dish/wife-swap-real-housewives-edition-season-2-everything-to-know"],
   ["Bravo: RHONJ S15 premiere date","https://www.bravotv.com/the-daily-dish/when-does-rhonj-season-15-premiere-air-date-revealed"],
   ["Bravo: RHONY S16 After Show","https://www.bravotv.com/the-daily-dish/how-to-watch-rhony-after-show-season-16"],
-  ["Bravo: RHONY S16 reunion","https://www.bravotv.com/index%2ephp/the-daily-dish/rhony-season-16-reunion-everything-to-know"],
+  ["Bravo: RHONY S16 reunion","https://www.bravotv.com/the-daily-dish/rhony-season-16-reunion-everything-to-know"],
   ["Bravo: How to watch Southern Charm S12","https://www.bravotv.com/the-daily-dish/how-to-watch-stream-southern-charm-season-12"],
   ["Bravo: RHOSLC Watch Party NYC","https://www.bravotv.com/the-daily-dish/rhoslc-season-7-episode-watch-party-date-location-tickets-details"],
   ["Bravo: daily schedule","https://www.bravotv.com/schedule"],

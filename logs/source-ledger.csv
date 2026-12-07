@@ -17,3 +17,8 @@ date_logged,fact_type,show,air_date,value,source_name,source_url,status
 2026-12-05,episode_title,RHOSLC,2026-12-16,"S7 E14 · Roast Redux",bravo_schedule,"https://www.bravotv.com/schedule",li
 2026-12-05,episode_title,RHOSLC,2026-12-16,"S7 E14 · Roast Redux",tvmaze,"https://www.tvmaze.com/episodes/3825326/the-real-housewives-of-salt-lake-city-7x14-roast-redux",li
 2026-12-06,reunion_status,RHOSLC,2026-12-03,"Taped Dec 3 in NYC; air date not announced",bravo_daily_dish,"https://www.bravotv.com/the-daily-dish/rhoslc-season-7-reunion-everything-to-know",ok
+2026-12-07,episode_title,Southern Charm,2026-12-17,"S12 E6 · Draggin' a Wagon",bravo_schedule,"https://www.bravotv.com/schedule",ok
+2026-12-07,episode_added,RHOP,2026-12-20,"S11 E11 · Glitch, Please",bravo_schedule,"https://www.bravotv.com/schedule",ok
+2026-12-07,wwhl_airtime,WWHL,2026-12-20,"2026-12-20 21:00",bravo_schedule,"https://www.bravotv.com/schedule",ok
+2026-12-07,wwhl_episode_number,WWHL,2026-12-20,"207",bravo_schedule,"https://www.bravotv.com/schedule",ok
+2026-12-07,peacock_link,Small Town Trouble: Texas,2026-12-02,"https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112/seasons/1/episodes/all-hail-the-corn-queen-episode-3/1ba12478-1550-3317-920d-ebe6717f73d8",peacock,"https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112/seasons/1/episodes/rodeo-rendezvous-episode-1/37b49770-909e-3c60-bbcb-7e2677365a8b",ok

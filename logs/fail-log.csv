@@ -11,3 +11,7 @@ date,run,source,error,impact,resolved
 2026-12-06,daily,bravo_schedule,"WebFetch returned a stored copy retrieved 2026-12-05 11:14 UTC (Saturday grid)","Tonight not re-checked live; prefetch grid (0 h old) stands",yes: fresh prefetch grid
 2026-12-06,daily,bravo_wwhl_page,"WebFetch returned a stored copy retrieved 2026-12-05 11:14 UTC","None, it matched E197 3:31 AM on the grid",yes: fresh prefetch grid
 2026-12-06,daily,interbridge,"Not returned by WebSearch (interbridge lineups late night)","No second check of Dec 6-10 guests today; Dec 3 read + TVmaze still stand",yes: guests already li
+2026-12-07,daily,bravo_schedule,"WebFetch returned a stored copy retrieved 2026-12-05 11:14 UTC (index%2ephp/schedule; no cleaner result after a second search)","Tonight's Below Deck not re-checked live; fresh prefetch grid stands",yes: fresh prefetch grid
+2026-12-07,daily,latenighter,"WebSearch returned only 2025 date pages, no December 2026 WWHL lineup","None, Interbridge + TVmaze covered Dec 7-10; Dec 13-17 guests still unlisted",yes: two other listings
+2026-12-07,daily,seat42f,"WebSearch returned only November 2026 WWHL guest pages","None, Interbridge + TVmaze covered Dec 7-10",yes: two other listings
+2026-12-07,daily,tvbuzzdaily,"Not returned by WebSearch (tvbuzzdaily watch what happens live guests December 2026)","None, Interbridge + TVmaze covered Dec 7-10",yes: two other listings
