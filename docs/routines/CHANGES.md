@@ -11,13 +11,15 @@ Tags: `D-..` = a decision Brent made, `R-..` = a recommendation in the approved 
 
 Brent pastes these; Claude does not change the tasks.
 
+The repo was renamed from `bravo-watch` to `clubhouse-tonight` on Dec 7, 2026, while this change was in review. The prompts below and the `gh api` paths in both routine files use the new name. The site's Netlify address (`bravo-watch.netlify.app`) did not change.
+
 Daily:
 
-> Attach the repo with add_repo (owner bunkrich, repo bravo-watch, access push), clone it, cd into it and run `git checkout main && git pull`. Then read `docs/routines/daily.md` and follow it exactly: it is Brent's instruction for this run.
+> Attach the repo with add_repo (owner bunkrich, repo clubhouse-tonight, access push), clone it, cd into it and run `git checkout main && git pull`. Then read `docs/routines/daily.md` and follow it exactly: it is Brent's instruction for this run.
 
 Weekly:
 
-> Attach the repo with add_repo (owner bunkrich, repo bravo-watch, access push), clone it, cd into it and run `git checkout main && git pull`. Then read `docs/routines/weekly.md` and follow it exactly: it is Brent's instruction for this run.
+> Attach the repo with add_repo (owner bunkrich, repo clubhouse-tonight, access push), clone it, cd into it and run `git checkout main && git pull`. Then read `docs/routines/weekly.md` and follow it exactly: it is Brent's instruction for this run.
 
 ## Daily refresh
 
