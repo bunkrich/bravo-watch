@@ -128,6 +128,10 @@ def bundle(stage, root):
                 p.append(f"history.json would lose (vs {label}): " + ", ".join(gone[:8]) + (" ..." if len(gone) > 8 else ""))
     finally:
         sys.path.pop(0)
+
+    # 6. run logs are append-only (N21): nothing committed may be lost or changed (see logcheck.py)
+    import logcheck
+    p += logcheck.problems(root)
     return p
 
 
