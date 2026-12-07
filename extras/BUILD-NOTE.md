@@ -1,5 +1,24 @@
 # Clubhouse Extras build note
 
+## 2026-12-06 · v1.1 fixes from the Gemini audit
+- **Facts fixed:** removed 5 trips that came from punny episode titles but were parties at home (RHONY S16 "Havana Fights", RHONJ S14 "Trouble in Tulum", RHOC S20 "Lei It on Me", RHONY S14 "Connecticut-ing the Dots", RHOD S4 "Remember the Alamo"): now 166 trips, 37 countries (143 confirmed, unchanged). RHOBH S1: Brandi and Dana removed as Friends (both debuted S2; Faye Resnick is the only named friend, per Wikipedia); Lisa and Adrienne added to Ep 9 and Ep 17, Camille to Ep 13. RHOP: three original Housewives are full-time in S11 (Bravo cast page). D.C. streams on Peacock (Peacock show page). Christmas: RHONY S11E17 blurb fixed (cabaret started in S10), S10E9 blurb now says the arrest is a cliffhanger tease, "LuAnn" spelling.
+- **Holiday checks closed:** BH S12E12 confirmed (Bravo: Diana's holiday party aired that night), "Being checked" badge removed. NY S13E13 "Ho Ho Holidays" is NOT a holiday episode (Bravo synopsis: Luann's music video shoot, aired Aug 2021), stays off. DC S1 stays off (the State Dinner crash, not a Christmas episode).
+- **Bugs fixed:** finish date was off (one watch night at 1 night/week showed 6 days out); "Airing now" now flips to "Between seasons" by itself after each season's end date; hub banner has post-Christmas copy for Dec 26-Jan 1; Christmas list now shows the longer blurbs; the holiday toggle is now honestly labeled "Skip New Year's"; no "Try the Iconic 8" when already on Iconic 8; static list matches JS; Trip Atlas deep links clear a saved season filter; "1 trips" plurals; busiest-year ties; pin outline color reads the real background; confirmed trips with an unverified stop say "this stop unverified"; 3 Bravo source links cleaned (index%2ephp removed).
+- **Gemini claims checked and rejected:** "Producers Cut" title stays as is (matches TVmaze); NY S13E13 is not a holiday episode.
+
+## v2 backlog (deferred from the Gemini audit, do in the rebuild)
+- Trip pins: RHOA S6 Mexico pinned inland near Merida (should be Riviera Maya coast); RHONY S9 Mexico pinned only at Tequila (stayed Puerto Vallarta/Punta Mita area); RHONY S6 Montana pinned at Missoula airport; RHOC S6 "Shameless in Seattle" may be Vicki's solo trip, not a cast trip (check).
+- Missing trips: RHOBH S1 Las Vegas (E3) and New York (E5-6), RHOC S18 London, RHONY S15 Puerto Rico, RHONY S16 Moskito Island (BVI), RHUGT S5, plus RHODubai, RHORI and RHODC (Atlas covers 10 of 13 franchises).
+- One country-counting rule (overseas territories vs Hong Kong/China) and say it on the page.
+- Trip "year" is the season premiere year, chart says first-air year: store the trip episode's air year.
+- 7 confirmed trips have an unverified stop (rhony-4-027, rhoa-6-061, rhoa-7-063, rhoc-13-095, rhop-5-132, rhop-9-136, rhugt-3-169): verify the stops.
+- CSS light-dark() has no fallback (needs Safari 17.5+); add a fallback for older iPhones.
+- Keyboard access for the map pins and the watch-guide timeline rows (tabindex, role, keydown).
+- Iconic cards should link to the exact episode, not just the playlist.
+- RHOBH S1 cards are JS-only: prerender them for SEO like the Christmas list.
+- Add /extras/ to sitemap.xml and the main nav/footer (Brent decides).
+- Move Extras facts that go stale (airing status, cast counts, streaming homes) onto the weekly refresh.
+
 ## 2026-12-06 · v1 prototype (branch extras-v1)
 - **Shipped:** /extras/ hub, /extras/watch/ (watch guide), /extras/watch/christmas/ (Christmas playlist + full holiday guide, no advent calendar), /extras/trips/ (Trip Atlas), /extras/episodes/rhobh/season-1/ (17 episode cards). One shared design system in extras/ui/ (Apple-style glass, follows the phone's light/dark with a toggle).
 - **Data counts:** 2,222 episodes / 121 seasons / 13 franchises (watch guide); 28 holiday episodes, 8 iconic; 171 trips (143 confirmed, 27 title-only, 1 unconfirmed), 199 pins, no home pins; RHOBH S1: 17 episodes, 47 facts.
