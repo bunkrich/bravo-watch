@@ -1,0 +1,224 @@
+# The run logs: what each one is and what each column means
+
+These files are Clubhouse Tonight's honest record of every run. They are kept in the repo but blocked from the site
+(`/logs/*` and `/prefetch/*` answer 404). This guide was written in Track P1 (Dec 7, 2026).
+
+## Rules for every log
+
+1. **Append-only.** New rows go at the bottom. No row is ever edited, moved or deleted, and a blank cell is never filled in later.
+   If a row was wrong, add a new row that says so. `logcheck.py` enforces this in every build (`python3 build.py` stops if a
+   committed row changed), and you can run it by hand: `python3 logcheck.py`.
+   - The one exception is `source-scores.csv`, which is rebuilt from `source-grades.csv` every week.
+   - Three rewrites happened before the check existed (Dec 1 and Dec 6, 2026). They are listed, not hidden, in `tests/test_logcheck.py`.
+2. **Adding a column.** Put the new name at the end of the header. Old rows stay as they are (shorter), or get blank cells at the
+   end. Never rename, remove or reorder a column. Which columns can retire is decided later, in Track P3.
+3. **Exact numbers only.** Never rounded up, never invented. A number that wasn't measured stays blank and the note says why.
+4. **Text cells** that contain a comma are wrapped in double quotes; a double quote inside is doubled.
+5. **Times** are America/New_York (ET), 24-hour `HH:MM`, unless a column says otherwise. Dates are `YYYY-MM-DD`.
+
+## The failure alert (who gets woken up)
+
+Pushing a new row to `ops-log.csv` or `deep-dive-log.csv` runs `.github/workflows/heartbeat.yml`. The decision is made by a
+small tested script, `.github/heartbeat.py`:
+
+| What the newest row says | Daily refresh | Weekly deep dive |
+|---|---|---|
+| `outcome` = `ok` or `partial`, no help needed, and (daily) `UPDATED` in `data.js` is today | success ping | success ping |
+| `outcome` = `failed`, or anything else that isn't `ok`/`partial` (`missed`, blank) | **alert** | **alert** |
+| `manual_help_needed` = `yes` (any outcome) | **alert** | not a column in the weekly log |
+| `UPDATED` in `data.js` isn't today's date (New York) | **alert** | not checked |
+| The run never pushes a row at all | **alert** (Healthchecks' own schedule notices the missing ping) | **alert** (same) |
+
+`partial` never alerts on its own. That is why a routine must always push its log row, even on a failed run.
+
+## What `ok`, `partial` and `failed` mean (changed on the first run after P1 was switched on)
+
+The `outcome` column in `ops-log.csv` and `deep-dive-log.csv` changed meaning when Brent switched the scheduled tasks to
+`docs/routines/` (Track P1, decision D-05; the PR merged in December 2026). Old rows are never rewritten, so read them by date.
+
+| Outcome | Rows written by the old prompts (through Dec 7, 2026, and until the tasks are switched) | Rows written by `docs/routines/` (from P1) |
+|---|---|---|
+| `ok` | everything verified and shipped | shipped, **and** nothing is left TBA that should be known, no stale fact, no open conflict, no help needed |
+| `partial` | shipped, but some sources were unreadable or items were left unconfirmed | shipped, but **something on the site is weaker than it should be** (a TBA that should be known, a stale fact, an open conflict, rows on `li` because the grid wasn't read today, help needed) |
+| `failed` | nothing shipped | nothing shipped |
+| `missed` | a day with no run, added by a later run's gap check | the same |
+
+The practical difference: before P1 almost every row was `partial`, because one unreadable web page was enough. From P1 an
+unreadable page does not change the outcome by itself. It is recorded in `fail-log.csv`, and the outcome only drops to `partial`
+if the site ended up weaker because of it. How to tell which meaning a row uses: a row whose `notes` start with
+`P1 routine` was written by `docs/routines/`.
+
+## `ops-log.csv`: one row per daily refresh
+
+Written by the daily refresh (`docs/routines/daily.md`, step 10). 33 columns.
+
+| Column | Meaning |
+|---|---|
+| `date` | The day of the run (New York) |
+| `started_et`, `finished_et`, `minutes` | When the run started and ended, and the difference |
+| `outcome` | `ok`, `partial`, `failed` or `missed` (see above) |
+| `web_searches`, `pages_opened` | The run's own count of searches run and pages opened or fetched. A best count, used to spot heavy steps, not for billing |
+| `ledger_rows` | Rows this run added to `source-ledger.csv` |
+| `episodes_added`, `episodes_changed` | Episode rows added to or changed in `data.js` |
+| `titles_or_synopses_added` | Episode titles or synopses filled in |
+| `wwhl_nights_added`, `wwhl_guests_added` | WWHL airings added; WWHL nights that got guests |
+| `peacock_links_added` | Peacock episode links added |
+| `radar_changes` | Radar items added, moved or removed |
+| `schedule_changes_logged` | Entries added to `CHANGES` (the public "what changed" list) |
+| `self_corrections` | Mistakes the run caught in its own draft during the fact-check pass |
+| `check_errors_fixed` | `check.js` errors the run had to fix before the build passed |
+| `tba_remaining` | Things still TBA after the TBA sweep |
+| `sources_unreadable` | Through the last run of the old prompt: short names of sources that couldn't be read, separated by `;`. **Left empty from P1** (decision D-05): an unreadable page is recorded only in `fail-log.csv`. The column stays in the file |
+| `manual_help_needed` | `yes` only if something needs Brent. **`yes` raises the alert** |
+| `heaviest_step` | The step that used the most searches or pages: `bravo_schedule`, `wwhl_guests`, `peacock_links`, `radar`, `news_sweep`, `tba_sweep`, `fact_check` or `build_fixes` |
+| `notes` | One short sentence. From P1 it starts with `P1 routine` and no longer carries exact error messages (those go in `fail-log.csv`) |
+| `grid_source` | `today` (Bravo's grid was read today), `earlier` (read within 36 hours, not today) or `none`. Added Dec 6, 2026 |
+| `grid_age_hours` | The grid's age when the run started, one decimal. Added Dec 6, 2026 |
+| `diff_items`, `diff_applied` | Differences `reconcile.py` found between the site and Bravo's grid, and how many the run applied. Added Dec 6, 2026 |
+| `facts_changed` | Every episode, WWHL airing, guest, reunion, premiere or radar row added or changed. Added Dec 6, 2026 |
+| `conflicts_found`, `conflicts_open` | Times two sources disagreed on a fact; how many are still unresolved (`chk`). Added Dec 6, 2026 |
+| `stale_facts` | Facts dropped to `chk` or kept on listings because they couldn't be re-checked in time. Added Dec 6, 2026 |
+| `news_checked`, `news_changes` | Stories opened in the news sweep; rows changed because of them. Added Dec 6, 2026 |
+
+Rows from before Dec 6, 2026 are shorter (the last ten columns didn't exist yet). Rows for Nov 24 and 25 were added on Dec 1 as `missed`.
+
+## `fail-log.csv`: one row per failure
+
+Written by both routines. From P1 this is **the only place** the details of an unreadable page are recorded.
+No failures on a run means no new rows.
+
+| Column | Meaning |
+|---|---|
+| `date` | The day it happened |
+| `run` | `daily`, `weekly` or `prefetch` |
+| `source` | The source's short name (the same names as the source ledger), or `prefetch_dispatch`, `prefetch_stale`, `build`, `cost_log` |
+| `error` | The exact message, in double quotes |
+| `impact` | What it cost that day, in a few words |
+| `resolved` | `no`, or how it was covered (for example `yes: second listing`). No commas |
+
+Rows marked "(backfilled)" were reconstructed on Dec 5, 2026 from the ops-log notes of earlier days.
+
+## `source-ledger.csv`: where each shipped fact came from
+
+Written by the daily refresh: one row for every fact it added or changed that shipped (two rows if two sources confirmed it).
+
+| Column | Meaning |
+|---|---|
+| `date_logged` | The day the fact went on the site |
+| `fact_type` | `episode_time`, `episode_number`, `episode_title`, `episode_added`, `episode_removed`, `runtime`, `wwhl_airtime`, `wwhl_episode_number`, `wwhl_guests`, `peacock_link`, `peacock_early_drop`, `premiere_date`, `aftershow`, `reunion` or `radar_item` |
+| `show` | The show code from `data.js` (`WWHL` for WWHL rows) |
+| `air_date` | The viewing night the fact applies to; blank for undated radar items |
+| `value` | What went on the site |
+| `source_name` | A short stable name: `bravo_schedule` (Bravo's grid, read by the GitHub Action), `peacock`, `nbcumv`, `tvmaze`, `interbridge`, `latenighter`, `seat42f`, `tvbuzzdaily`, `tvguide`, `whenitsout`, `zap2it`, `futon_critic`, `deadline`, `variety`, `thr`, `people`, `usweekly`, `bravo_wwhl_x`, or another short lowercase name. `bravo_wwhl_page`, `bravo_schedule_page`, `bravo_daily_dish` and `bravotv` appear only in rows from before P1: the routines no longer open bravotv.com (D-04) |
+| `source_url` | The exact page |
+| `status` | The status the fact got: `ok` (confirmed), `li` (TV listing), `rep` (press report), `chk` (sources disagree) |
+
+## `source-grades.csv`: was each source right?
+
+Written by the weekly deep dive: one row per ledger row it could judge.
+
+| Column | Meaning |
+|---|---|
+| `date_graded` | The day of the deep dive |
+| `date_logged`, `fact_type`, `show`, `air_date`, `value`, `source_name` | Copied from the ledger row being graded |
+| `verdict` | `correct`, `wrong` (the source had it wrong at the time), `changed_at_source` (right when logged, changed later; not the source's fault) or `unverifiable` |
+| `correct_value` | The right value when the verdict is `wrong` |
+
+## `source-scores.csv`: each source's track record (rebuilt weekly, not append-only)
+
+Rebuilt from all of `source-grades.csv` by the weekly deep dive: one row per source, and one per source and fact type.
+
+| Column | Meaning |
+|---|---|
+| `source_name`, `fact_type` | The source; `all` on its overall row |
+| `graded`, `correct`, `wrong`, `changed_at_source`, `unverifiable` | Counts of verdicts |
+| `accuracy_pct` | `correct / (correct + wrong) × 100`, one decimal; blank when there is nothing to divide |
+| `first_graded`, `last_graded` | Dates of the first and latest grade |
+
+## `deep-dive-log.csv`: one row per weekly deep dive
+
+Written by the weekly deep dive (`docs/routines/weekly.md`). 28 columns.
+
+| Column | Meaning |
+|---|---|
+| `date`, `started_et`, `finished_et`, `minutes` | When it ran |
+| `outcome` | `ok`, `partial` or `failed` (see above) |
+| `web_searches`, `pages_opened` | The run's own counts |
+| `rows_checked` | Every episode row, WWHL airing and guest night compared against Bravo |
+| `daily_errors_found` | Errors the daily refresh had made: the sum of the six `err_` columns. This is the site's accuracy measurement |
+| `err_time`, `err_title`, `err_guest`, `err_missing_row`, `err_extra_row`, `err_link` | Those errors by type: wrong date or time; wrong episode number or title; wrong or missing guest; missing episode; a row that shouldn't be there; bad or missing Peacock link |
+| `bravo_changes_since_daily` | Things that simply changed at Bravo after the daily ran (not errors) |
+| `archive_rows_checked`, `archive_fixes` | Rows of `history.json` checked, and corrected |
+| `peacock_links_added`, `premieres_added`, `radar_added`, `radar_removed` | What the deep dive added or removed |
+| `ledger_rows_graded` | Rows added to `source-grades.csv` |
+| `sources_unreadable` | In the Dec 5, 2026 row this is a count. **Left empty from P1** (D-05): unreadable pages are recorded only in `fail-log.csv` |
+| `notes` | One short sentence; from P1 it starts with `P1 routine` |
+| `conflicts_open` | Source conflicts still unresolved after the audit. Added Dec 6, 2026; the header was completed in P1, so the Dec 5 row is blank here |
+| `stale_facts` | Facts found too old to stand. Added the same way |
+| `days_with_fresh_grid` | How many of the last 7 daily runs used a grid read that day. Added the same way |
+
+## `cost-log.csv`: what each run cost, measured
+
+New in P1 (decision D-10). One row per run: every daily refresh, every weekly deep dive, and each build session (a chat
+session that changed the repo). **These are API list prices as the platform reports them, not Brent's bill.** The runs are on
+a subscription; the list price is the common yardstick for "how much work was this".
+
+Numbers are copied from the platform's own record of the session by `costlog.py`, never typed and never estimated. A run can't
+measure itself while it is still going, so each run records the run before it (found through the `Claude-Session` link in that
+run's commit). If a record can't be read, the row is still added with the number cells blank and a note that starts
+`not measured:`.
+
+| Column | Meaning |
+|---|---|
+| `date` | The day the run happened (New York). For a build session: the day of its first commit |
+| `kind` | `daily`, `weekly` or `build` |
+| `minutes` | How long the run's turn took, start to finish. Blank for build sessions (not in their record) |
+| `model` | The model that cost the most in the run. For build sessions: the model the session last ran on |
+| `steps` | The number of steps (model turns) in the run. Blank for build sessions |
+| `tokens_new` | Input the model read for the first time at full price (`inputTokens`) |
+| `tokens_reread` | Input re-read from the cache at the cheap rate (`cacheReadInputTokens`). Usually the biggest number: the whole conversation so far is re-read on every step |
+| `tokens_written` | Input saved to the cache (`cacheCreationInputTokens`) |
+| `tokens_out` | What the model wrote, thinking included (`outputTokens`) |
+| `cost_usd_list` | Total at API list prices, US dollars, four decimals |
+| `cost_by_model` | The split when helpers ran on another model, for example `claude-opus-5-5=2.1425;claude-haiku-5-5=0.0332`. Blank for build sessions |
+| `session` | The link to the session |
+| `note` | Anything a reader needs to know about the row |
+
+How to read the rows:
+
+- **Daily and weekly rows count only the run itself:** the turn the schedule started. If someone asked follow-up questions in
+  the same session later, those turns are left out and the note says how many. If the scheduled turn stopped before doing any
+  work (Nov 30, 2026: a usage limit) the turn that did the run is counted, and the note says so. Two turns started by the
+  schedule in one session are added together (Dec 1, 2026, run 2).
+- **Build rows are whole-session totals** as they stood on the day in the note. A session that was continued after that day
+  cost more than its row says; rows are not updated.
+- **Backfill.** Rows dated Nov 25 to Dec 7, 2026 were backfilled on Dec 7, 2026 from the session records, which all still
+  existed. One build session (Nov 26) could not be read: the session link in its commit is one character short. Sessions that
+  never pushed a commit with a session link (questions, reviews, the Claude Project chats) can't be found this way and are
+  not in the log. So the build rows are a floor, not the full cost of building the site.
+- **Not yet proven:** that a scheduled run can read the previous run's record by itself. If it can't, it adds a
+  `not measured:` row and a `fail-log.csv` row, and a later build session fills nothing in (rows are never edited); the fix
+  would be a new row added by a session that can read the record.
+
+## `prefetch/run-log.csv`: one row per Morning prefetch run (GitHub Action)
+
+Written by `.github/workflows/prefetch.yml`, not by a routine. It lives in `prefetch/` next to the files that Action saves.
+
+| Column | Meaning |
+|---|---|
+| `date_et`, `started_et`, `finished_et` | When the Action ran (New York) |
+| `outcome` | `ok`, `partial` or `failed` for the whole run |
+| `bravo_grid` | `ok` or the failure for the read of Bravo's schedule |
+| `bravo_rows`, `bravo_premieres` | Rows read from Bravo's grid; how many are new episodes (NETWORK PREMIERE) |
+| `bravo_changed` | Grid rows that differ from the copy saved before |
+| `tvmaze` | `ok` or the failure for the TVmaze listing |
+| `tvmaze_days_ok`, `tvmaze_rows`, `tvmaze_wwhl_rows` | Days of TVmaze listings read; rows; WWHL rows |
+| `tvmaze_changed` | TVmaze rows that differ from the copy saved before |
+| `needs_brent` | `yes` if the Action thinks a person has to look |
+| `errors` | Exact error text, if any |
+| `diff_items`, `diff_tonight_tomorrow` | Differences `reconcile.py` found between the site and the grid; how many are for tonight or tomorrow. Added Dec 6, 2026 |
+
+## Coming later
+
+- `logs/grid-apply-log.csv` arrives in Track P2 (one row each time code applies Bravo's grid to `data.js`). It is already on the append-only list.
+- Track P3 decides which columns can retire, after reading what the Sunday "weekly stats" task uses. Nothing is trimmed before then.

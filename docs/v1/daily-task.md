@@ -1,5 +1,7 @@
 # Clubhouse Tonight — Daily Refresh Task (copy)
 
+> **Superseded (Track P1, December 2026).** The routine now lives in [`docs/routines/daily.md`](../routines/daily.md), and the scheduled task only points at that file. This copy is kept as history and is no longer updated.
+
 This is a copy of the saved instructions for the scheduled task that refreshes the site every morning. **The live version lives in the scheduled task itself.** When the data format or the rules change, update the task AND this copy together. (On Nov 30 the task was changed at 8:22 PM without updating this copy, and a later session built a duplicate log because of it. The Dec 3 edits also weren't copied here until Dec 4. Keep them in sync.)
 
 - **Name:** 🤖 Bravo calendar daily refresh
