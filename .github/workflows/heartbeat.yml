@@ -1,0 +1,53 @@
+# Failure alarm for the Claude routines (added Dec 7, 2026; Brent approved).
+# The daily refresh and weekly deep dive run in a cloud sandbox that can't reach the web, so they can't ping
+# Healthchecks.io themselves. Instead, every push to main that adds a row to their logs triggers this workflow,
+# which reads the newest row and pings Healthchecks: success for ok/partial, /fail for failed.
+# If a run never pushes at all (usage limit, crash), no ping arrives and Healthchecks alerts Brent after the grace time.
+# Secrets (Settings > Secrets and variables > Actions): HC_DAILY_URL, HC_WEEKLY_URL. Unset = skipped, never an error.
+name: Heartbeat
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - logs/ops-log.csv
+      - logs/deep-dive-log.csv
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Ping Healthchecks for each log that changed
+        env:
+          HC_DAILY_URL: ${{ secrets.HC_DAILY_URL }}
+          HC_WEEKLY_URL: ${{ secrets.HC_WEEKLY_URL }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          ping_for () {  # $1 = log file, $2 = ping URL, $3 = label
+            local log="$1" url="$2" label="$3"
+            if [ "$EVENT" = "push" ] && git diff --quiet HEAD~1 HEAD -- "$log" 2>/dev/null; then
+              echo "$label: $log unchanged in this push"; return 0
+            fi
+            if [ -z "$url" ]; then echo "::notice::$label: no Healthchecks URL secret set, skipping"; return 0; fi
+            local row outcome
+            row=$(tail -n 1 "$log")
+            outcome=$(printf '%s' "$row" | cut -d, -f5)
+            case "$outcome" in
+              ok|partial) suffix="" ;;
+              *)          suffix="/fail" ;;
+            esac
+            echo "$label: newest row outcome=$outcome -> ping${suffix:- success}"
+            curl -fsS -m 10 --retry 3 --data-raw "$label $outcome: $row" "$url$suffix" > /dev/null \
+              || echo "::warning::$label: Healthchecks ping failed"
+          }
+          ping_for logs/ops-log.csv       "$HC_DAILY_URL"  "daily refresh"
+          ping_for logs/deep-dive-log.csv "$HC_WEEKLY_URL" "weekly deep dive"

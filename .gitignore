@@ -1,3 +1,5 @@
 .prerender.html
 .index.build.html
 __pycache__/
+.lighthouseci/
+.lighthouseci-reports/
