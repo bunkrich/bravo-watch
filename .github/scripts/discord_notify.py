@@ -108,6 +108,7 @@ def build(args, row):
         run_url = "{}/{}/actions/runs/{}".format(
             os.environ.get("GITHUB_SERVER_URL", "https://github.com"),
             os.environ["GITHUB_REPOSITORY"], os.environ["GITHUB_RUN_ID"])
+    job = clip(fmt(args.job, **row) if row else args.job, 80)
     needs_brent = any(truthy(row.get(k)) for k in (args.attention_if or []))
     base = {
         "fields": fields[:25],
@@ -116,12 +117,12 @@ def build(args, row):
     }
     if run_url:
         base["url"] = run_url
-    log_card = dict(base, title=clip(f"{site} · {args.job}", 256), color=colour,
+    log_card = dict(base, title=clip(f"{site} · {job}", 256), color=colour,
                     description=clip(f"{mark} **{label}**" + (f" · {summary}" if summary else ""), 2000))
     alert_card = None
     if label == "failed" or needs_brent:
         why = "failed" if label == "failed" else "needs Brent"
-        alert_card = dict(base, title=clip(f"🚨 {site} · {args.job} {why}", 256),
+        alert_card = dict(base, title=clip(f"🚨 {site} · {job} {why}", 256),
                           color=STATUS["failed"][2] if label == "failed" else STATUS["partial"][2],
                           description=clip(summary or "Open the run for details.", 2000))
     return log_card, alert_card
