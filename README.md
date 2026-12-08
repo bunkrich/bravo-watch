@@ -72,3 +72,7 @@ python3 -m http.server    # then open http://localhost:8000
 
 Designed and built by **Brent Unkrich** ([@bunkrich](https://github.com/bunkrich)) · vibe coded with Claude.
 Not affiliated with Bravo, NBCUniversal or Peacock. Show names and trademarks belong to their owners; episode details are summarized in our own words with links to official sources.
+
+## Form submissions → Discord
+
+Every verified Netlify Forms submission triggers `netlify/functions/submission-created.js`, which posts the fields to the private **Brent HQ Alerts** Discord server, `#forms` channel. The webhook URL lives only in the Netlify environment variable `DISCORD_FORMS_WEBHOOK` (secret, never in the repo). If it is missing or Discord fails, the function logs it and returns 200, so a submission is never affected. The function only runs on production deploys.
