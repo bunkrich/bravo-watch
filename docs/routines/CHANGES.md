@@ -26,6 +26,18 @@ Weekly:
 names Brent's cross-project cost sheet: `Cost sheet for the routine's COST SHEET step: Google Sheets spreadsheetId <id>, range "A1".`
 The id is only in the task's prompt, never in this public repo. Each task keeps two connectors: Claude Code Remote and Google Sheets.
 
+## Fix B: start the fresh grid read by push (Dec 8, 2026; Brent: "A now, B after")
+
+On Dec 8 the 6:13 AM run couldn't start the Morning prefetch: the GitHub API dispatch was refused with HTTP 403, because the
+scheduled task's GitHub access is under the repo's old name (`bravo-watch`). GitHub had also run all four early-morning
+prefetch schedules about 13 hours late (they fired the evening before), so there was no grid read that morning and the run
+was partial. Re-creating the tasks (fix A) didn't help: tasks created by Claude get no connectors, so they couldn't attach
+the repo at all; those copies are paused.
+
+Pushing to `main` still works from the tasks. So both routines now start the read by appending a line to
+`prefetch/request.txt` and pushing it; `prefetch.yml` runs on a push that changes that file. The routine waits for the grid
+by pulling, so it needs no GitHub API access. The old API dispatch stays as a one-time backup.
+
 ## Daily refresh
 
 | Step | What changed | Why |
