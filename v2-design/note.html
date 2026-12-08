@@ -56,14 +56,14 @@
 <section class="pad card prose" style="padding-bottom:20px"><h2>Homepage weight (rough)</h2><p>Budget: <b>42,000</b> bytes compressed for the homepage HTML plus the shared CSS and JS (D-13). It was 36,000 when these mockups were made; Brent raised it on Dec 7 after reading this estimate (D-16). v1 today: <b>35,527</b>.</p>
 <div class="tw"><table class="ct fit"><tbody>
 <tr><td>Mockup homepage HTML (all 7 nights, every “More” section)</td><td class="n">8,176</td></tr>
-<tr><td>Shared stylesheet <code>ui.css</code> (the whole site, Extras included)</td><td class="n">10,160</td></tr>
+<tr><td>Shared stylesheet <code>ui.css</code> (the whole site, Extras included)</td><td class="n">10,167</td></tr>
 <tr><td>Shared script <code>ui.js</code></td><td class="n">764</td></tr>
-<tr><td><b>Mockup total</b></td><td class="n"><b>19,100</b></td></tr>
-<tr><td>Room left under 42,000 for everything the mockup doesn't have</td><td class="n">22,900</td></tr>
+<tr><td><b>Mockup total</b></td><td class="n"><b>19,107</b></td></tr>
+<tr><td>Room left under 42,000 for everything the mockup doesn't have</td><td class="n">22,893</td></tr>
 <tr><td>Still to come: head tags and structured data (v1's are 901)</td><td class="n">about 1,000</td></tr>
 <tr><td>Still to come: the schedule data and the code that redraws at 6:00 AM and on a view switch (v1's script and data together are <b>19,594</b>)</td><td class="n">unknown until Phase 2</td></tr>
 </tbody></table></div>
-<p><b>Plain answer: it should fit now, without much to spare.</b> If v2 carried v1's script over unchanged, the homepage would land near 39,700. That is about 2,300 under the new budget. Under the old 36,000 it was about 3,700 over, which is why the budget moved. Two levers are still there if the page grows: v2's browser code only has to redraw, not build the first view, so it should be smaller than v1's; and the shared sheet shrinks to 8,272 (saving 1,888) if the Extras-only styles move to their own file.</p>
+<p><b>Plain answer: it should fit now, without much to spare.</b> If v2 carried v1's script over unchanged, the homepage would land near 39,700. That is about 2,300 under the new budget. Under the old 36,000 it was about 3,700 over, which is why the budget moved. Two levers are still there if the page grows: v2's browser code only has to redraw, not build the first view, so it should be smaller than v1's; and the shared sheet shrinks to 8,278 (saving 1,889) if the Extras-only styles move to their own file.</p>
 <p class="soft">This is an estimate, not a measurement of v2. Phase 1 measures the shared files and Phase 2 the whole homepage. The budget moved once, on Brent's say. It is not loosened again without him (plan risk 4 stays open until the real page is measured). Sizes on this page come from Node's gzip, which reads about 0.3% higher than the build's own check does for the same file.</p></section>
 <section class="pad card prose" style="padding-bottom:20px"><h2>Honest limits</h2><ul>
 <li>These are still pictures made by a throwaway script, not the v2 build. Only row open and close, the beta's episode picker and chip presses work.</li>

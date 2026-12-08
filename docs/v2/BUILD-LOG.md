@@ -196,6 +196,24 @@ Fixed while updating the design note: on a phone the numbers in the weight table
 
 **Not decided.** Brent picked the look as a whole. He has not approved the mockups, and he has not ruled on the open calls below.
 
+### Revision 2b: an answer page, and a fix to header option B (Dec 8, 2026)
+
+**What Brent asked for.** A page where he can answer the open questions one at a time, with pictures or links for each, and have the answers come back to Claude.
+
+**What was built.** A private Claude page (its link is in the chat and in Notion, not in this public repo). Eight steps: air times, logo mark, header, gold in the Peacock view, yellow show tiles, iPad-size layout, the design board, and anything else. Each step has pictures taken from the mockups, links to the live mockup, Claude's lean marked as a lean, and a note box. Answers save as he goes. The last step lists them and has a Send button; the page states that it does not approve anything.
+
+- Three pictures show a variant the mockups do not have: plain air times in dark, a pink-to-violet logo mark, and "gold on buttons only" in the Peacock view. They were made by overriding styles for the screenshot only. Nothing in `/v2-design/` changed for them.
+
+**Found and fixed while taking the pictures.** Header option B (the full name plus two plain links) was broken in dark mode under Neon Night: the current link was dark text on the dark bar, inside an empty outlined pill. Neon Night's switch rules were also landing on the plain-links variant. Fixed in `ui.css` (two declarations). The before-and-after comparison in Revision 2 could not catch it, because it was the same in both builds. Only the options page uses option B.
+
+**Checks that were run.**
+
+- The answer page was run as a phone (dark) and as a desktop (light) in Chromium, with stand-ins for the saving and send-to-Claude services: every step fits the screen, tap targets are 44 px or more, the pictures load, answers and notes are stored, Send posts one message with all eight answers, a reload keeps the place and the answers, and Copy answers works when nothing is connected. The first run found the page was wider than a phone screen (pictures pushed their cards wide); fixed and re-run.
+- After publishing, the page's store was read from Claude's side: reachable and empty.
+- The scripted screen checks were re-run on the options page, the homepage and the Extras hub at three widths in both themes after the header fix: all pass. The contrast table still passes.
+
+**Not tested.** The answer page in the real Claude viewer. Saving and Send use services that only exist there. If Send fails, the page says so and offers Copy answers.
+
 ### Claude's calls, not decisions (each is open until Brent says so)
 
 1. The time comes first in every row, like a timetable.
