@@ -31,7 +31,7 @@ Note from the Phase D session: P1's code is on `main`. It is not on `v2` yet, be
 
 **Status: waiting for Brent's comments. Not approved. No product code was written.**
 
-- **Branch / PR:** `v2-design` into `v2`, one PR. The first commit is only the `noindex` header in `netlify.toml`.
+- **Branch / PR:** `v2-design` into `v2`, one PR: [bunkrich/clubhouse-tonight#57](https://github.com/bunkrich/clubhouse-tonight/pull/57). The first commit is only the `noindex` header in `netlify.toml`.
 - **`main` was not merged in.** `v2` is 13 commits behind `main` (Track P1 and the daily snapshots). Phase D is static mockups and the plan says no build changes, so the merge is left for Phase 1. The mockups use the data as it stood on Mon, Dec 7, 2026.
 - **Read first:** `CLAUDE.md`, `DESIGN.md` (v1), `PLAN.md`, `DECISIONS.md`, `extras/ui/extras.css`, the Notion project page, its last handoffs and open tasks. Also read for their real words and facts: `data.js`, `history.json`, `rhoslc.html`, `wwhl.html`, `about.html`, `widget.html`, `widget.js`, the Extras sources, `extras/data/trips.json`, `extras/data/world.json`, `beta/slc-receipts/index.html`.
 
