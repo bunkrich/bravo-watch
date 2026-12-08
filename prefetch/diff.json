@@ -1,6 +1,6 @@
 {
  "today": "2026-12-08",
- "grid_read_at": "2026-12-08T14:30:55.690Z",
+ "grid_read_at": "2026-12-08T16:06:02.247Z",
  "window": [
   "2026-12-08",
   "2026-12-21"
@@ -20,41 +20,12 @@
    },
    "edit": "add EPISODES row [\"2026-12-19\",\"10:00\",\"Extra Mile Club\",\"S1 E10–11 · Extra Mile Club: Belgium Pt. 1 / Extra Mile Club: Belgium Pt. 2\",\"ok\"]",
    "tonight_or_tomorrow": false
-  },
-  {
-   "kind": "missing_episode",
-   "key": "EP|2026-12-21|Below Deck",
-   "night": "2026-12-21",
-   "site": null,
-   "grid": {
-    "time": "20:00",
-    "season": 13,
-    "episode": "11",
-    "title": "New Sheriff On Deck",
-    "runtime": 60
-   },
-   "edit": "add EPISODES row [\"2026-12-21\",\"20:00\",\"Below Deck\",\"S13 E11 · New Sheriff On Deck\",\"ok\"]",
-   "tonight_or_tomorrow": false
-  },
-  {
-   "kind": "wwhl_missing",
-   "key": "WWHL|2026-12-21",
-   "night": "2026-12-21",
-   "site": null,
-   "grid": {
-    "episode": 208,
-    "airtime": "2026-12-21 21:00",
-    "runtime": 30
-   },
-   "edit": "add WWHL.airings[\"2026-12-21\"] = [208,\"2026-12-21 21:00\",\"ok\"]",
-   "tonight_or_tomorrow": false
   }
  ],
  "counts": {
-  "missing_episode": 2,
-  "wwhl_missing": 1
+  "missing_episode": 1
  },
- "total": 3,
+ "total": 1,
  "tonight_or_tomorrow": 0,
  "skipped_grid_rows": {
   "movie": 0,
@@ -62,6 +33,6 @@
   "unknown_show": 2,
   "before_today": 1
  },
- "rules": "Bravo's grid owns date, time, runtime, season/episode and title. Apply each item, or add it to DIFF_DECISIONS in data.js with a reason. Never edits data.js itself. TVmaze is not read here.",
- "generated_at": "2026-12-08T14:31:20+00:00"
+ "rules": "Bravo's grid owns date, time, runtime, season/episode and title. apply_grid.py applies what it may; any other item is applied by the daily run or recorded in checked.json \"decisions\" as \"<key>|<kind>\": reason. reconcile.py never edits data.js itself. TVmaze is not read here.",
+ "generated_at": "2026-12-08T16:06:26+00:00"
 }
