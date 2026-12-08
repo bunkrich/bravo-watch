@@ -124,3 +124,31 @@ Not changed: the grid read and its retries, the no-fresh-grid ladder, guests, Pe
 4. **"Should be known"** is defined in the routine (tonight or tomorrow, or already listed by a source read today).
 5. **Bravo's social posts** no longer count for anything above `rep`, because D-04 names only three sources for "Confirmed".
 6. **D-05's meanings are applied to the weekly log as well**, since both logs feed the same alert.
+
+## Weekly stats moves into the repo (Dec 8, 2026): `stats.md`
+
+Brent said yes on Dec 8, 2026 to the Sunday stats task filling the Looker Studio sheet and teaching a "metric of the week"
+(Analytics plan, after he picked Looker Studio). The task's instruction moves from its own prompt into `docs/routines/stats.md`,
+like the daily and weekly routines. Its new prompt only attaches the repo, points at `stats.md` and keeps its COST LOG step.
+
+| Section | What changed | Why |
+|---|---|---|
+| Top | Read-only stays, with one exception: the run appends rows to the "Clubhouse Tonight · analytics" Google Sheet | Brent, Dec 8 |
+| Window | Defined as the 7 full days ending yesterday, with `week_start` = the first day | Needed for one row per week |
+| Setup | **New:** clone/pull the repo and read `docs/analytics.md`; a second run in the same week only redoes failed sources | Repo logs are a source now |
+| Umami | Adds counts of AI referrals and search referrals, and the `peacock`, `row_open` and `calendar_add` event counts | Sheet columns |
+| Search Console | Adds the "rewrite this title" list (many impressions, few clicks). Numbers stay in the report: Looker reads Search Console directly | Learning track |
+| Bots and feeds | **New:** reads `/api/hit-stats` (CSV) through Chrome, finished days only | Counter from PR #67 |
+| Speed | **New:** Cloudflare Web Analytics Core Web Vitals through Chrome, skipped if it needs a login | Analytics plan |
+| Repo logs | **New:** run outcomes, minutes, facts changed and measured cost for the week, read only | Ops & cost panel |
+| Write the sheet | **New:** one append per tab (`umami_weekly`, `bots_feeds_weekly`, `web_vitals_weekly`, `ops_cost_weekly`, `site_changes`, `metric_of_the_week`); never edits old rows | Looker data source |
+| Metric of the week | **New:** one metric per week in a fixed learning order, with one experiment and a check-back date two weeks out | Brent, Dec 8 ("I just want to learn more about the analytics of a site") |
+| Run log | **New:** one `runs` row per run (each source ok/failed, rows written, needed Brent) | Brent's run-log standard (Nov 2026) |
+| Report | Adds 🤖 Bots & feeds, ⚡ Speed, 🎓 Metric of the week, routine runs in Site health, and the Looker report link | Analytics plan |
+
+Not changed: Sundays at about 12:58 PM ET, Opus 5.5, push notifications, Chrome for Umami, Windsor for Search Console, the
+Netlify deploy check, closing the tabs, and the cost log step.
+
+New prompt:
+
+> Attach the repo with add_repo (owner bunkrich, repo clubhouse-tonight, access push), clone it, cd into it and run `git checkout main && git pull`. Then read `docs/routines/stats.md` and follow it exactly: it is Brent's instruction for this run. (Followed by the unchanged COST LOG step.)
