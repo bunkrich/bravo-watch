@@ -1,21 +1,17 @@
 {
  "_about": "When each upcoming fact was last checked, and against what. Key -> [source, YYYY-MM-DD]. Keys: EP|night|show, WWHL|night (airing), WG|night (guests), REUNION|show, PREMIERE|date|show. build.py stamps grid-matched EP/WWHL rows automatically (dated by the grid's read day); everything else is stamped by whoever checks it. check.js enforces the freshness clock and owner sources. 'decisions' holds reasons for diff items deliberately not applied: key|kind -> reason.",
  "facts": {
-  "EP|2026-12-07|Below Deck": [
-   "bravo_schedule",
-   "2026-12-07"
-  ],
   "EP|2026-12-08|RHONY": [
-   "bravo_schedule",
-   "2026-12-07"
+   "tvpassport",
+   "2026-12-08"
   ],
   "EP|2026-12-09|RHOSLC": [
-   "bravo_schedule",
-   "2026-12-07"
+   "tvpassport",
+   "2026-12-08"
   ],
   "EP|2026-12-09|Small Town Trouble: Texas": [
-   "bravo_schedule",
-   "2026-12-07"
+   "tvpassport",
+   "2026-12-08"
   ],
   "EP|2026-12-10|Southern Charm": [
    "bravo_schedule",
@@ -89,33 +85,25 @@
    "bravo_daily_dish",
    "2026-12-07"
   ],
-  "WG|2026-12-07": [
-   "interbridge+tvmaze",
-   "2026-12-07"
-  ],
   "WG|2026-12-08": [
-   "interbridge+tvmaze",
-   "2026-12-07"
+   "interbridge+latenighter+tvpassport",
+   "2026-12-08"
   ],
   "WG|2026-12-09": [
-   "interbridge+tvmaze",
-   "2026-12-07"
+   "interbridge+latenighter",
+   "2026-12-08"
   ],
   "WG|2026-12-10": [
-   "interbridge+tvmaze",
-   "2026-12-07"
-  ],
-  "WWHL|2026-12-07": [
-   "bravo_schedule",
-   "2026-12-07"
+   "interbridge+latenighter",
+   "2026-12-08"
   ],
   "WWHL|2026-12-08": [
-   "bravo_schedule",
-   "2026-12-07"
+   "tvpassport",
+   "2026-12-08"
   ],
   "WWHL|2026-12-09": [
-   "bravo_schedule",
-   "2026-12-07"
+   "tvpassport",
+   "2026-12-08"
   ],
   "WWHL|2026-12-10": [
    "bravo_schedule",
