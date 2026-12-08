@@ -13,6 +13,13 @@ on:
     - cron: "47 9 * * *"   # 4:47 AM EST / 5:47 AM EDT
     - cron: "37 10 * * *"  # 5:37 AM EST / 6:37 AM EDT
   workflow_dispatch: {}
+  # Fresh-read request by push (added Dec 8, 2026; Brent approved "fix B"). The daily and weekly routines start a read by
+  # committing a new line to prefetch/request.txt. A push needs no GitHub API access, which the scheduled tasks lost
+  # when the repo was renamed (Dec 8 run: dispatch refused with HTTP 403). The workflow only writes the grid files,
+  # never request.txt, so it can't trigger itself.
+  push:
+    branches: [main]
+    paths: ["prefetch/request.txt"]
 
 permissions:
   contents: write
