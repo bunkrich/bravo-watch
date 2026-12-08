@@ -103,6 +103,7 @@ Each was asked as one question with Claude's recommendation. Brent agreed with t
 
 - **Decision.** Air times are in the main text colour, bold, with tabular numerals, in both themes. Gold is for Peacock only. Phase D mocks one alternative beside it: yellow times in dark mode only.
 - **Replaces.** v1's rule that air times are warm yellow (see challenge Ch-2).
+- **Open again (Dec 8).** The look Brent picked on Dec 8 (D-17) shows the alternative: yellow in dark, plain in light. He has not said whether that replaces this decision. It is his call.
 
 ### D-13. Nine defaults adopted in one go
 
@@ -140,6 +141,19 @@ Claude recommended these; Brent agreed to all nine.
 - **Where it applies.** v2: PLAN 2.9 and check V04, built in Phase 1. The live site's `validate.py` still stops the build at 36,000. Changing that line is a change to the live build on `main`, so it was not done in the Phase D PR. Whether to change it before cutover was put to Brent as its own question.
 - **Follow-up (Dec 7, same evening).** Brent's answer: the raise covers the live site too ("didn't we just agree to raise it to 42000?", then "push merge it"). The live check moved to 42,000 in its own one-line PR into `main`: [bunkrich/clubhouse-tonight#58](https://github.com/bunkrich/clubhouse-tonight/pull/58), merged on Dec 7 at 8:21 PM ET after its preview and checks passed. `v2` picks that line up when Phase 1 merges `main` in.
 
+### D-17. The look is Neon Night (Dec 8, 2026, during Phase D)
+
+- **Decision.** The v2 site's look is Neon Night: the live site's night sky, glow, gradients, glossy show tiles, rounded number face and line icons, on the v2 layout, with a light theme. Brent's words in chat on Dec 8: "I like the NEON NIGHT the best".
+- **How it came up.** The first mockups (Dec 7) followed B-02, "the Extras look". Brent said he liked the live site's colours, gradients, glow and icon style better, and that he thought the rebuild would look better. He asked for options. Four looks went up on Dec 8: Neon Night, Liquid Glass, Marquee, and the first one, called Quiet.
+- **Replaces.** The words "the Extras look" in B-02. There is still one design system for the whole site, but it is Neon Night, and Extras takes it. It also settles D-13 item 9 ("one design direction").
+- **Not decided by this.** Brent picked the look as a whole. He has not ruled on these, so they stay open:
+  1. **Air times (D-12).** Neon Night shows yellow times in dark and plain times in light. That is the alternative D-12 turned down. Until Brent says which he wants, the mockups show yellow in dark and D-12 is open.
+  2. **The logo mark** is pink to amber again, as on the live site. Its amber end sits near Peacock gold.
+  3. The other Phase D questions on the PR: header A or B, gold in the Peacock view beyond buttons, yellow show tiles near the gold rule, and the two-pane layout from 900 to 1439 px.
+  4. **Approval.** Brent has not said "approved". He asked for a design board to comment on.
+- **Cost.** The shared stylesheet grew from 8,783 to 10,160 bytes after gzip. The rough homepage estimate moved from about 38,300 to about 39,700, which is about 2,300 under the 42,000 limit (D-16). Cards blur what is behind them again, as on the live site; that costs more to draw than the plain cards in the first mockups and was not timed on a phone.
+- **Where it applies.** `v2-design/ui.css` now holds one look. The other three were taken out of the mockups on Dec 8 and are still in the branch history (commits `086ed05` to `a4aaf25`). The final rules go into `DESIGN.md` (v2) once Brent says "approved".
+
 ---
 
 ## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)
@@ -149,7 +163,7 @@ These came with the master prompt and the run guide. Phase 0 did not reopen them
 | ID | Decision | Date |
 |---|---|---|
 | B-01 | Rebuild the whole site on the same data, with a design phase first | Dec 6 |
-| B-02 | One design system for the whole site: the Extras look | Dec 6 |
+| B-02 | One design system for the whole site: the Extras look (the look is now Neon Night, see D-17) | Dec 6 |
 | B-03 | A targeted pipeline upgrade: P1 and P2 alongside the site work, P3 after cutover. The data format stays | Dec 6 |
 | B-04 | Lean first replaces "no cookies ever" (PLAN 2.2) | Dec 6 |
 | B-05 | The Christmas page leads with the top episodes and sourced blurbs, has no planner, and ships to `main` on its own before v2. Shipped Dec 7 | Dec 6 |

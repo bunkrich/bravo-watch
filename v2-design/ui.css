@@ -1,44 +1,54 @@
-/* Clubhouse Tonight v2 design system — Phase D mockup (Dec 2026).
-   One stylesheet for the schedule pages and Extras. Based on the Extras system:
-   Apple-style type, frosted glass over a soft colour field.
+/* Clubhouse Tonight v2 design system — Phase D mockup (Dec 2026). The look is Neon Night (Brent's pick, Dec 8).
+   One stylesheet for the schedule pages and Extras: a violet-navy night sky with pink, cyan and violet light,
+   glowing glass cards, the cyan-to-violet switch, glossy show tiles and a rounded number face.
    Theme follows the device. Light values live in :root, dark values in the media query (no light-dark()).
-   Gold is Peacock only. A show's colour is identity only. Air times are plain bold text. */
+   Anything that differs between light and dark is a token, so a review box can hold one theme.
+   Gold is Peacock only. A show's colour is identity only. */
 
 /* ---------- tokens ---------- */
 :root{
   color-scheme:light dark;
-  --bg:#f5f5f7; --solid:#fff; --card:rgba(255,255,255,.82); --card2:rgba(255,255,255,.6);
-  --ink:#1d1d1f; --mute:#5f5f66; --faint:#6b6b70;
-  --line:rgba(0,0,0,.09); --line2:rgba(0,0,0,.17); --track:rgba(0,0,0,.06);
-  --accent:#c8155f; --accent2:#5b3fd6;            /* brand pink to violet: text-safe in this theme */
-  --fill1:#d1186a; --fill2:#5b3fd6; --on-fill:#fff; /* the one filled brand button, same in both themes */
-  --gold:#ffcd45; --gold-edge:#c79a1c; --on-gold:#1d1d1f;      /* Peacock: main action */
+  --bg:#f4f0ff; --solid:#ffffff; --card:rgba(255,255,255,.74); --card2:rgba(255,255,255,.6);
+  --ink:#1a1033; --mute:#574c78; --faint:#5f5482;
+  --line:rgba(52,28,110,.11); --line2:rgba(52,28,110,.22); --track:rgba(74,40,150,.08);
+  --accent:#c2187a; --accent2:#6b3fe0;                      /* brand pink to violet: headings, text-safe in this theme */
+  --fill1:#4dc9ff; --fill2:#a67aff; --on-fill:#140b24;      /* the switch, the main button, a picked chip: cyan to violet, same in both themes */
+  --gold:#ffd21a; --g1:#ffe000; --g2:#ffa800; --gold-edge:#e6a700; --on-gold:#1a1200; /* Peacock: main action (gold gradient) */
   --gold-tint:#fff2cc; --gold-line:#e0bd5b; --gold-text:#6f4b00; /* Peacock: action in a list */
-  --ok:#17693a; --ok-bg:#e2f3e8; --bad:#ad2824; --bad-bg:#fbe7e6;
-  --focus:#0066cc; --badge-ink:#111114;
-  --mesh1:#e3306d; --mesh2:#257de0; --mesh3:#6a4ce2; --mesh4:#00a7a0; --mesh-o:.42;
-  --thumb:#fff; --shadow:0 1px 1px rgba(0,0,0,.04),0 8px 28px rgba(0,0,0,.07);
+  --ok:#11663a; --ok-bg:#dff3e7; --bad:#ad2440; --bad-bg:#fde6ec;
+  --focus:#5b3fd6; --badge-ink:#111114; --thumb:#fff;
+  --time:#1a1033; --link:#006f7a; --dn:#5b3fd6; --pkc:#2a1d4d; --bar:rgba(244,240,255,.72); /* air times, text links, day names, the Peacock coming pill, the top bar */
+  --mesh1:#ff4fae; --mesh2:#4dc9ff; --mesh3:#a67aff; --w1:20%; --w2:20%; --w3:18%; /* the glow: three lights and how strong each is */
+  --pkm1:#ff4fae; --pkm2:#ffbe00; --pkm3:#ff8c00; --pkw:18%; --hm1:#e63246; --hm2:#1eaa6e; --hw:16%; --lw1:18%; --lw2:12%; /* the glow in the Peacock view, on the Christmas page, on a show's own page */
+  --now1:rgba(255,79,174,.10); --glow:.35; --tile:0 4px 10px -5px var(--c2); /* Tonight card tint, logo glow strength, show-tile shadow */
+  --shadow:inset 0 1px 0 rgba(255,255,255,.9),0 10px 30px rgba(60,30,120,.10);
   --r:22px; --r2:16px; --ease:cubic-bezier(.2,.8,.2,1);
   --font:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --num:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;   /* rounded numerals: times and counts */
   --edge:max(16px,4vw);
 }
 @media (prefers-color-scheme:dark){
   :root{
-    --bg:#000; --solid:#1c1c1e; --card:rgba(28,28,30,.78); --card2:rgba(58,58,62,.5);
-    --ink:#f5f5f7; --mute:#a6a6ab; --faint:#919196;
-    --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.22); --track:rgba(255,255,255,.1);
-    --accent:#ff5cb3; --accent2:#b08cff;
-    --gold:#ffd25a; --gold-edge:#ffd25a; --on-gold:#1d1d1f;
-    --gold-tint:#3a2f0c; --gold-line:#7a6220; --gold-text:#ffd25a;
-    --ok:#3ddc6a; --ok-bg:#12301c; --bad:#ff7a72; --bad-bg:#3a1614;
-    --focus:#4aa8ff;
-    --mesh-o:.3; --thumb:#636366; --shadow:0 1px 1px rgba(0,0,0,.3),0 10px 30px rgba(0,0,0,.5);
+    --bg:#07041a; --solid:#151227; --card:rgba(26,20,54,.56); --card2:rgba(255,255,255,.1);
+    --ink:#f7f3ff; --mute:#beb4da; --faint:#aba1cb;
+    --line:rgba(255,255,255,.11); --line2:rgba(255,255,255,.2); --track:rgba(255,255,255,.07);
+    --accent:#ff4fae; --accent2:#b48cff;
+    --gold-edge:#ffa800;
+    --gold-tint:rgba(255,224,0,.10); --gold-line:rgba(255,224,0,.38); --gold-text:#ffe000;
+    --ok:#4be8a0; --ok-bg:rgba(75,232,160,.13); --bad:#ffa3b6; --bad-bg:rgba(255,112,144,.15);
+    --focus:#4dc9ff;
+    --time:#ffd25a; --link:#3ee6ea; --dn:#cdbdff; --pkc:#ddd3f5; --bar:rgba(7,4,26,.6);
+    --w1:30%; --w3:22%;
+    --pkm2:#ffc800; --hw:24%; --lw1:20%; --lw2:26%;
+    --now1:rgba(255,79,174,.16); --glow:.8; --tile:0 0 14px -4px var(--c1);
+    --shadow:inset 0 1px 0 rgba(255,255,255,.16),0 12px 32px rgba(0,0,0,.28);
   }
 }
-/* Presets: same components, different accents. */
-.holiday{--mesh1:#d62839;--mesh2:#0b6e4f;--mesh3:#d62839;--mesh4:#0b6e4f;--accent:#b3122b;--accent2:#0b6e4f}
-.pkview{--mesh1:#f5b301;--mesh2:#e3306d;--mesh3:#f5b301;--mesh4:#6a4ce2}
+/* Presets: same components, a different glow. */
+.pkview{--mesh1:var(--pkm1);--mesh2:var(--pkm2);--mesh3:var(--pkm3);--w1:var(--pkw);--w2:var(--pkw);--w3:var(--pkw)}
+.holiday{--mesh1:var(--hm1);--mesh2:var(--hm2);--mesh3:var(--hm1);--w1:var(--hw);--w2:var(--hw);--w3:var(--hw);--accent:#b3122b;--accent2:#0b6e4f}
 @media (prefers-color-scheme:dark){.holiday{--accent:#ff6a7c;--accent2:#3fd39a}}
+.lit{--mesh3:var(--mesh1);--w1:var(--lw1);--w2:var(--lw2);--w3:var(--lw1)}   /* a show's own page: lit by its two colours, set on <body> */
 
 /* ---------- base ---------- */
 *{box-sizing:border-box;min-width:0}
@@ -56,12 +66,11 @@ button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
 .wrap{max-width:1200px;margin:0 auto;padding:0 var(--edge)}
 .wrap.wide{max-width:1840px}
 .wrap.read{max-width:820px}
-/* the soft colour field */
-.mesh{position:fixed;inset:-20vh -20vw auto;height:110vh;z-index:-1;pointer-events:none;opacity:var(--mesh-o);filter:blur(60px);
-  background:radial-gradient(40% 35% at 18% 18%,color-mix(in srgb,var(--mesh1) 36%,transparent),transparent 70%),
-  radial-gradient(35% 30% at 82% 10%,color-mix(in srgb,var(--mesh2) 34%,transparent),transparent 70%),
-  radial-gradient(30% 30% at 62% 52%,color-mix(in srgb,var(--mesh3) 26%,transparent),transparent 70%),
-  radial-gradient(30% 25% at 28% 68%,color-mix(in srgb,var(--mesh4) 22%,transparent),transparent 70%)}
+/* the glow behind every page: three soft lights, fixed to the screen */
+.mesh{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(42vmax 42vmax at 6% -4%,color-mix(in srgb,var(--mesh1) var(--w1),transparent),transparent 62%),
+  radial-gradient(40vmax 40vmax at 104% 18%,color-mix(in srgb,var(--mesh2) var(--w2),transparent),transparent 62%),
+  radial-gradient(46vmax 46vmax at 60% 112%,color-mix(in srgb,var(--mesh3) var(--w3),transparent),transparent 62%)}
 /* glass: a translucent card. Real blur only where something scrolls underneath (the bar). */
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
 .g{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -135,11 +144,13 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:38px;background
 
 /* ---------- identity: show badge and dot ---------- */
 /* Bright show colour, dark code, a base stripe in the show's deep colour. Same in both themes. */
-.badge{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;flex:none;padding-bottom:4px;
-  background:linear-gradient(var(--c1) 0 84%,var(--c2) 84%);color:var(--badge-ink);font-weight:800;font-size:12px;line-height:1;letter-spacing:-.02em}
+.badge{display:grid;place-items:center;width:40px;height:40px;border-radius:32%;flex:none;color:var(--badge-ink);font-weight:800;font-size:12px;line-height:1;letter-spacing:-.02em;
+  background:var(--c1);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--c1) 76%,#fff) 0%,var(--c1) 46%,color-mix(in srgb,var(--c1) 64%,var(--c2)) 100%);
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 -8px 14px rgba(0,0,0,.13),0 0 0 1px rgba(255,255,255,.12),var(--tile)}
 .badge.b4{font-size:10px;letter-spacing:-.03em}
-.badge.lg{width:56px;height:56px;border-radius:16px;font-size:16px;padding-bottom:6px}.badge.lg.b4{font-size:13px}
-.badge.sm{width:30px;height:30px;border-radius:9px;font-size:10px;padding-bottom:3px}.badge.sm.b4{font-size:8px}
+.badge.lg{width:56px;height:56px;font-size:16px}.badge.lg.b4{font-size:13px}
+.badge.sm{width:30px;height:30px;font-size:10px}.badge.sm.b4{font-size:8px}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block;background:linear-gradient(var(--c1) 0 62%,var(--c2) 62%)}
 
 /* ---------- meaning: status pills and Peacock ---------- */
@@ -204,7 +215,7 @@ select.inp{appearance:none;-webkit-appearance:none;padding-right:38px;background
   .row>button{grid-template-columns:34px minmax(0,1fr) 16px;gap:4px 10px;align-items:start;min-height:0;padding:12px 0}
   .row .tm{grid-column:1/-1;font-size:15px}.row .tm small{display:inline;margin-left:6px}
   .nopk .row>button{grid-template-columns:34px minmax(0,1fr) 16px}
-  .row .badge{width:34px;height:34px;border-radius:10px;font-size:10.5px}.row .badge.b4{font-size:8.5px}
+  .row .badge{width:34px;height:34px;font-size:10.5px}.row .badge.b4{font-size:8.5px}
   .what b{font-size:15px}.what .s{font-size:13px}
   .chev{width:16px;height:16px;margin-top:8px}
   .panel{padding-left:0}.nopk .panel{padding-left:0}
@@ -342,7 +353,7 @@ a.tool:hover{transform:translateY(-3px)}
 .mini .k{font-size:13px;font-weight:600;color:var(--mute)}
 .mini h3{font-size:19px;font-weight:700;letter-spacing:-.03em;line-height:1.2}
 .mini p{font-size:15px;color:var(--mute)}
-.star{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin-top:auto;font-size:12px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,transparent);border-radius:999px;padding:3px 10px 3px 8px}
+.star{display:inline-flex;align-items:center;gap:4px;align-self:flex-start;margin-top:auto;font-size:12px;font-weight:700;color:var(--accent);background:color-mix(in srgb,var(--accent) 8%,transparent);border-radius:999px;padding:3px 10px 3px 8px}
 .star::before{content:"★"}
 .fr{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600;white-space:nowrap}
 .fr i:not(.dot){width:9px;height:9px;border-radius:50%;background:var(--c)}
@@ -441,6 +452,46 @@ code{font:.92em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 .foot nav a{min-height:44px;min-width:44px;display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
 .foot p{max-width:86ch;margin-top:8px}
 .foot b{color:var(--mute)}
+
+/* ---------- Neon Night: glow, gradients and the number face ---------- */
+.ic{display:inline;width:1.05em;height:1.05em;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+@property --spin{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes lkring{to{--spin:360deg}}
+.card{-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
+.bar{background:var(--bar)}
+.brand{font-weight:800}
+.brand i{background:linear-gradient(135deg,#ff4fae,#ffd25a);box-shadow:0 0 14px -4px rgba(255,79,174,var(--glow))}
+.area,.seg{background:var(--track);border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.area a[aria-current],.seg [aria-pressed=true],.seg [aria-current]{background:linear-gradient(90deg,var(--fill1),var(--fill2));color:var(--on-fill);box-shadow:0 0 16px -4px var(--fill2),inset 0 1px 0 rgba(255,255,255,.5)}
+.seg .pkopt[aria-pressed=true],.seg .pkopt[aria-current]{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on-gold);box-shadow:0 0 16px -4px var(--g2),inset 0 1px 0 rgba(255,255,255,.5)}
+.seg button,.seg a{font-weight:800}
+.title,h2.sec{font-weight:780}
+.btn{background:var(--card);border-color:var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+.btn.p{background:linear-gradient(90deg,var(--fill1),var(--fill2));color:var(--on-fill);border-color:transparent;box-shadow:0 0 16px -4px var(--fill2)}
+.chip[aria-pressed=true],.chip[aria-current]{background:linear-gradient(90deg,var(--fill1),var(--fill2));color:var(--on-fill);border-color:transparent}
+.day h3 .dn{color:var(--dn)}
+.day.now h3 .dn{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.day.now{position:relative;border:1px solid transparent;background:linear-gradient(160deg,var(--now1),transparent 55%),var(--card);box-shadow:var(--shadow),0 0 34px -16px var(--fill2)}
+.day.now::before{content:"";position:absolute;inset:-1px;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--spin,0deg),var(--fill1),var(--fill2),#ff4fae,var(--fill1));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);
+  animation:lkring 9s linear infinite}
+.pkview .day.now{background:linear-gradient(160deg,color-mix(in srgb,var(--g2) 12%,transparent),transparent 55%),var(--card);box-shadow:var(--shadow),0 0 34px -16px var(--g2)}
+.pkview .day.now::before{background:conic-gradient(from var(--spin,0deg),var(--g1),var(--g2),#ff4fae,var(--g1))}
+.pkview .day.now h3 .dn{background:none;-webkit-text-fill-color:currentColor;color:var(--gold-text)}
+.row{position:relative}
+.row:has(>[aria-expanded=true])::before{content:"";position:absolute;left:-11px;top:10px;bottom:12px;width:3px;border-radius:3px;background:var(--c1);box-shadow:0 0 10px var(--c1)}
+.tm{font-family:var(--num);font-weight:760;color:var(--time)}
+.tm .ap{font-size:.72em;font-weight:700;color:var(--mute)}
+.tm small{font-family:var(--font)}
+.count b,.next .big{font-family:var(--num)}
+.dot{background:var(--c1);box-shadow:0 0 0 1px rgba(255,255,255,.14),var(--tile)}
+.pk{background:var(--card2);border-color:var(--line);color:var(--pkc)}
+.pk.live{background:linear-gradient(90deg,var(--g1),var(--g2));border-color:transparent;color:var(--on-gold);box-shadow:0 0 16px -4px var(--g2)}
+.pk.pko{background:var(--gold-tint);border-color:var(--gold-line);color:var(--gold-text)}
+.txt{color:var(--link)}
+.next{box-shadow:var(--shadow),0 0 34px -16px var(--c1)}
+.banner .btn{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.55);color:#fff;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
 
 /* ---------- motion ---------- */
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}

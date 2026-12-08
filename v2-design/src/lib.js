@@ -120,8 +120,7 @@ function page(o) {   // o: {file, name, group, title, body, cls, area, jumps, en
 <meta name="robots" content="noindex, nofollow">
 <title>${esc(o.title || o.name)} · v2 design mockup</title>
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="ui.css">
-<link rel="stylesheet" href="looks.css">${o.review ? '\n<link rel="stylesheet" href="review.css">' : ""}
+<link rel="stylesheet" href="ui.css">${o.review ? '\n<link rel="stylesheet" href="review.css">' : ""}
 <script src="review.js"></script>
 </head><body${o.cls || o.bodyStyle ? ` class="${[o.cls, o.bodyStyle ? "lit" : ""].filter(Boolean).join(" ")}"` : ""}${o.bodyStyle ? ` style="${o.bodyStyle}"` : ""}>
 <a class="skip" href="#main">Skip to content</a>

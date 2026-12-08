@@ -2,7 +2,6 @@
    The real site follows the device theme and has no switch (D-11). This file is deleted with /v2-design/.
    ?theme=light|dark forces a theme by rewriting the prefers-color-scheme media rules.
    ?w=430|1180|1920 shows the page at that width: on a phone by changing the viewport, on a desktop inside a scaled frame.
-   ?look=neon|glass|marquee shows the same screen in another candidate look (a class on <html>; the rules are in looks.css).
    Notes: a Note button saves comments on this device only (localStorage); "Copy all notes" puts them on the clipboard.
    Two things only happen on a Netlify deploy preview, and both broke the switches until Dec 8:
    1. Netlify rewrites links between pages ("home.html" becomes "/v2-design/home"), so links() must read both forms.
@@ -15,14 +14,10 @@
   file = file.replace(/\.html$/, "") + ".html";   // works whether the host serves /home.html or the pretty /home
   if (theme !== "light" && theme !== "dark") theme = "";
   if ([430, 1180, 1920].indexOf(w) < 0) w = 0;
-  var LOOKS = [["", "Quiet", "Quiet"], ["neon", "Neon Night", "Neon"], ["glass", "Liquid Glass", "Glass"], ["marquee", "Marquee", "Marquee"]];   // id, name, short name
-  var look = inj ? inj.look : (q.get("look") || "");
-  if (!LOOKS.some(function (o) { return o[0] === look; })) look = "";
   var isIndex = file === "index.html";
   // The mockup folder and the site address. Inside the desktop frame (an about:srcdoc page) they come from the outer page.
   var DIR = inj ? inj.dir : location.pathname.replace(/[^\/]*$/, ""), ORIGIN = inj ? inj.origin : location.origin;
-  if (look && !isIndex) root.classList.add("look-" + look);   // the index stays plain: it shows a sample of every look side by side
-  function url(f, t, ww, lk) { if (lk === undefined) lk = look; var h = "", i = f.indexOf("#"); if (i >= 0) { h = f.slice(i); f = f.slice(0, i); } var p = []; if (lk) p.push("look=" + lk); if (t) p.push("theme=" + t); if (ww) p.push("w=" + ww); return f + (p.length ? "?" + p.join("&") : "") + h; }
+  function url(f, t, ww) { var h = "", i = f.indexOf("#"); if (i >= 0) { h = f.slice(i); f = f.slice(0, i); } var p = []; if (t) p.push("theme=" + t); if (ww) p.push("w=" + ww); return f + (p.length ? "?" + p.join("&") : "") + h; }
 
   /* ---- theme ---- */
   function walk(rules) {
@@ -64,8 +59,7 @@
       if (h.charAt(0) === "#") { if (staged) a.addEventListener("click", function (e) { e.preventDefault(); var t = h.length > 1 && doc.getElementById(h.slice(1)); if (t) t.scrollIntoView(); }); return; }
       var f = local(h);
       if (f === null) { if (staged) a.target = "_blank"; return; }
-      var lk = a.getAttribute("data-look");   // a link that opens a named look ("" = the first mockups)
-      a.setAttribute("href", url(f, theme, w, lk === null ? undefined : lk));
+      a.setAttribute("href", url(f, theme, w));
     });
   }
   function seg(label, opts, cur, make, cls, short) {
@@ -77,10 +71,9 @@
     "#rv a,#rv button{all:unset;box-sizing:border-box;cursor:pointer;min-height:44px;min-width:40px;padding:0 11px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;color:#fff;white-space:nowrap}" +
     "#rv a:focus-visible,#rv button:focus-visible,.rvn button:focus-visible,.rvn textarea:focus-visible{outline:2px solid #4aa8ff;outline-offset:1px}" +
     "#rv .rv-g{display:inline-flex;background:rgba(255,255,255,.12);border-radius:12px;padding:2px}#rv .rv-g a{min-height:40px}#rv .rv-g a[aria-current]{background:#fff;color:#111}" +
-    "#rv .rv-lk a[aria-current]{background:linear-gradient(90deg,#ff4fae,#a67aff);color:#140b24;font-weight:700}" +
     "#rv .rv-n{background:rgba(255,255,255,.12)}#rv .rv-c b{margin-left:6px;min-width:18px;height:18px;border-radius:9px;background:#ff4fae;color:#140b24;font-size:11px;display:inline-grid;place-items:center}#rv .rv-c b:empty{display:none}" +
-    "#rv .rv-t{flex:1 1 100%;text-align:center;font-weight:500;font-size:12px;color:#c9c9d1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#rv .rv-br{display:none}" +
-    "#rv.nar .rv-t,#rv.nar .rv-w{display:none}#rv.nar{gap:6px}#rv.nar .rv-br{display:block;flex:1 1 100%;height:0}" +
+    "#rv .rv-t{flex:1 1 100%;text-align:center;font-weight:500;font-size:12px;color:#c9c9d1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}" +
+    "#rv.nar .rv-t,#rv.nar .rv-w{display:none}#rv.nar{gap:4px;padding-left:6px;padding-right:6px}#rv.nar .rv-g a{padding:0 7px}" +
     "#rv.min{left:auto;right:8px;border-radius:12px;padding:2px;border:1px solid rgba(255,255,255,.18)}#rv.min>:not(.rv-x){display:none}" +
     "#rvp{position:fixed;left:0;right:0;top:0;z-index:1001;max-height:72vh;overflow:auto;padding:calc(12px + env(safe-area-inset-top)) 14px 14px;background:rgba(22,22,26,.98);color:#fff;border-bottom:1px solid rgba(255,255,255,.2);box-shadow:0 18px 40px rgba(0,0,0,.45)}#rvp[hidden]{display:none}" +
     ".rvn{font:500 15px/1.4 " + UI + ";letter-spacing:0;display:grid;gap:10px}.rvn-h{font-weight:700}.rvn-h small{display:block;font-weight:500;font-size:13px;opacity:.8}" +
@@ -95,7 +88,7 @@
   var NK = "ctv2notes", MEM = [], onNotes = [];
   function notes() { try { var a = JSON.parse(localStorage.getItem(NK) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return MEM; } }
   function keep(a) { MEM = a; var ok = true; try { localStorage.setItem(NK, JSON.stringify(a)); } catch (e) { ok = false; } onNotes.forEach(function (f) { f(); }); return ok; }
-  function where(n) { return n.n + " · " + n.l + " · " + n.th + " · " + n.w; }
+  function where(n) { return n.n + (n.l ? " · " + n.l : "") + " · " + n.th + " · " + n.w; }   // n.l: the look, on notes written while there were four
   function asText(a) { return "Clubhouse Tonight v2 mockups: my notes (" + a.length + ")\n\n" + a.map(function (n, i) { return (i + 1) + ". [" + where(n) + "]\n" + n.x; }).join("\n\n"); }
   function notesUI(host, here) {   // here: the screen a new note is filed under; null on the index (list only)
     var box = doc.createElement("div"); box.className = "rvn";
@@ -122,7 +115,7 @@
     onNotes.push(draw);
     if (here) q(".rvn-s").onclick = function () {
       var t = ta.value.replace(/^\s+|\s+$/g, ""); if (!t) { say("Type a note first."); ta.focus(); return; }
-      var a = notes(); a.push({ t: Date.now(), f: here.f, n: here.n, l: here.l, th: here.th, w: here.w, x: t });
+      var a = notes(); a.push({ t: Date.now(), f: here.f, n: here.n, th: here.th, w: here.w, x: t });
       var ok = keep(a); ta.value = "";
       say(ok ? "Saved on this phone. When you're done, tap Copy all notes and paste them into the chat with Claude." : "Saved for now, but this browser won't keep it after you leave the page. Copy your notes before you go.");
     };
@@ -139,13 +132,12 @@
 
   function bar(host) {
     var i = Math.max(0, PAGES.map(function (p) { return p.file; }).indexOf(file)), n = PAGES.length, prev = PAGES[(i - 1 + n) % n], next = PAGES[(i + 1) % n];
-    var nar = innerWidth / k < 600, tight = innerWidth / k < 420, cur = LOOKS.filter(function (o) { return o[0] === look; })[0] || LOOKS[0];
+    var nar = innerWidth / k < 600, tight = innerWidth / k < 500;
     var el = doc.createElement("div"); el.id = "rv"; el.setAttribute("role", "region"); el.setAttribute("aria-label", "Review tools, not part of the design");
     el.innerHTML = '<span class="rv-t">Review tool · ' + (i + 1) + " of " + n + " · " + (PAGES[i] ? PAGES[i].name : file) + "</span>" +
-      seg("Look", LOOKS, look, function (l) { return url(file, theme, w, l); }, "rv-lk", nar) +
-      '<button class="rv-n rv-c" type="button" aria-expanded="false">💬 Note<b></b></button><span class="rv-br"></span>' +
       '<a class="rv-n" href="' + url(prev.file, theme, w) + '" aria-label="Previous screen">‹</a><a class="rv-n" href="' + url("index.html", theme, w) + '"' + (tight ? ' aria-label="All screens">All' : ">All screens") + "</a>" +
       seg("Theme", THEMES, theme, function (t) { return url(file, t, w); }) + '<a class="rv-n" href="' + url(next.file, theme, w) + '" aria-label="Next screen">›</a>' +
+      '<button class="rv-n rv-c" type="button" aria-expanded="false" aria-label="Write a note about this screen">💬' + (tight ? "" : " Note") + '<b></b></button>' +
       seg("Width", WIDTHS, w, function (ww) { return url(file, theme, ww); }, "rv-w") +
       '<button class="rv-x" type="button" aria-label="Hide or show the review tool">⌄</button>';
     if (nar) el.className = "nar";
@@ -156,7 +148,7 @@
     var sheet = doc.createElement("div"); sheet.id = "rvp"; sheet.hidden = true; sheet.setAttribute("role", "dialog"); sheet.setAttribute("aria-label", "Notes for Claude");
     if (z > 1) sheet.style.zoom = z;
     host.appendChild(sheet);
-    var here = { f: file, n: PAGES[i] ? PAGES[i].name : file, l: cur[1], th: theme || "auto theme", w: w ? w + " px" : "device width" };
+    var here = { f: file, n: PAGES[i] ? PAGES[i].name : file, th: theme || "auto theme", w: w ? w + " px" : "device width" };
     var ui = notesUI(sheet, here), nb = el.querySelector(".rv-c"), badge = nb.querySelector("b");
     function count() { var c = notes().length; badge.textContent = c ? c : ""; }
     function show(on) { sheet.hidden = !on; nb.setAttribute("aria-expanded", on ? "true" : "false"); if (on) ui.focus(); }
@@ -187,7 +179,7 @@
   function stage() {   // desktop: the browser ignores the viewport tag, so show the page in a frame of the chosen width, scaled to fit
     fetch(location.pathname).then(function (r) { return r.text(); }).then(function (html) {
       html = html.replace(/<div data-netlify-deploy-id[\s\S]*?<\/div>/i, "")   // Netlify's toolbar belongs to the outer page, not the frame
-        .replace(/<head>/i, '<head><base target="_top"><script>window.__rv=' + JSON.stringify({ theme: theme, w: w, file: file, look: look, dir: DIR, origin: ORIGIN }) + "<\/script>");
+        .replace(/<head>/i, '<head><base target="_top"><script>window.__rv=' + JSON.stringify({ theme: theme, w: w, file: file, dir: DIR, origin: ORIGIN }) + "<\/script>");
       var nd = doc.querySelector("[data-netlify-deploy-id]");
       doc.body.className = ""; doc.body.innerHTML = ""; doc.body.style.paddingBottom = "";
       if (nd) doc.body.appendChild(nd);
@@ -215,11 +207,9 @@
       [].forEach.call(doc.querySelectorAll("[data-rv]"), function (el) {
         var t = el.getAttribute("data-rv");
         if (t === "notes") { notesUI(el, null); return; }
-        el.innerHTML = t === "look" ? LOOKS.map(function (o) { return '<a href="' + url("index.html", theme, w, o[0]) + '"' + (o[0] === look ? ' aria-current="true"' : "") + ">" + o[1] + "</a>"; }).join("")
-          : t === "theme" ? THEMES.map(function (o) { return '<a href="' + url("index.html", o[0], w) + '"' + (o[0] === theme ? ' aria-current="true"' : "") + ">" + o[1] + "</a>"; }).join("")
+        el.innerHTML = t === "theme" ? THEMES.map(function (o) { return '<a href="' + url("index.html", o[0], w) + '"' + (o[0] === theme ? ' aria-current="true"' : "") + ">" + o[1] + "</a>"; }).join("")
           : WIDTHS.map(function (o) { return '<a href="' + url("index.html", theme, o[0]) + '"' + (o[0] === w ? ' aria-current="true"' : "") + ">" + (o[0] ? o[1] + " px" : o[1]) + "</a>"; }).join("");
       });
-      [].forEach.call(doc.querySelectorAll(".lkprev"), function (s) { var a = s.querySelector("a[data-look]"); if (a && a.getAttribute("data-look") === look) s.classList.add("sel"); });
       return;
     }
     bar(doc.body);

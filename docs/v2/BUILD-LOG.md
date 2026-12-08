@@ -29,7 +29,7 @@ Note from the Phase D session: P1's code is on `main`. It is not on `v2` yet, be
 
 ## Phase D: design mockups (Dec 7 to 8, 2026)
 
-**Status: four looks are up for Brent to choose from (Revision 1, Dec 8). Not approved. No product code was written.**
+**Status: Brent picked the Neon Night look on Dec 8 (D-17) and the mockups now show only that look (Revision 2). Not approved. No product code was written.**
 
 - **Branch / PR:** `v2-design` into `v2`, one PR: [bunkrich/clubhouse-tonight#57](https://github.com/bunkrich/clubhouse-tonight/pull/57). The first commit is only the `noindex` header in `netlify.toml`.
 - **`main` was not merged in.** `v2` is 13 commits behind `main` (Track P1 and the daily snapshots). Phase D is static mockups and the plan says no build changes, so the merge is left for Phase 1. The mockups use the data as it stood on Mon, Dec 7, 2026.
@@ -153,14 +153,56 @@ Fixed while updating the design note: on a phone the numbers in the weight table
 - Whether Netlify's own toolbar is usable for comments on a phone is unknown. It needs a Netlify login.
 - Notes were not tried in Safari's private mode; the tool says so on screen if the browser will not keep them.
 
+### Revision 2: Neon Night is the look (Dec 8, 2026)
+
+**What Brent said.** In chat on Dec 8: "I like the NEON NIGHT the best". Then: "can you mock it up in a design board so I can make comments?" The pick is recorded as D-17 in `DECISIONS.md`.
+
+**The design board.** A private Claude design canvas with 24 frames of the Neon Night mockups: 14 phone screens in dark, 7 in light, and the homepage at 1180 px (dark) and 1920 px (dark and light). Brent can pin comments on it and they arrive in the chat. Its link is private, so it is in the chat and in Notion, not in this public repo.
+
+- Each frame is the real mockup page, converted: same markup and words, with the stylesheet worked out for that width and theme.
+- Checked: every frame was laid out in a plain page and compared with its source mockup element by element (position, size, colour, type). All 24 match.
+- **Not checked: the board was never seen in its own viewer.** The canvas type's instructions say not to render it unless asked. If a frame looks wrong there, that is new information.
+- Two honest differences from a phone: on the board the glow is painted once per screen-height down the long frame (on a phone it stays fixed behind the screen), and the fonts come from the device that opens the board.
+- The board was built just before the clean-up below, so it differs from the mockups in two small ways (the icon tile on "Watch in a list" and "Calendar" rows, and the ★ Iconic chip's tint). It will be rebuilt with the first round of changes from Brent's comments, not before, so his comments are not disturbed.
+
+**The clean-up in the repo.** Neon Night is now the only look in `/v2-design/`.
+
+- `v2-design/ui.css` holds Neon Night's colours as the stylesheet's own tokens and its rules in one section. It is edited by hand; the build no longer writes it.
+- Deleted: `v2-design/looks.css`, `v2-design/src/looks.js`, the Look switch in the review bar, the "Pick a look" section on the index, and `?look=` in links. Notes no longer record a look.
+- The contrast code moved to `v2-design/src/contrast.js`.
+- The design note was rewritten for one look (how we got here, colour, type, what changed from v1 and from the Extras prototype). The options page says plainly that the air-time question (D-12) is open again.
+- The review bar: the Note button now sits after the › arrow, and the bar is one row on phones from 375 px wide (61 px tall, was 111). At 360 px and under it wraps to two rows.
+
+**Checks that were run.**
+
+- **Before and after.** Every element on 13 screens (and each element's `::before` and `::after`) was compared between the old build with Neon Night switched on and the new build, at 430, 1180 and 1920 px, light and dark. Two things differ, both on purpose:
+  1. The icon tile in "Watch in a list" and "Calendar" rows is centred again. A rule in the old look file had knocked it off-centre by accident.
+  2. The ★ Iconic chip's tint went from 12% to 8% (see contrast, below).
+- **Contrast.** One table now, 31 pairs, each measured over the plain page and over every glow colour at full strength (default, Peacock view, Christmas, a show's own page). The ★ Iconic chip failed this harder test at 12% tint (4.28 light, 4.42 dark). At 8% it passes (4.57 and 4.70). Every pair passes AA in both themes. Lowest show tile: RHONY, 4.79.
+- **Scripted screen checks.** 16 pages x 3 widths x 2 themes = 96 renders: no sideways scrolling, no tap target under 44 px, no script errors. Re-run after the last change.
+- **Review bar.** Measured at 320, 360, 375, 390, 393, 430, 820 and 1400 px, on a plain server and on the Netlify stand-in: nothing under 40 x 40, nothing covered, nothing off the edge.
+- **Tap-through as an iPhone 14 Pro Max**, 17 steps (index, open a screen, a link inside a page, Light, next, previous, Dark, write a note, hide and show the bar, the note on the index, copy all notes, delete): all pass on the plain server and on the Netlify stand-in. The first run showed two failures; both were mistakes in the test script (it expected the first card to be the homepage, and it searched the copied notes for the word "look", which was in the test note itself). The test was fixed, not the page.
+- **By eye, at phone width:** the index, the homepage, the design note (light), the options page (dark).
+
+**Weight.** The mockup homepage is 19,100 bytes compressed (HTML 8,176 + CSS 10,160 + JS 764). The stylesheet was 8,783 before the pick. The "v1 script unchanged" estimate is about 39,700, about 2,300 under the 42,000 limit. Still an estimate.
+
+**Not tested, or not done.**
+
+- Still Chromium only. No real iPhone, no Safari, no Firefox.
+- The ring on tonight's card and the frosted cards were not timed on a phone. Screenshots run with reduced motion on, so the ring was not watched moving.
+- `ui.css` still carries rules from the first mockups that Neon Night's rules override. They cost a few hundred bytes and are left for the final clean-up, after approval, so the before-and-after proof above stays valid.
+- Not every screen was looked at by eye after the clean-up; the before-and-after comparison stands in for that.
+
+**Not decided.** Brent picked the look as a whole. He has not approved the mockups, and he has not ruled on the open calls below.
+
 ### Claude's calls, not decisions (each is open until Brent says so)
 
 1. The time comes first in every row, like a timetable.
 2. Listing and Reported pills are neutral grey, not amber, so nothing but Peacock is gold. Confirmed is green, Unconfirmed is red.
-3. The brand gradient is pink to violet. v1's pink to amber is dropped.
+3. The brand gradient in words (the Tonight heading, one headline word) is pink to violet. Since D-17 the logo mark is pink to amber again, as on the live site; its amber end sits near Peacock gold, so that part is Brent's to rule on.
 4. "Watch in a list" is a soft gold tint instead of a gold outline.
 5. The Extras "★ Iconic" chip is brand pink, not gold, and the hub's wording changes with it.
-6. One typeface (the system font). v1's rounded display face is dropped.
+6. Words use the system font. Since D-17 the times and day numbers use the rounded number face again, as on the live site.
 7. Headings lose their trailing full stop.
 8. Between 900 and 1439 px the page has two panes (day cards stay one column, calendar and premieres beside them). The 7-day strip starts at 1440 px.
 9. Show pages and the beta page are lit with the show's own colours.
@@ -169,7 +211,9 @@ Fixed while updating the design note: on a phone the numbers in the weight table
 12. The homepage keeps v1's H1 text ("Next 7 Nights on Bravo") so search parity is not touched by a mockup.
 13. Header option A (the "Clubhouse" name plus a Tonight / Extras switch) is used on every screen; option B is on the options page.
 14. Some show badges are yellow (Below Deck, Wife Swap, Vanderpump Rules, RHUGT). They are identity colours from `data.js`, not Peacock gold, but they sit near the gold rule.
+15. Air times are yellow in dark and plain in light, because that is what Neon Night shows. On Dec 7 Brent chose plain in both themes (D-12). Which one stands is open.
+16. The ★ Iconic chip's tint is 8%, the strongest that passes contrast over the brightest glow.
 
 ### Next
 
-Brent picks a look (or asks for a mix or another round) and comments on the PR's preview. Revise until he says "approved". Then, in the same PR: write the final rules into `DESIGN.md` (v2), record his decisions in `DECISIONS.md`, and add a closing line here. Phase 1 starts only after that.
+Brent comments on the design board or on the PR's preview. Revise until he says "approved". Then, in the same PR: write the final rules into `DESIGN.md` (v2), record his decisions in `DECISIONS.md`, and add a closing line here. Phase 1 starts only after that.
