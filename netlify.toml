@@ -209,6 +209,11 @@
   to = "/404.html"
   status = 404
   force = true
+[[redirects]]
+  from = "/apply_grid.py"
+  to = "/404.html"
+  status = 404
+  force = true
 
 # Public data feeds (see /developers): readable from any site, cache 5 min
 [[headers]]
