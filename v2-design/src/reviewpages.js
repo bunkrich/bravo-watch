@@ -109,7 +109,7 @@ ${sec("Buttons and controls", "Every control is at least 44 px tall to tap. Tab 
 
   // ---------- options: the two real choices ----------
   const optCard = cls => `<div class="${cls}">${tonightCard()}</div>`;
-  const hd = (h, area) => L.header({ header: h, area, jumps: area === "extras" ? [["All Extras", "#", 1], ["Watch guide", "#"], ["Christmas", "#"], ["Trips", "#"], ["Episodes", "#"]] : [["This week", "#"], ["Lineup", "#"], ["Coming up", "#"], ["More", "#"]] });
+  const hd = (h, area) => L.header({ header: h, area, jumps: area === "extras" ? [["All Extras", "#", 1], ["Watch guide", "#"], ["Christmas", "#"], ["Trips", "#"], ["Episodes", "#"]] : [["This week", "#"], ["Coming up", "#"], ["Lineup", "#"], ["Sources", "#"]] });
   const hdSet = h => `<div class="pair"><div class="hdframe ph">${hd(h, "tonight")}</div><div class="hdframe ph">${hd(h, "extras")}</div></div><div class="hdframe" style="margin-top:12px">${hd(h, "tonight")}</div>`;
   const options = `<div class="wrap top"><p class="eyebrow">Review page</p><h1 class="title">Two things you picked</h1><p class="lede">The plan asks for side-by-side options only where there is a real choice. There were two, and you picked on Dec 8. Both options stay here as the record.</p></div>
 ${sec("1. Air times (D-12)", "Picked on Dec 8: B. Yellow in dark, plain in light. This replaces the Dec 7 choice (A).", `<h3 class="sec" style="font-size:19px;margin:6px 0 10px">A · Plain in the main text colour, in both themes (the Dec 7 choice, replaced)</h3><div class="pair">${sw("lt", "Light", optCard("optA"))}${sw("dk", "Dark", optCard("optA"))}</div>
@@ -172,7 +172,7 @@ ${sec("2. The shared header (D-06)", "Picked on Dec 8: A. Both put “Tonight”
 <section class="pad card prose" style="padding-bottom:20px"><h2>Contrast (WCAG AA)</h2><p>Worked out from the colours in <code>ui.css</code> when these pages are built. Normal text needs 4.5:1; large text and focus rings need 3:1. ${fails ? `<b class="fail">${fails} pair(s) fail.</b>` : `<b class="pass">Every pair passes in both themes.</b>`} Cards are see-through, so every pair is measured over the plain page and again over each colour of the glow at full strength (the default glow, the Peacock view, the Christmas page, and every show's two colours on its own page). The number shown is the lowest.</p>${table}<p style="margin-top:18px">Show tiles look the same in both themes. The number is the lowest anywhere under the letters. Lowest: <b>${esc(worst.k)}</b> at ${fx(worst.r)}:1.</p>${btable}</section>
 <section class="pad card prose" style="padding-bottom:20px"><h2>Homepage weight (rough)</h2><p>Budget: <b>${w.budget.toLocaleString()}</b> bytes compressed for the homepage HTML plus the shared CSS and JS (D-13). It was ${w.old.toLocaleString()} when these mockups were made; Brent raised it on Dec 7 after reading this estimate (D-16). v1 today: <b>${w.v1.toLocaleString()}</b>.</p>
 <div class="tw"><table class="ct fit"><tbody>
-<tr><td>Mockup homepage HTML (all 7 nights, every “More” section)</td><td class="n">${w.html.toLocaleString()}</td></tr>
+<tr><td>Mockup homepage HTML (all 7 nights, every folded section)</td><td class="n">${w.html.toLocaleString()}</td></tr>
 <tr><td>Shared stylesheet <code>ui.css</code> (the whole site, Extras included)</td><td class="n">${w.css.toLocaleString()}</td></tr>
 <tr><td>Shared script <code>ui.js</code></td><td class="n">${w.js.toLocaleString()}</td></tr>
 <tr><td><b>Mockup total</b></td><td class="n"><b>${w.mock.toLocaleString()}</b></td></tr>

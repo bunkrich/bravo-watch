@@ -314,6 +314,7 @@ This was also the first real use of the updated answer page: it landed him on st
 - Sizes after gzip: homepage HTML 8,284 (was 8,176), shared stylesheet 11,234 (was 10,513), script 900 (was 764). Mockup total 20,418. The rough homepage estimate is now about 1,000 under the 42,000 limit (it was about 1,950 under). The motion rules first cost about 730 bytes; sharing one edge-light recipe with tonight's ring and dropping two effects brought that down.
 - CI on commit `290f482`: Lighthouse and the Netlify preview passed.
 - The design board was rebuilt: all 24 frames compared element by element with their source mockups before publishing, and all matched. Both board comments were answered in their threads.
+- Afterwards two leftover "More" labels were fixed: the header sample on the options page now shows the homepage's new jump links (This week, Coming up, Lineup, Sources), and the weight table says "every folded section". The two pages passed the scripted checks again, and the options frame on the board was replaced.
 
 **Not tested, or not done.**
 
