@@ -1,0 +1,96 @@
+# Clubhouse Tonight v2: build log
+
+One entry per phase session, newest at the bottom. Honest, and never rounded up: what was built, what was checked, what was not, and whose call each choice was. Only decisions Brent actually made count as decisions.
+
+---
+
+## Track P1: routines in the repo, failure alert, cost log (Dec 7, 2026)
+
+Copied here from [bunkrich/clubhouse-tonight#54](https://github.com/bunkrich/clubhouse-tonight/pull/54) (merged into `main` on Dec 7, 2026), as rule R-10 asks. The words are that session's own.
+
+- **Branch / PR:** `p1-routines-alert` into `main`, one PR. Five commits, rebased once onto the 5:11 PM ET prefetch snapshot before the first push.
+- **After the PR went up:** the repo was renamed `bravo-watch` to `clubhouse-tonight` (Dec 7, about 6 PM ET, a different session). I merged `main` into the branch (no conflicts, main's generated files kept), changed the repo name in the two one-line prompts and in the `gh api` paths in `daily.md` and `weekly.md`, noted it in `CHANGES.md`, rebuilt and re-ran all 107 tests (pass). The Netlify address did not change.
+- **Read first:** `PLAN.md` and `DECISIONS.md` from `origin/v2`, `CLAUDE.md`, `docs/v1/daily-task.md`, and the two live task prompts (read from the scheduled tasks; the tasks were not changed).
+- **Built:** `.github/heartbeat.py` + workflow step; `check.js` owner sources; `logcheck.py` wired into `validate.py`; `costlog.py` + `logs/cost-log.csv` (47 rows); `logs/README.md`; `docs/routines/daily.md`, `weekly.md`, `CHANGES.md`; four 404 rules; 95 new tests.
+- **Found on the way:**
+  - The live weekly prompt had lost its fail-log step; `docs/v1/` still had it. Restored.
+  - `logs/deep-dive-log.csv`'s header never got the three Dec 6 columns (PR #45 took them back). Completed here.
+  - Three real log rewrites in history (Dec 1 twice, Dec 6). The gap check's "in date order" wording caused the first; the routine now says "append at the bottom".
+  - "Settle the past" has been enforced by `check.js` since Dec 3 but was never a step in the daily prompt. It is now, because D-04 needs it for guests.
+  - A session link in commit `ecf4388` is one character short.
+- **Decisions made by Brent in this session:** none (the session ran without questions). Everything above follows PLAN 9.4, D-01, D-04, D-05, D-09, D-10, R-01, R-02.
+- **Claude's calls, not decisions:** the six judgment calls listed above; counting only the scheduled turn in routine cost rows; marking P1 rows with "P1 routine:" in the notes so the new outcome meanings can be told apart by row; 404 rules for the two new root scripts.
+- **Checks:** build passes; 107 tests pass; alert replayed on 9 real rows (3 change from green to alert); append-only check replayed over every log's history.
+- **Not done / next:** Brent switches the tasks, removes connectors and confirms the weekly Healthchecks check. Then 1 to 2 live mornings against the acceptance list (the run followed the repo file, a cost row appeared for the run before, the alarm got its ping, the site updated). P2 and P3 are untouched.
+
+Note from the Phase D session: P1's code is on `main`. It is not on `v2` yet, because `v2` has not taken `main` in since the plan was approved. Phase 1 does that merge (PLAN 2.4).
+
+---
+
+## Phase D: design mockups (Dec 7 to 8, 2026)
+
+**Status: waiting for Brent's comments. Not approved. No product code was written.**
+
+- **Branch / PR:** `v2-design` into `v2`, one PR. The first commit is only the `noindex` header in `netlify.toml`.
+- **`main` was not merged in.** `v2` is 13 commits behind `main` (Track P1 and the daily snapshots). Phase D is static mockups and the plan says no build changes, so the merge is left for Phase 1. The mockups use the data as it stood on Mon, Dec 7, 2026.
+- **Read first:** `CLAUDE.md`, `DESIGN.md` (v1), `PLAN.md`, `DECISIONS.md`, `extras/ui/extras.css`, the Notion project page, its last handoffs and open tasks. Also read for their real words and facts: `data.js`, `history.json`, `rhoslc.html`, `wwhl.html`, `about.html`, `widget.html`, `widget.js`, the Extras sources, `extras/data/trips.json`, `extras/data/world.json`, `beta/slc-receipts/index.html`.
+
+### What was built
+
+- `v2-design/ui.css`: one candidate stylesheet for the whole site (schedule and Extras), light values in `:root`, dark in a media query, no `light-dark()`.
+- 15 screens plus an index, all static HTML in `/v2-design/`:
+  - Homepage: Tonight and the 7 nights; rows open; Peacock view; nothing new tonight (a simulated Fri, Dec 11, which really is a quiet night in the Dec 7 data).
+  - Show page (RHOSLC), WWHL page.
+  - Extras hub, Christmas guide, Trip Atlas.
+  - About (the editorial and utility template), the beta page (The Receipts), the widget page.
+  - Review pages: states and parts; the two side-by-side options (air times D-12, shared header D-06); the design note with the contrast table and the weight estimate.
+- `v2-design/review.js`: the theme and width switches (R-15). A review tool only; the site itself still has no switch (D-11).
+- `v2-design/src/`: the throwaway script that fills the screens from frozen copies of `data.js` and `history.json` (as of Dec 7) and from the Extras sources. **It is not the v2 build** and is deleted with `/v2-design/` at cutover. `netlify.toml` returns 404 for `/v2-design/src/*`.
+- `netlify.toml`: `X-Robots-Tag: noindex, nofollow` on every path of the `v2` branch and its previews. Every mockup page also carries a `noindex, nofollow` meta tag. Nothing was added to the sitemap. `build.py`, `check.js`, `validate.py`, the workflows and every generated file are untouched.
+
+### Checks that were run
+
+- Every one of the 16 pages was opened in headless Chromium at 430, 1180 and 1920 px, in light and in dark (96 renders), and each render was tested by script:
+  - No sideways scrolling: pass on all 96.
+  - Tap targets at least 44 px (links, buttons, summaries, form fields; text links inside a sentence are exempt, as WCAG allows): pass on all 96.
+  - No JavaScript errors in the console: pass on all 96.
+- Screenshots of all 96 are in `.screenshots/` (git-ignored, not committed). I looked at about 27 of them by eye, not all 96.
+- Contrast: 26 text and control pairs and 24 show badges, worked out from the colours in `ui.css` at build time. All pass WCAG AA in both themes. Lowest: fine print on the page in light (4.87:1), the ★ Iconic chip in light (4.55:1), the RHONY badge (5.17:1). The full table is on the design note page.
+- The review switches were tested on an emulated iPhone 14 Pro Max and on a 1400 px desktop window, served with the same `X-Frame-Options` and `Content-Security-Policy` headers the site sends: forced light and dark, 1180 and 1920 on the phone, 430 and 1920 on the desktop, links carrying the choice from screen to screen.
+- Real data only: every schedule fact, guest, date, link, trip and episode comes from the repo's own data and pages. Three bits of text are new and are UI wording, not facts: "✓ Streaming" on Peacock-view rows (v1's word), the example search "Aspenn" on the empty-result state, and "A star means iconic" on the Extras hub (was "Gold star").
+
+### Not tested, or not done
+
+- **No real iPhone, no Safari, no Firefox.** Chromium only. The width switch on a phone depends on how iOS handles the viewport tag; that is only proven in Chromium's phone emulation.
+- **The Netlify preview itself** was not opened by this session before the PR was written.
+- No screen reader pass. No full keyboard walk-through (focus rings exist; the tab order was not walked).
+- Reduced motion was on for every screenshot, so the few animations (the "On now" pulse, the loading shimmer, the row chevron) were not looked at moving.
+- The Trip Atlas map is a still drawing. Zoom, pan, search and filters are not wired. Map pins are small and are not counted in the 44 px check; the plan's answer is that every pin is also in the list.
+- Only 3 of the 4 doubtful pins named in the Extras build note were found among the confirmed trips and hidden (RHONY S6 Missoula, RHONY S9 Tequila, RHOA S6 Mexico). The fourth (RHOC S6 Seattle) is not in the default view's data, so there was nothing to hide.
+- "Past 7 days", the Watch guide and the Episode cards pages are not mocked; the plan's Phase D list does not ask for them.
+- The weight figure is an estimate. The mockup homepage is 17,524 bytes compressed (HTML 7,977 + shared CSS 8,783 + shared JS 764). It has no head tags, no structured data, and none of the code that redraws the page at 6:00 AM or on a view switch. v1's script and data are 19,594 on their own, so **the 36,000 budget is tight**: carrying v1's script over unchanged would land near 38,100. Plan risk 4 stays open until Phase 1 and 2 measure it.
+
+### Decisions made by Brent in this session
+
+None. The session ran without questions.
+
+### Claude's calls, not decisions (each is open until Brent says so)
+
+1. The time comes first in every row, like a timetable.
+2. Listing and Reported pills are neutral grey, not amber, so nothing but Peacock is gold. Confirmed is green, Unconfirmed is red.
+3. The brand gradient is pink to violet. v1's pink to amber is dropped.
+4. "Watch in a list" is a soft gold tint instead of a gold outline.
+5. The Extras "★ Iconic" chip is brand pink, not gold, and the hub's wording changes with it.
+6. One typeface (the system font). v1's rounded display face is dropped.
+7. Headings lose their trailing full stop.
+8. Between 900 and 1439 px the page has two panes (day cards stay one column, calendar and premieres beside them). The 7-day strip starts at 1440 px.
+9. Show pages and the beta page are lit with the show's own colours.
+10. In the Peacock view, the Today card's ring, the "On Peacock now" tag and the page's warm wash are gold too. They mean Peacock but are not buttons.
+11. Trip Atlas pins use the schedule's show colours. Five shows that exist only in Extras (RHOBH, RHOA, RHOC, RHOM, RHOD) were given proposed colours.
+12. The homepage keeps v1's H1 text ("Next 7 Nights on Bravo") so search parity is not touched by a mockup.
+13. Header option A (the "Clubhouse" name plus a Tonight / Extras switch) is used on every screen; option B is on the options page.
+14. Some show badges are yellow (Below Deck, Wife Swap, Vanderpump Rules, RHUGT). They are identity colours from `data.js`, not Peacock gold, but they sit near the gold rule.
+
+### Next
+
+Brent comments on the PR's preview. Revise until he says "approved". Then, in the same PR: write the final rules into `DESIGN.md` (v2), record his decisions in `DECISIONS.md`, and add a closing line here. Phase 1 starts only after that.
