@@ -22,6 +22,7 @@ APPEND_ONLY = [
     "logs/deep-dive-log.csv",
     "logs/cost-log.csv",
     "logs/grid-apply-log.csv",
+    "logs/site-changes.csv",
     "prefetch/run-log.csv",
 ]
 

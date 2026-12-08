@@ -1,0 +1,2 @@
+date,time_et,change,type,pages,pr,note
+2026-12-08,,"Bot + feed counter added (Netlify edge function hits.js); counts start once UMAMI_BOTS_ID is set in Netlify",tracking,all,analytics-phase1,"Analytics phase 1. Read SEO and traffic charts against this file."
