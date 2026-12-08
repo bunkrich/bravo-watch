@@ -68,11 +68,19 @@ Note from the Phase D session: P1's code is on `main`. It is not on `v2` yet, be
 - The Trip Atlas map is a still drawing. Zoom, pan, search and filters are not wired. Map pins are small and are not counted in the 44 px check; the plan's answer is that every pin is also in the list.
 - Only 3 of the 4 doubtful pins named in the Extras build note were found among the confirmed trips and hidden (RHONY S6 Missoula, RHONY S9 Tequila, RHOA S6 Mexico). The fourth (RHOC S6 Seattle) is not in the default view's data, so there was nothing to hide.
 - "Past 7 days", the Watch guide and the Episode cards pages are not mocked; the plan's Phase D list does not ask for them.
-- The weight figure is an estimate. The mockup homepage is 17,524 bytes compressed (HTML 7,977 + shared CSS 8,783 + shared JS 764). It has no head tags, no structured data, and none of the code that redraws the page at 6:00 AM or on a view switch. v1's script and data are 19,594 on their own, so **the 36,000 budget is tight**: carrying v1's script over unchanged would land near 38,100. Plan risk 4 stays open until Phase 1 and 2 measure it.
+- The weight figure is an estimate. The mockup homepage is 17,524 bytes compressed (HTML 7,977 + shared CSS 8,783 + shared JS 764). It has no head tags, no structured data, and none of the code that redraws the page at 6:00 AM or on a view switch. v1's script and data are 19,594 on their own, so **the 36,000 budget is tight**: carrying v1's script over unchanged would land near 38,100. Plan risk 4 stays open until Phase 1 and 2 measure it. (Later the same evening Brent raised the budget to 42,000; see below.)
 
 ### Decisions made by Brent in this session
 
-None. The session ran without questions.
+One, made after the PR went up (Dec 7, evening ET):
+
+- **D-16: the homepage size limit goes from 36,000 to 42,000 bytes.** Brent asked why the limit was so strict and what lifting it would gain. Claude answered with the numbers and recommended one raise to 42,000; Brent said "yes raise it". Recorded in `DECISIONS.md` (new section A2) and in `PLAN.md` (2.9, check V04, the Phase 2 acceptance line, risk 4, open item 3).
+  - What that changes in this PR: only documents and the design note page. `validate.py` is **not** touched, so the live site and this branch's build still stop at 36,000. Changing the live check is a change on `main` and was put to Brent as its own question.
+  - The facts behind it: 36,000 was set on Dec 3 as a guard against creep, not as a speed threshold. The live homepage was 35,437 on Dec 7 (563 bytes of room; it was 32,242 on Dec 3). The estimate for v2 with v1's script unchanged is about 38,100.
+  - Not measured: the "same two bursts up to about 43 KB" reasoning is a networking rule of thumb. Nobody timed this site on a real phone at 36 KB against 42 KB.
+- Nothing else is decided. The mockups are still not approved.
+
+Fixed while updating the design note: on a phone the numbers in the weight table and the results in the two contrast tables sat off the right edge and needed a sideways swipe inside each table, with nothing to hint at it. All three tables now fit at 430 px. The earlier scripted check missed it because the page itself did not scroll sideways, only each table's own box. After the fix the same scripted checks were re-run on all 16 pages at the three widths in both themes (96 renders): all pass. The three tables were looked at by eye at 430 px.
 
 ### Claude's calls, not decisions (each is open until Brent says so)
 

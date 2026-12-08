@@ -162,12 +162,12 @@ Whenever work starts on `v2` (never a blanket "keep ours"):
 
 | What | Budget (bytes after gzip) |
 |---|---|
-| Homepage: HTML plus the shared CSS and JS, counted together (D-13) | 36,000 |
+| Homepage: HTML plus the shared CSS and JS, counted together (D-13) | 42,000 (was 36,000; Brent raised it on Dec 7, D-16) |
 | Any other schedule page or plain Extras page: HTML | 12,000 |
 | Data-heavy Extras pages: HTML | 12,000, with their JSON loaded after first paint |
 | `extras/data/world.json` | 56,000 |
 | `extras/data/trips.json` | 16,000 |
-| Shared CSS and shared JS | set in Phase 1 once measured; they count inside the homepage's 36,000 |
+| Shared CSS and shared JS | set in Phase 1 once measured; they count inside the homepage's 42,000 |
 
 Also: page titles are 62 characters or fewer. Every schedule page works with JavaScript off. Lighthouse mobile targets are Performance 95+, Accessibility 100 and SEO 100 wherever it can run. v1's build-failing size checks are kept.
 
@@ -455,7 +455,7 @@ v2 home: `validate.py` stays the gate, with its rules in `src/checks/bundle.py`.
 | V01 | a pre-rendered homepage section (`upd`, `days`, `lu`, `prem`, `stack`, `covered`) is empty | 36 to 38 | Same rule, checked on the build-rendered page |
 | V02 | `index.html` and `version.txt` disagree on the build ID | 39 to 41 | Same |
 | V03 | `index.html` or `version.txt` is missing | 42 to 44 | Same |
-| V04 | the homepage is over 36,000 bytes compressed | 48 to 52 | Counts HTML plus shared CSS and JS (D-13) |
+| V04 | the homepage is over its limit, compressed (v1 checks 36,000; v2 checks 42,000, D-16) | 48 to 52 | Counts HTML plus shared CSS and JS (D-13) |
 | V05 | any other root page is over 12,000 bytes compressed | 53 to 57 | Walks every folder, including `extras/` and `beta/` |
 | V06 | `schedule.json` is unreadable | 60 to 63 | Same |
 | V07 | `schedule.json`'s `updated` differs from `UPDATED` | 64 | Same |
@@ -642,7 +642,7 @@ Every phase: one branch, one PR, the acceptance list below, a `BUILD-LOG.md` ent
   - Only real data.
   - Every pair in the contrast table meets WCAG AA.
   - No sideways scrolling at 430 px; touch targets are 44 px or more; gold appears only on Peacock actions.
-  - A rough weight estimate for the homepage against the 36,000 budget.
+  - A rough weight estimate for the homepage against the 36,000 budget. (That was the budget when Phase D ran. It is 42,000 now, D-16.)
   - Brent says "approved". Then the final rules are written into `DESIGN.md` (v2) in the same PR.
 - **Phone check.** Open the PR's preview at `/v2-design/`. Flip each screen between light and dark. Ask: does it feel like one site from the homepage to Extras? Is Tonight readable at a glance? Is gold only on Peacock buttons? Does the Christmas page feel editorial, not busy? Does anything look like a template?
 
@@ -680,7 +680,7 @@ Every phase: one branch, one PR, the acceptance list below, a `BUILD-LOG.md` ent
 - **Acceptance.**
   - Parity: zero fact differences on the homepage at every clock case and in both views. Every feed is still identical.
   - N05 to N08, N13, N17 and N22 pass.
-  - The homepage total is 36,000 bytes or less.
+  - The homepage total is 42,000 bytes or less (D-16).
   - With JavaScript off, the schedule is on the page.
   - Lighthouse mobile on the homepage reaches 95, 100 and 100, or the PR reports the numbers and why not.
   - Checked at 430, 1180 and 1920 px in light and dark.
@@ -935,7 +935,7 @@ TRACK P3 of the Clubhouse Tonight pipeline upgrade. Only after the v2 cutover.
 | 1 | `main` changes every morning underneath `v2` | The merge-from-main rule at the start of every session; parity always against same-day `main` |
 | 2 | Parity passes when it shouldn't | It is shown failing on purpose first (6.6); an unclassified file fails; the browser step is never skipped silently |
 | 3 | The frozen clock misses a time source in v1 | The two-run test in 6.6; this is the first task of Phase 1 |
-| 4 | The 36,000-byte homepage budget is too tight once CSS is shared (v1 is at 35,458) | Measured in Phase D and Phase 1. If it can't fit, the session reports numbers and Brent decides. The budget is never loosened quietly |
+| 4 | The 36,000-byte homepage budget is too tight once CSS is shared (v1 is at 35,458) | Measured in Phase D and Phase 1. If it can't fit, the session reports numbers and Brent decides. The budget is never loosened quietly. **Dec 7:** Phase D's rough estimate was about 38,100 if v1's script carried over unchanged. Brent raised the budget to 42,000 (D-16). Still an estimate until Phase 1 and 2 measure it |
 | 5 | A calendar ID changes and subscribers get duplicates | `calfeed.py` is not changed; the UID-set test (N10); before and after lists in Phase 3A |
 | 6 | The service worker shows a page with another build's styles | One cache per build, required shared files, the tests in 7.3, the rehearsal in 7.4 |
 | 7 | P1 or P2 is not proven by Dec 18 | It waits until Jan 4 (D-07). If P2 slips, Phase 1 would be blocked by the "P1 and P2 merged first" rule; that is put to Brent at the time, not decided here (R-17) |
@@ -959,7 +959,7 @@ TRACK P3 of the Clubhouse Tonight pipeline upgrade. Only after the v2 cutover.
 
 1. The clock shims have not been prototyped. Whether one start-up shim catches every time source in v1's Python and Node code is the first thing Phase 1 proves.
 2. Whether a headless browser is found in every build session for the homepage parity step. If not, that step fails loudly (R-07).
-3. Whether the homepage fits 36,000 bytes with shared CSS and JS. Not measurable until the design exists.
+3. Whether the homepage fits its budget with shared CSS and JS. Not measurable until the design exists. (Dec 7: the budget is now 42,000, D-16. Phase D's rough estimate was about 38,100. Phase 1 and 2 still have to measure it.)
 4. Whether Lighthouse reaches 95, 100 and 100 on v2 pages. Not measurable until the pages exist.
 5. How far back the cost log can be backfilled. Only the Dec 7 daily run has been read so far.
 6. The weekly deep dive's cost. Its session included human turns, so only an upper bound is known.

@@ -25,7 +25,7 @@ fs.writeFileSync(path.join(OUT, "review.css"), `/* REVIEW ONLY: sample boxes tha
 .hdframe .bar{position:static}
 .hdframe .wrap{padding:0 16px}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table.ct{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+table.ct{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}table.ct.fit{min-width:0}.ct.fit .n{white-space:normal;min-width:76px}@media (max-width:599.98px){table.ct{min-width:0;font-size:13px}.ct th,.ct td{padding:8px 6px}.ct th:first-child,.ct td:first-child{padding-left:2px}}
 .ct th,.ct td{padding:9px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
 .ct th{font-size:12px;color:var(--mute);border-top:0}
 .ct .n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}
@@ -88,7 +88,7 @@ function weight(homeHtml) {
   const w = { html: gz(homeHtml), css: gz(fs.readFileSync(path.join(OUT, "ui.css"))), js: gz(fs.readFileSync(path.join(OUT, "ui.js"))), v1: gz(v1), v1meta: gz(meta), v1js: gz(v1js), data: gz(dataJs) };
   w.mock = w.html + w.css + w.js;
   const raw = fs.readFileSync(path.join(OUT, "ui.css"), "utf8"), i = raw.indexOf("/* ---------- Extras:"), j = raw.indexOf("/* ---------- states:");
-  w.cssCore = gz(raw.slice(0, i) + raw.slice(j)); w.left = 36000 - w.mock; w.v1head = gz(meta);
+  w.cssCore = gz(raw.slice(0, i) + raw.slice(j)); w.budget = 42000; w.old = 36000; w.left = w.budget - w.mock; w.est = Math.round((w.mock + 1000 + w.v1js) / 100) * 100; w.v1head = gz(meta);
   return w;
 }
 
@@ -180,18 +180,18 @@ ${sec("2. The shared header (D-06)", "Both put “Tonight” and “Extras” on
 <li><b>The Receipts beta</b> drops its one-off icy dark look and uses the shared kit, lit in Salt Lake City blue.</li>
 </ul></section>
 <section class="pad card prose" style="padding-bottom:20px"><h2>Contrast (WCAG AA)</h2><p>Worked out from the colours in <code>ui.css</code> when these pages are built. Normal text needs 4.5:1; large text and focus rings need 3:1. ${fails ? `<b class="fail">${fails} pair(s) fail.</b>` : `<b class="pass">Every pair passes in both themes.</b>`} Cards are see-through, so each pair is measured on the card laid over the page colour; the soft colour field behind shifts that by under 3%.</p>${table}<p style="margin-top:18px">Badges look the same in both themes. Lowest: <b>${esc(worst.k)}</b> at ${fx(worst.r)}:1.</p>${btable}</section>
-<section class="pad card prose" style="padding-bottom:20px"><h2>Homepage weight (rough)</h2><p>Budget: <b>36,000</b> bytes compressed for the homepage HTML plus the shared CSS and JS (D-13). v1 today: <b>${w.v1.toLocaleString()}</b>.</p>
-<div class="tw"><table class="ct"><tbody>
+<section class="pad card prose" style="padding-bottom:20px"><h2>Homepage weight (rough)</h2><p>Budget: <b>${w.budget.toLocaleString()}</b> bytes compressed for the homepage HTML plus the shared CSS and JS (D-13). It was ${w.old.toLocaleString()} when these mockups were made; Brent raised it on Dec 7 after reading this estimate (D-16). v1 today: <b>${w.v1.toLocaleString()}</b>.</p>
+<div class="tw"><table class="ct fit"><tbody>
 <tr><td>Mockup homepage HTML (all 7 nights, every “More” section)</td><td class="n">${w.html.toLocaleString()}</td></tr>
 <tr><td>Shared stylesheet <code>ui.css</code> (the whole site, Extras included)</td><td class="n">${w.css.toLocaleString()}</td></tr>
 <tr><td>Shared script <code>ui.js</code></td><td class="n">${w.js.toLocaleString()}</td></tr>
 <tr><td><b>Mockup total</b></td><td class="n"><b>${w.mock.toLocaleString()}</b></td></tr>
-<tr><td>Room left under 36,000 for everything the mockup doesn't have</td><td class="n">${w.left.toLocaleString()}</td></tr>
+<tr><td>Room left under ${w.budget.toLocaleString()} for everything the mockup doesn't have</td><td class="n">${w.left.toLocaleString()}</td></tr>
 <tr><td>Still to come: head tags and structured data (v1's are ${w.v1head.toLocaleString()})</td><td class="n">about 1,000</td></tr>
 <tr><td>Still to come: the schedule data and the code that redraws at 6:00 AM and on a view switch (v1's script and data together are <b>${w.v1js.toLocaleString()}</b>)</td><td class="n">unknown until Phase 2</td></tr>
 </tbody></table></div>
-<p><b>Plain answer: it is tight.</b> If v2 carried v1's script over unchanged, the homepage would land near ${(Math.round((w.mock + 1000 + w.v1js) / 100) * 100).toLocaleString()}, about ${(Math.round((w.mock + 1000 + w.v1js - 36000) / 100) * 100).toLocaleString()} over. Two levers bring it under: v2's browser code only has to redraw, not build the first view, so it should be smaller than v1's; and the shared sheet shrinks to ${w.cssCore.toLocaleString()} (saving ${(w.css - w.cssCore).toLocaleString()}) if the Extras-only styles move to their own file.</p>
-<p class="soft">This is an estimate, not a measurement of v2. Phase 1 measures the shared files and Phase 2 the whole homepage. The budget is not loosened without you (plan risk 4 stays open).</p></section>
+<p><b>Plain answer: it should fit now, without much to spare.</b> If v2 carried v1's script over unchanged, the homepage would land near ${w.est.toLocaleString()}. That is about ${(w.budget - w.est).toLocaleString()} under the new budget. Under the old ${w.old.toLocaleString()} it was about ${(w.est - w.old).toLocaleString()} over, which is why the budget moved. Two levers are still there if the page grows: v2's browser code only has to redraw, not build the first view, so it should be smaller than v1's; and the shared sheet shrinks to ${w.cssCore.toLocaleString()} (saving ${(w.css - w.cssCore).toLocaleString()}) if the Extras-only styles move to their own file.</p>
+<p class="soft">This is an estimate, not a measurement of v2. Phase 1 measures the shared files and Phase 2 the whole homepage. The budget moved once, on Brent's say. It is not loosened again without him (plan risk 4 stays open until the real page is measured). Sizes on this page come from Node's gzip, which reads about 0.3% higher than the build's own check does for the same file.</p></section>
 <section class="pad card prose" style="padding-bottom:20px"><h2>Honest limits</h2><ul>
 <li>These are still pictures made by a throwaway script, not the v2 build. Only row open and close, the beta's episode picker and chip presses work.</li>
 <li>The Trip Atlas map is a still drawing. Zoom, pan, search and the charts' filters are not wired.</li>

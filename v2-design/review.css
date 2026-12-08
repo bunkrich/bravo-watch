@@ -13,7 +13,7 @@
 .hdframe .bar{position:static}
 .hdframe .wrap{padding:0 16px}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch}
-table.ct{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}
+table.ct{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}table.ct.fit{min-width:0}.ct.fit .n{white-space:normal;min-width:76px}@media (max-width:599.98px){table.ct{min-width:0;font-size:13px}.ct th,.ct td{padding:8px 6px}.ct th:first-child,.ct td:first-child{padding-left:2px}}
 .ct th,.ct td{padding:9px 10px;border-top:1px solid var(--line);text-align:left;vertical-align:top}
 .ct th{font-size:12px;color:var(--mute);border-top:0}
 .ct .n{font-variant-numeric:tabular-nums;text-align:right;white-space:nowrap}

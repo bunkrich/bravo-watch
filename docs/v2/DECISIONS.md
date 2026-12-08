@@ -2,11 +2,12 @@
 
 Started Dec 7, 2026 (Phase 0). Read with `docs/v2/PLAN.md`.
 
-**The rule for this file.** Only decisions Brent actually made count as decisions. Sections A and B hold those. Section D holds Claude's recommendations; each one says whether Brent agreed to it by name. New decisions are added at the bottom of their section with a date. Old entries are never rewritten; a changed decision gets a new entry that names the one it replaces.
+**The rule for this file.** Only decisions Brent actually made count as decisions. Sections A, A2 and B hold those. Section D holds Claude's recommendations; each one says whether Brent agreed to it by name. New decisions are added at the bottom of their section with a date. Old entries are never rewritten; a changed decision gets a new entry that names the one it replaces.
 
 **Contents**
 
 - A. Decisions Brent made in Phase 0
+- A2. Decisions Brent made after Phase 0
 - B. Decisions carried in from before Phase 0
 - C. Challenges raised under the "challenge us" rule
 - D. Claude's recommendations
@@ -125,6 +126,18 @@ Claude recommended these; Brent agreed to all nine.
 
 - **Decision.** Brent approved the plan PR on Dec 7, 2026, and agreed to R-01 and R-02 by name. Claude then merged it into `v2`.
 - **What this covers.** Sections A and B are decisions. R-01 and R-02 are now decisions too. R-03 to R-17 are part of the approved plan, but Brent was not asked about each one by name (see section D).
+
+---
+
+## A2. Decisions Brent made after Phase 0
+
+### D-16. The homepage size limit is 42,000 bytes (Dec 7, 2026, during Phase D)
+
+- **Decision.** The homepage limit goes from 36,000 to 42,000 bytes after gzip. It still counts the page plus its shared CSS and JS together. Claude asked one question and recommended raising it; Brent answered "yes raise it" in chat.
+- **Replaces.** The number in D-13 item 5. The rest of item 5 stands: if a page can't fit, Claude reports the numbers and never loosens a limit itself.
+- **Why.** 36,000 was a guard against creep, set on Dec 3 a few KB above where the homepage then sat. It was never a speed threshold. The live homepage was at 35,437 on Dec 7, with 563 bytes of room. Phase D's rough estimate put the v2 homepage near 38,100 if v1's script carried over unchanged, so fitting 36,000 would have meant rewriting working code to save about 2,000 bytes. 42,000 still arrives in the first two bursts of a fresh connection (about 43 KB). That last point is a networking rule of thumb; it was not measured on this site or on a real phone.
+- **Not changed.** 12,000 for every other page, the Extras data limits, the Lighthouse targets and zero third-party requests.
+- **Where it applies.** v2: PLAN 2.9 and check V04, built in Phase 1. The live site's `validate.py` still stops the build at 36,000. Changing that line is a change to the live build on `main`, so it was not done in the Phase D PR. Whether to change it before cutover was put to Brent as its own question.
 
 ---
 
