@@ -32,3 +32,4 @@ table.ct{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}tabl
 .lkpitch{font-size:15px;line-height:1.4;color:var(--mute);margin:0;max-width:52ch}
 .seg.fit[data-rv=look]{display:grid;grid-template-columns:1fr 1fr;border-radius:20px}
 .seg.fit[data-rv=look] a{border-radius:16px}
+.lkprev.sel{outline:3px solid var(--accent);outline-offset:2px}
