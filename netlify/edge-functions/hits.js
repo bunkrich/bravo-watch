@@ -13,9 +13,12 @@
 // Privacy and speed rules:
 //   - No cookies, no IP addresses, nothing added to the page. The response is never changed or delayed:
 //     the count is sent after the page is already on its way (context.waitUntil).
-//   - Events go to a SEPARATE Umami website (env var UMAMI_BOTS_ID), so the human visitor numbers stay clean.
-//     If UMAMI_BOTS_ID isn't set, this function does nothing at all.
+//   - Counts are saved in Netlify Blobs (store "hits"), not Umami: Umami's free plan has room for one website,
+//     and mixing server hits into it would add fake visitors. Read them with the hit-stats function.
+//     Only the production site writes counts.
 //   - Any error is swallowed. This can never break the site.
+
+import { getStore } from "@netlify/blobs";
 
 const FEED = /\.(json|txt|md|ics|xml)$/i;
 
@@ -60,29 +63,31 @@ export function classify(path, ua) {
   return null; // a person on a normal page: not counted here (the page's own Umami script handles people)
 }
 
-function env(key) {
-  try { return globalThis.Netlify && Netlify.env.get(key); } catch (_) { return undefined; }
+function etDate(d) {
+  // YYYY-MM-DD in New York time, like every other log in this repo
+  const p = Object.fromEntries(new Intl.DateTimeFormat("en-US", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit" }).formatToParts(d).map((x) => [x.type, x.value]));
+  return `${p.year}-${p.month}-${p.day}`;
+}
+
+// One blob per hit. Everything we count is in the KEY, so the stats function can tally a day with list() alone
+// (no reads, no read-modify-write counters): hits/<date>/<event>|<name>|<kind>|<path>/<time>-<random>
+export function hitKey(hit, now = new Date()) {
+  const name = hit.name === "feed" ? hit.data.client : hit.data.bot;
+  const parts = [hit.name, name, hit.data.kind, hit.name === "feed" ? hit.data.file : hit.data.page].map((x) => encodeURIComponent(String(x || "-")).slice(0, 120));
+  return `hits/${etDate(now)}/${parts.join("|")}/${now.getTime()}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
 export default async (request, context) => {
   try {
-    const site = env("UMAMI_BOTS_ID");
-    if (!site) return;
+    // Production only: Blobs stores are shared by every deploy, so previews must never write counts.
+    if (!context || !context.deploy || context.deploy.context !== "production") return;
     const url = new URL(request.url);
     const hit = classify(url.pathname, request.headers.get("user-agent"));
     if (!hit) return;
-    const body = JSON.stringify({
-      type: "event",
-      payload: { website: site, hostname: url.hostname, url: url.pathname, name: hit.name, data: hit.data, language: "", screen: "", title: "", referrer: "" },
-    });
-    // Umami drops requests whose user agent looks like a bot, so the counter sends its own fixed one.
-    // The real client is recorded in the event data above.
-    const send = fetch("https://cloud.umami.is/api/send", {
-      method: "POST",
-      headers: { "content-type": "application/json", "user-agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 ClubhouseTonightCounter/1" },
-      body,
-    }).catch(() => {});
-    context.waitUntil(send);
+    const key = hitKey(hit);
+    context.waitUntil(
+      getStore("hits").set(key, "").catch((e) => console.log("hits: not saved", e && e.message)),
+    );
   } catch (_) {
     // never break the site
   }

@@ -1,0 +1,8 @@
+{
+  "name": "clubhouse-tonight",
+  "private": true,
+  "description": "Only for the Netlify functions (bot + feed counter). The site itself has no npm build.",
+  "dependencies": {
+    "@netlify/blobs": "^11.1.12"
+  }
+}
