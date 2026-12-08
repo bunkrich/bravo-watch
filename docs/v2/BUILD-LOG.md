@@ -29,7 +29,7 @@ Note from the Phase D session: P1's code is on `main`. It is not on `v2` yet, be
 
 ## Phase D: design mockups (Dec 7 to 8, 2026)
 
-**Status: waiting for Brent's comments. Not approved. No product code was written.**
+**Status: four looks are up for Brent to choose from (Revision 1, Dec 8). Not approved. No product code was written.**
 
 - **Branch / PR:** `v2-design` into `v2`, one PR: [bunkrich/clubhouse-tonight#57](https://github.com/bunkrich/clubhouse-tonight/pull/57). The first commit is only the `noindex` header in `netlify.toml`.
 - **`main` was not merged in.** `v2` is 13 commits behind `main` (Track P1 and the daily snapshots). Phase D is static mockups and the plan says no build changes, so the merge is left for Phase 1. The mockups use the data as it stood on Mon, Dec 7, 2026.
@@ -83,6 +83,43 @@ One, made after the PR went up (Dec 7, evening ET):
 
 Fixed while updating the design note: on a phone the numbers in the weight table and the results in the two contrast tables sat off the right edge and needed a sideways swipe inside each table, with nothing to hint at it. All three tables now fit at 430 px. The earlier scripted check missed it because the page itself did not scroll sideways, only each table's own box. After the fix the same scripted checks were re-run on all 16 pages at the three widths in both themes (96 renders): all pass. The three tables were looked at by eye at 430 px.
 
+### Revision 1: look options (Dec 8, 2026)
+
+**Why.** Brent's first comments on the mockups, in chat on Dec 7: he liked the live site's colours, gradients, glow and icon style better, said "i thought the rebuild would look better", and asked "are there other looks we should explore? can I get some options?". The first mockups followed B-02 ("the Extras look") and several cautious calls of Claude's (grey switches, one typeface, flat badges, no icons). They came out flatter than the live site.
+
+**What was built.** Three more looks next to the first one, which is now called Quiet. Same markup, same words, same frozen data.
+
+- **Neon Night:** the live site's look on the v2 layout. Navy sky with pink, cyan and violet light, the cyan-to-violet switch, the pink-to-amber logo mark, the slow ring on tonight's card, glossy show tiles, the rounded number face, yellow times in dark, cyan links, line icons. Its light theme is new; the live site has none.
+- **Liquid Glass:** thicker frosted panes with lit edges over a large soft colour field, a floating top bar, a three-colour switch, app-icon show tiles.
+- **Marquee:** solid cards, each row tinted in its show's colour, large times, heavy headings, plain black or white switches.
+- `v2-design/src/looks.js` holds each look's light and dark tokens and its rules, and writes `v2-design/looks.css` (review only, 27.5 KB raw, 5.6 KB compressed, all three looks together).
+- Review tool: `?look=neon|glass|marquee`, a **Look** button in the bar at the bottom of every screen, and a "Pick a look" section on the index with a live sample of each look.
+- Small markup changes all looks share: line icons on the Peacock pill, "All episodes", "All guests" and "Past 7 days" (hidden in Quiet), the AM/PM and the day name each in their own span, and each row carrying its show's two colours.
+- The design note has a new first section: what each look brings back from the live site, what to know before picking, a contrast table per look and a weight note. The options page marks which air-time option each look uses.
+
+**Checks that were run.**
+
+- The same scripted checks as before, now on all four looks: 16 pages x 3 widths x 2 themes x 4 looks = 384 renders. No sideways scrolling, no tap target under 44 px, no script errors.
+- Contrast for the three new looks, worked out at build time with a harder test than the first table: every pair is measured over the plain page and again over each colour of the look's glow at full strength (default, Peacock view, Christmas page, each show's own page). All pass AA in light and dark. Closest calls: Neon Night 4.78 light and 5.19 dark; Liquid Glass 5.02 and 4.67; Marquee 5.38 and 4.84. Show badge letters: 4.79, 4.79 and 5.02 at the lowest. The first run failed in Neon Night dark (one pair) and Liquid Glass (nine pairs across both themes); the colours and glow strengths were changed until they passed.
+- By eye, at phone width: home (rows open), Peacock view, show page, Extras hub and Christmas in all three new looks in both themes; WWHL, Trip Atlas, quiet night and widget in Neon Night dark; states, options, About and the beta page in Liquid Glass light; states, options, Trip Atlas and widget in Marquee dark. At 1180 px: the homepage in all three (one theme each) and the index.
+
+**Found and fixed while checking.**
+
+- Liquid Glass lost its page side padding: its border colour was named `--edge`, which is the stylesheet's name for the page margin. Renamed.
+- The "See the picks" button on the Christmas banner was white on near-white in Neon Night and Liquid Glass light. All looks now leave that button alone.
+- On the index, the per-look "Open every screen" buttons were hidden by a rule meant for look-specific notes (both used the same attribute). Renamed.
+
+**Not tested, or not done.**
+
+- Still Chromium only. No real iPhone, no Safari, no Firefox, and the Netlify preview was not opened by this session.
+- Not every screen was looked at by eye in every look, theme and width. The 1920 px layouts of the new looks were only checked by script.
+- The moving parts (the ring on tonight's card in Neon Night, the glow) were not watched moving; screenshots run with reduced motion on.
+- Liquid Glass blurs every card over a large colour field. Its drawing cost on an older phone was not measured.
+- Weight: a look's rules alone compress to about 2,210 (Neon Night), 2,370 (Liquid Glass) or 2,360 (Marquee) bytes. Only the chosen look would ship, and part of it replaces Quiet's rules, so the true cost is lower but unknown. The mockup homepage is now 17,729 bytes compressed (HTML 8,182, up about 200 for the icons and spans; CSS 8,783; JS 764), and the "v1 script unchanged" estimate is about 38,300 against the 42,000 limit. On paper even the heaviest look leaves about 1,300 bytes. That is tight and is an estimate.
+- This session's worker restarted once mid-task. Nothing was lost; the local preview server was restarted and the work continued.
+
+**Not decided.** Brent has not picked a look. Picking one other than Quiet changes B-02 and D-13 item 9, and Neon Night also changes D-12 (yellow times in dark). None of those is touched until he chooses.
+
 ### Claude's calls, not decisions (each is open until Brent says so)
 
 1. The time comes first in every row, like a timetable.
@@ -102,4 +139,4 @@ Fixed while updating the design note: on a phone the numbers in the weight table
 
 ### Next
 
-Brent comments on the PR's preview. Revise until he says "approved". Then, in the same PR: write the final rules into `DESIGN.md` (v2), record his decisions in `DECISIONS.md`, and add a closing line here. Phase 1 starts only after that.
+Brent picks a look (or asks for a mix or another round) and comments on the PR's preview. Revise until he says "approved". Then, in the same PR: write the final rules into `DESIGN.md` (v2), record his decisions in `DECISIONS.md`, and add a closing line here. Phase 1 starts only after that.
