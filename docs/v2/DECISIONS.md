@@ -174,6 +174,16 @@ Claude recommended these; Brent agreed to all nine.
 - **Still open.** The two follow-ups above, and approval. Brent has not said "approved".
 - **Where it applies.** `v2-design/ui.css` and the mockups (commit `138b1fd`). The options page now marks picks 1 and 3. The final rules go into `DESIGN.md` (v2) once Brent says "approved".
 
+### D-19. Bright status pills in light mode, and the TV in the mark (Dec 8, 2026, during Phase D)
+
+- **Decision.** Brent answered the two follow-up questions on the answer page on Dec 8, each with pictures of three versions. His picks, with the label he chose in quotes:
+  1. **"Confirmed" in light mode** is a bright mint pill with dark words. ("Bright mint pill, dark words") The question said Unconfirmed would follow whichever he picked, so Unconfirmed in light is a rose pill with dark words. Listing and Reported stay grey. Dark mode does not change.
+  2. **The mark** is the site icon's TV and play button, drawn in dark on the pink-to-amber tile. ("The TV on the pink-to-amber tile")
+- **Turned down.** For the pill: the dark-mode pill unchanged on a light card, and the pale pill it had before. For the mark: the full site icon (dark tile, neon TV), and the plain tile.
+- **Settles.** The two notes D-18 left open. They were Claude's reading of a note until this answer.
+- **No change to the screens.** Both picks are what the mockups have shown since commit `138b1fd`. The cost is the one already given in D-18.
+- **Still open.** Approval. Brent has not said "approved".
+
 ---
 
 ## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)

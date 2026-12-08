@@ -29,7 +29,7 @@ Note from the Phase D session: P1's code is on `main`. It is not on `v2` yet, be
 
 ## Phase D: design mockups (Dec 7 to 8, 2026)
 
-**Status: Brent picked the Neon Night look on Dec 8 (D-17) and answered the six open questions the same day (D-18, Revision 3). Two small follow-ups are with him. Not approved. No product code was written.**
+**Status: Brent picked the Neon Night look on Dec 8 (D-17), answered the six open questions (D-18) and the two follow-ups (D-19) the same day. No design question is open. Not approved yet: that takes the word "approved" in chat. No product code was written.**
 
 - **Branch / PR:** `v2-design` into `v2`, one PR: [bunkrich/clubhouse-tonight#57](https://github.com/bunkrich/clubhouse-tonight/pull/57). The first commit is only the `noindex` header in `netlify.toml`.
 - **`main` was not merged in.** `v2` is 13 commits behind `main` (Track P1 and the daily snapshots). Phase D is static mockups and the plan says no build changes, so the merge is left for Phase 1. The mockups use the data as it stood on Mon, Dec 7, 2026.
@@ -253,6 +253,17 @@ He also said the design board looked right, and wrote "it's looking good my guy!
 - The first eight steps of the answer page keep their original pictures, which show the pale pill and the plain mark. They are the record of what Brent was shown when he answered.
 - `ui.css` still carries rules from the first mockups that later rules override. The clean-up waits for "approved".
 
+### Revision 3b: the two follow-ups are answered (Dec 8, 2026)
+
+Brent answered steps 9 and 10 of the answer page about three hours after they went up. Both answers match what the mockups already showed, so no screen changed:
+
+- **"Confirmed" in light mode:** the bright mint pill with dark words. Unconfirmed follows as a rose pill.
+- **The mark:** the TV on the pink-to-amber tile.
+
+Recorded as D-19. The design note's "How we got here" was updated to say so, and the pages were rebuilt. Nothing else in `/v2-design/` changed.
+
+This was also the first real use of the updated answer page: it landed him on step 9, kept his first eight answers, and sent all ten. That part had only been tested with stand-ins.
+
 ### Claude's calls, not decisions (each is open until Brent says so)
 
 1. The time comes first in every row, like a timetable.
@@ -271,9 +282,9 @@ He also said the design board looked right, and wrote "it's looking good my guy!
 14. Some show badges are yellow (Below Deck, Wife Swap, Vanderpump Rules, RHUGT). They are identity colours from `data.js`, not Peacock gold, but they sit near the gold rule. **Decided by Brent on Dec 8: leave them yellow (D-18).**
 15. Air times are yellow in dark and plain in light, because that is what Neon Night shows. On Dec 7 Brent chose plain in both themes (D-12). **Decided by Brent on Dec 8: yellow in dark, plain in light (D-18).**
 16. The ★ Iconic chip's tint is 8%, the strongest that passes contrast over the brightest glow.
-17. In light mode, Confirmed and Unconfirmed are bright pills with dark words (the dark theme's mint and rose as the fill). This is Claude's reading of Brent's Dec 8 note; the follow-up question is with him.
-18. The mark has the site icon's TV and play button drawn on the pink-to-amber tile. Brent asked whether the logo should be in it; which version, if any, is with him as a follow-up.
+17. In light mode, Confirmed and Unconfirmed are bright pills with dark words (the dark theme's mint and rose as the fill). This was Claude's reading of Brent's Dec 8 note. **Decided by Brent on Dec 8: the bright pill with dark words (D-19).**
+18. The mark has the site icon's TV and play button drawn on the pink-to-amber tile. Brent asked whether the logo should be in it. **Decided by Brent on Dec 8: the TV on the pink-to-amber tile (D-19).**
 
 ### Next
 
-Brent answers the two follow-ups on the answer page (the bright pill in light mode, the logo in the mark), and comments on anything else on the design board or the PR's preview. Revise until he says "approved". Then, in the same PR: write the final rules into `DESIGN.md` (v2), record his decisions in `DECISIONS.md`, and add a closing line here. Phase 1 starts only after that.
+Every question put to Brent is answered. He comments on anything else on the design board or the PR's preview. Revise until he says "approved" in chat. Then, in the same PR: write the final rules into `DESIGN.md` (v2), record his decisions in `DECISIONS.md`, and add a closing line here. Phase 1 starts only after that.
