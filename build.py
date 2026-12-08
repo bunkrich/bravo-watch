@@ -73,7 +73,7 @@ open("widget.html","w").write(open("widget.tpl.html").read().replace("/*WIDGET_C
 wk=[("weekly.md","All shows")]+[(f"weekly-{p}.md",showpages.SHORT.get(p,p)) for p in pages if os.path.exists(f"weekly-{p}.md")]
 links="".join(f'<a class="pill" href="/{f}">{_h.escape(n)}</a>' for f,n in wk)
 open("developers.html","w").write(open("developers.tpl.html").read().replace("__WEEKLY__",links))
-urls=[("https://clubhousetonight.com/",lm,"daily")]+[(f"https://clubhousetonight.com/{p}",lm,"daily") for p in pages]+[("https://clubhousetonight.com/holiday-schedule",lm,"daily"),("https://clubhousetonight.com/about","",""),("https://clubhousetonight.com/widget","",""),("https://clubhousetonight.com/developers","","")]
+urls=[("https://clubhousetonight.com/",lm,"daily")]+[(f"https://clubhousetonight.com/{p}",lm,"daily") for p in pages]+[("https://clubhousetonight.com/holiday-schedule",lm,"daily"),("https://clubhousetonight.com/about","",""),("https://clubhousetonight.com/widget","",""),("https://clubhousetonight.com/developers","","")]+[(f"https://clubhousetonight.com/extras/{x}","","") for x in ["","watch/","watch/christmas/","trips/","episodes/rhobh/season-1/"]]
 body="".join(f"<url><loc>{u}</loc>"+(f"<lastmod>{l}</lastmod>" if l else "")+(f"<changefreq>{c}</changefreq>" if c else "")+"</url>" for u,l,c in urls)
 open("sitemap.xml","w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n')
 # service worker: per-build cache of every page so taps between pages are instant (see sw.tpl.js)
