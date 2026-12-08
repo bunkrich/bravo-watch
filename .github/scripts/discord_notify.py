@@ -101,6 +101,8 @@ def build(args, row):
         value = clip(fmt(template, **row) if row else template, 1000) or "—"
         fields.append({"name": clip(name, 256), "value": value, "inline": True})
     summary = clip(fmt(args.summary, **row) if (args.summary and row) else (args.summary or ""), 400)
+    if not summary.strip("—-·/, "):  # nothing but dashes = nothing to say
+        summary = ""
     run_url = None
     if os.environ.get("GITHUB_RUN_ID") and os.environ.get("GITHUB_REPOSITORY"):
         run_url = "{}/{}/actions/runs/{}".format(
