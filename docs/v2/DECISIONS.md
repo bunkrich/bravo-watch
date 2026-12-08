@@ -63,7 +63,7 @@ Each was asked as one question with Claude's recommendation. Brent agreed with t
 ### D-06. Extras joins the site's navigation in Phase 4
 
 - **Decision.** Extras joins the main nav, the footer, `sitemap.xml` and IndexNow in Phase 4, with a shared header showing "Tonight" and "Extras". The header's look is settled in Phase D.
-- **Condition.** The 4 doubtful trip pins and the 1 doubtful trip are marked unverified and hidden by default before Trip Atlas goes in the sitemap. Researching the correct locations stays a separate content task.
+- **Condition.** The 3 doubtful trip pins and the 1 doubtful trip are marked unverified and hidden by default before Trip Atlas goes in the sitemap. (Count corrected Dec 8, 2026: `extras/BUILD-NOTE.md` lists 3 wrong pins and 1 doubtful trip, not 4 and 1. The doubtful trip, `rhoc-6-080`, is already `title-only` and hidden.) Researching the correct locations stays a separate content task.
 
 ### D-07. Order of work and the holiday freeze
 
@@ -190,7 +190,7 @@ These are Claude's calls on things the documents did not settle. R-01 and R-02 c
 | R-09 | **A new append-only `logs/grid-apply-log.csv`** recording every fix the P2 script applies, undoes or hands over | Proof of what code changed and why | In the approved plan; not asked by name |
 | R-10 | **Track P sessions write their build-log entry in the PR body.** The next `v2` session copies it into `BUILD-LOG.md` with the PR link | `BUILD-LOG.md` lives on `v2`; Track P works on `main` | In the approved plan; not asked by name |
 | R-11 | **Day-one failure lists.** When the size and title checks first walk `extras/`, the v1 Extras pages already over budget go on a dated list with the phase that fixes each. The check fails if a listed page gets worse, a new page goes over, or the list is not empty at cutover | The alternative is switching the check on late, which would hide new regressions | In the approved plan; not asked by name |
-| R-12 | **Doubtful trip pins get an "unverified" flag in `trips.json`** and are hidden by default | The smallest change that meets D-06's condition | In the approved plan; not asked by name |
+| R-12 | **Doubtful trip pins are marked unverified with the `status` fields `trips.json` already has** and are hidden by default | The smallest change that meets D-06's condition (no new field needed; corrected Dec 8, 2026) | In the approved plan; not asked by name |
 | R-13 | **Cost-log columns:** `date`, `kind`, `minutes`, `model`, `steps`, `tokens_new`, `tokens_reread`, `tokens_written`, `tokens_out`, `cost_usd_list`, `cost_by_model`, `session`, `note` | Plain names, as Brent asked, and enough for the later dashboard | In the approved plan; not asked by name |
 | R-14 | **Shared CSS and JS are served from `/assets/`** with the build ID in the address | A saved page always gets its own build's files | In the approved plan; not asked by name |
 | R-15 | **The mockup index has theme and width switches.** They are a review tool for Phase D only | Lets Brent flip through both themes on one phone without changing its settings. The site itself still has no switch (D-11) | In the approved plan; not asked by name |
