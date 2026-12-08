@@ -64,6 +64,7 @@ Each was asked as one question with Claude's recommendation. Brent agreed with t
 
 - **Decision.** Extras joins the main nav, the footer, `sitemap.xml` and IndexNow in Phase 4, with a shared header showing "Tonight" and "Extras". The header's look is settled in Phase D.
 - **Condition.** The 4 doubtful trip pins and the 1 doubtful trip are marked unverified and hidden by default before Trip Atlas goes in the sitemap. Researching the correct locations stays a separate content task.
+- **Correction (Dec 8, 2026).** `extras/BUILD-NOTE.md` lists 3 mis-pinned trips and 1 doubtful trip (4 items, not 5). The doubtful one (`rhoc-6-080`) is already `title-only` and hidden. The condition is met by setting the other 3 to `unconfirmed` (see R-12).
 
 ### D-07. Order of work and the holiday freeze
 
@@ -125,6 +126,11 @@ Claude recommended these; Brent agreed to all nine.
 
 - **Decision.** Brent approved the plan PR on Dec 7, 2026, and agreed to R-01 and R-02 by name. Claude then merged it into `v2`.
 - **What this covers.** Sections A and B are decisions. R-01 and R-02 are now decisions too. R-03 to R-17 are part of the approved plan, but Brent was not asked about each one by name (see section D).
+
+### D-16. Dec 8 outside review: `/data.js` is blocked, and four plan fixes
+
+- **Context.** Brent had Gemini review Phase 0. Claude checked each point against `main` on Dec 8. Four points were already handled by P1 (PR #54): owner sources for rows past the grid (`docs/routines/daily.md` drops them to `rep`/`li` when their check date runs out), the cost log (`costlog.py`, with an honest blank row when unreadable), the P1 prompt, and the alert edge cases (`.github/heartbeat.py` uses New York time and reads columns by name). Four were real and are now in PLAN: the build ID must hash `src/` (Phase 1, item 8); Chrome ignores the clock shims during the v1 pre-render (6.6); title length counts decoded characters and the day-one lists cover N06, N11 and N22 (R-11); the Trip Atlas count (D-06 correction, R-12).
+- **Decision.** Brent said "do your recommendation" on Dec 8, 2026: `/data.js` gets a 404 rule. Nothing on the site loads it (the pages carry their own data and `schedule.json` is the public feed), so it was downloadable only by accident. The rule ships on `main` in its own small PR, and N03 keeps it blocked.
 
 ---
 
@@ -189,8 +195,8 @@ These are Claude's calls on things the documents did not settle. R-01 and R-02 c
 | R-08 | **A build check that append-only logs never lose or change a row** | Turns a written rule into an enforced one. It tightens a rule, so Claude can add it without asking; listed for the record | No answer needed |
 | R-09 | **A new append-only `logs/grid-apply-log.csv`** recording every fix the P2 script applies, undoes or hands over | Proof of what code changed and why | In the approved plan; not asked by name |
 | R-10 | **Track P sessions write their build-log entry in the PR body.** The next `v2` session copies it into `BUILD-LOG.md` with the PR link | `BUILD-LOG.md` lives on `v2`; Track P works on `main` | In the approved plan; not asked by name |
-| R-11 | **Day-one failure lists.** When the size and title checks first walk `extras/`, the v1 Extras pages already over budget go on a dated list with the phase that fixes each. The check fails if a listed page gets worse, a new page goes over, or the list is not empty at cutover | The alternative is switching the check on late, which would hide new regressions | In the approved plan; not asked by name |
-| R-12 | **Doubtful trip pins get an "unverified" flag in `trips.json`** and are hidden by default | The smallest change that meets D-06's condition | In the approved plan; not asked by name |
+| R-11 | **Day-one failure lists.** When the size and title checks first walk `extras/`, the v1 Extras pages already over budget go on a dated list with the phase that fixes each. The same applies to N06, N11 and N22 for pages not yet migrated (added Dec 8). The check fails if a listed page gets worse, a new page goes over, or the list is not empty at cutover | The alternative is switching the check on late, which would hide new regressions | In the approved plan; not asked by name |
+| R-12 | **Doubtful trips are hidden through the existing `status` field in `trips.json`**: the 3 mis-pinned trips become `unconfirmed`, which the page's "confirmed only" filter already hides (corrected Dec 8; first written as a new "unverified" flag) | The smallest change that meets D-06's condition | In the approved plan; not asked by name |
 | R-13 | **Cost-log columns:** `date`, `kind`, `minutes`, `model`, `steps`, `tokens_new`, `tokens_reread`, `tokens_written`, `tokens_out`, `cost_usd_list`, `cost_by_model`, `session`, `note` | Plain names, as Brent asked, and enough for the later dashboard | In the approved plan; not asked by name |
 | R-14 | **Shared CSS and JS are served from `/assets/`** with the build ID in the address | A saved page always gets its own build's files | In the approved plan; not asked by name |
 | R-15 | **The mockup index has theme and width switches.** They are a review tool for Phase D only | Lets Brent flip through both themes on one phone without changing its settings. The site itself still has no switch (D-11) | In the approved plan; not asked by name |

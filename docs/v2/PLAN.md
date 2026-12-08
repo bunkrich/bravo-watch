@@ -501,8 +501,8 @@ Each fails the build. Tests live under `tests/`.
 | ID | The build fails when | First phase |
 |---|---|---|
 | N01 | any page in any folder is over its size budget, or an Extras JSON file is over its budget | 1 |
-| N02 | any page title is over 62 characters | 1 |
-| N03 | any tracked file that is not on the public allow-list is not blocked by a 404 rule | 1 |
+| N02 | any page title is over 62 characters, counted after HTML entities are decoded (`&amp;` is one character) | 1 |
+| N03 | any tracked file that is not on the public allow-list is not blocked by a 404 rule. The allow-list also names the few files the platform handles itself (such as `netlify.toml` and `.gitignore`), each with its reason, checked against the live site once in Phase 1. `/data.js` is blocked (D-16) | 1 |
 | N04 | a built JS file or inline script has a syntax error, or a bare `<script>` uses `import` or `export` | 1 |
 | N05 | a page's JSON-LD disagrees with what the page shows (`WebSite`, `TVSeries`, `WebPage`, `FAQPage`) | 2 |
 | N06 | a public page lacks its canonical, `og.jpg?v=3`, `og:site_name` or `twitter:card`, or the homepage lacks the Bing meta | 2 |
@@ -575,6 +575,8 @@ Each fixture day is compared at several frozen moments: mid-afternoon; 5:59 AM E
 ### 6.6 Proof that parity can fail
 
 Phase 1 shows parity failing on purpose before anything is built on it, and keeps each case as a test: change one air time in v2's output; drop one calendar event; change one status tag; add an unclassified file; run with no browser. A sixth test runs parity twice at different real times and requires identical results, which catches any time source the freeze missed.
+
+The Chrome catch (Dec 8 review). Until Phase 2 retires it, v1's `prerender.py` renders the homepage in headless Chrome, and Chrome ignores the Python and Node clock shims. Parity must freeze Chrome's clock too (an init script that pins `Date` to `CT_NOW` before the page runs). If that can't be made to work, `index.html` is compared by its facts at the frozen moment instead of byte for byte until Phase 2, and the parity report says so. Note also that Python's `datetime.datetime` can't be patched in place: the shim replaces the class.
 
 ### 6.7 When it runs
 
@@ -657,8 +659,9 @@ Every phase: one branch, one PR, the acceptance list below, a `BUILD-LOG.md` ent
   5. The design tokens from the approved `DESIGN.md`, and the shared CSS and JS skeleton under `src/ui/`. No page uses them yet.
   6. A CI workflow on `v2` that runs the tests and parity on PRs into `v2` (R-03).
   7. The 404 rule for `/src/*`, `.gitignore` entries, and the `CLAUDE.md` update.
-- **Known failures on day one (R-11).** N01 and N02 will find v1 Extras pages that are already over budget (Trip Atlas 12,634 bytes, RHOBH season 1 15,139 bytes, and the Extras titles over 62 characters). Those exact files go on a dated list inside the test, each with the phase that fixes it. The test fails if a listed file gets worse, if a new file goes over, or if the list is not empty at cutover. No existing check is weakened.
-- **Files:** `src/data/`, `src/checks/`, `src/ui/`, `tests/**`, `check.js`, `validate.py`, `build.py` (hooks only), `showpages.py` (the `load()` call only), `netlify.toml`, `.gitignore`, `.github/workflows/` (one new file), `CLAUDE.md`.
+  8. The build ID. `build.py` makes `BUILD` (which names `version.txt` and the service worker's cache) from a fixed list of v1 files. Phase 1 adds everything under `src/` to that hash, so a change to a v2 template, CSS or JS file gives returning visitors a new build. A test edits one `src/` file and shows `BUILD` changing. Review folders such as `.screenshots` join the build's `SKIP` list so they are never copied to the staging folder. (Dec 8 review.)
+- **Known failures on day one (R-11).** N01 and N02 will find v1 Extras pages that are already over budget (Trip Atlas 12,634 bytes, RHOBH season 1 15,139 bytes, and the Extras titles over 62 characters: `/extras/` 76, `/extras/watch/` 72, `/extras/watch/christmas/` 63, RHOBH season 1 63, counted on Dec 8). N11 will find the five Extras URLs missing from `sitemap.xml` (fixed in Phase 4). When N06 and N22 switch on in Phase 2, the pages not yet migrated go on the same kind of list: about, widget and developers lack `og:site_name` and `data-nosnippet` (fixed in 3B), and the Extras pages lack the og image, `og:site_name`, `twitter:card` and `data-nosnippet` (fixed in 4). Those exact files go on a dated list inside the test, each with the phase that fixes it. The test fails if a listed file gets worse, if a new file goes over, or if the list is not empty at cutover. No existing check is weakened.
+- **Files:** `src/data/`, `src/checks/`, `src/ui/`, `tests/**`, `check.js`, `validate.py`, `build.py` (hooks and the build-ID file list only), `showpages.py` (the `load()` call only), `netlify.toml`, `.gitignore`, `.github/workflows/` (one new file), `CLAUDE.md`.
 - **Acceptance.**
   - Parity shows zero differences on every public file against same-day `main`. Every page is still built by the v1 generators, so every page is in the `identical` class.
   - The PR shows each ported rule and each parity case failing on purpose.
@@ -723,21 +726,21 @@ Every phase: one branch, one PR, the acceptance list below, a `BUILD-LOG.md` ent
 - **Scope.**
   - All five Extras pages move onto the shared system and are built by the v2 build. `extras/make.py` is retired.
   - The theme switch is removed (D-11). Colours use plain fallbacks instead of `light-dark()`.
-  - Trip Atlas: inline JavaScript moves out so the HTML is under 12,000 bytes; map pins and timeline rows work from the keyboard; the 4 doubtful pins and the 1 doubtful trip are marked unverified and hidden by default (D-06, R-12).
+  - Trip Atlas: inline JavaScript moves out so the HTML is under 12,000 bytes; map pins and timeline rows work from the keyboard; the 3 mis-pinned trips (`rhoa-6-061`, `rhony-9-041`, `rhony-6-032`) are set to status `unconfirmed`, so the page's existing "confirmed only" filter hides them by default; the 1 doubtful trip (`rhoc-6-080`) is already `title-only` and hidden (D-06, R-12, corrected Dec 8).
   - RHOBH season 1 cards are rendered at build, not only by JavaScript.
   - Titles of 62 characters or fewer, and the same og and twitter tags as the rest of the site.
   - Extras joins the main nav, the footer, `sitemap.xml` and IndexNow (D-06), with the shared "Tonight" and "Extras" header.
-  - The Christmas page is moved only; its content shipped on `main` on Dec 7.
+  - The Christmas page is moved; its content shipped on `main` on Dec 7. The only content change is its title, which is 63 characters and must be trimmed to 62 or fewer (N02).
   - Size budgets for the Extras JSON.
 - **From the Extras backlog, in:** the `light-dark()` fallback, keyboard access, build-rendered cards, sitemap and nav, title lengths, sharing tags. **Out** (content work for later): researching the correct trip locations, missing trips, the country-counting rule, trip years, unverified stops, linking iconic cards to exact episodes, and moving stale Extras facts onto the weekly refresh.
-- **Files:** `src/pages/extras/**`, `src/build/`, `extras/**` (built output), `extras/data/trips.json` (an unverified flag only), `netlify.toml`, `netlify/functions/deploy-succeeded.js`, tests.
+- **Files:** `src/pages/extras/**`, `src/build/`, `extras/**` (built output), `extras/data/trips.json` (the status of 3 trips only), `netlify.toml`, `netlify/functions/deploy-succeeded.js`, tests.
 - **Acceptance.**
-  - The visible facts on each Extras page equal `main`'s same-day page. `world.json` is byte-identical; `trips.json` differs only by the unverified flags.
+  - The visible facts on each Extras page equal `main`'s same-day page. `world.json` is byte-identical; `trips.json` differs only by the status of those 3 trips.
   - The day-one failure lists from Phase 1 are empty.
   - A written keyboard walk-through of Trip Atlas.
   - `sitemap.xml` holds the five Extras URLs.
   - Lighthouse on the Extras pages.
-- **Phone check.** Open the preview's `/extras/` and each page. Check the Extras link in the header and footer. On Trip Atlas, check the doubtful pins are not shown.
+- **Phone check.** Open the preview's `/extras/` and each page. Check the Extras link in the header and footer. On Trip Atlas, check the 3 mis-pinned trips are not shown.
 
 ### Phase 5: cutover
 
@@ -968,3 +971,4 @@ TRACK P3 of the Clubhouse Tonight pipeline upgrade. Only after the v2 cutover.
 9. What the Sunday "weekly stats" task reads. Needed before P3.
 10. Whether the weekly Healthchecks check has been switched to its schedule.
 11. The Extras analytics: Extras pages fire no custom events today. Which of the 19 events they should fire is settled in Phase 4.
+12. Whether Chrome's clock can be frozen for the v1 homepage pre-render during Phase 1 (section 6.6).
