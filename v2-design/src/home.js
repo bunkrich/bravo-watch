@@ -67,7 +67,7 @@ function home(o) {   // o: {file, name, today, view, open, note, sim}
   const seg = `<div class="seg" role="group" aria-label="Where you watch"><a href="home.html"${pk ? "" : ' aria-current="true"'}>Bravo</a><a class="pkopt" href="home-peacock.html"${pk ? ' aria-current="true"' : ""}>Peacock</a></div>`;
   const body = `<div class="wrap wide top" id="top">
 <p class="eyebrow"><span>${dmd(today)}${o.sim ? " (simulated date, Dec 7 data)" : ""}</span><span class="st ok">✓ Updated ${md(L.TODAY)}</span></p>
-<div class="viewbar"><h1 class="title">${pk ? "Next 7 Days on Peacock" : "Next 7 Nights on Bravo"}</h1>${seg}<a class="btn sm" href="#">Past 7 days</a></div>
+<div class="viewbar"><h1 class="title">${pk ? "Next 7 Days on Peacock" : "Next 7 Nights on Bravo"}</h1>${seg}<a class="btn sm" href="#">${L.ICO.clock}Past 7 days</a></div>
 <p class="lede">${pk ? "Every new Bravo episode lands on Peacock the next morning at 6:00 AM ET. Here is what you can watch, and when." : "Every new Bravo episode, WWHL guest and Peacock drop. Updated daily."}</p>
 </div>
 <div class="wrap wide split${pk ? " nopk" : ""}">

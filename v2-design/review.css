@@ -23,3 +23,12 @@ table.ct{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}tabl
 .seg.fit{display:flex}.seg.fit a{flex:1;justify-content:center;padding:0 6px;font-size:14px;min-height:44px}
 .prose h3{font-size:18px;font-weight:700;letter-spacing:-.02em;margin-top:18px}
 .prose li{font-size:16px}
+.lkgrid{display:grid;gap:14px;margin-top:16px}
+@media (min-width:900px){.lkgrid{grid-template-columns:1fr 1fr}}
+.lkprev{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;padding:18px 16px 16px;background:var(--bg);color:var(--ink);border:1px solid var(--line2);display:grid;gap:12px;align-content:start;justify-items:start}
+.lkprev>.mesh{position:absolute!important;inset:0!important;height:auto!important}
+.lkprev>.day{width:100%;justify-self:stretch;margin:0}
+.lkname{font-size:27px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.lkpitch{font-size:15px;line-height:1.4;color:var(--mute);margin:0;max-width:52ch}
+.seg.fit[data-rv=look]{display:grid;grid-template-columns:1fr 1fr;border-radius:20px}
+.seg.fit[data-rv=look] a{border-radius:16px}

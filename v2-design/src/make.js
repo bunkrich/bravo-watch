@@ -8,6 +8,8 @@ for (const mod of ["home", "schedule", "extras", "pages", "reviewpages"]) {
   const f = path.join(__dirname, mod + ".js");
   if (fs.existsSync(f)) Object.assign(made, require(f)(made) || {});
 }
+// the candidate looks (review only): one stylesheet, chosen by a class on <html>
+fs.writeFileSync(path.join(OUT, "looks.css"), require("./looks").css());
 // the review tool gets the list of screens for its previous / next buttons
 const order = L.PAGES.filter(p => p.file !== "index.html");
 fs.writeFileSync(path.join(OUT, "review.js"), fs.readFileSync(path.join(__dirname, "review.tpl.js"), "utf8")

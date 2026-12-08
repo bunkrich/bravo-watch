@@ -34,7 +34,9 @@ const EXTRA = {
 };
 const CITY = { RHOBH: "Beverly Hills", RHONY: "New York City", RHOA: "Atlanta", RHOSLC: "Salt Lake City", RHOP: "Potomac", RHOC: "Orange County", RHOM: "Miami", RHONJ: "New Jersey", RHOD: "Dallas", RHUGT: "Ultimate Girls Trip" };
 const sh = k => D.SHOWS[k] || EXTRA[k];
-const cvars = k => `--c1:${sh(k)[1]};--c2:${sh(k)[2]}`;
+// --bt: the letter colour for a tile drawn in the show's deep colour (white unless white would fail AA there)
+const _lum = h => { const f = v => { v /= 255; return v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4); }; const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); return .2126 * f(c[0]) + .7152 * f(c[1]) + .0722 * f(c[2]); };
+const cvars = k => `--c1:${sh(k)[1]};--c2:${sh(k)[2]}${1.05 / (_lum(sh(k)[2]) + .05) >= 4.5 ? "" : ";--bt:#111114"}`;
 const badge = (k, cls) => { const c = sh(k)[0]; return `<span class="badge${c.length > 3 ? " b4" : ""}${cls ? " " + cls : ""}" style="${cvars(k)}" aria-hidden="true">${c}</span>`; };
 const dot = k => `<i class="dot" style="${cvars(k)}" aria-hidden="true"></i>`;
 const full = k => k === "WWHL" ? "Watch What Happens Live with Andy Cohen" : (D.FULL[k] && D.FULL[k] !== k ? D.FULL[k] : "");
@@ -46,10 +48,12 @@ const st = (s, pre) => `<span class="st${ST[s][0] ? " " + ST[s][0] : ""}">${pre 
 const PLAY = '<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg>';
 const CHEV = '<svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const PLUS = '<svg class="plus" viewBox="0 0 18 18" aria-hidden="true"><path d="M9 3v12M3 9h12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+const ic = d => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const ICO = { play: ic('<path d="M7.5 4.5v15l12-7.5z"/>'), list: ic('<path d="M8.5 6h12M8.5 12h12M8.5 18h12M3.6 6h.01M3.6 12h.01M3.6 18h.01"/>'), clock: ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>') };
 const season = k => (D.GRID.flatMap(g => g[1]).find(x => x[1] === k && /^S\d/.test(x[2])) || [])[2];
 const seasonUrl = (k, s) => sh(k)[4] + (s ? "/seasons/" + String(s).replace(/\D/g, "") : "");
 // Peacock states (one look per job): coming = neutral, watch main = solid gold, watch in a list = tinted gold, compact = lineup only.
-const pkComing = (url, night) => `<a class="pk" href="${esc(url)}">Peacock · ${dow(add(night, 1))} 6 AM</a>`;
+const pkComing = (url, night) => `<a class="pk" href="${esc(url)}">${ICO.play}Peacock · ${dow(add(night, 1))} 6 AM</a>`;
 const pkWatch = (url, kind, label) => `<a class="pk ${kind || "live"}" href="${esc(url)}"${label ? ` aria-label="${esc(label)}"` : ""}>${PLAY}${kind === "pko lpk" ? "Peacock" : "Watch on Peacock"}</a>`;
 
 // ---- schedule model ----
@@ -64,7 +68,8 @@ const guestPill = w => w.guests ? (w.gst === "ok" ? st("ok") : `<span class="st"
 let uid = 0;
 function row(o) {
   const id = "p" + (++uid);
-  return `<div class="row"><button type="button" aria-expanded="${o.open ? "true" : "false"}" aria-controls="${id}">${o.tm == null ? "" : `<span class="tm${o.tmCls ? " " + o.tmCls : ""}">${o.tm}${o.small ? `<small>${o.small}</small>` : ""}</span>`}${badge(o.k)}<span class="what"><b>${o.title}</b><span class="s">${o.sub}</span>${o.pill || ""}</span>${CHEV}</button><div class="panel" id="${id}">${o.panel}</div></div>`;
+  const tm = o.tm == null ? null : String(o.tm).replace(/ (AM|PM)$/, '<span class="ap"> $1</span>');
+  return `<div class="row" style="${cvars(o.k)}"><button type="button" aria-expanded="${o.open ? "true" : "false"}" aria-controls="${id}">${tm == null ? "" : `<span class="tm${o.tmCls ? " " + o.tmCls : ""}">${tm}${o.small ? `<small>${o.small}</small>` : ""}</span>`}${badge(o.k)}<span class="what"><b>${o.title}</b><span class="s">${o.sub}</span>${o.pill || ""}</span>${CHEV}</button><div class="panel" id="${id}">${o.panel}</div></div>`;
 }
 // One night on Bravo: new episodes, the After Show, WWHL. Sorted by when they actually air.
 function bravoNight(night, o = {}) {
@@ -74,7 +79,7 @@ function bravoNight(night, o = {}) {
     items.push({ sort: night + " " + (time || "99"), tm: time ? t12(time) : "TBA", k, title: esc(k), sub: esc(t.se + (t.name ? " · " + t.name : "")), pill: st(s),
       panel: `${full(k) ? `<p class="full">${esc(full(k))}</p>` : ""}<p>${sum ? esc(sum) : t.name ? "No summary yet." : "Title not announced yet."}</p>` +
         `<p class="facts">${dmd(night)}${time ? " · " + t12(time) + " ET" : " · time not announced yet"}${mins ? " · " + mins + " min" : ""}${t.extra ? " · " + esc(t.extra) : ""}</p>` +
-        `<div class="acts">${dropped ? pkWatch(pkurl || seasonUrl(k, t.se.split(" ")[0]), o.list ? "pko" : "live", `Watch ${k} ${t.se} on Peacock`) : pkComing(seasonUrl(k, t.se.split(" ")[0]), night)}<a class="txt" href="${showHref(k)}">All episodes</a></div>` });
+        `<div class="acts">${dropped ? pkWatch(pkurl || seasonUrl(k, t.se.split(" ")[0]), o.list ? "pko" : "live", `Watch ${k} ${t.se} on Peacock`) : pkComing(seasonUrl(k, t.se.split(" ")[0]), night)}<a class="txt" href="${showHref(k)}">${ICO.list}All episodes</a></div>` });
     const a = D.AFTERSHOWS.find(a => a.show === k && a.on && a.time);
     if (a) items.push({ sort: night + " " + a.time, tm: t12(a.time), small: "online", k, title: esc(k + " After Show"), sub: "Online only · BravoTV.com + YouTube", pkSub: esc(a.title.replace(k + " After Show ", "")), pill: st(a.st),
       panel: `<p class="full">${esc(a.title)}</p><p>${esc(a.note)}</p><p class="facts">${esc(a.when)} ET · ${esc(a.where)} ET</p><div class="acts">${pkComing(a.pkurl, night)}<a class="txt" href="${esc(a.url)}">Watch online</a></div>` });
@@ -82,7 +87,7 @@ function bravoNight(night, o = {}) {
   const w = wwhlAt(night);
   if (w) items.push({ sort: w.date + " " + w.time, tm: t12(w.time), small: w.late ? "late night" : "", k: "WWHL", title: "WWHL", sub: w.guests ? esc(w.guests) : "Guests not announced yet", pill: guestPill(w),
     panel: `<p class="full">${full("WWHL")}</p><p>${wwhlWhen(night, w)} · Episode ${w.ep}${w.guests && w.gst !== "ok" ? ". Guests are from TV listings; Bravo hasn't confirmed them yet." : ""}</p>` +
-      `<div class="acts">${add(night, 1) <= (o.today || TODAY) ? pkWatch(D.WWHL.peacock, o.list ? "pko" : "live", "Watch WWHL on Peacock") : pkComing(D.WWHL.peacock, night)}<a class="txt" href="wwhl.html">All guests</a></div>` });
+      `<div class="acts">${add(night, 1) <= (o.today || TODAY) ? pkWatch(D.WWHL.peacock, o.list ? "pko" : "live", "Watch WWHL on Peacock") : pkComing(D.WWHL.peacock, night)}<a class="txt" href="wwhl.html">${ICO.list}All guests</a></div>` });
   return items.sort((a, b) => a.sort < b.sort ? -1 : 1);
 }
 // One morning on Peacock: everything that aired the night before drops at 6:00 AM ET.
@@ -92,8 +97,8 @@ function peacockDay(day, today) {
     pill: live ? `<span class="st ok">✓ Streaming</span>` : i.pill, open: live }));
 }
 function dayCard(o) {   // o: {title, date, items, now, quietWord, extra}
-  if (!o.items.length) return `<article class="day card none${o.now ? " now" : ""}"><header><h3>${o.title}<span class="quiet">${o.quietWord || "Nothing new"}</span></h3><span class="date">${o.date}</span></header>${o.extra || ""}</article>`;
-  return `<article class="day card${o.now ? " now" : ""}"><header><h3>${o.title}${o.tag || ""}</h3><span class="date">${o.date}</span></header>${o.items.map((i, n) => row({ ...i, open: i.open || (o.open && o.open.includes(n)) })).join("")}${o.extra || ""}</article>`;
+  if (!o.items.length) return `<article class="day card none${o.now ? " now" : ""}"><header><h3><span class="dn">${o.title}</span><span class="quiet">${o.quietWord || "Nothing new"}</span></h3><span class="date">${o.date}</span></header>${o.extra || ""}</article>`;
+  return `<article class="day card${o.now ? " now" : ""}"><header><h3><span class="dn">${o.title}</span>${o.tag || ""}</h3><span class="date">${o.date}</span></header>${o.items.map((i, n) => row({ ...i, open: i.open || (o.open && o.open.includes(n)) })).join("")}${o.extra || ""}</article>`;
 }
 const dayName = (d, today, pk) => d === today ? (pk ? "Today" : "Tonight") : d === add(today, 1) ? "Tomorrow" : dowl(d);
 
@@ -115,9 +120,10 @@ function page(o) {   // o: {file, name, group, title, body, cls, area, jumps, en
 <meta name="robots" content="noindex, nofollow">
 <title>${esc(o.title || o.name)} · v2 design mockup</title>
 <meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
-<link rel="stylesheet" href="ui.css">${o.review ? '\n<link rel="stylesheet" href="review.css">' : ""}
+<link rel="stylesheet" href="ui.css">
+<link rel="stylesheet" href="looks.css">${o.review ? '\n<link rel="stylesheet" href="review.css">' : ""}
 <script src="review.js"></script>
-</head><body${o.cls ? ` class="${o.cls}"` : ""}${o.bodyStyle ? ` style="${o.bodyStyle}"` : ""}>
+</head><body${o.cls || o.bodyStyle ? ` class="${[o.cls, o.bodyStyle ? "lit" : ""].filter(Boolean).join(" ")}"` : ""}${o.bodyStyle ? ` style="${o.bodyStyle}"` : ""}>
 <a class="skip" href="#main">Skip to content</a>
 <div class="mesh" aria-hidden="true"></div>
 ${o.bare ? "" : header(o)}
@@ -136,4 +142,4 @@ const faq = f => { const out = []; for (const m of read(f).matchAll(/<script typ
 const qa = list => list.map(([q, a]) => `<details class="qa"><summary>${esc(q)}${PLUS}</summary><p>${esc(a)}</p></details>`).join("");
 const moreShows = () => `<div class="chips">${[...new Set(D.GRID.flatMap(g => g[1]).map(x => x[1])), "WWHL"].map(k => `<a class="chip" href="${showHref(k)}">${dot(k)}${esc(k)}</a>`).join("")}</div>`;
 module.exports = { faq, qa, moreShows, fs, path, ROOT, OUT, read, D, H, TODAY, CLOCK, DOW, DOWL, MON, dt, add, dow, dowl, md, dmd, t12, days, esc, EXTRA, CITY, sh, cvars, badge, dot, full, showHref,
-  ST, st, PLAY, CHEV, PLUS, season, seasonUrl, pkComing, pkWatch, parseTitle, allEps, wwhlAt, wwhlWhen, guestPill, row, bravoNight, peacockDay, dayCard, dayName, header, footer, page, PAGES };
+  ST, st, PLAY, CHEV, PLUS, ICO, ic, season, seasonUrl, pkComing, pkWatch, parseTitle, allEps, wwhlAt, wwhlWhen, guestPill, row, bravoNight, peacockDay, dayCard, dayName, header, footer, page, PAGES };

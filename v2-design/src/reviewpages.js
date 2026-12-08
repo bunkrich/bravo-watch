@@ -2,6 +2,8 @@
 // the weight estimate) and the index. Also writes review.css (forced light / dark sample boxes).
 const zlib = require("zlib");
 const L = require("./lib");
+const K = require("./looks");
+const QLOOK = { name: "Quiet", pitch: "The first mockups, kept here to compare. Calm frosted cards, one typeface, grey switches, plain times, no icons. It is the Extras look the plan asked for." };
 const { fs, path, OUT, ROOT, D, esc, add, dow, md, dmd, t12, st, badge } = L;
 
 // ---- tokens straight from ui.css, so the samples and the contrast table can't drift from the stylesheet ----
@@ -35,6 +37,15 @@ table.ct{width:100%;border-collapse:collapse;font-size:14px;min-width:520px}tabl
 .seg.fit{display:flex}.seg.fit a{flex:1;justify-content:center;padding:0 6px;font-size:14px;min-height:44px}
 .prose h3{font-size:18px;font-weight:700;letter-spacing:-.02em;margin-top:18px}
 .prose li{font-size:16px}
+.lkgrid{display:grid;gap:14px;margin-top:16px}
+@media (min-width:900px){.lkgrid{grid-template-columns:1fr 1fr}}
+.lkprev{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;padding:18px 16px 16px;background:var(--bg);color:var(--ink);border:1px solid var(--line2);display:grid;gap:12px;align-content:start;justify-items:start}
+.lkprev>.mesh{position:absolute!important;inset:0!important;height:auto!important}
+.lkprev>.day{width:100%;justify-self:stretch;margin:0}
+.lkname{font-size:27px;font-weight:800;letter-spacing:-.035em;line-height:1.1}
+.lkpitch{font-size:15px;line-height:1.4;color:var(--mute);margin:0;max-width:52ch}
+.seg.fit[data-rv=look]{display:grid;grid-template-columns:1fr 1fr;border-radius:20px}
+.seg.fit[data-rv=look] a{border-radius:16px}
 `);
 
 // ---- colour maths (WCAG 2.x contrast) ----
@@ -134,9 +145,11 @@ ${sec("Buttons and controls", "Every control is at least 44 px tall to tap. Tab 
   const hd = (h, area) => L.header({ header: h, area, jumps: area === "extras" ? [["All Extras", "#", 1], ["Watch guide", "#"], ["Christmas", "#"], ["Trips", "#"], ["Episodes", "#"]] : [["This week", "#"], ["Lineup", "#"], ["Coming up", "#"], ["More", "#"]] });
   const hdSet = h => `<div class="pair"><div class="hdframe ph">${hd(h, "tonight")}</div><div class="hdframe ph">${hd(h, "extras")}</div></div><div class="hdframe" style="margin-top:12px">${hd(h, "tonight")}</div>`;
   const options = `<div class="wrap top"><p class="eyebrow">Review page</p><h1 class="title">Two things to pick</h1><p class="lede">The plan asks for side-by-side options only where there is a real choice. There are two.</p></div>
-${sec("1. Air times (D-12)", "You already chose A on Dec 7. B is here so you can see what was turned down.", `<h3 class="sec" style="font-size:19px;margin:6px 0 10px">A · Plain bold in the main text colour, in both themes (used on every screen)</h3><div class="pair">${sw("lt", "Light", optCard(""))}${sw("dk", "Dark", optCard(""))}</div>
+${sec("1. Air times (D-12)", "You already chose A on Dec 7. B is here so you can see what was turned down.", `<h3 class="sec" style="font-size:19px;margin:6px 0 10px">A · Plain bold in the main text colour, in both themes (used on every screen)</h3><div class="pair">${sw("lt", "Light", optCard("optA"))}${sw("dk", "Dark", optCard("optA"))}</div>
 <h3 class="sec" style="font-size:19px;margin:22px 0 10px">B · Yellow in dark only</h3><div class="pair">${sw("lt", "Light (same as A)", optCard("optB"))}${sw("dk", "Dark", optCard("optB"))}</div>
-<p class="note">Why A: gold already means Peacock. In B the 8:00 PM and the Peacock button share a colour, and the two themes read differently.</p>`)}
+<p class="note">Why A: gold already means Peacock. In B the 8:00 PM and the Peacock button share a colour, and the two themes read differently.</p>
+<p class="note" data-only="neon"><b>In the Neon Night look</b> every screen uses B: yellow times in dark, plain in light, as the live site does in dark. Picking Neon Night means changing the D-12 choice to B.</p>
+<p class="note" data-only="glass marquee"><b>In this look</b> every screen uses A, as D-12 says.</p>`)}
 ${sec("2. The shared header (D-06)", "Both put “Tonight” and “Extras” one tap apart on every page. Each is shown on the schedule, on Extras, and wide.", `<h3 class="sec" style="font-size:19px;margin:6px 0 10px">A · “Clubhouse” plus a Tonight / Extras switch (used on every screen)</h3>${hdSet("A")}
 <p class="note">The name and the switch read together as “Clubhouse Tonight” or “Clubhouse Extras”. One bar, and it always shows where you are.</p>
 <h3 class="sec" style="font-size:19px;margin:22px 0 10px">B · The full name plus two plain links</h3>${hdSet("B")}
@@ -147,8 +160,33 @@ ${sec("2. The shared header (D-06)", "Both put “Tonight” and “Extras” on
   const w = weight(made.home), worst = C.shows[0], fails = C.rows.filter(r => r.l < r.need || r.d < r.need).length + C.shows.filter(s => s.r < 4.5).length;
   const table = `<div class="tw"><table class="ct"><thead><tr><th>Pair</th><th class="n">Needs</th><th class="n">Light</th><th class="n">Dark</th></tr></thead><tbody>${C.rows.map(r => `<tr><td>${r.what}</td><td class="n">${r.need}:1</td><td class="n">${mark(r.l, r.need)}</td><td class="n">${mark(r.d, r.need)}</td></tr>`).join("")}</tbody></table></div>`;
   const btable = `<div class="tw"><table class="ct"><thead><tr><th>Show badge (dark letters on the show's colour)</th><th>Colour</th><th class="n">Needs</th><th class="n">Both themes</th></tr></thead><tbody>${C.shows.map(s => `<tr><td>${badge(s.k, "sm")} <span style="vertical-align:8px;margin-left:6px">${esc(s.k)}</span></td><td><code>${s.c1}</code></td><td class="n">4.5:1</td><td class="n">${mark(s.r, 4.5)}</td></tr>`).join("")}</tbody></table></div>`;
-  const note = `<div class="wrap read top"><p class="eyebrow">Phase D · design note</p><h1 class="title">The look, and why</h1><p class="lede">A calm glass timetable: time first, one typeface, soft colour behind frosted cards.</p></div>
+  const shows3 = Object.values({ ...L.D.SHOWS, ...L.EXTRA }).map(x => [x[0], x[1], x[2]]);
+  const LC = K.check(shows3), LT3 = K.tiles(shows3), lookFails = LC.reduce((a, r) => a + r.fails.length, 0);
+  const lcss = K.css(), lookGz = {};
+  K.ORDER.forEach((id, i) => { const a = lcss.indexOf(`/* ===== ${K.LOOKS[id].name} =====`), nx = K.ORDER[i + 1], b = nx ? lcss.indexOf(`/* ===== ${K.LOOKS[nx].name} =====`) : lcss.length; lookGz[id] = Math.round(gz(lcss.slice(a, b)) / 10) * 10; });
+  const ltable = `<div class="tw"><table class="ct fit"><thead><tr><th>Look</th><th>Theme</th><th>Closest pair</th><th class="n">Ratio</th></tr></thead><tbody>${LC.map(r => `<tr><td>${r.name}</td><td>${r.theme === "light" ? "Light" : "Dark"}</td><td>${r.low.name} (needs ${r.low.need}:1)</td><td class="n">${mark(r.low.r, r.low.need)}</td></tr>`).join("")}${K.ORDER.map(id => { const lo = LT3.reduce((a, b) => (b[id] < a[id] ? b : a)); return `<tr><td>${K.LOOKS[id].name}</td><td>Both</td><td>Show badge letters, lowest of ${LT3.length} shows (${esc(lo.code)})</td><td class="n">${mark(lo[id], 4.5)}</td></tr>`; }).join("")}</tbody></table></div>`;
+  const looksNote = `<section class="pad card prose" style="padding-bottom:20px"><h2>Four looks to choose from (added Dec 8)</h2>
+<p>Brent's first reaction to the mockups, on Dec 7: he liked the live site's colours, gradients, glow and icons better, and expected the rebuild to look better, not flatter. Fair. The first mockups followed the plan's wording (B-02, “the Extras look”) and some cautious calls of mine: grey switches, one typeface, flat badges, no icons. So there are now three more looks next to that one. Layout, words and data are identical in all four. Flip between them with the <b>Look</b> button in the bar at the bottom of any screen, or from the samples on the <a href="index.html">index page</a>.</p>
+<h3>1. Neon Night</h3><p>${esc(K.LOOKS.neon.pitch)}</p><ul>
+<li><b>Back from the live site:</b> the navy sky with pink, cyan and violet light, the cyan-to-violet switch with its glow, the pink-to-amber logo mark, the slow ring on tonight's card, glossy show tiles, the rounded number face, yellow air times in dark, cyan links, and small line icons on buttons.</li>
+<li><b>New:</b> the v2 layout (time first), and a light theme. The live site has never had one, so Neon Night in light is a first draft worth a hard look.</li>
+<li><b>Know before picking:</b> yellow times in dark are option B of D-12, where the choice so far is A (plain). The pink-to-amber logo mark sits close to Peacock gold. Both are small; both would be recorded as changes.</li></ul>
+<h3>2. Liquid Glass</h3><p>${esc(K.LOOKS.glass.pitch)}</p><ul>
+<li><b>From the live site:</b> glass, gradients, glow and icons, pushed further. The switch is a three-colour gradient; the top bar floats as its own pane.</li>
+<li><b>Know before picking:</b> this is the heaviest look to draw. Every card blurs what is behind it, as the live site's cards do, but over a much bigger colour field. It was not timed on a phone here. Air times stay plain (D-12 as is).</li></ul>
+<h3>3. Marquee</h3><p>${esc(K.LOOKS.marquee.pitch)}</p><ul>
+<li><b>From the live site:</b> the show colours and the icons. The pink-to-violet brand colour stays on the Tonight heading and ring only.</li>
+<li><b>Know before picking:</b> the furthest from the live site. Switches are plain black or white, not gradient. A show's colour now tints its whole row; it still never carries meaning. Cards are solid, so it is the cheapest look to draw.</li></ul>
+<h3>4. Quiet</h3><p>${esc(QLOOK.pitch)} The rest of this note, from “Colour” down, describes Quiet.</p>
+<h3>The same in every look</h3><ul>
+<li>Gold is Peacock and nothing else. Status pills keep green, grey and red. No Bravo or Peacock logos, key art or cast photos. No downloaded fonts.</li>
+<li>Every control is at least 44 px to tap. The theme follows the device, with no switch. Day cards are one column or the 7-day strip.</li></ul>
+<h3>Contrast, per look</h3><p>Same test as the table further down, but harder: cards are see-through, so every pair is measured over the plain page and again over each colour of the look's glow at full strength (the default glow, the Peacock view, the Christmas page, and every show's colours on its own page). The table shows each look's closest call. ${lookFails ? `<b class="fail">${lookFails} pair(s) fail.</b>` : `<b class="pass">Every pair passes in all three new looks, light and dark.</b>`}</p>${ltable}
+<h3>Weight, per look</h3><p>Only the look you pick ships. Its rules alone compress to about <b>${lookGz.neon.toLocaleString()}</b> bytes (Neon Night), <b>${lookGz.glass.toLocaleString()}</b> (Liquid Glass) or <b>${lookGz.marquee.toLocaleString()}</b> (Marquee). Some of that replaces Quiet's rules instead of adding to them, so the real cost is lower, but not known until the look is folded into the stylesheet. The homepage estimate below is about ${(w.budget - w.est).toLocaleString()} bytes under the 42,000 limit before any of this, so a new look fits only with trimming elsewhere. Phase 1 measures it.</p>
+<p class="soft">Picking a look changes two written decisions: B-02 (“the Extras look”) and D-13 item 9 (one design direction). Neither is changed until Brent picks.</p></section>`;
+  const note = `<div class="wrap read top"><p class="eyebrow">Phase D · design note · updated Dec 8</p><h1 class="title">The look, and why</h1><p class="lede">There are four looks to choose from now. The first one, Quiet, is a calm glass timetable: time first, one typeface, soft colour behind frosted cards.</p></div>
 <div class="wrap read stack">
+${looksNote}
 <section class="pad card prose" style="padding-bottom:20px"><h2>Colour</h2><ul>
 <li><b>Quiet neutrals.</b> Light is Apple grey (<code>${LT.bg}</code>) with near-black text; dark is true black with off-white text. The theme follows the device, no switch.</li>
 <li><b>One brand gradient: pink to violet.</b> It is on the logo mark, the Tonight card's ring, the one primary button and a headline word. Nothing else.</li>
@@ -195,6 +233,7 @@ ${sec("2. The shared header (D-06)", "Both put “Tonight” and “Extras” on
 <section class="pad card prose" style="padding-bottom:20px"><h2>Honest limits</h2><ul>
 <li>These are still pictures made by a throwaway script, not the v2 build. Only row open and close, the beta's episode picker and chip presses work.</li>
 <li>The Trip Atlas map is a still drawing. Zoom, pan, search and the charts' filters are not wired.</li>
+<li>The three new looks got the same scripted checks (sideways scroll, tap size, script errors) on every screen at all three widths in both themes. By eye, the main screens were checked at phone width and the homepage at iPad width; not every screen at every width.</li>
 <li>Checked in Chromium only, at 430, 1180 and 1920 px, light and dark. Not checked on a real iPhone or in Safari. That is your phone check.</li>
 <li>The width switch shrinks the page on a phone; on a desktop it shows the page in a frame.</li>
 </ul></section>
@@ -205,8 +244,12 @@ ${sec("2. The shared header (D-06)", "Both put “Tonight” and “Extras” on
   const groups = {}; for (const p of L.PAGES) (groups[p.group] = groups[p.group] || []).push(p);
   const order = ["Review pages", "Homepage", "Schedule pages", "Extras", "Utility pages"];
   const names = { "Review pages": "Start here" };
-  const index = `<div class="wrap top"><p class="eyebrow"><span>Clubhouse Tonight v2 · Phase D</span><span class="st">Not public · noindex</span></p><h1 class="title">Design <span class="g">mockups</span></h1><p class="lede">Every screen uses real data, frozen at ${L.CLOCK}. Pick a theme and a width, then open a screen. Your picks follow you from screen to screen.</p>
-<div class="card" style="padding:16px;margin-top:16px;display:grid;gap:12px;max-width:560px"><div><span class="lab">Theme</span><div class="seg fit" data-rv="theme" role="group" aria-label="Theme"></div></div><div><span class="lab">Width</span><div class="seg fit" data-rv="width" role="group" aria-label="Width"></div></div><p class="note" style="margin:0">These switches are a review tool. The real site follows your device and has no switch. On a phone, 1180 and 1920 shrink the page to fit; pinch to zoom in.</p></div></div>
+  const tagOf = { neon: " · closest to the live site", "": " · the one you saw first" };
+  const lookBox = (id, n) => { const k = id ? K.LOOKS[id] : QLOOK; return `<section class="lkprev${id ? " look-" + id : ""}"><div class="mesh" aria-hidden="true"></div><p class="eyebrow">Look ${n} of 4${tagOf[id] || ""}</p><h3 class="lkname">${k.name}</h3><p class="lkpitch">${esc(k.pitch)}</p><div class="seg" role="group" aria-label="Sample switch"><a href="#" aria-current="true">Bravo</a><a class="pkopt" href="#">Peacock</a></div>${tonightCard({ open: [0] })}<a class="btn p" data-look="${id}" href="home-open.html">Open every screen in ${k.name} →</a></section>`; };
+  const looksBand = `<section class="band"><div class="wrap"><h2 class="sec">Pick a look</h2><p class="sub">New on Dec 8. Four looks for the same screens: same layout, same words, same real data. Each sample is live and follows the Theme switch above. Open one, then use the <b>Look</b> button in the bar at the bottom of any screen to flip between them.</p><div class="lkgrid">${["neon", "glass", "marquee", ""].map((id, i) => lookBox(id, i + 1)).join("")}</div><p class="note" style="margin-top:14px">The same in all four: gold is only ever Peacock, status pills keep their colours, no logos or photos, no downloaded fonts, every control is 44 px to tap, and the theme follows your device. What each look changes, and what to know before picking, is in the <a href="note.html">design note</a>.</p></div></section>`;
+  const index = `<div class="wrap top"><p class="eyebrow"><span>Clubhouse Tonight v2 · Phase D</span><span class="st">Not public · noindex</span></p><h1 class="title">Design <span class="g">mockups</span></h1><p class="lede">Every screen uses real data, frozen at ${L.CLOCK}. Pick a look, a theme and a width, then open a screen. Your picks follow you from screen to screen.</p>
+<div class="card" style="padding:16px;margin-top:16px;display:grid;gap:12px;max-width:560px"><div><span class="lab">Theme</span><div class="seg fit" data-rv="theme" role="group" aria-label="Theme"></div></div><div><span class="lab">Width</span><div class="seg fit" data-rv="width" role="group" aria-label="Width"></div></div><div><span class="lab">Look the screens open in</span><div class="seg fit" data-rv="look" role="group" aria-label="Look"></div></div><p class="note" style="margin:0">These switches are a review tool. The real site follows your device and has no switch. On a phone, 1180 and 1920 shrink the page to fit; pinch to zoom in.</p></div></div>
+${looksBand}
 ${order.map(g => `<section class="band"><div class="wrap"><h2 class="sec">${names[g] || g}</h2><div class="idx" style="margin-top:14px">${(g === "Review pages" ? [...groups[g]].reverse() : groups[g]).map(p => `<a class="tool card" href="${p.file}"><h3>${esc(p.name.replace(/^Homepage · /, "").replace(/^./, c => c.toUpperCase()))}</h3><p>${esc(p.note)}</p><span class="go">Open →</span></a>`).join("")}</div></div></section>`).join("\n")}`;
   L.page({ file: "index.html", name: "All screens", group: "Index", title: "All screens", bare: true, review: true, body: index + `<div class="wrap"><p class="note" style="margin:28px 0 60px">Built by <code>v2-design/src/make.js</code> from frozen copies of <code>data.js</code> and <code>history.json</code> and the Extras sources. This folder is deleted at cutover.</p></div>` });
   return { contrast: C, weight: w, fails };
