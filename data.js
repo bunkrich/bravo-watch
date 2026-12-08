@@ -13,8 +13,8 @@
    and whenitsout for later nights ("li" until Bravo confirms). To get bravotv.com/schedule as a search result, search
    "Bravo TV schedule today what's on Bravo tonight listings bravotv.com/schedule". Peacock links: search "peacocktv.com <show>
    season <N>", fetch that season page and copy each episode link exactly as it appears. Times are written "8:00 PM". */
-const UPDATED = "2026-12-07";
-const TBA_CHECK = {date:"2026-12-07", sources:["Bravo schedule (prefetch grid read 2026-12-07 11:14 UTC, this run's dispatch)","Bravo WWHL schedule page (live)","Bravo Daily Dish (Who's on WWHL search)","TVmaze (prefetch, read Dec 7)","Interbridge","LateNighter (search)","Seat42F (search)","TV Buzz Daily (search)","Peacock"], note:"Nothing TBA in the next 7 nights: every episode has a Bravo airtime, and WWHL guests for Dec 7-10 stay li (Interbridge + TVmaze agree). Bravo has no weekly guest post yet; Dec 13-17 guests are not listed anywhere yet (Interbridge has no section past Dec 12; Seat42F/LateNighter/TV Buzz Daily returned no December WWHL page). Bravo's main schedule page served a Dec 5 cached copy. Peacock pages for RHOP E9 not indexed yet."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
+const UPDATED = "2026-12-08";
+const TBA_CHECK = {date:"2026-12-08", sources:["Bravo schedule (prefetch grid read 2026-12-07 23:59 UTC, 11 h old; no read today)","TV Passport Bravo East listings (Dec 8-10)","TVScheduleTonight Bravo","Interbridge","LateNighter","Peacock WWHL season 23 page"], note:"Nothing TBA in the next 7 nights: every episode has an airtime. Tonight and tomorrow are on li (TV Passport listing) because Bravo's grid could not be re-read this morning. WWHL guests Dec 8-10 stay li (Interbridge + LateNighter agree; TV Passport also names Dec 8). Dec 13-17 guests not listed anywhere yet (Interbridge and LateNighter stop at Dec 10)."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
 const LISTED_THROUGH = "2026-12-20";
 const SKIPS = []; /* ["YYYY-MM-DD","Show","why"]: a night Bravo really skips a show that has a weekly GRID slot (holiday, special). check.js fails on a missing weekly episode otherwise. */ /* last date episode listings are filled in */
 const SHOWS = { /* code, colour pair [bright, deep] taken from each show's current Bravo key art/logo, icon, Peacock page */
@@ -83,7 +83,7 @@ const WWHL = { /* Watch What Happens Live. Bravo moves its airtime night to nigh
      Copy each airtime from bravotv.com/schedule/watch-what-happens-live (rows marked NETWORK PREMIERE). Peacock: next morning, 6 AM. */
     "2026-11-29":[192,"2026-11-30 03:00","ok"],"2026-11-30":[193,"2026-11-30 21:00","ok"],"2026-12-01":[194,"2026-12-02 03:30","ok"],
     "2026-12-02":[195,"2026-12-02 22:00","ok"],"2026-12-03":[196,"2026-12-04 03:30","ok"],"2026-12-06":[197,"2026-12-07 03:31","ok",29],
-    "2026-12-07":[198,"2026-12-08 03:30","ok"],"2026-12-08":[199,"2026-12-09 03:30","ok"],"2026-12-09":[200,"2026-12-10 03:00","ok"],
+    "2026-12-07":[198,"2026-12-08 03:30","ok"],"2026-12-08":[199,"2026-12-09 03:30","li"],"2026-12-09":[200,"2026-12-10 03:00","li"],
     "2026-12-10":[201,"2026-12-10 21:00","ok"],"2026-12-13":[202,"2026-12-14 03:00","ok"],
     "2026-12-14":[203,"2026-12-14 21:00","ok"],"2026-12-15":[204,"2026-12-16 03:30","ok"],"2026-12-16":[205,"2026-12-16 22:15","ok"],
     "2026-12-17":[206,"2026-12-17 21:00","ok"],"2026-12-20":[207,"2026-12-20 21:00","ok"]
@@ -92,7 +92,7 @@ const WWHL = { /* Watch What Happens Live. Bravo moves its airtime night to nigh
     "2026-11-29":["Ella Stiller & Tia Glover","ok"],"2026-11-30":["Malin Akerman & Brittany Snow","ok"],
     "2026-12-01":["Erika Hammond & Brad Goreski","ok"],"2026-12-02":["Idris Elba & Natalie Portman","ok"],
     "2026-12-03":["Gail Simmons & Austen Kroll","ok"],
-    "2026-12-06":["Hannah John-Kamen & Robyn Dixon","li"],"2026-12-07":["Moe Vilomar & Capt. Kerry Titheradge","li"],
+    "2026-12-06":["Hannah John-Kamen & Robyn Dixon","ok"],"2026-12-07":["Moe Vilomar & Capt. Kerry Titheradge","ok"],
     "2026-12-08":["Jessel Taank & Devyn Simone","li"],"2026-12-09":["Gabby Hernandez Huffman & Whitney Rose","li"],
     "2026-12-10":["Cameron Diaz & Ezra Frech","li"]
   }
@@ -123,9 +123,9 @@ const EPISODES = [ /* date, time, show, "S E · title · note", status, synopsis
   ["2026-12-03","20:00","Southern Charm","S12 E4 \u00b7 A Historic Divide","ok","Whitner hosts a dinner party hoping to win Allie back, while Austen and Shep sit down to talk through their brunch blowup.",null,"https://www.peacocktv.com/watch-online/tv/southern-charm/8058982241606202112/seasons/12/episodes/a-historic-divide-episode-4/1b8fad3a-6696-3865-88ac-e761f85ef3cc",90],
   ["2026-12-06","20:00","RHOP","S11 E9 \u00b7 Sorori-Tea! Fun","ok","Karen and Gizelle tell clashing stories about Wendy's surprise birthday party, Stacey keeps sidestepping questions about her past, and a surprise guest crashes the celebration for Gizelle's daughters.",null,"",90],
   ["2026-12-07","20:00","Below Deck","S13 E9 \u00b7 Smoke and Mirrors","ok","A crew member gets too friendly with the charter guests, spilling secrets and slacking off; Rainbeau and Rosa both lean on Fraser, and two crew couples head out on dates.",null,"",90],
-  ["2026-12-08","20:00","RHONY","S16 E13 \u00b7 Good Vibes Only","ok","At Sai's rooftop party Hailey has it out with Daisy, Erika accuses Daisy of talking behind her back, and Carole is uneasy about Hailey's Martha's Vineyard trip.",null,"",90],
-  ["2026-12-09","20:00","RHOSLC","S7 E13 \u00b7 Hostess With the Roastest","ok","Heather struggles to keep pace in Maui, Whitney shares a decision about her separation, Bronwyn tries to patch things up with Mary, and Angie's roast torches one friendship."],
-  ["2026-12-09","21:00","Small Town Trouble: Texas","S1 E4 \u00b7 The Forbidden Apple","ok","A reset trip to Fredericksburg doesn't spare Annari blame for the July 4 party, Alli weighs leaving her career, Gabby looks outside her marriage, and Hailey learns the truth about Aaryn and Josh.",null,"",90],
+  ["2026-12-08","20:00","RHONY","S16 E13 \u00b7 Good Vibes Only","li","At Sai's rooftop party Hailey has it out with Daisy, Erika accuses Daisy of talking behind her back, and Carole is uneasy about Hailey's Martha's Vineyard trip.",null,"",90],
+  ["2026-12-09","20:00","RHOSLC","S7 E13 \u00b7 Hostess With the Roastest","li","Heather struggles to keep pace in Maui, Whitney shares a decision about her separation, Bronwyn tries to patch things up with Mary, and Angie's roast torches one friendship."],
+  ["2026-12-09","21:00","Small Town Trouble: Texas","S1 E4 \u00b7 The Forbidden Apple","li","A reset trip to Fredericksburg doesn't spare Annari blame for the July 4 party, Alli weighs leaving her career, Gabby looks outside her marriage, and Hailey learns the truth about Aaryn and Josh.",null,"",90],
   ["2026-12-10","20:00","Southern Charm","S12 E5 \u00b7 Ready, Aim, Blame","ok","The guys spend a weekend at Shep's family farm, where Austen and Craig's renewed friendship turns heads, and Salley clears the air with Venita and Molly on a girls' night."],
   ["2026-12-13","20:00","RHOP","S11 E10 \u00b7 Proud Mother","ok","Karen finally faces Wendy's mom at Gizelle's Sorori-tea, the group celebrates DC Pride, and Tia tells her mother what's been bothering her about their relationship.",null,"",90],
   ["2026-12-14","20:00","Below Deck","S13 E10 \u00b7 Nauti Boys","ok","Captain Kerry weighs what to do after learning secrets were leaked, Rainbeau feels left out on the crew's day off, and Alex upsets Jessenia."],

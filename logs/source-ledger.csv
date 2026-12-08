@@ -22,3 +22,10 @@ date_logged,fact_type,show,air_date,value,source_name,source_url,status
 2026-12-07,wwhl_airtime,WWHL,2026-12-20,"2026-12-20 21:00",bravo_schedule,"https://www.bravotv.com/schedule",ok
 2026-12-07,wwhl_episode_number,WWHL,2026-12-20,"207",bravo_schedule,"https://www.bravotv.com/schedule",ok
 2026-12-07,peacock_link,Small Town Trouble: Texas,2026-12-02,"https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112/seasons/1/episodes/all-hail-the-corn-queen-episode-3/1ba12478-1550-3317-920d-ebe6717f73d8",peacock,"https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112/seasons/1/episodes/rodeo-rendezvous-episode-1/37b49770-909e-3c60-bbcb-7e2677365a8b",ok
+2026-12-08,wwhl_guests,WWHL,2026-12-06,"Hannah John-Kamen & Robyn Dixon",peacock,"https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112/seasons/23",ok
+2026-12-08,wwhl_guests,WWHL,2026-12-07,"Moe Vilomar & Capt. Kerry Titheradge",peacock,"https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112/seasons/23",ok
+2026-12-08,episode_time,RHONY,2026-12-08,"20:00",tvpassport,"https://www.tvpassport.com/tv-listings/stations/bravo-usa-eastern-feed/646",li
+2026-12-08,wwhl_airtime,WWHL,2026-12-08,"2026-12-09 03:30",tvpassport,"https://www.tvpassport.com/tv-listings/stations/bravo-usa-eastern-feed/646",li
+2026-12-08,episode_time,RHOSLC,2026-12-09,"20:00",tvpassport,"https://www.tvpassport.com/tv-listings/stations/bravo-usa-eastern-feed/646/2026-12-09",li
+2026-12-08,episode_time,Small Town Trouble: Texas,2026-12-09,"21:00",tvpassport,"https://www.tvpassport.com/tv-listings/stations/bravo-usa-eastern-feed/646/2026-12-09",li
+2026-12-08,wwhl_airtime,WWHL,2026-12-09,"2026-12-10 03:00",tvpassport,"https://www.tvpassport.com/tv-listings/stations/bravo-usa-eastern-feed/646/2026-12-09",li
