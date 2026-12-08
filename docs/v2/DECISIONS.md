@@ -104,6 +104,7 @@ Each was asked as one question with Claude's recommendation. Brent agreed with t
 - **Decision.** Air times are in the main text colour, bold, with tabular numerals, in both themes. Gold is for Peacock only. Phase D mocks one alternative beside it: yellow times in dark mode only.
 - **Replaces.** v1's rule that air times are warm yellow (see challenge Ch-2).
 - **Open again (Dec 8).** The look Brent picked on Dec 8 (D-17) shows the alternative: yellow in dark, plain in light. He has not said whether that replaces this decision. It is his call.
+- **Replaced (Dec 8, later).** Brent picked the alternative: yellow in dark, plain in light. See D-18.
 
 ### D-13. Nine defaults adopted in one go
 
@@ -153,6 +154,25 @@ Claude recommended these; Brent agreed to all nine.
   4. **Approval.** Brent has not said "approved". He asked for a design board to comment on.
 - **Cost.** The shared stylesheet grew from 8,783 to 10,160 bytes after gzip. The rough homepage estimate moved from about 38,300 to about 39,700, which is about 2,300 under the 42,000 limit (D-16). Cards blur what is behind them again, as on the live site; that costs more to draw than the plain cards in the first mockups and was not timed on a phone.
 - **Where it applies.** `v2-design/ui.css` now holds one look. The other three were taken out of the mockups on Dec 8 and are still in the branch history (commits `086ed05` to `a4aaf25`). The final rules go into `DESIGN.md` (v2) once Brent says "approved".
+
+### D-18. Six Phase D answers: yellow times in dark, header A, and four things kept (Dec 8, 2026, during Phase D)
+
+- **Decision.** Brent answered the open Phase D questions one by one on a private answer page, with pictures of each option. The page sent his answers to the build session on Dec 8. His picks, with the label he chose in quotes:
+  1. **Air times** are yellow in dark mode and the main text colour in light. ("Yellow in dark mode")
+  2. **The logo mark** stays pink to amber. ("Pink to amber")
+  3. **The shared header** is option A: the word "Clubhouse" plus a Tonight / Extras switch. ("A")
+  4. **Gold in the Peacock view** stays on the ring around today's card, the Today heading and its "On Peacock now" tag, and the glow behind the page, as well as on the buttons. ("Keep them gold")
+  5. **Yellow show tiles** (Below Deck, Wife Swap, Vanderpump Rules, RHUGT) stay yellow. ("Leave them yellow")
+  6. **The iPad-size layout** is good as shown: from 900 to 1439 px the day cards stay in one column with the calendar and premieres beside them, and the 7-day strip starts at 1440 px. ("Good as shown")
+- **Replaces.** D-12's rule for dark mode. D-12 said plain times in both themes; times are now yellow in dark only. The evidence in Ch-2 still holds for light mode (yellow on a light background is unreadable), so light stays plain. This entry also settles the header look that D-06 left to Phase D, and items 1 to 3 under "Not decided by this" in D-17.
+- **What it does to "gold is Peacock only" (Claude's wording of the consequence, not Brent's words).** Gold on a button, a switch or a tag still means Peacock and nothing else. Three warm yellows that are not Peacock are now allowed, each seen next to the gold and kept by Brent: air times in dark mode, the amber end of the logo mark, and a show tile whose own colour is yellow. `DESIGN.md` (v2) should state the rule this way.
+- **Also said, and not decisions.** The design board looked right on his device. On "anything else" he wrote: "it's looking good my guy! loving it". That is not "approved"; the answer page says on its send screen that it approves nothing.
+- **Two notes that asked for something. Each is Claude's reading of a note, built into the mockups, and open until Brent answers its follow-up question.**
+  1. On air times he added: "I also like the dark mode's "confirmed" can we have the same colors for light mode with the more fun bright color?" Bright mint words on a light card measure about 1.6 to 1, and readable text needs 4.5 to 1. So in light mode the dark theme's mint (`#4be8a0`) is now the pill itself, with dark green words (7.86 to 1). Unconfirmed follows: the dark theme's rose (`#ffa3b6`) as the pill, with dark red words (7.25 to 1). Listing and Reported stay grey. The other way to read the note, the dark-mode pill unchanged on a light card, is shown beside it in the follow-up.
+  2. On the logo mark he asked: "should this have our logo in it? or is it too small?" It is not too small: the site icon is the same drawing at 16 px in a browser tab, and the mark is 22 px. The mockups now draw the icon's TV and play button on the pink-to-amber tile in dark ink. The full site icon (dark tile, neon TV) and the plain tile are shown beside it in the follow-up.
+- **Cost.** The shared stylesheet grew from 10,167 to 10,513 bytes after gzip, almost all of it the drawing in the mark. The rough homepage estimate moved from about 39,700 to about 40,050, which is about 1,950 under the 42,000 limit (D-16).
+- **Still open.** The two follow-ups above, and approval. Brent has not said "approved".
+- **Where it applies.** `v2-design/ui.css` and the mockups (commit `138b1fd`). The options page now marks picks 1 and 3. The final rules go into `DESIGN.md` (v2) once Brent says "approved".
 
 ---
 

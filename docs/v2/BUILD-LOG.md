@@ -29,7 +29,7 @@ Note from the Phase D session: P1's code is on `main`. It is not on `v2` yet, be
 
 ## Phase D: design mockups (Dec 7 to 8, 2026)
 
-**Status: Brent picked the Neon Night look on Dec 8 (D-17) and the mockups now show only that look (Revision 2). Not approved. No product code was written.**
+**Status: Brent picked the Neon Night look on Dec 8 (D-17) and answered the six open questions the same day (D-18, Revision 3). Two small follow-ups are with him. Not approved. No product code was written.**
 
 - **Branch / PR:** `v2-design` into `v2`, one PR: [bunkrich/clubhouse-tonight#57](https://github.com/bunkrich/clubhouse-tonight/pull/57). The first commit is only the `noindex` header in `netlify.toml`.
 - **`main` was not merged in.** `v2` is 13 commits behind `main` (Track P1 and the daily snapshots). Phase D is static mockups and the plan says no build changes, so the merge is left for Phase 1. The mockups use the data as it stood on Mon, Dec 7, 2026.
@@ -214,25 +214,66 @@ Fixed while updating the design note: on a phone the numbers in the weight table
 
 **Not tested.** The answer page in the real Claude viewer. Saving and Send use services that only exist there. If Send fails, the page says so and offers Copy answers.
 
+### Revision 3: Brent's answers, and two changes from his notes (Dec 8, 2026)
+
+**What came in.** Brent answered all eight steps of the answer page. The page sent the answers to the build session as a comment, and the same answers were read back from the page's store to check them. Six are decisions, recorded as D-18:
+
+1. Air times: yellow in dark mode, plain in light.
+2. Logo mark: pink to amber.
+3. Header: option A.
+4. Gold in the Peacock view: kept on the ring, the Today heading and tag, and the glow.
+5. Yellow show tiles: kept.
+6. iPad-size layout: good as shown.
+
+He also said the design board looked right, and wrote "it's looking good my guy! loving it". Neither is approval.
+
+**None of the six needed a change to the screens.** Each pick is what the mockups already showed. The options page was reworded from "Two things to pick" to "Two things you picked", with his pick marked on each. The design note records the round.
+
+**Two notes asked for something, and both are now in the mockups as Claude's reading of the note.**
+
+- **"Confirmed" in light mode.** His note: "I also like the dark mode's "confirmed" can we have the same colors for light mode with the more fun bright color?" Bright mint words on a light card measure about 1.6 to 1, so the words cannot simply turn mint. In light mode the dark theme's mint is now the pill, with dark green words; Unconfirmed is the dark theme's rose as the pill, with dark red words. Four token values changed in `ui.css` (`--ok`, `--ok-bg`, `--bad`, `--bad-bg` in light). Dark mode did not change.
+- **The logo in the mark.** His note: "should this have our logo in it? or is it too small?" The site icon (`icon.svg`: a TV with a play button) is already shown at 16 px in a browser tab, and the mark is 22 px, so it fits. The mark now has that TV and play button drawn in dark ink on the pink-to-amber tile, as a small drawing inside `ui.css`. No new file and no new request.
+
+**Two follow-up questions were added to the answer page** (steps 9 and 10), each with pictures of three versions: for the pill, the bright pill, the dark-mode pill unchanged, and the pill as it was; for the mark, the TV on the tile, the full site icon, and the plain tile. Someone who answered the first eight lands on step 9 when they come back. Brent's eight answers were kept. The reply to him went into the page's comment thread.
+
+**Checks that were run.**
+
+- Contrast, worked out from the tokens when the pages are built: every pair still passes in both themes. Confirmed in light is 7.86 to 1 (was 6.07), Unconfirmed in light is 7.25 to 1 (was 5.71).
+- The scripted screen checks (no sideways scroll, tap targets of 44 px or more) on all 16 pages at 430, 1180 and 1920 px in both themes: all pass.
+- Looked at by eye in Chromium: the homepage on a phone in both themes, the options page, and the header at three times its size in both themes.
+- Sizes after gzip: homepage HTML 8,176 (unchanged), shared stylesheet 10,513 (was 10,167), script 764. Rough homepage estimate about 40,050, about 1,950 under the 42,000 limit.
+- The Netlify preview for commit `138b1fd` was fetched: it serves the new stylesheet and the reworded options page, with the `noindex` header.
+- The answer page was run again with stand-ins for its saving and sending services: a returning phone lands on step 9, a different device lands there once the saved answers arrive, a first-time visitor starts at step 1, every picture loads, both new steps fit a phone with 44 px tap targets, Send carries all ten answers, and the first eight keep their choice, note and time.
+
+**Not tested, or not done.**
+
+- Nothing was checked on a real iPhone, in Safari or in Firefox.
+- The updated answer page was not opened in the real Claude viewer by Claude. The first version worked there for Brent.
+- The design board was not rebuilt. It is one round behind: no bright pill in light mode and no TV in the mark. It will be rebuilt once the two follow-ups are answered, so it is done once.
+- The first eight steps of the answer page keep their original pictures, which show the pale pill and the plain mark. They are the record of what Brent was shown when he answered.
+- `ui.css` still carries rules from the first mockups that later rules override. The clean-up waits for "approved".
+
 ### Claude's calls, not decisions (each is open until Brent says so)
 
 1. The time comes first in every row, like a timetable.
-2. Listing and Reported pills are neutral grey, not amber, so nothing but Peacock is gold. Confirmed is green, Unconfirmed is red.
-3. The brand gradient in words (the Tonight heading, one headline word) is pink to violet. Since D-17 the logo mark is pink to amber again, as on the live site; its amber end sits near Peacock gold, so that part is Brent's to rule on.
+2. Listing and Reported pills are neutral grey, not amber. Confirmed is green, Unconfirmed is red.
+3. The brand gradient in words (the Tonight heading, one headline word) is pink to violet. Since D-17 the logo mark is pink to amber again, as on the live site; its amber end sits near Peacock gold. **Decided by Brent on Dec 8: pink to amber stays (D-18).**
 4. "Watch in a list" is a soft gold tint instead of a gold outline.
 5. The Extras "★ Iconic" chip is brand pink, not gold, and the hub's wording changes with it.
 6. Words use the system font. Since D-17 the times and day numbers use the rounded number face again, as on the live site.
 7. Headings lose their trailing full stop.
-8. Between 900 and 1439 px the page has two panes (day cards stay one column, calendar and premieres beside them). The 7-day strip starts at 1440 px.
+8. Between 900 and 1439 px the page has two panes (day cards stay one column, calendar and premieres beside them). The 7-day strip starts at 1440 px. **Decided by Brent on Dec 8: good as shown (D-18).**
 9. Show pages and the beta page are lit with the show's own colours.
-10. In the Peacock view, the Today card's ring, the "On Peacock now" tag and the page's warm wash are gold too. They mean Peacock but are not buttons.
+10. In the Peacock view, the Today card's ring, the "On Peacock now" tag and the page's warm wash are gold too. They mean Peacock but are not buttons. **Decided by Brent on Dec 8: keep them gold (D-18).**
 11. Trip Atlas pins use the schedule's show colours. Five shows that exist only in Extras (RHOBH, RHOA, RHOC, RHOM, RHOD) were given proposed colours.
 12. The homepage keeps v1's H1 text ("Next 7 Nights on Bravo") so search parity is not touched by a mockup.
-13. Header option A (the "Clubhouse" name plus a Tonight / Extras switch) is used on every screen; option B is on the options page.
-14. Some show badges are yellow (Below Deck, Wife Swap, Vanderpump Rules, RHUGT). They are identity colours from `data.js`, not Peacock gold, but they sit near the gold rule.
-15. Air times are yellow in dark and plain in light, because that is what Neon Night shows. On Dec 7 Brent chose plain in both themes (D-12). Which one stands is open.
+13. Header option A (the "Clubhouse" name plus a Tonight / Extras switch) is used on every screen; option B is on the options page. **Decided by Brent on Dec 8: option A (D-18).**
+14. Some show badges are yellow (Below Deck, Wife Swap, Vanderpump Rules, RHUGT). They are identity colours from `data.js`, not Peacock gold, but they sit near the gold rule. **Decided by Brent on Dec 8: leave them yellow (D-18).**
+15. Air times are yellow in dark and plain in light, because that is what Neon Night shows. On Dec 7 Brent chose plain in both themes (D-12). **Decided by Brent on Dec 8: yellow in dark, plain in light (D-18).**
 16. The ★ Iconic chip's tint is 8%, the strongest that passes contrast over the brightest glow.
+17. In light mode, Confirmed and Unconfirmed are bright pills with dark words (the dark theme's mint and rose as the fill). This is Claude's reading of Brent's Dec 8 note; the follow-up question is with him.
+18. The mark has the site icon's TV and play button drawn on the pink-to-amber tile. Brent asked whether the logo should be in it; which version, if any, is with him as a follow-up.
 
 ### Next
 
-Brent comments on the design board or on the PR's preview. Revise until he says "approved". Then, in the same PR: write the final rules into `DESIGN.md` (v2), record his decisions in `DECISIONS.md`, and add a closing line here. Phase 1 starts only after that.
+Brent answers the two follow-ups on the answer page (the bright pill in light mode, the logo in the mark), and comments on anything else on the design board or the PR's preview. Revise until he says "approved". Then, in the same PR: write the final rules into `DESIGN.md` (v2), record his decisions in `DECISIONS.md`, and add a closing line here. Phase 1 starts only after that.
