@@ -62,7 +62,7 @@ Note from the Phase D session: P1's code is on `main`. It is not on `v2` yet, be
 ### Not tested, or not done
 
 - **No real iPhone, no Safari, no Firefox.** Chromium only. The width switch on a phone depends on how iOS handles the viewport tag; that is only proven in Chromium's phone emulation.
-- **The Netlify preview itself** was not opened by this session before the PR was written.
+- **The Netlify preview itself** was not opened by this session before the PR was written. (It was opened on Dec 8; see Revision 1b, where that gap caused a real bug.)
 - No screen reader pass. No full keyboard walk-through (focus rings exist; the tab order was not walked).
 - Reduced motion was on for every screenshot, so the few animations (the "On now" pulse, the loading shimmer, the row chevron) were not looked at moving.
 - The Trip Atlas map is a still drawing. Zoom, pan, search and filters are not wired. Map pins are small and are not counted in the 44 px check; the plan's answer is that every pin is also in the list.
@@ -119,6 +119,39 @@ Fixed while updating the design note: on a phone the numbers in the weight table
 - This session's worker restarted once mid-task. Nothing was lost; the local preview server was restarted and the work continued.
 
 **Not decided.** Brent has not picked a look. Picking one other than Quiet changes B-02 and D-13 item 9, and Neon Night also changes D-12 (yellow times in dark). None of those is touched until he chooses.
+
+### Revision 1b: the look switch did not work on the preview (Dec 8, 2026)
+
+**What Brent reported.** "They don't really switch between the different versions, I don't think it's working. Can I also add comments somehow?" He was right. The switches had only ever been tested on a local server, never on Netlify.
+
+**How it was found.** This session could not reach the preview address (the cloud container's network blocked it). Brent approved a new personal cloud environment, `clubhouse-tonight`, that allows `deploy-preview-57--bravo-watch.netlify.app` (and `www.bravotv.com`, which was already allowed). With that, the preview was opened in headless Chromium as an iPhone and tapped through.
+
+**Two causes, both only on a Netlify deploy preview.**
+
+1. Netlify rewrites the links between pages: `home-open.html` is served as `/v2-design/home-open`. The review tool skipped every link that starts with `/`, so no link inside a page carried the look, theme or width. The per-look buttons on the index all opened Quiet. The theme and width switches had the same fault since the first round.
+2. Netlify adds its own review toolbar to every deploy preview: a fixed strip across the bottom 48 px of the screen. It sat on top of the review bar's second row, where the Look button was, so a tap there never reached the button.
+
+**Fixes.**
+
+- The review tool reads both link forms and always writes `name.html?look=...`.
+- The review bar measures Netlify's toolbar and sits above it.
+- The bar now picks a look directly (Quiet / Neon / Glass / Marquee) instead of cycling through them. Its controls are 44 px tall and it fits a 375 px phone in two rows; on a phone the width switch is on the index page only.
+- New: a **Note** button on every screen. A note is saved on the device (localStorage, nothing is sent anywhere) and tagged with the screen, look, theme and width. The index page lists all notes with **Copy all notes**, to paste into the chat.
+
+**Checks that were run.**
+
+- A local stand-in for Netlify was written (rewritten links, clean URLs, the site's headers, a 48 px toolbar strip) and a tap-through test run against it as an iPhone 14 Pro Max: 15 steps (open each look from the index, switch look in the bar, follow a link inside the page, switch theme, next screen, back to Quiet, write a note, see it on the index, copy all notes to the clipboard, delete). All pass. The desktop frame mode passes too.
+- **The same 15 steps were then run against the real preview and all pass.** This is the first time this session has opened the preview.
+- Read back from the real preview: `X-Robots-Tag: noindex, nofollow` is on every response checked (index, a screen, `review.js`, `looks.css`). That was unconfirmed until now.
+- The bar was measured at 375, 390, 393, 430, 820 and 1400 px: nothing under 40 x 40, nothing covered, no sideways scroll.
+- The 384-render scripted check and the contrast check were re-run after the change: all pass.
+
+**Not tested.**
+
+- Still no real iPhone and no Safari. The test is Chromium pretending to be an iPhone.
+- Netlify's toolbar loads its contents from `app.netlify.com`, which this session cannot reach, so only its empty 48 px strip was seen. On a real phone it may be a different size; the bar measures it live, but that was not seen working against the real toolbar.
+- Whether Netlify's own toolbar is usable for comments on a phone is unknown. It needs a Netlify login.
+- Notes were not tried in Safari's private mode; the tool says so on screen if the browser will not keep them.
 
 ### Claude's calls, not decisions (each is open until Brent says so)
 
