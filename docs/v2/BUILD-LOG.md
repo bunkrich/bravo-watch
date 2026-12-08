@@ -264,6 +264,11 @@ Recorded as D-19. The design note's "How we got here" was updated to say so, and
 
 This was also the first real use of the updated answer page: it landed him on step 9, kept his first eight answers, and sent all ten. That part had only been tested with stand-ins.
 
+**The design board was rebuilt** the same hour, so it matches the preview again. All 24 frames were made again from the current mockups: the bright Confirmed and Unconfirmed pills in light mode, the TV in the mark, and the earlier clean-up (the icon tile on "Watch in a list" and "Calendar" rows, the ★ Iconic chip's tint). Every frame keeps its place and size, except the options frame, which is 20 px taller. The board had no pinned comments, so none were disturbed.
+
+- Checked: before publishing, each frame was compared with its source mockup element by element in a plain page. All 24 matched.
+- Not checked: the board in its own viewer (the canvas type's instructions say not to render it unless asked). On the board the TV in the mark is an uploaded drawing file, because the canvas does not take a drawing written inside the stylesheet. The comparison ran before that swap, so the mark on the board is the one thing nobody has seen yet.
+
 ### Claude's calls, not decisions (each is open until Brent says so)
 
 1. The time comes first in every row, like a timetable.
