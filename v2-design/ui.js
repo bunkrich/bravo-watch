@@ -10,7 +10,12 @@
     var pin = e.target.closest && e.target.closest(".pin");
     if (pin) { [].forEach.call(d.querySelectorAll(".pin.sel"), function (x) { x.classList.remove("sel"); }); pin.classList.add("sel"); }
   });
-  // the sticky bar's height feeds scroll offsets and the sticky side column
+  // a mouse lights the edge of the card it is over: tell the card where the pointer is
+  d.addEventListener("pointermove", function (e) {
+    var c = e.pointerType === "mouse" && e.target.closest && e.target.closest(".card");
+    if (c) { var r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); }
+  }, { passive: true });
+  // the sticky bar's height feeds scroll offsets
   var bar = d.querySelector(".bar");
   function setBar() { if (bar) root.style.setProperty("--barH", bar.offsetHeight + "px"); }
   setBar(); addEventListener("resize", setBar);

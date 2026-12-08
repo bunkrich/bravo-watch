@@ -41,6 +41,9 @@ const badge = (k, cls) => { const c = sh(k)[0]; return `<span class="badge${c.le
 const dot = k => `<i class="dot" style="${cvars(k)}" aria-hidden="true"></i>`;
 const full = k => k === "WWHL" ? "Watch What Happens Live with Andy Cohen" : (D.FULL[k] && D.FULL[k] !== k ? D.FULL[k] : "");
 const showHref = k => k === "RHOSLC" ? "show.html" : k === "WWHL" ? "wwhl.html" : "#";
+// A show's name links to its page wherever that show has one on the live site (the file exists in the repo root).
+const hasPage = k => fs.existsSync(path.join(ROOT, k.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".html"));
+const showLink = (k, label) => hasPage(k) ? `<a class="shl" href="${showHref(k)}">${label}</a>` : label;
 
 // ---- meaning ----
 const ST = { ok: ["ok", "✓ Confirmed"], li: ["", "Listing"], rep: ["", "Reported"], chk: ["chk", "Unconfirmed"] };
@@ -140,5 +143,5 @@ ${o.bare ? "" : footer(o)}
 const faq = f => { const out = []; for (const m of read(f).matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) { try { for (const it of [].concat(JSON.parse(m[1]))) if (it["@type"] === "FAQPage") for (const q of it.mainEntity) out.push([q.name, q.acceptedAnswer.text]); } catch (e) { } } return out; };
 const qa = list => list.map(([q, a]) => `<details class="qa"><summary>${esc(q)}${PLUS}</summary><p>${esc(a)}</p></details>`).join("");
 const moreShows = () => `<div class="chips">${[...new Set(D.GRID.flatMap(g => g[1]).map(x => x[1])), "WWHL"].map(k => `<a class="chip" href="${showHref(k)}">${dot(k)}${esc(k)}</a>`).join("")}</div>`;
-module.exports = { faq, qa, moreShows, fs, path, ROOT, OUT, read, D, H, TODAY, CLOCK, DOW, DOWL, MON, dt, add, dow, dowl, md, dmd, t12, days, esc, EXTRA, CITY, sh, cvars, badge, dot, full, showHref,
+module.exports = { faq, qa, moreShows, fs, path, ROOT, OUT, read, D, H, TODAY, CLOCK, DOW, DOWL, MON, dt, add, dow, dowl, md, dmd, t12, days, esc, EXTRA, CITY, sh, cvars, badge, dot, full, showHref, hasPage, showLink,
   ST, st, PLAY, CHEV, PLUS, ICO, ic, season, seasonUrl, pkComing, pkWatch, parseTitle, allEps, wwhlAt, wwhlWhen, guestPill, row, bravoNight, peacockDay, dayCard, dayName, header, footer, page, PAGES };

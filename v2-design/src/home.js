@@ -20,7 +20,7 @@ function countdown(p) {
   const ms = new Date(p.date + "T" + p.time + ":00Z") - new Date(L.TODAY + "T18:30:00Z"), hrs = Math.floor(ms / 36e5), dd = Math.floor(hrs / 24);
   return `<div class="count" role="img" aria-label="${dd} days and ${hrs % 24} hours away"><div><b>${Math.floor(dd / 7)}</b><span>weeks</span></div><div><b>${dd % 7}</b><span>days</span></div><div><b>${hrs % 24}</b><span>hrs</span></div></div>`;
 }
-const premCard = p => `<article class="prem card"><header>${badge(p.show)}<div><h3>${esc(p.title)}</h3><p class="when">${dmd(p.date)} · ${p.time ? esc(p.when.replace(/^(\d+:\d\d [AP]M)/, "$1 ET")) : esc(p.when)} ${st(p.st)}</p></div></header>${countdown(p)}<ul class="kv">${p.eps.map(e => `<li><b>${esc(e[0])}</b><span>${esc(e[1])}</span></li>`).join("")}</ul></article>`;
+const premCard = p => `<article class="prem card"><header>${badge(p.show)}<div><h3>${L.showLink(p.show, esc(p.title))}</h3><p class="when">${dmd(p.date)} · ${p.time ? esc(p.when.replace(/^(\d+:\d\d [AP]M)/, "$1 ET")) : esc(p.when)} ${st(p.st)}</p></div></header>${countdown(p)}<ul class="kv">${p.eps.map(e => `<li><b>${esc(e[0])}</b><span>${esc(e[1])}</span></li>`).join("")}</ul></article>`;
 
 function lineup() {
   const todayDow = dow(L.TODAY);
@@ -30,18 +30,18 @@ function lineup() {
   }).join("") : `<p class="lu-none">No new originals</p>`}</div></div>`).join("")}</div>`;
 }
 
-function more(open) {
+function more(open) {   // every fold, by name, so each one can sit with its topic
   const C = D.CHANGES, covered = [...new Set(D.GRID.flatMap(g => g[1]).map(x => x[1]))];
-  return [
-    fold("changed", "What changed", esc(C[0][0] + " · " + strip(C[0][1])), `<ul class="log">${C.map(c => `<li><b>${c[0]}</b><span>${c[1]} ${st(c[2])} ${c[3] ? `<a href="${esc(c[3])}">Source</a>` : ""}</span></li>`).join("")}</ul>`, open),
-    fold("radar", "On the radar", esc(D.RADAR.map(r => r[0]).join(" · ")), D.RADAR.map(r => fact(esc(r[0]), st(r[2]), esc(r[1]) + (r[4] ? ` <span class="num">Checked ${md(r[4])}.</span>` : ""), src(r[3]))).join("")),
-    fold("after", "After shows", esc(D.AFTERSHOWS.filter(a => a.on).map(a => a.title + " · " + a.when).join(" · ")), D.AFTERSHOWS.map(a => fact(esc(a.title), st(a.st), `${esc(a.when)} · ${esc(a.where)}. ${esc(a.note)}${a.next && a.next !== "—" ? " Next: " + esc(a.next) + "." : ""}`, a.url ? src(a.url, "How to watch") + (a.pkurl ? L.pkWatch(a.pkurl, "pko", a.title + " on Peacock") : "") : "")).join("")),
-    fold("reunion", "Reunions", esc(D.REUNIONS.map(r => r[0]).join(" · ") + " taped"), D.REUNIONS.map(r => fact(esc(r[1]), st(r[3]), esc(r[2]), src(r[4]))).join("")),
-    fold("events", "Events", esc(D.EVENTS.map(e => e[1]).join(" · ")), D.EVENTS.map(e => fact(esc(e[1]), st(e[3]), `${dmd(e[0])}${e[0] > "2027" ? ", 2027" : ""} · ${esc(e[2])}`, src(e[4]))).join("")),
-    fold("history", "Recent premieres", `${D.HISTORY.length} premieres since January`, `<ul class="kv">${D.HISTORY.map(h => `<li><b>${md(h[0])}</b><span>${esc(h[1])} · ${esc(h[2])} · ${esc(h[3])}</span></li>`).join("")}</ul>`),
-    fold("covered", "What's covered", `${covered.length} shows airing now, plus WWHL`, `<div class="chips" style="padding:4px 0 10px">${[...covered, "WWHL"].map(k => `<a class="chip" href="${L.showHref(k)}">${L.dot(k)}${esc(k)}</a>`).join("")}</div><p class="note" style="margin:0 0 8px">Only new episodes that premiere on Bravo are listed. Shows that stream on Peacock first and get a later Bravo run (like Married at First Sight), reruns and NBC News specials aren't included.</p>`),
-    fold("sources", "Sources", `${D.SOURCES.length} official pages and listings`, `<ul class="links">${D.SOURCES.map(s => `<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join("")}</ul>`),
-  ].join("");
+  return {
+    changed: fold("changed", "What changed", esc(C[0][0] + " · " + strip(C[0][1])), `<ul class="log">${C.map(c => `<li><b>${c[0]}</b><span>${c[1]} ${st(c[2])} ${c[3] ? `<a href="${esc(c[3])}">Source</a>` : ""}</span></li>`).join("")}</ul>`, open),
+    radar: fold("radar", "On the radar", esc(D.RADAR.map(r => r[0]).join(" · ")), D.RADAR.map(r => fact(esc(r[0]), st(r[2]), esc(r[1]) + (r[4] ? ` <span class="num">Checked ${md(r[4])}.</span>` : ""), src(r[3]))).join("")),
+    after: fold("after", "After shows", esc(D.AFTERSHOWS.filter(a => a.on).map(a => a.title + " · " + a.when).join(" · ")), D.AFTERSHOWS.map(a => fact(esc(a.title), st(a.st), `${esc(a.when)} · ${esc(a.where)}. ${esc(a.note)}${a.next && a.next !== "—" ? " Next: " + esc(a.next) + "." : ""}`, a.url ? src(a.url, "How to watch") + (a.pkurl ? L.pkWatch(a.pkurl, "pko", a.title + " on Peacock") : "") : "")).join("")),
+    reunion: fold("reunion", "Reunions", esc(D.REUNIONS.map(r => r[0]).join(" · ") + " taped"), D.REUNIONS.map(r => fact(esc(r[1]), st(r[3]), esc(r[2]), src(r[4]))).join("")),
+    events: fold("events", "Events", esc(D.EVENTS.map(e => e[1]).join(" · ")), D.EVENTS.map(e => fact(esc(e[1]), st(e[3]), `${dmd(e[0])}${e[0] > "2027" ? ", 2027" : ""} · ${esc(e[2])}`, src(e[4]))).join("")),
+    history: fold("history", "Recent premieres", `${D.HISTORY.length} premieres since January`, `<ul class="kv">${D.HISTORY.map(h => `<li><b>${md(h[0])}</b><span>${L.showLink(h[1], esc(h[1]))} · ${esc(h[2])} · ${esc(h[3])}</span></li>`).join("")}</ul>`),
+    covered: fold("covered", "What's covered", `${covered.length} shows airing now, plus WWHL`, `<div class="chips" style="padding:4px 0 10px">${[...covered, "WWHL"].map(k => `<a class="chip" href="${L.showHref(k)}">${L.dot(k)}${esc(k)}</a>`).join("")}</div><p class="note" style="margin:0 0 8px">Only new episodes that premiere on Bravo are listed. Shows that stream on Peacock first and get a later Bravo run (like Married at First Sight), reruns and NBC News specials aren't included.</p>`),
+    sources: fold("sources", "Sources", `${D.SOURCES.length} official pages and listings`, `<ul class="links">${D.SOURCES.map(s => `<li><a href="${esc(s[1])}">${esc(s[0])}</a></li>`).join("")}</ul>`),
+  };
 }
 
 function quietExtra(today) {   // tonight has nothing new: say what is next, and what landed on Peacock this morning
@@ -65,6 +65,7 @@ function home(o) {   // o: {file, name, today, view, open, note, sim}
     }));
   }
   const seg = `<div class="seg" role="group" aria-label="Where you watch"><a href="home.html"${pk ? "" : ' aria-current="true"'}>Bravo</a><a class="pkopt" href="home-peacock.html"${pk ? ' aria-current="true"' : ""}>Peacock</a></div>`;
+  const M = more(o.open);
   const body = `<div class="wrap wide top" id="top">
 <p class="eyebrow"><span>${dmd(today)}${o.sim ? " (simulated date, Dec 7 data)" : ""}</span><span class="st ok">✓ Updated ${md(L.TODAY)}</span></p>
 <div class="viewbar"><h1 class="title">${pk ? "Next 7 Days on Peacock" : "Next 7 Nights on Bravo"}</h1>${seg}<a class="btn sm" href="#">${L.ICO.clock}Past 7 days</a></div>
@@ -75,21 +76,22 @@ function home(o) {   // o: {file, name, today, view, open, note, sim}
 ${cards.join("\n")}
 </section>
 <aside>
-<section aria-labelledby="calh"><h2 class="sec" id="calh">Put it in your calendar</h2><div class="cal card"><p>Every new episode and WWHL night, at Bravo's time, with the Peacock drop in the notes. It updates itself every morning.</p><div class="btns"><a class="btn p" href="#">Apple Calendar</a><a class="btn" href="#">Google Calendar</a><button class="btn" type="button">Copy link</button></div><p class="note">Outlook and others: paste the link as a subscribed calendar. Times are Eastern. To stop, delete the calendar.</p></div></section>
-<section id="coming" aria-labelledby="comh"><h2 class="sec" id="comh">Coming Up</h2><div class="premgrid">${D.PREMIERES.map(premCard).join("")}</div></section>
+<section aria-labelledby="calh"><h2 class="sec" id="calh">Put it in your calendar</h2><div class="cal card"><p>Every new episode and WWHL night, at Bravo's time, with the Peacock drop in the notes. It updates itself every morning.</p><div class="btns"><a class="btn" href="#">Apple Calendar</a><a class="btn" href="#">Google Calendar</a><button class="btn" type="button">Copy link</button></div><p class="note">Outlook and others: paste the link as a subscribed calendar. Times are Eastern. To stop, delete the calendar.</p></div></section>
+<section class="a2" id="coming" aria-labelledby="comh"><h2 class="sec" id="comh">Coming Up</h2><div class="premgrid">${D.PREMIERES.map(premCard).join("")}</div><div class="folds">${M.radar}${M.reunion}${M.events}</div></section>
+<section id="notes" aria-labelledby="noth"><h2 class="sec" id="noth">Schedule Notes</h2><div class="folds">${M.changed}${M.after}${M.history}</div></section>
 </aside>
 </div>
 <section class="band" id="lineup"><div class="wrap wide"><h2 class="sec">Current Weekly Lineup</h2>${lineup()}<p class="note">WWHL airs Sunday to Thursday nights, but Bravo moves its time night to night (some nights after midnight), so check each night above.</p></div></section>
-<section class="band" id="more"><div class="wrap wide"><h2 class="sec">More</h2><div class="grid2 grid3 folds">${more(o.open)}</div></div></section>`;
+<section class="band" id="about"><div class="wrap wide lbl"><div><h2 class="sec">About This Schedule</h2><p class="sub">What this page covers, and where every fact comes from.</p></div><div class="folds">${M.covered}${M.sources}</div></div></section>`;
   return L.page({ file: o.file, name: o.name, group: "Homepage", note: o.note, title: o.name, cls: pk ? "pkview" : "", area: "tonight", wide: true, body,
-    jumps: [["This week", "#week"], ["Lineup", "#lineup"], ["Coming up", "#coming"], ["More", "#more"]] });
+    jumps: [["This week", "#week"], ["Coming up", "#coming"], ["Lineup", "#lineup"], ["Sources", "#about"]] });
 }
 
 module.exports = function () {
   module.exports.premCard = premCard;
   const out = {};
   out.home = home({ file: "home.html", name: "Homepage · Tonight and the 7 nights", today: L.TODAY, view: "bravo", note: "Bravo view, every row closed. Phone: Tonight first, then six nights. From 1440 px: the 7-day strip." });
-  home({ file: "home-open.html", name: "Homepage · rows open", today: L.TODAY, view: "bravo", open: true, note: "Tonight's two rows and the first “More” section open." });
+  home({ file: "home-open.html", name: "Homepage · rows open", today: L.TODAY, view: "bravo", open: true, note: "Tonight's two rows and “What changed” open." });
   home({ file: "home-peacock.html", name: "Homepage · Peacock view", today: L.TODAY, view: "peacock", note: "Days are Peacock mornings. Today's drops are open with the gold Watch button." });
   home({ file: "home-quiet.html", name: "Homepage · nothing new tonight", today: "2026-12-11", view: "bravo", sim: true, note: "Simulated Fri, Dec 11 with the Dec 7 data: a real quiet night." });
   return out;

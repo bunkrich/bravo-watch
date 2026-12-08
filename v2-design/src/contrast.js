@@ -28,7 +28,7 @@ function theme(t, shows, hol) {
 
 // LT, DK: light and dark tokens. Returns [{ what, need, l, d }] in reading order.
 function check(LT, DK, shows) {
-  const A = theme(LT, shows, { accent: "#b3122b", accent2: "#0b6e4f" }), B = theme(DK, shows, { accent: "#ff6a7c", accent2: "#3fd39a" }), rows = [];
+  const A = theme(LT, shows, { accent: "#b3122b", accent2: "#a3147a" }), B = theme(DK, shows, { accent: "#ff6a7c", accent2: "#ff8ad8" }), rows = [];
   const add = (what, need, f) => rows.push({ what, need, l: f(A), d: f(B) });
   add("Main text on the page", 4.5, x => x.min(x.t.ink, x.page));
   add("Second-line text on the page", 4.5, x => x.min(x.t.mute, x.page));
@@ -58,7 +58,9 @@ function check(LT, DK, shows) {
   add("Switch, main button and picked chip, violet end", 4.5, x => x.flat(x.t["on-fill"], x.t.fill2));
   add("★ Iconic chip", 4.5, x => x.min(x.t.accent, x.tint(x.t.accent, .08)));
   add("Christmas page: red headline end (large text)", 3, x => x.min(x.hol.accent, x.page, x.xmas));
-  add("Christmas page: green headline end (large text)", 3, x => x.min(x.hol.accent2, x.page, x.xmas));
+  add("Christmas page: pink headline end (large text)", 3, x => x.min(x.hol.accent2, x.page, x.xmas));
+  add("Christmas pick: second-line text over the show's colour wash (lowest show)", 4.5, x => Math.min(...shows.map(([, c1]) => x.min(x.t.mute, x.tint(c1, .13), x.xmas))));
+  add("Christmas banner on the Extras hub: white text, lighter end", 4.5, x => x.flat("#ffffff", "#c2163a"));   // the banner's two colours are fixed in ui.css
   add("Christmas page: ★ Iconic chip, red", 4.5, x => { const s = b => over([...parse(x.hol.accent).slice(0, 3), .08], x.onCard(b)); return x.min(x.hol.accent, s, x.xmas); });
   add("Keyboard focus ring against the page", 3, x => x.min(x.t.focus, x.page));
   return rows;
