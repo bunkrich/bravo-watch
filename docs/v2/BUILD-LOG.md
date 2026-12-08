@@ -183,6 +183,7 @@ Fixed while updating the design note: on a phone the numbers in the weight table
 - **Review bar.** Measured at 320, 360, 375, 390, 393, 430, 820 and 1400 px, on a plain server and on the Netlify stand-in: nothing under 40 x 40, nothing covered, nothing off the edge.
 - **Tap-through as an iPhone 14 Pro Max**, 17 steps (index, open a screen, a link inside a page, Light, next, previous, Dark, write a note, hide and show the bar, the note on the index, copy all notes, delete): all pass on the plain server and on the Netlify stand-in. The first run showed two failures; both were mistakes in the test script (it expected the first card to be the homepage, and it searched the copied notes for the word "look", which was in the test note itself). The test was fixed, not the page.
 - **By eye, at phone width:** the index, the homepage, the design note (light), the options page (dark).
+- **The real preview, after the push:** the same 17 steps pass on `deploy-preview-57--bravo-watch.netlify.app`. `X-Robots-Tag: noindex, nofollow` is on every response checked (index, a screen, `ui.css`, `review.js`). `looks.css` and `/v2-design/src/make.js` both return 404, as they should. The branch still merges into `v2` without conflict after `v2` gained two plan commits on Dec 8.
 
 **Weight.** The mockup homepage is 19,100 bytes compressed (HTML 8,176 + CSS 10,160 + JS 764). The stylesheet was 8,783 before the pick. The "v1 script unchanged" estimate is about 39,700, about 2,300 under the 42,000 limit. Still an estimate.
 
