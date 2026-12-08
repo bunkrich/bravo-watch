@@ -13,7 +13,7 @@ Lighthouse budget (zero third-party requests in the test). Honest numbers only: 
 | **Google Search Console** | Searches you showed up for, impressions, clicks, CTR, average position, per page and query; indexing problems | Anything after the click | Live (bunkrich@gmail.com) |
 | **Bing Webmaster Tools** | Same for Bing, which also feeds ChatGPT search and Copilot | Same | Live |
 | **Umami** (main site) | People: visits, pages, referrers (incl. chatgpt.com, perplexity.ai), devices, countries, and the tap events below | Bots, the widget, calendar apps (they don't run JavaScript); visitors with blockers | Live |
-| **Umami** (bots & feeds site) | AI crawlers and search bots on pages; every read of the feeds, tagged by client | People (on purpose) | **New: needs setup, below** |
+| **Bot + feed counter** (Netlify Blobs) | AI crawlers and search bots on pages; every read of the feeds, tagged by client | People (on purpose) | Live from the PR that moved it to Blobs (Dec 8) |
 | **Cloudflare Web Analytics** | Real-visitor speed (Core Web Vitals: LCP, INP, CLS) by page and device | Events | Live, not yet reviewed |
 | **Repo logs** (`logs/`) | Every routine run, cost, accuracy, sources; `site-changes.csv` = chart markers | Traffic | Live |
 
@@ -22,21 +22,22 @@ Lighthouse budget (zero third-party requests in the test). Honest numbers only: 
 `seen` (section scrolled into view), `engaged` (time on page bucket), `calendar_add`, `past_toggle`, `view_switch`,
 `widget_copy`, plus the show pages' own events. Brent's own visits are skipped after he opens `/me` once per browser.
 
-### The bot + feed counter (`netlify/edge-functions/hits.js`)
-- Runs on Netlify's edge for pages and feed files (not images, scripts or `version.txt`).
-- People on pages: does nothing. Known AI/search/social bots on pages: sends a `bot` event (bot, kind, page).
+### The bot + feed counter (`netlify/edge-functions/hits.js` + `netlify/functions/hit-stats.mjs`)
+- Runs on Netlify's edge for pages and feed files (not images, scripts or `version.txt`). Production only: previews never write.
+- People on pages: does nothing. Known AI/search/social bots on pages: saves a `bot` hit (bot, kind, page).
 - Feed files (`schedule.json`, `history.json`, `tonight.txt`, `llms.txt`, `weekly*.md`, `calendar.ics`, `sitemap.xml`,
-  `robots.txt`): sends a `feed` event (file, client: widget / google-calendar / apple-calendar / outlook / script / browser / bot name).
-- Never changes or delays the response, stores no IPs, and does nothing until `UMAMI_BOTS_ID` is set.
-- Events go to a **separate Umami website** so people-counts on the main site stay clean. In that website, read **events**,
-  not "visitors" (all events arrive from Netlify's servers, so its visitor count means nothing).
+  `robots.txt`): saves a `feed` hit (file, client: widget / google-calendar / apple-calendar / outlook / script / browser / bot name).
+- Never changes or delays the response, stores no IPs or user agents (only the bot or client *name*), no cookies.
+- **Where counts live:** Netlify Blobs, store `hits`, one empty blob per hit with the counts in its key. First tried a
+  second Umami website (Dec 8), but Umami's free plan allows one website, and sending server hits into the main one
+  would add fake visitors. Blobs is free and needs no new account.
+- **Reading them:** `GET https://clubhousetonight.com/api/hit-stats?days=14` (add `&format=csv`). Open by default
+  (only bot and feed counts, cached 5 minutes). To lock it, set `HIT_STATS_KEY` in Netlify; then add `&key=...`. Each call also rolls finished days
+  into one `daily/<date>` summary and deletes that day's raw hits. Today's row is marked `partial`.
 
-## Setup Brent does once (accounts and passwords stay his)
-1. **Umami:** Settings → Websites → Add website. Name `Clubhouse Tonight · bots & feeds`, domain `clubhousetonight.com`.
-   Copy its Website ID. (Umami's free plan allows a few websites.)
-2. **Netlify:** Site configuration → Environment variables → add `UMAMI_BOTS_ID` = that ID (scope: Functions, all deploy
-   contexts or Production). Then trigger a deploy (or wait for the next daily refresh). Counts start from that deploy.
-3. **Looker Studio:** sign in with bunkrich@gmail.com, authorize it the first time, then build the report below.
+## Setup (done Dec 8, 2026)
+- Nothing to set up for the counter: it starts counting on the first production deploy that includes it.
+- Looker Studio: sign in with bunkrich@gmail.com and approve Google's one-time "Authorize Data Studio API" prompt.
 
 ## The Looker Studio report (v1)
 Data sources, all free connectors:
