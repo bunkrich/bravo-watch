@@ -223,6 +223,22 @@ Written by `.github/workflows/prefetch.yml`, not by a routine. It lives in `pref
 | `errors` | Exact error text, if any |
 | `diff_items`, `diff_tonight_tomorrow` | Differences `reconcile.py` found between the site and the grid; how many are for tonight or tomorrow. Added Dec 6, 2026 |
 
+## `site-changes.csv`: what changed on the site, and when (the chart annotations)
+
+Added Dec 8, 2026 (Analytics phase 1). One row for every change that could move traffic or search numbers: a page title or
+description rewrite, a new page, a design launch, a new feed, a tracking change, a big content push. The Looker Studio
+report reads this file so each change shows up as a marker on the Search Console and visitor charts. That is how an SEO
+experiment gets read: change one thing, log it here, look again two weeks later. Append-only, like the others.
+
+| Column | Meaning |
+|---|---|
+| `date`, `time_et` | When the change went live (New York). Time is blank if not known exactly |
+| `change` | What changed, in plain words |
+| `type` | `title`, `description`, `content`, `new_page`, `design`, `feed`, `tracking`, `speed`, `other` |
+| `pages` | Which pages (`/rhony`, `/`, `all`) |
+| `pr` | The PR number or branch that shipped it |
+| `note` | What we expect it to move, or anything else worth knowing |
+
 ## Coming later
 
 - `logs/grid-apply-log.csv` (Track P2, from Dec 8, 2026): one row for every grid difference `apply_grid.py` looked at each morning. Append-only.
