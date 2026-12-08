@@ -1,0 +1,16 @@
+{
+ "about": "Script-owned. Phase 1 holds only the episodes Extras pages reference; the weekly TVmaze refresh (Phase 2) fills in every episode.",
+ "episodes": [
+  {
+   "id": "rhop-s05e19",
+   "franchise": "rhop",
+   "season": 5,
+   "number": 19,
+   "title": "Deck the Halls with Drama",
+   "aired": "2020-12-06",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  }
+ ]
+}

@@ -1,0 +1,283 @@
+{
+ "about": "Hand-owned. Where to start each franchise, the other way in, and its eras.",
+ "franchises": [
+  {
+   "franchise": "rhoc",
+   "startHere": {
+    "season": 1,
+    "reason": "The one that started it all. Season 1 is only 8 episodes, so it's a quick history lesson before the show finds its footing."
+   },
+   "altStart": {
+    "season": 9,
+    "reason": "Want the drama without the 2006 flip phones? Jump in at Season 9, when the core cast that carries the next decade is in place."
+   },
+   "eras": [
+    {
+     "name": "OG years",
+     "from": 1,
+     "to": 6
+    },
+    {
+     "name": "Peak feuds",
+     "from": 7,
+     "to": 14
+    },
+    {
+     "name": "Reunion-era reshuffles",
+     "from": 15,
+     "to": 20
+    }
+   ]
+  },
+  {
+   "franchise": "rhony",
+   "startHere": {
+    "season": 14,
+    "reason": "Season 14 is a full reboot with an all-new cast, so a new fan starts on day one with everyone else. Short seasons, easy hook."
+   },
+   "altStart": {
+    "season": 1,
+    "reason": "The classic run is Seasons 1 to 13. Start at Season 1 if you want to understand every meme your friends quote."
+   },
+   "eras": [
+    {
+     "name": "Classic NYC",
+     "from": 1,
+     "to": 13
+    },
+    {
+     "name": "Reboot",
+     "from": 14,
+     "to": 16
+    }
+   ]
+  },
+  {
+   "franchise": "rhoa",
+   "startHere": {
+    "season": 1,
+    "reason": "Season 1 is just 9 episodes, and the personalities land instantly. You'll be fluent in no time."
+   },
+   "altStart": {
+    "season": 5,
+    "reason": "Season 5 is where the lineup most fans think of as peak Atlanta comes together. Big seasons, big laughs."
+   },
+   "eras": [
+    {
+     "name": "Origins",
+     "from": 1,
+     "to": 4
+    },
+    {
+     "name": "Peak Atlanta",
+     "from": 5,
+     "to": 12
+    },
+    {
+     "name": "New generation",
+     "from": 13,
+     "to": 17
+    }
+   ]
+  },
+  {
+   "franchise": "rhonj",
+   "startHere": {
+    "season": 1,
+    "reason": "Season 1 is 10 episodes and ends on one of the most famous dinners in reality TV. Hard to beat as an entry point."
+   },
+   "altStart": {
+    "season": 13,
+    "reason": "Short on time before Season 15? Seasons 13 and 14 set up the family rift that the new season picks up."
+   },
+   "eras": [
+    {
+     "name": "Family dinners",
+     "from": 1,
+     "to": 6
+    },
+    {
+     "name": "Rebuild",
+     "from": 7,
+     "to": 12
+    },
+    {
+     "name": "The big rift",
+     "from": 13,
+     "to": 14
+    }
+   ]
+  },
+  {
+   "franchise": "rhobh",
+   "startHere": {
+    "season": 1,
+    "reason": "Season 1 is pure glamour and introduces the friendships everything else is built on."
+   },
+   "altStart": {
+    "season": 12,
+    "reason": "Catch-up path: Season 12 onward gives you the current cast dynamics before Season 16 lands."
+   },
+   "eras": [
+    {
+     "name": "Founding friendships",
+     "from": 1,
+     "to": 9
+    },
+    {
+     "name": "Legal-drama years",
+     "from": 10,
+     "to": 12
+    },
+    {
+     "name": "Shake-ups",
+     "from": 13,
+     "to": 15
+    }
+   ]
+  },
+  {
+   "franchise": "rhom",
+   "startHere": {
+    "season": 4,
+    "reason": "Season 4 is the revival after an eight-year break. It reintroduces everyone, so you lose nothing by skipping ahead."
+   },
+   "altStart": {
+    "season": 1,
+    "reason": "Seasons 1 to 3 (2011 to 2013) are the original run if you want the full backstory."
+   },
+   "eras": [
+    {
+     "name": "Original run",
+     "from": 1,
+     "to": 3
+    },
+    {
+     "name": "Peacock revival",
+     "from": 4,
+     "to": 7
+    }
+   ]
+  },
+  {
+   "franchise": "rhop",
+   "startHere": {
+    "season": 1,
+    "reason": "Season 1 is a tight 12 episodes and three of the original cast are full-time Housewives again in Season 11, so it pays off for years."
+   },
+   "altStart": null,
+   "eras": [
+    {
+     "name": "Etiquette era",
+     "from": 1,
+     "to": 4
+    },
+    {
+     "name": "Grand Dames",
+     "from": 5,
+     "to": 8
+    },
+    {
+     "name": "New blood",
+     "from": 9,
+     "to": 11
+    }
+   ]
+  },
+  {
+   "franchise": "rhoslc",
+   "startHere": {
+    "season": 1,
+    "reason": "It's young enough that starting from Season 1 is very doable, and the first three seasons tell one big story."
+   },
+   "altStart": null,
+   "eras": [
+    {
+     "name": "The first saga",
+     "from": 1,
+     "to": 3
+    },
+    {
+     "name": "After the storm",
+     "from": 4,
+     "to": 7
+    }
+   ]
+  },
+  {
+   "franchise": "rhodubai",
+   "startHere": {
+    "season": 1,
+    "reason": "Two seasons and done. The easiest full franchise to finish in a week."
+   },
+   "altStart": null,
+   "eras": [
+    {
+     "name": "Complete run",
+     "from": 1,
+     "to": 2
+    }
+   ]
+  },
+  {
+   "franchise": "rhori",
+   "startHere": {
+    "season": 1,
+    "reason": "The newest franchise. One season, nobody has a head start, and it's a great test of whether Housewives is for you."
+   },
+   "altStart": null,
+   "eras": [
+    {
+     "name": "Season one",
+     "from": 1,
+     "to": 1
+    }
+   ]
+  },
+  {
+   "franchise": "rhugt",
+   "startHere": {
+    "season": 1,
+    "reason": "Best saved for later. It mixes Housewives from different cities, so it lands harder once you know a few of them."
+   },
+   "altStart": null,
+   "eras": [
+    {
+     "name": "All-star trips",
+     "from": 1,
+     "to": 5
+    }
+   ]
+  },
+  {
+   "franchise": "rhod",
+   "startHere": {
+    "season": 1,
+    "reason": "Five seasons and done, and Season 1 is a quick 11 episodes. A complete story with a clear ending."
+   },
+   "altStart": null,
+   "eras": [
+    {
+     "name": "Complete run",
+     "from": 1,
+     "to": 5
+    }
+   ]
+  },
+  {
+   "franchise": "rhodc",
+   "startHere": {
+    "season": 1,
+    "reason": "A one-season time capsule from 2010. For completists only."
+   },
+   "altStart": null,
+   "eras": [
+    {
+     "name": "One and done",
+     "from": 1,
+     "to": 1
+    }
+   ]
+  }
+ ]
+}

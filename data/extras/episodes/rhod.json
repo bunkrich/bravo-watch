@@ -1,0 +1,16 @@
+{
+ "about": "Script-owned. Phase 1 holds only the episodes Extras pages reference; the weekly TVmaze refresh (Phase 2) fills in every episode.",
+ "episodes": [
+  {
+   "id": "rhod-s02e10",
+   "franchise": "rhod",
+   "season": 2,
+   "number": 10,
+   "title": "Don’t Cry Over Shattered Glass",
+   "aired": "2017-10-16",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  }
+ ]
+}

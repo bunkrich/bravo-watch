@@ -1,0 +1,128 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Holiday episodes (hand)",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "episodes"
+ ],
+ "properties": {
+  "about": {
+   "type": "string"
+  },
+  "episodes": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "episodeId",
+     "playlistRank",
+     "holiday",
+     "hook",
+     "peacock",
+     "sources",
+     "confidence",
+     "checked"
+    ],
+    "properties": {
+     "episodeId": {
+      "type": "string",
+      "pattern": "^(rhobh|rhony|rhoa|rhoc|rhonj|rhop|rhoslc|rhom|rhod|rhodc|rhodubai|rhori|rhugt)-s\\d{2}e\\d{2,3}$"
+     },
+     "playlistRank": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "holiday": {
+      "enum": [
+       "christmas",
+       "hanukkah",
+       "holiday_party",
+       "new_years_eve",
+       "lunar_new_year",
+       "sort_of_christmas"
+      ]
+     },
+     "hook": {
+      "type": "string",
+      "minLength": 1
+     },
+     "blurb": {
+      "type": "string",
+      "minLength": 1
+     },
+     "peacock": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "url",
+       "exact",
+       "checked"
+      ],
+      "properties": {
+       "url": {
+        "type": "string",
+        "pattern": "^https://www\\.peacocktv\\.com/"
+       },
+       "exact": {
+        "type": "boolean"
+       },
+       "checked": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       }
+      }
+     },
+     "sources": {
+      "type": "array",
+      "items": {
+       "type": "string",
+       "pattern": "^[a-z0-9][A-Za-z0-9-]*$"
+      },
+      "uniqueItems": true
+     },
+     "confidence": {
+      "enum": [
+       "confirmed",
+       "listed",
+       "inferred",
+       "cast_claim",
+       "conflict",
+       "title_only",
+       "unconfirmed"
+      ]
+     },
+     "checked": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     }
+    }
+   }
+  },
+  "faq": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "q",
+     "a"
+    ],
+    "properties": {
+     "q": {
+      "type": "string",
+      "minLength": 1
+     },
+     "a": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  }
+ }
+}

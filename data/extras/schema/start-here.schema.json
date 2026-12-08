@@ -1,0 +1,111 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Start-here picks (hand)",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "franchises"
+ ],
+ "properties": {
+  "about": {
+   "type": "string"
+  },
+  "franchises": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "franchise",
+     "startHere",
+     "altStart",
+     "eras"
+    ],
+    "properties": {
+     "franchise": {
+      "enum": [
+       "rhobh",
+       "rhony",
+       "rhoa",
+       "rhoc",
+       "rhonj",
+       "rhop",
+       "rhoslc",
+       "rhom",
+       "rhod",
+       "rhodc",
+       "rhodubai",
+       "rhori",
+       "rhugt"
+      ]
+     },
+     "startHere": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "season",
+       "reason"
+      ],
+      "properties": {
+       "season": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "reason": {
+        "type": "string",
+        "minLength": 1
+       }
+      }
+     },
+     "altStart": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "season",
+       "reason"
+      ],
+      "properties": {
+       "season": {
+        "type": "integer",
+        "minimum": 1
+       },
+       "reason": {
+        "type": "string",
+        "minLength": 1
+       }
+      }
+     },
+     "eras": {
+      "type": "array",
+      "items": {
+       "type": "object",
+       "additionalProperties": false,
+       "required": [
+        "name",
+        "from",
+        "to"
+       ],
+       "properties": {
+        "name": {
+         "type": "string",
+         "minLength": 1
+        },
+        "from": {
+         "type": "integer",
+         "minimum": 1
+        },
+        "to": {
+         "type": "integer",
+         "minimum": 1
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}
