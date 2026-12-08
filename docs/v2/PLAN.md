@@ -455,7 +455,7 @@ v2 home: `validate.py` stays the gate, with its rules in `src/checks/bundle.py`.
 | V01 | a pre-rendered homepage section (`upd`, `days`, `lu`, `prem`, `stack`, `covered`) is empty | 36 to 38 | Same rule, checked on the build-rendered page |
 | V02 | `index.html` and `version.txt` disagree on the build ID | 39 to 41 | Same |
 | V03 | `index.html` or `version.txt` is missing | 42 to 44 | Same |
-| V04 | the homepage is over its limit, compressed (v1 checks 36,000; v2 checks 42,000, D-16) | 48 to 52 | Counts HTML plus shared CSS and JS (D-13) |
+| V04 | the homepage is over 42,000 bytes compressed (was 36,000; raised on Dec 7 for v1 and v2, D-16) | 48 to 52 | Counts HTML plus shared CSS and JS (D-13) |
 | V05 | any other root page is over 12,000 bytes compressed | 53 to 57 | Walks every folder, including `extras/` and `beta/` |
 | V06 | `schedule.json` is unreadable | 60 to 63 | Same |
 | V07 | `schedule.json`'s `updated` differs from `UPDATED` | 64 | Same |
