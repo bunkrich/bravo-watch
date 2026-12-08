@@ -225,5 +225,10 @@ Written by `.github/workflows/prefetch.yml`, not by a routine. It lives in `pref
 
 ## Coming later
 
-- `logs/grid-apply-log.csv` arrives in Track P2 (one row each time code applies Bravo's grid to `data.js`). It is already on the append-only list.
+- `logs/grid-apply-log.csv` (Track P2, from Dec 8, 2026): one row for every grid difference `apply_grid.py` looked at each morning. Append-only.
+  - `date`: the morning (ET). `item`: the reconcile key (`EP|<night>|<show>`, `WWHL|<night>`, or `grid` for a whole-run note).
+  - `kind`: the reconcile kind (time, runtime, episode_number, title, wwhl_number, wwhl_time, wwhl_runtime, missing_episode, wwhl_missing, extra_episode, wwhl_extra).
+  - `from` / `to`: the site's value and Bravo's grid value, in short text.
+  - `result`: `applied` (code changed data.js and the check passed), `undone` (code tried, the check failed, the file was put back), `handed_over` (left for the AI: a delete, an unknown show, an old grid, or an edit it couldn't make safely), `left` (already decided in checked.json, or nothing to do).
+  - `reason`: why, in a few words.
 - Track P3 decides which columns can retire, after reading what the Sunday "weekly stats" task uses. Nothing is trimmed before then.

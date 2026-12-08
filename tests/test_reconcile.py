@@ -113,9 +113,6 @@ class Synthetic(unittest.TestCase):
         self.assertFalse(any(i["kind"] == "extra_episode" for i in self.run_with(m)))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 
 class Stamp(unittest.TestCase):
     """reconcile.py --stamp: only rows that match the grid get a check date, dated by the grid's read day."""
@@ -140,3 +137,7 @@ class Stamp(unittest.TestCase):
         self.assertEqual(facts["REUNION|RHONY"], ["bravo_daily_dish", "2026-12-04"])  # untouched
         self.assertEqual(pruned, 1)
         self.assertGreater(stamped, 5)
+
+
+if __name__ == "__main__":
+    unittest.main()

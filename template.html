@@ -760,8 +760,10 @@ const chHtml=feed(CHANGES,c=>`<div class="k">${esc(c[0])} · ${ST[c[2]][0]}</div
 const raHtml=feed(RADAR,c=>`<div class="v"><b>${esc(c[0])}</b></div><div class="k">${esc(c[1])} · ${ST[c[2]][0]}</div>${srcA(c[3])}`);
 const hiHtml=`<ol class="grid hist">${HISTORY.map(x=>`<li class="inner">${badge(x[1])}<div><div class="hd">${esc(fd(x[0],{month:"short",day:"numeric",year:"numeric"}))}</div><div class="hn">${hasPage(x[1])?`<a class="pl" style="${vars(x[1])}" href="/${slugOf(x[1])}">${esc(fn(x[1]))}</a>`:esc(fn(x[1]))}</div><div class="hs">${esc(x[2])} · ${esc(x[3])}</div></div></li>`).join("")}</ol>`;
 const srcHtml=`<div class="legend">${Object.keys(ST).map(k=>`<span>${pill(k)} ${{ok:"confirmed by Bravo or Peacock",li:"TV listing",rep:"press or fan report",chk:"sources disagree"}[k]}</span>`).join("")}</div><div class="src">${SOURCES.map(s=>`<a href="${esc(s[1])}">${ic("link")}${esc(s[0])}</a>`).join("")}</div>`;
+const exHtml=`<div class="src" style="margin-top:14px">${[["/extras/watch/christmas/","film","Christmas episodes: the 8 to watch"],["/extras/watch/","tv","Where to start watching"],["/extras/trips/","ticket","Housewives trip map"],["/extras/episodes/rhobh/season-1/","list","RHOBH Season 1 episode guide"],["/extras/","spark","All Extras"]].map(x=>`<a href="${x[0]}">${ic(x[1])}${x[2]}</a>`).join("")}</div>`;
 const firstChange=CHANGES[0]?CHANGES[0][1].replace(/<\/?b>/g,""):"No recent changes";
 $("stack").innerHTML=[
+  sec("s-extras","spark","Clubhouse Extras","Christmas episodes, watch guide, trip map",exHtml),
   sec("s-after","chat","After Shows",on.length?on.map(a=>`${a.title.replace(" After Show","")} · ${a.when}`).join(" · "):"None running right now",asHtml),
   sec("s-reunion","chair","Reunions & Events",[REUNIONS[0]&&`${REUNIONS[0][0]} reunion: ${REUNIONS[0][2].split(";")[0]}`,evs[0]&&`${evs[0][1]}`].filter(Boolean).join(" · "),ruHtml),
   sec("s-changes","swap","Schedule Changes",firstChange,chHtml),

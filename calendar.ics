@@ -165,9 +165,9 @@ DESCRIPTION:The Real Housewives of New York City · S16 E13 · Good Vibes O
   Daisy of talking behind her back\, and Carole is uneasy about Hailey's Ma
  rtha's Vineyard trip.\n\nOn Peacock Wed\, Dec 9 at 6:00 AM ET.\nPeacock: h
  ttps://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-c
- ity/8023583101930400112/seasons/16\nTime from TV listings\; Bravo hasn't c
- onfirmed it yet.\n\nFull schedule: https://clubhousetonight.com/rhony\nClu
- bhouse Tonight · fan-made\, not affiliated with Bravo or Peacock.
+ ity/8023583101930400112/seasons/16\n\nFull schedule: https://clubhousetoni
+ ght.com/rhony\nClubhouse Tonight · fan-made\, not affiliated with Bravo o
+ r Peacock.
 URL:https://clubhousetonight.com/rhony
 END:VEVENT
 BEGIN:VEVENT
@@ -181,10 +181,9 @@ DESCRIPTION:The Real Housewives of Salt Lake City · S7 E13 · Hostess With
   decision about her separation\, Bronwyn tries to patch things up with Mar
  y\, and Angie's roast torches one friendship.\n\nOn Peacock Thu\, Dec 10 a
  t 6:00 AM ET.\nPeacock: https://www.peacocktv.com/watch-online/tv/the-real
- -housewives-of-salt-lake-city/8062314053813296112/seasons/7\nTime from TV 
- listings\; Bravo hasn't confirmed it yet.\n\nFull schedule: https://clubho
- usetonight.com/rhoslc\nClubhouse Tonight · fan-made\, not affiliated with
-  Bravo or Peacock.
+ -housewives-of-salt-lake-city/8062314053813296112/seasons/7\n\nFull schedu
+ le: https://clubhousetonight.com/rhoslc\nClubhouse Tonight · fan-made\, n
+ ot affiliated with Bravo or Peacock.
 URL:https://clubhousetonight.com/rhoslc
 END:VEVENT
 BEGIN:VEVENT
@@ -198,10 +197,9 @@ DESCRIPTION:Small Town Trouble: Texas · S1 E4 · The Forbidden Apple\n\nA
  ty\, Alli weighs leaving her career\, Gabby looks outside her marriage\, a
  nd Hailey learns the truth about Aaryn and Josh.\n\nOn Peacock Thu\, Dec 1
  0 at 6:00 AM ET.\nPeacock: https://www.peacocktv.com/watch-online/tv/small
- -town-trouble-texas/4841643441022334112/seasons/1\nTime from TV listings\;
-  Bravo hasn't confirmed it yet.\n\nFull schedule: https://clubhousetonight
- .com/small-town-trouble-texas\nClubhouse Tonight · fan-made\, not affilia
- ted with Bravo or Peacock.
+ -town-trouble-texas/4841643441022334112/seasons/1\n\nFull schedule: https:
+ //clubhousetonight.com/small-town-trouble-texas\nClubhouse Tonight · fan-
+ made\, not affiliated with Bravo or Peacock.
 URL:https://clubhousetonight.com/small-town-trouble-texas
 END:VEVENT
 BEGIN:VEVENT
@@ -321,6 +319,19 @@ DESCRIPTION:The Real Housewives of Potomac · S11 E11 · Glitch\, Please\n\
  e: https://clubhousetonight.com/rhop\nClubhouse Tonight · fan-made\, not 
  affiliated with Bravo or Peacock.
 URL:https://clubhousetonight.com/rhop
+END:VEVENT
+BEGIN:VEVENT
+UID:below-deck-s13e11@clubhousetonight.com
+DTSTAMP:20261208T110000Z
+DTSTART;TZID=America/New_York:20261221T200000
+DTEND;TZID=America/New_York:20261221T210000
+SUMMARY:Below Deck · S13 E11 · New Sheriff On Deck
+DESCRIPTION:Below Deck · S13 E11 · New Sheriff On Deck\n\nOn Peacock Tue\
+ , Dec 22 at 6:00 AM ET.\nPeacock: https://www.peacocktv.com/watch-online/t
+ v/below-deck/7650158968969233112/seasons/13\n\nFull schedule: https://club
+ housetonight.com/below-deck\nClubhouse Tonight · fan-made\, not affiliate
+ d with Bravo or Peacock.
+URL:https://clubhousetonight.com/below-deck
 END:VEVENT
 BEGIN:VEVENT
 UID:wife-swap-rh-edition-s2e1@clubhousetonight.com
@@ -520,11 +531,10 @@ SUMMARY:WWHL #199 · Jessel Taank & Devyn Simone · Tue night
 DESCRIPTION:Watch What Happens Live with Andy Cohen · Episode 199\nGuests:
   Jessel Taank & Devyn Simone\nGuests from TV listings\; Bravo hasn't confi
  rmed them yet.\nAirs after midnight: this is the Tue night episode\, on Br
- avo Wed at 3:30 AM ET.\nTime from TV listings\; Bravo hasn't confirmed it 
- yet.\n\nOn Peacock Wed\, Dec 9 at 6:00 AM ET.\nWatch: https://www.peacockt
- v.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/880982294926
- 7363112\n\nFull schedule: https://clubhousetonight.com/wwhl\nClubhouse Ton
- ight · fan-made\, not affiliated with Bravo or Peacock.
+ avo Wed at 3:30 AM ET.\n\nOn Peacock Wed\, Dec 9 at 6:00 AM ET.\nWatch: ht
+ tps://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-
+ cohen/8809822949267363112\n\nFull schedule: https://clubhousetonight.com/w
+ whl\nClubhouse Tonight · fan-made\, not affiliated with Bravo or Peacock.
 URL:https://clubhousetonight.com/wwhl
 END:VEVENT
 BEGIN:VEVENT
@@ -536,11 +546,11 @@ SUMMARY:WWHL #200 · Gabby Hernandez Huffman & Whitney Rose · Wed night
 DESCRIPTION:Watch What Happens Live with Andy Cohen · Episode 200\nGuests:
   Gabby Hernandez Huffman & Whitney Rose\nGuests from TV listings\; Bravo h
  asn't confirmed them yet.\nAirs after midnight: this is the Wed night epis
- ode\, on Bravo Thu at 3:00 AM ET.\nTime from TV listings\; Bravo hasn't co
- nfirmed it yet.\n\nOn Peacock Thu\, Dec 10 at 6:00 AM ET.\nWatch: https://
- www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/
- 8809822949267363112\n\nFull schedule: https://clubhousetonight.com/wwhl\nC
- lubhouse Tonight · fan-made\, not affiliated with Bravo or Peacock.
+ ode\, on Bravo Thu at 3:00 AM ET.\n\nOn Peacock Thu\, Dec 10 at 6:00 AM ET
+ .\nWatch: https://www.peacocktv.com/watch-online/tv/watch-what-happens-liv
+ e-with-andy-cohen/8809822949267363112\n\nFull schedule: https://clubhouset
+ onight.com/wwhl\nClubhouse Tonight · fan-made\, not affiliated with Bravo
+  or Peacock.
 URL:https://clubhousetonight.com/wwhl
 END:VEVENT
 BEGIN:VEVENT
@@ -638,6 +648,20 @@ SUMMARY:WWHL #207 · Guests TBA
 DESCRIPTION:Watch What Happens Live with Andy Cohen · Episode 207\nGuests 
  not announced yet. This calendar updates every morning.\n\nOn Peacock Mon\
  , Dec 21 at 6:00 AM ET.\nWatch: https://www.peacocktv.com/watch-online/tv/
+ watch-what-happens-live-with-andy-cohen/8809822949267363112\n\nFull schedu
+ le: https://clubhousetonight.com/wwhl\nClubhouse Tonight · fan-made\, not
+  affiliated with Bravo or Peacock.
+URL:https://clubhousetonight.com/wwhl
+END:VEVENT
+BEGIN:VEVENT
+UID:wwhl-208@clubhousetonight.com
+DTSTAMP:20261208T110000Z
+DTSTART;TZID=America/New_York:20261221T210000
+DTEND;TZID=America/New_York:20261221T213000
+SUMMARY:WWHL #208 · Guests TBA
+DESCRIPTION:Watch What Happens Live with Andy Cohen · Episode 208\nGuests 
+ not announced yet. This calendar updates every morning.\n\nOn Peacock Tue\
+ , Dec 22 at 6:00 AM ET.\nWatch: https://www.peacocktv.com/watch-online/tv/
  watch-what-happens-live-with-andy-cohen/8809822949267363112\n\nFull schedu
  le: https://clubhousetonight.com/wwhl\nClubhouse Tonight · fan-made\, not
   affiliated with Bravo or Peacock.

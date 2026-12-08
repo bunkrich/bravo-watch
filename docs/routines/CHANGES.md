@@ -104,6 +104,18 @@ TBA sweep, the ledger columns, the ops-log header and the push command.
 
 Not changed: Part B, the grading verdicts and score columns, the deep-dive-log columns, the push command, and the report's sections.
 
+## Track P2 (Dec 8, 2026): code applies Bravo's grid `[D-03]`
+
+| Section | What changed | Why |
+|---|---|---|
+| Top | `[D-03]` added to the list of decision tags | P2 |
+| Step 2 (files) | The run may now see `logs/grid-apply-log.csv` change (only through `apply_grid.py`); `apply_grid.py` joins the never-change list | D-03, R-09 |
+| Step 2a | **New first step after the grid read: `python3 apply_grid.py`.** It applies the grid-owned fixes (time, runtime, episode number, title, WWHL number/airtime/runtime, new rows for known shows), checks and undoes each one if needed, and hands the rest to the AI with a reason | D-03 |
+| Step 2a, DIFF FIRST | Now covers only what the script handed over or undid. The notes count gains "(script <n>)" | D-03 |
+| Step 11 | The commit includes `logs/grid-apply-log.csv` | R-09 |
+
+Not changed: the grid read and its retries, the no-fresh-grid ladder, guests, Peacock links, the news sweep, statuses, the logs' columns and the outcome meanings.
+
 ## Judgment calls in the wording (Claude's reading, not Brent's decisions)
 
 1. **"Start it again, up to 3 times"** is read as up to 3 more tries after the first (4 in all, about 20 minutes at worst).

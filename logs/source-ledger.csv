@@ -29,3 +29,11 @@ date_logged,fact_type,show,air_date,value,source_name,source_url,status
 2026-12-08,episode_time,RHOSLC,2026-12-09,"20:00",tvpassport,"https://www.tvpassport.com/tv-listings/stations/bravo-usa-eastern-feed/646/2026-12-09",li
 2026-12-08,episode_time,Small Town Trouble: Texas,2026-12-09,"21:00",tvpassport,"https://www.tvpassport.com/tv-listings/stations/bravo-usa-eastern-feed/646/2026-12-09",li
 2026-12-08,wwhl_airtime,WWHL,2026-12-09,"2026-12-10 03:00",tvpassport,"https://www.tvpassport.com/tv-listings/stations/bravo-usa-eastern-feed/646/2026-12-09",li
+2026-12-08,episode_added,Below Deck,2026-12-21,"S13 E11 · New Sheriff On Deck 20:00",bravo_schedule,"https://www.bravotv.com/schedule",ok
+2026-12-08,wwhl_airtime,WWHL,2026-12-21,"2026-12-21 21:00",bravo_schedule,"https://www.bravotv.com/schedule",ok
+2026-12-08,wwhl_episode_number,WWHL,2026-12-21,"208",bravo_schedule,"https://www.bravotv.com/schedule",ok
+2026-12-08,episode_time,RHONY,2026-12-08,"20:00",bravo_schedule,"https://www.bravotv.com/schedule",ok
+2026-12-08,episode_time,RHOSLC,2026-12-09,"20:00",bravo_schedule,"https://www.bravotv.com/schedule",ok
+2026-12-08,episode_time,Small Town Trouble: Texas,2026-12-09,"21:00",bravo_schedule,"https://www.bravotv.com/schedule",ok
+2026-12-08,wwhl_airtime,WWHL,2026-12-08,"2026-12-09 03:30",bravo_schedule,"https://www.bravotv.com/schedule",ok
+2026-12-08,wwhl_airtime,WWHL,2026-12-09,"2026-12-10 03:00",bravo_schedule,"https://www.bravotv.com/schedule",ok
