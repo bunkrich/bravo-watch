@@ -15,7 +15,7 @@
   --fill1:#4dc9ff; --fill2:#a67aff; --on-fill:#140b24;      /* the switch, the main button, a picked chip: cyan to violet, same in both themes */
   --gold:#ffd21a; --g1:#ffe000; --g2:#ffa800; --gold-edge:#e6a700; --on-gold:#1a1200; /* Peacock: main action (gold gradient) */
   --gold-tint:#fff2cc; --gold-line:#e0bd5b; --gold-text:#6f4b00; /* Peacock: action in a list */
-  --ok:#11663a; --ok-bg:#dff3e7; --bad:#ad2440; --bad-bg:#fde6ec;
+  --ok:#063d22; --ok-bg:#4be8a0; --bad:#5e0a1f; --bad-bg:#ffa3b6;   /* status pills: the bright dark-theme colours as the fill, dark words on top */
   --focus:#5b3fd6; --badge-ink:#111114; --thumb:#fff;
   --time:#1a1033; --link:#006f7a; --dn:#5b3fd6; --pkc:#2a1d4d; --bar:rgba(244,240,255,.72); /* air times, text links, day names, the Peacock coming pill, the top bar */
   --mesh1:#ff4fae; --mesh2:#4dc9ff; --mesh3:#a67aff; --w1:20%; --w2:20%; --w3:18%; /* the glow: three lights and how strong each is */
@@ -460,7 +460,8 @@ code{font:.92em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:
 .card{-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
 .bar{background:var(--bar)}
 .brand{font-weight:800}
-.brand i{background:linear-gradient(135deg,#ff4fae,#ffd25a);box-shadow:0 0 14px -4px rgba(255,79,174,var(--glow))}
+/* the mark: the site icon's TV and play button, drawn dark on the pink-to-amber tile */
+.brand i{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cg fill='none' stroke='%231a0b2e' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M23.5 10.5L32 18.5l8.5-8'/%3E%3Crect x='10.5' y='20' width='43' height='30' rx='8'/%3E%3C/g%3E%3Cpath d='M28 28.2v13.6c0 .8.9 1.3 1.6.9l11-6.8a1 1 0 0 0 0-1.8l-11-6.8c-.7-.4-1.6.1-1.6.9z' fill='%231a0b2e'/%3E%3C/svg%3E") center/100% no-repeat,linear-gradient(135deg,#ff4fae,#ffd25a);box-shadow:0 0 14px -4px rgba(255,79,174,var(--glow))}
 .area,.seg{background:var(--track);border:1px solid var(--line2);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
 .area a[aria-current],.seg [aria-pressed=true],.seg [aria-current]{background:linear-gradient(90deg,var(--fill1),var(--fill2));color:var(--on-fill);box-shadow:0 0 16px -4px var(--fill2),inset 0 1px 0 rgba(255,255,255,.5)}
 .seg .pkopt[aria-pressed=true],.seg .pkopt[aria-current]{background:linear-gradient(90deg,var(--g1),var(--g2));color:var(--on-gold);box-shadow:0 0 16px -4px var(--g2),inset 0 1px 0 rgba(255,255,255,.5)}

@@ -103,16 +103,15 @@ ${sec("Buttons and controls", "Every control is at least 44 px tall to tap. Tab 
   const optCard = cls => `<div class="${cls}">${tonightCard()}</div>`;
   const hd = (h, area) => L.header({ header: h, area, jumps: area === "extras" ? [["All Extras", "#", 1], ["Watch guide", "#"], ["Christmas", "#"], ["Trips", "#"], ["Episodes", "#"]] : [["This week", "#"], ["Lineup", "#"], ["Coming up", "#"], ["More", "#"]] });
   const hdSet = h => `<div class="pair"><div class="hdframe ph">${hd(h, "tonight")}</div><div class="hdframe ph">${hd(h, "extras")}</div></div><div class="hdframe" style="margin-top:12px">${hd(h, "tonight")}</div>`;
-  const options = `<div class="wrap top"><p class="eyebrow">Review page</p><h1 class="title">Two things to pick</h1><p class="lede">The plan asks for side-by-side options only where there is a real choice. There are two. Both are shown in Neon Night.</p></div>
-${sec("1. Air times (D-12)", "On Dec 7 you chose A. On Dec 8 you picked the Neon Night look, which shows B on every screen. So this one is open again.", `<h3 class="sec" style="font-size:19px;margin:6px 0 10px">A · Plain in the main text colour, in both themes (your Dec 7 choice)</h3><div class="pair">${sw("lt", "Light", optCard("optA"))}${sw("dk", "Dark", optCard("optA"))}</div>
-<h3 class="sec" style="font-size:19px;margin:22px 0 10px">B · Yellow in dark only (what Neon Night shows on every screen now)</h3><div class="pair">${sw("lt", "Light (same as A)", optCard("optB"))}${sw("dk", "Dark", optCard("optB"))}</div>
-<p class="note">For A: gold already means Peacock. In B the 8:00 PM and the Peacock button are both warm yellow, and the two themes read differently.</p>
-<p class="note">For B: it is what the live site does in dark, and it is part of the look you picked. Until you say which, the screens show B and D-12 is marked open.</p>`)}
-${sec("2. The shared header (D-06)", "Both put “Tonight” and “Extras” one tap apart on every page. Each is shown on the schedule, on Extras, and wide.", `<h3 class="sec" style="font-size:19px;margin:6px 0 10px">A · “Clubhouse” plus a Tonight / Extras switch (used on every screen)</h3>${hdSet("A")}
+  const options = `<div class="wrap top"><p class="eyebrow">Review page</p><h1 class="title">Two things you picked</h1><p class="lede">The plan asks for side-by-side options only where there is a real choice. There were two, and you picked on Dec 8. Both options stay here as the record.</p></div>
+${sec("1. Air times (D-12)", "Picked on Dec 8: B. Yellow in dark, plain in light. This replaces the Dec 7 choice (A).", `<h3 class="sec" style="font-size:19px;margin:6px 0 10px">A · Plain in the main text colour, in both themes (the Dec 7 choice, replaced)</h3><div class="pair">${sw("lt", "Light", optCard("optA"))}${sw("dk", "Dark", optCard("optA"))}</div>
+<h3 class="sec" style="font-size:19px;margin:22px 0 10px">B · Yellow in dark only <span class="st ok">✓ Your pick, Dec 8</span></h3><div class="pair">${sw("lt", "Light (same as A)", optCard("optB"))}${sw("dk", "Dark", optCard("optB"))}</div>
+<p class="note">The trade-off, seen and accepted: gold means Peacock, and in B the 8:00 PM and the Peacock button are both warm yellow in dark. You saw the two side by side and kept the yellow. It is what the live site does in dark, and every screen shows it.</p>`)}
+${sec("2. The shared header (D-06)", "Picked on Dec 8: A. Both put “Tonight” and “Extras” one tap apart on every page. Each is shown on the schedule, on Extras, and wide.", `<h3 class="sec" style="font-size:19px;margin:6px 0 10px">A · “Clubhouse” plus a Tonight / Extras switch <span class="st ok">✓ Your pick, Dec 8</span></h3>${hdSet("A")}
 <p class="note">The name and the switch read together as “Clubhouse Tonight” or “Clubhouse Extras”. One bar, and it always shows where you are.</p>
-<h3 class="sec" style="font-size:19px;margin:22px 0 10px">B · The full name plus two plain links</h3>${hdSet("B")}
+<h3 class="sec" style="font-size:19px;margin:22px 0 10px">B · The full name plus two plain links (not picked)</h3>${hdSet("B")}
 <p class="note">Closer to v1. The name changes with the section and the links sit at the far right.</p>`)}`;
-  L.page({ file: "options.html", name: "Two things to pick", group: "Review pages", title: "Options", area: "tonight", review: true, body: options, note: "Air times (D-12) and the shared header (D-06), side by side." });
+  L.page({ file: "options.html", name: "Two things you picked", group: "Review pages", title: "Options", area: "tonight", review: true, body: options, note: "Air times (D-12) and the shared header (D-06): both options side by side, with the Dec 8 picks marked." });
 
   // ---------- design note ----------
   const w = weight(made.home), worst = C.shows[0], fails = C.rows.filter(r => r.l < r.need || r.d < r.need).length + C.shows.filter(s => s.r < 4.5).length;
@@ -124,21 +123,22 @@ ${sec("2. The shared header (D-06)", "Both put “Tonight” and “Extras” on
 <li><b>Dec 7:</b> the first mockups followed the plan's wording (B-02, “the Extras look”): calm grey glass, one typeface, grey switches, plain times, no icons. Brent's reaction: he liked the live site's colours, gradients, glow and icons better, and expected the rebuild to look better, not flatter.</li>
 <li><b>Dec 8:</b> four looks went up side by side (Neon Night, Liquid Glass, Marquee, and the first one, called Quiet). Same layout, words and data in all four.</li>
 <li><b>Dec 8:</b> Brent picked <b>Neon Night</b>. The other three were taken out of the mockups; they are still in the branch's history. This changes B-02 and settles D-13 item 9 (one design direction). See D-17.</li>
+<li><b>Dec 8, later:</b> Brent answered the open questions on an answer page (D-18). Yellow air times in dark, the pink-to-amber mark, the “Clubhouse” header with its switch, gold across the Peacock view, the yellow show tiles and the iPad-size layout all stay as shown. Two things changed because of his notes: status pills in light now use the dark theme’s bright colours, and the mark has the site icon’s TV drawn in it. Those two are Claude’s reading of a note, and each waits for his yes.</li>
 </ul></section>
 <section class="pad card prose" style="padding-bottom:20px"><h2>Colour</h2><ul>
 <li><b>A night sky.</b> Dark is violet-navy (<code>${DK.bg}</code>) with three soft lights behind everything: pink, cyan and violet. Light is pale lavender (<code>${LT.bg}</code>) with the same three lights, softer. The theme follows the device, no switch.</li>
 <li><b>Cyan to violet is “picked”.</b> The Bravo / Peacock switch, the Tonight / Extras switch, the main button and a pressed chip all use it, with dark letters and a soft glow.</li>
-<li><b>Pink to violet is the brand in words:</b> the Tonight heading and one headline word. The logo mark keeps the live site's pink-to-amber.</li>
+<li><b>Pink to violet is the brand in words:</b> the Tonight heading and one headline word. The logo mark keeps the live site's pink-to-amber (Brent’s pick, Dec 8), now with the site icon’s TV and play button drawn in it in dark ink.</li>
 <li><b>Tonight's card has a slow ring</b> of cyan, violet and pink. In the Peacock view the ring turns gold.</li>
-<li><b>Gold is Peacock.</b> A gold gradient for the main Watch button and the Peacock side of the switch, a soft gold tint in lists. Two warm yellows sit near it and are yours to rule on: air times in dark (below), and the amber end of the logo mark.</li>
+<li><b>Gold is Peacock.</b> A gold gradient for the main Watch button and the Peacock side of the switch, a soft gold tint in lists. Three warm yellows sit near it, and Brent ruled on each on Dec 8: air times in dark stay yellow, the logo mark keeps its amber end, and yellow show tiles stay yellow. In the Peacock view the ring, the Today heading and the glow stay gold as well as the buttons.</li>
 <li><b>A show's colour is its name tag.</b> A glossy tile, the dot, the light on an open row's edge, and the glow on that show's own page. It never carries meaning.</li>
-<li><b>Status is green, grey or red.</b> Confirmed is green, Listing and Reported are grey, Unconfirmed is red.</li>
+<li><b>Status is green, grey or red.</b> Confirmed is a bright mint green, Listing and Reported are grey, Unconfirmed is a rose red. In dark the colour is the words, on a dim pill. In light the colour is the pill, with dark words on it: bright mint words on a pale card would be too faint to read. Light used a pale pill with dark green words until Dec 8, when Brent asked for the dark theme’s brighter colour.</li>
 <li><b>Text links</b> (“All episodes”) are cyan-teal, as on the live site.</li>
 </ul></section>
 <section class="pad card prose" style="padding-bottom:20px"><h2>Type</h2><ul>
 <li><b>The system font</b> for words (San Francisco on Apple devices, Segoe or Roboto elsewhere). No web font to download.</li>
 <li><b>A rounded number face</b> for air times and countdowns: SF Rounded on Apple devices, the system font elsewhere. It is built in, not downloaded.</li>
-<li><b>Air times</b> are heavy, with a smaller grey AM or PM and tabular numerals so a column lines up. In dark they are yellow; in light they are the main text colour. That is option B of D-12, where your choice on Dec 7 was A (plain in both). It is open again; see <a href="options.html">Two things to pick</a>.</li>
+<li><b>Air times</b> are heavy, with a smaller grey AM or PM and tabular numerals so a column lines up. In dark they are yellow; in light they are the main text colour. That is option B of D-12, Brent’s pick on Dec 8; it replaces the Dec 7 choice of plain in both. See <a href="options.html">Two things you picked</a>.</li>
 <li><b>Headings</b> are heavy and tight; body is 17 px on a phone. Small labels never go under 11 px.</li>
 <li>Times always read like <code>9:00 PM ET</code>.</li>
 </ul></section>
@@ -147,7 +147,7 @@ ${sec("2. The shared header (D-06)", "Both put “Tonight” and “Extras” on
 <li><b>Kept from v1, because you asked:</b> the night sky and its glow, the cyan-to-violet switch, the pink-to-amber logo mark, the ring on tonight's card, glossy show tiles, the rounded number face, yellow times in dark, cyan links, frosted cards, and small line icons on buttons.</li>
 <li><b>Amber status pills are gone.</b> Listing and Reported were amber in v1; next to a gold Peacock button they looked related. They are grey now.</li>
 <li><b>A light theme.</b> The live site has never had one, so Neon Night in light is a first draft and worth a hard look. Both themes are proven for contrast below.</li>
-<li><b>Between a phone and a wide screen</b> (900 to 1439 px) the day cards stay one column and the calendar and premieres sit beside them. From 1440 px you get the 7-day strip. Never anything in between.</li>
+<li><b>Between a phone and a wide screen</b> (900 to 1439 px) the day cards stay one column and the calendar and premieres sit beside them. From 1440 px you get the 7-day strip. Never anything in between. Brent looked at the iPad size on Dec 8: good as shown.</li>
 </ul></section>
 <section class="pad card prose" style="padding-bottom:20px"><h2>What changed from the Extras prototype, and why</h2><ul>
 <li><b>Extras gets the schedule's look,</b> not the other way round. The prototype was calm grey glass; it now has the night sky, the glow and the same switch, so it feels like one site (D-06, D-17).</li>
