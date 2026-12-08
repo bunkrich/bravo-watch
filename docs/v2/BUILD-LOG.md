@@ -269,6 +269,60 @@ This was also the first real use of the updated answer page: it landed him on st
 - Checked: before publishing, each frame was compared with its source mockup element by element in a plain page. All 24 matched.
 - Not checked: the board in its own viewer (the canvas type's instructions say not to render it unless asked). On the board the TV in the mark is an uploaded drawing file, because the canvas does not take a drawing written inside the stylesheet. The comparison ran before that swap, so the mark on the board is the one thing nobody has seen yet.
 
+### Revision 4: Brent's ten notes (Dec 8, 2026, evening)
+
+**What came in.** Eight notes from the mockups' Note tool, sent in chat, and two comments on the design board. None is a decision, and none is approval. His words, with the spelling tidied:
+
+1. Homepage, phone: "why don't the show names under Recent Premieres link to the actual show page, if there is one"
+2. WWHL page, phone: "there is a spacing issue between Quick Answers"
+3. WWHL page, phone: "can we add some cool mouse over animations to showcase new web stuff?"
+4. Homepage, desktop: "I don't like the look of the Peacock button under Current Weekly Lineup in desktop mode"
+5. Homepage, desktop: "the way More items drop down in the 3 columns is weird, maybe they should just be one column wide?"
+6. Homepage, iPad: "More section feels random, can we organize the site better, does it all need to live on the page?"
+7. WWHL page, phone: "I feel like these pages could be easier to read?"
+8. Christmas guide, phone: "can we use OUR version of show icons on this page? it needs some color"
+9. Board, on the calendar card: "this seems to be too much of a call out for Apple Calendar"
+10. Board, on the Extras hub's Christmas banner: "I hate this gradient, it's kind of brown"
+
+**What changed, note by note.** Each is Claude's reading of the note until Brent says otherwise.
+
+1. **Show names link.** In Recent premieres, and on the premiere cards, a show's name is a link when the live site has a page for that show. The builder checks the repo for the page file, so a show without a page stays plain text. Six names link today: Small Town Trouble: Texas, Southern Charm, Below Deck, RHOP, RHOSLC and RHONY. In the mockups only RHOSLC goes anywhere, because there is one mock show page.
+2. **The spacing.** On a phone the Quick Answers cards touched each other: their grid had a gap only on wide screens. They now have 14 px between them at every width.
+3. **Hover and motion.** See the list below.
+4. **The lineup's Peacock pill.** On the 7-day strip (1440 px and up) the pill used to sit beside a two-line entry, floating at mid-height. It now sits on the time's line, at the right, and the show name and note run the full width under it.
+5. **Folds are one column wide.** Every folded section opens in a single column, so opening one no longer pushes its neighbours around.
+6. **The "More" drawer is gone.** Its eight sections now sit with their topic. Coming Up holds the premiere cards, then On the radar, Reunions and Events. Schedule Notes holds What changed, After shows and Recent premieres. About This Schedule, a band at the foot of the page, holds What's covered and Sources. Nothing was taken off the page: whether some of it should move to the About page is a question for Brent, because it touches parity with v1.
+7. **Easier to read.** On the show page and the WWHL page the date has its own narrow column, so the eye runs down the dates. Times are 16 px (were 14), titles 18 px (were 17) and body text 16 px (was 15). "Guests not announced yet" is quieter than a real guest list. The guest-type pill sits after the names, not on a line of its own. The last line is shorter ("Episode 199 · Peacock Wed, 6:00 AM ET"). The WWHL intro is split into the answer and a smaller note.
+8. **Christmas picks.** Each pick carries our show tile, a wash of that show's two colours, and its number in the top corner. The ranked list has the show's dot.
+9. **Calendar buttons.** Apple Calendar was the one filled main button in the card. Apple Calendar, Google Calendar and Copy link are now three plain buttons of the same kind.
+10. **The banner.** It blended red into green, which goes brown in the middle. It now runs red into violet (`#c2163a` to `#8a1b9c`). The Christmas guide's headline word had the same red-into-green blend and now runs red into pink. Brent did not ask for that second change.
+
+**The motion set (note 3).** DESIGN.md's motion rules were kept: 0.2 to 0.35 s, nothing bounces, newer CSS only where the browser has it, all of it off under "reduce motion", and the thing about to be tapped never moves.
+
+- With a mouse: a card's edge lights up in the show's colours and the light follows the pointer; a show tile tips and glows; a closed row previews its edge light; the arrow on a row or fold nudges; a link's underline slides in; a Peacock pill's arrow steps forward.
+- With a finger there is no hover, so none of that runs. A press shrinks the tile slightly.
+- On any device: an opening row fades and settles in, a fold glides open and shut, and moving between pages cross-fades.
+- The first design was a white spotlight inside the card. It was dropped before it shipped: it would have cut the contrast of dark-mode text by 8 to 16%. The light is on the card's edge only, so it touches no text.
+- The list, with a card to try, is on the States and parts page under Motion.
+
+**Checks that were run.**
+
+- The scripted screen checks on all 16 pages at 430, 1180 and 1920 px in both themes (96 renders): no sideways scroll, tap targets of 44 px or more, no console errors.
+- Contrast, worked out from the tokens: 0 failures. Two rows were added: the Christmas pick's second line over the show wash (5.98 to 1 at its lowest), and the white words on the banner's lighter end (6.05 to 1).
+- A motion script at 1920 px, dark, with motion allowed: the edge light follows the pointer, the tile tips, the row previews, the tap target does not move, a row fades in, a fold passes through in-between heights opening and closing, pages change, the six premiere links exist, and a phone gets no hover styles.
+- Looked at by eye in Chromium: the WWHL page (dark and light), the show page, the homepage at 430, 1180 and 1920 px, the Christmas picks (dark and light), the banner, and the Motion section.
+- Sizes after gzip: homepage HTML 8,284 (was 8,176), shared stylesheet 11,234 (was 10,513), script 900 (was 764). Mockup total 20,418. The rough homepage estimate is now about 1,000 under the 42,000 limit (it was about 1,950 under). The motion rules first cost about 730 bytes; sharing one edge-light recipe with tonight's ring and dropping two effects brought that down.
+- CI on commit `290f482`: Lighthouse and the Netlify preview passed.
+- The design board was rebuilt: all 24 frames compared element by element with their source mockups before publishing, and all matched. Both board comments were answered in their threads.
+
+**Not tested, or not done.**
+
+- Chromium only. Nothing was checked on a real iPhone, in Safari or in Firefox.
+- The fold glide needs a CSS feature only Chrome and Edge have today (`interpolate-size`). In Safari and Firefox a fold opens at once, which is how v1 behaves. The page cross-fade needs Chrome, Edge or Safari 18.2 and later; Firefox changes pages the normal way.
+- Hover exists only with a mouse. Brent wrote the hover note while looking at the phone-width WWHL page; on a real phone he gets the press, the open fade and the cross-fade, not the hover set.
+- The board was not opened in its own viewer by Claude (the canvas type says not to render it unless asked). On the board, pages do not cross-fade: that rule is taken out of the board's stylesheets because each frame is not a page.
+- `ui.css` still carries rules from the first mockups that later rules override, and about 1,600 bytes of comments. The clean-up waits for "approved".
+
 ### Claude's calls, not decisions (each is open until Brent says so)
 
 1. The time comes first in every row, like a timetable.
@@ -289,7 +343,14 @@ This was also the first real use of the updated answer page: it landed him on st
 16. The ★ Iconic chip's tint is 8%, the strongest that passes contrast over the brightest glow.
 17. In light mode, Confirmed and Unconfirmed are bright pills with dark words (the dark theme's mint and rose as the fill). This was Claude's reading of Brent's Dec 8 note. **Decided by Brent on Dec 8: the bright pill with dark words (D-19).**
 18. The mark has the site icon's TV and play button drawn on the pink-to-amber tile. Brent asked whether the logo should be in it. **Decided by Brent on Dec 8: the TV on the pink-to-amber tile (D-19).**
+19. The homepage's "More" drawer is replaced by three groups: Coming Up, Schedule Notes and About This Schedule. Everything v1 shows is still on the page.
+20. Show and WWHL pages put the date in its own column, and their text is a size up.
+21. The calendar card has no main button: Apple Calendar, Google Calendar and Copy link look the same.
+22. The Extras Christmas banner runs red into violet. The Christmas guide's headline word runs red into pink; Brent did not ask for that one.
+23. On the 7-day strip the lineup's Peacock pill sits on the time's line, at the right.
+24. The motion set: which things answer the pointer, and how much. Hover is for a mouse only.
+25. A show's name links to its page wherever the site has one, on premiere cards as well as in Recent premieres.
 
 ### Next
 
-Every question put to Brent is answered. He comments on anything else on the design board or the PR's preview. Revise until he says "approved" in chat. Then, in the same PR: write the final rules into `DESIGN.md` (v2), record his decisions in `DECISIONS.md`, and add a closing line here. Phase 1 starts only after that.
+Three things are open with Brent after Revision 4: whether What's covered, Sources and Recent premieres should move off the homepage to the About page (a plan change, because of parity); whether the hover motion is the right amount; and that the size estimate is down to about 1,000 bytes under the limit. He comments on anything else on the design board or the PR's preview. Revise until he says "approved" in chat. Then, in the same PR: write the final rules into `DESIGN.md` (v2), record his decisions in `DECISIONS.md`, and add a closing line here. Phase 1 starts only after that.
