@@ -362,6 +362,8 @@ class Refresh(unittest.TestCase):
         self.assertEqual(new[("rhobh", 2)]["episodeCount"], 24)
         self.assertNotIn(("rhobh", 17), new)                # future season: not counted, not a failure
         self.assertEqual(set(old), set(new))                # every old season is still there
+        order = [(x["franchise"], x["season"]) for x in json.load(open(os.path.join(self.d, "seasons.json")))["seasons"]]
+        self.assertEqual(order, list(old))                  # same order as before, so the PR diff stays small
         self.assertEqual(new[("rhobh", 3)], old[("rhobh", 3)])
         self.assertEqual(new[("rhony", 16)], old[("rhony", 16)])  # unreachable franchise kept as it was
         self.assertGreater(s["conflicts_found"], 0)         # RHOBH S3..S15 missing on the fake TVmaze

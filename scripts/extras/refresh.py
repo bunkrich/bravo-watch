@@ -276,7 +276,8 @@ def run(data_dir, fetch, today, premieres=None):
     if read == 0:
         summary["needs_brent"] = needs or ["no franchise could be read from TVmaze"]
         return summary
-    sdoc["seasons"] = sorted(new_seasons, key=lambda s: (common.FRANCHISES.index(s["franchise"]), s["season"]))
+    order = list(dict.fromkeys([s["franchise"] for s in sdoc["seasons"]] + common.FRANCHISES))  # keep the file's order: small diffs
+    sdoc["seasons"] = sorted(new_seasons, key=lambda s: (order.index(s["franchise"]), s["season"]))
     common_save(fdoc, data_dir, "franchises.json")
     common_save(sdoc, data_dir, "seasons.json")
     about = "Script-owned: written by the weekly Extras data refresh from TVmaze (CC BY-SA 4.0). Never edit by hand."
