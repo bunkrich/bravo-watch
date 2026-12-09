@@ -84,6 +84,34 @@
      "checked": {
       "type": "string",
       "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+       "episodeId",
+       "title",
+       "aired",
+       "note"
+      ],
+      "properties": {
+       "episodeId": {
+        "type": "string",
+        "pattern": "^(rhobh|rhony|rhoa|rhoc|rhonj|rhop|rhoslc|rhom|rhod|rhodc|rhodubai|rhori|rhugt)-s\\d{2}e\\d{2,3}$"
+       },
+       "title": {
+        "type": "string",
+        "minLength": 1
+       },
+       "aired": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       },
+       "note": {
+        "type": "string",
+        "minLength": 1
+       }
+      }
      }
     }
    }

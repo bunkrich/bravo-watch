@@ -1,0 +1,140 @@
+# Extras data refresh (SPEC section 7): weekly TVmaze pull for the 13 Real Housewives franchises.
+# Separate from the daily, weekly and stats routines; it never touches data.js, prefetch/ or their logs.
+#
+# What a real run (weekly schedule or a manual "Run workflow") does:
+#   1. scripts/extras/refresh.py run: rewrites ONLY the script-owned files (franchises.json status fields,
+#      seasons.json, episodes/*.json), runs the validator, never raises a confidence, never shrinks the data.
+#   2. If those files changed: rebuilds the Extras pages and opens a DRAFT pull request with the diff. It never merges.
+#   3. Always: appends one row to logs/extras-log.csv (append-only) and pushes it to main with the rebuilt hub, so the
+#      hub's "Data checked" line and the log stay honest even when nothing changed or the run failed.
+# On a pull request that changes the refresh code it does a dry run instead: same pull, written to a scratch copy,
+# summary and diff in the job summary, nothing committed, no PR, no log row.
+name: Extras data refresh
+
+on:
+  schedule:
+    - cron: "17 15 * * 1"   # Mondays 10:17 AM EST / 11:17 AM EDT, clear of the morning prefetch and daily refresh
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - "scripts/extras/refresh.py"
+      - ".github/workflows/extras-refresh.yml"
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: extras-refresh
+  cancel-in-progress: false
+
+jobs:
+  dry-run:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pull TVmaze into a scratch copy
+        run: |
+          cp -r data/extras "$RUNNER_TEMP/extras"
+          python3 scripts/extras/refresh.py run --data "$RUNNER_TEMP/extras" --summary "$RUNNER_TEMP/summary.json" || true
+          {
+            echo "## Extras data refresh: dry run (nothing committed)"
+            echo '```json'; python3 -c "import json,sys;s=json.load(open(sys.argv[1]));s.pop('errors',None);print(json.dumps(s,indent=1))" "$RUNNER_TEMP/summary.json"; echo '```'
+            echo "### Files that would change"
+            echo '```'; diff -rq data/extras "$RUNNER_TEMP/extras" || true; echo '```'
+            echo "### seasons.json diff (first 200 lines)"
+            echo '```diff'; diff -u data/extras/seasons.json "$RUNNER_TEMP/extras/seasons.json" | head -200 || true; echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: extras-refresh-dry-run
+          path: |
+            ${{ runner.temp }}/extras/franchises.json
+            ${{ runner.temp }}/extras/seasons.json
+            ${{ runner.temp }}/extras/episodes/
+            ${{ runner.temp }}/summary.json
+
+  refresh:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Pull TVmaze and rewrite script-owned data
+        id: run
+        run: |
+          python3 scripts/extras/refresh.py run --summary "$RUNNER_TEMP/summary.json" || true
+          changed=$(python3 -c "import json,sys;print(str(json.load(open(sys.argv[1])).get('changed',False)).lower())" "$RUNNER_TEMP/summary.json")
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          echo "day=$(TZ=America/New_York date +%F)" >> "$GITHUB_OUTPUT"
+
+      - name: Open a draft PR with the data diff
+        id: pr
+        if: steps.run.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DAY: ${{ steps.run.outputs.day }}
+        run: |
+          git config user.name "clubhouse-extras[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          branch="extras-refresh/$DAY-${{ github.run_id }}"
+          python3 extras/make.py
+          git checkout -b "$branch"
+          git add data/extras/franchises.json data/extras/seasons.json data/extras/episodes extras
+          git commit -m "Extras data refresh $DAY: TVmaze seasons and episodes"
+          git push origin "$branch"
+          body=$(python3 - "$RUNNER_TEMP/summary.json" <<'PY'
+          import json, sys
+          s = json.load(open(sys.argv[1]))
+          lines = ["Weekly **Extras data refresh** (automated, draft). Script-owned files only: `franchises.json` status fields, `seasons.json`, `episodes/*.json`, plus the Extras pages rebuilt from them. No editorial file was touched and no confidence was raised.", "",
+                   f"- Outcome: **{s['outcome']}**, franchises read: {s['franchises_checked']} of 13",
+                   f"- Seasons added: {s['seasons_added']}, episodes added: {s['episodes_added']}, counts changed: {s['counts_changed']}, finished airing: {s['partial_cleared']}",
+                   f"- Broken editorial refs: {s['broken_refs']}, validation errors: {s['validation_errors']}, conflicts found: {s['conflicts_found']}"]
+          if s.get("conflicts"):
+              lines += ["", "<details><summary>Conflicts</summary>", ""] + [f"- {c}" for c in s["conflicts"][:60]] + ["", "</details>"]
+          if s.get("needs_brent"):
+              lines += ["", "**Needs Brent**", ""] + [f"- {n}" for n in s["needs_brent"]]
+          lines += ["", "Review the diff, then merge only if it looks right. This workflow never merges."]
+          print("\n".join(lines))
+          PY
+          )
+          url=$(gh api repos/${{ github.repository }}/pulls -f title="Extras data refresh $DAY" -f head="$branch" -f base=main -F draft=true -f body="$body" --jq .html_url) || url=""
+          if [ -z "$url" ]; then
+            echo "::warning::PR creation was refused (Settings > Actions > General > 'Allow GitHub Actions to create pull requests'). Branch $branch is pushed."
+            python3 - "$RUNNER_TEMP/summary.json" "$branch" <<'PY'
+          import json, sys
+          p, b = sys.argv[1], sys.argv[2]
+          s = json.load(open(p)); s["needs_brent"] = s.get("needs_brent", []) + [f"PR creation refused; data is on branch {b}"]
+          s["outcome"] = "partial" if s["outcome"] == "ok" else s["outcome"]; json.dump(s, open(p, "w"))
+          PY
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          git checkout main
+
+      - name: Log the run on main (always, even on failure)
+        if: always()
+        env:
+          PR_URL: ${{ steps.pr.outputs.url }}
+          DAY: ${{ steps.run.outputs.day }}
+        run: |
+          git config user.name "clubhouse-extras[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -- data/extras extras 2>/dev/null || true
+          [ -f "$RUNNER_TEMP/summary.json" ] || echo '{"outcome":"failed","franchises_checked":0,"needs_brent":["refresh step did not run"]}' > "$RUNNER_TEMP/summary.json"
+          for i in 1 2 3; do
+            git fetch origin main && git reset --hard origin/main
+            python3 scripts/extras/refresh.py log --summary "$RUNNER_TEMP/summary.json" --pr "$PR_URL"
+            python3 extras/make.py
+            git add logs/extras-log.csv extras
+            git commit -m "Extras data refresh $DAY: log row" && git push origin HEAD:main && exit 0
+            sleep 10
+          done
+          echo "push failed after 3 tries"; exit 1

@@ -12,7 +12,10 @@
      name says it is someone's home
    - a confirmed iconic flag names its episode and a source
 
-Run: python3 scripts/extras/validate.py [--data DIR] [--quiet]
+3. logs/extras-log.csv is append-only: compared with the same file at --log-base (default HEAD; CI passes
+   origin/main), using the site's own rule in logcheck.py.
+
+Run: python3 scripts/extras/validate.py [--data DIR] [--quiet] [--log-base REF]
 """
 import json
 import os
@@ -210,6 +213,12 @@ def validate(data_dir=None):
             errs.append(f"{rel}: {at}: a shown iconic flag needs its episode and a source")
         if not x["episodeId"] and not (x.get("franchise") and x.get("label")):
             errs.append(f"{rel}: #{i}: an idea without an episode needs franchise and label")
+        pin = x.get("pin")
+        if pin:
+            if x["episodeId"] or not pin["episodeId"].startswith(f"{x.get('franchise')}-s"):
+                errs.append(f"{rel}: {at}: a pin belongs on an idea without an episode, in its own franchise")
+            elif pin["episodeId"] in episodes and x["sources"]:
+                warns.append(f"{rel}: {at}: pinned to {pin['episodeId']}, which now exists; promote it by hand if the sources hold up")
 
     # cards
     for rel, doc in docs.items():
@@ -263,11 +272,26 @@ def validate(data_dir=None):
     return errs, warns, stats
 
 
+def log_problems(base="HEAD"):
+    """Rows of logs/extras-log.csv that were lost or changed compared with `base` (a new file passes)."""
+    import subprocess
+    sys.path.insert(0, common.ROOT)
+    import logcheck
+    rel = "logs/extras-log.csv"
+    old = subprocess.run(["git", "show", f"{base}:{rel}"], cwd=common.ROOT, capture_output=True, text=True)
+    if old.returncode or not os.path.exists(os.path.join(common.ROOT, rel)):
+        return []
+    with open(os.path.join(common.ROOT, rel), encoding="utf-8") as f:
+        return logcheck.compare(old.stdout, f.read(), rel)
+
+
 def main():
     d = None
     if "--data" in sys.argv:
         d = sys.argv[sys.argv.index("--data") + 1]
     errs, warns, stats = validate(d)
+    if d is None:
+        errs += log_problems(sys.argv[sys.argv.index("--log-base") + 1] if "--log-base" in sys.argv else "HEAD")
     if "--quiet" not in sys.argv:
         for w in warns:
             print("warning: " + w)
