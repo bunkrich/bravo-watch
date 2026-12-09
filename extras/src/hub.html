@@ -20,6 +20,9 @@ credits: Episode counts from <a href="https://www.tvmaze.com/">TVmaze</a> (<a hr
 .iconic .card{scroll-snap-align:start;min-height:190px}
 .iconic .code{font-size:13px;color:var(--mute);font-weight:600}
 .iconic h3{font-size:19px}
+.checked{font-size:13px;color:var(--mute);margin:14px 0 0}
+.checked:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin-right:7px;vertical-align:1px}
+.checked.old{color:var(--warn)}.checked.old:before{background:var(--warn)}
 @media(max-width:760px){.tools{grid-template-columns:minmax(0,1fr)}.tool{min-height:0}}
 </style>
 @@body
@@ -33,6 +36,7 @@ credits: Episode counts from <a href="https://www.tvmaze.com/">TVmaze</a> (<a hr
   <div class="tile glass"><div class="k">Cast trips mapped</div><div class="v" data-to="{{trips}}">{{trips_fmt}}</div><div class="s">{{trips_confirmed}} confirmed</div></div>
   <div class="tile glass"><div class="k">Holiday episodes</div><div class="v" data-to="{{holiday}}">{{holiday}}</div><div class="s">{{holiday_franchises}} franchises</div></div>
  </div>
+ {{data_checked}}
 </header>
 <div class="wrap">
  <a class="season glass" id="season" href="/extras/watch/christmas/"><span><b>🎄 The Housewives Christmas episodes</b><span class="s">The {{picks}} to start with, what happens in each, and where to watch on Peacock.</span></span><span class="btn">See the picks</span></a>
@@ -55,6 +59,7 @@ const t=new Date(),y=t.getFullYear(),nov=new Date(y,10,1),thx=new Date(y,10,1+((
 const inSeason=t>=thx||(t.getMonth()===0&&t.getDate()<=1);
 if(!inSeason)document.getElementById("season").hidden=true;
 else if((t.getMonth()===11&&t.getDate()>25)||t.getMonth()===0){const b=document.querySelector("#season b"),s=document.querySelector("#season .s");if(b)b.textContent="🎄 Still in a holiday mood? Keep the Christmas episodes going.";if(s)s.textContent="{{holiday}} holiday episodes, ranked, for the week between Christmas and New Year’s."}
+{const c=document.querySelector(".checked[data-checked]");if(c){const [y,m,d]=c.dataset.checked.split("-").map(Number),t0=new Date();t0.setHours(0,0,0,0);if((t0-new Date(y,m-1,d))/864e5>{{stale_after}})c.classList.add("old")}}
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){CTX.count(x.target,+x.target.dataset.to);io.unobserve(x.target)}}));
 document.querySelectorAll("[data-to]").forEach(el=>{el.dataset.v=0;el.textContent="0";io.observe(el)});
 }</script>

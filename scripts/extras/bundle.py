@@ -3,15 +3,24 @@
 extras/make.py calls these to prerender the pages, so every number and list on a page comes from the data:
   hub(data)              stats tiles, tool-card stats, the iconic rail
   christmas(data, today) the ranked holiday list, the picks and the FAQ, with the Peacock rule applied
-  watch_D(data)          the watch guide's franchise array (until Phase 2 rebuilds that page)
+  watch(data)            the watch guide bundle (extras/data/watch.json): every franchise, its seasons and start points
+  franchise(data, k, …)  one franchise page: start here, eras, season table, iconic episodes, trips, next premiere
+  iconic(data)           confirmed iconic flags grouped by franchise
+  schedule_premieres()   the dated premieres the schedule pages show (data.js PREMIERES), by franchise
+  data_checked()         the newest ok row of logs/extras-log.csv (the hub's "Data checked" line)
   trips_legacy(data)     extras/data/trips.json in the shape the v1 Trip Atlas reads (until Phase 3)
 """
+import csv
 import datetime
+import json
 import os
+import re
+import subprocess
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import common  # noqa: E402
+import plan  # noqa: E402
 
 PEACOCK_FRESH_DAYS = 30  # SPEC: a Peacock episode button shows only when exact and checked within 30 days
 
@@ -78,13 +87,18 @@ def christmas(data, today):
 
 
 def episode_link(data, eid):
-    """Where an iconic episode points: its card when one exists, else the holiday guide when it's a holiday episode."""
+    """Where an iconic episode points: its card when one exists, else the holiday guide, else its season in the watch guide."""
     f, s, n = common.parse_ep_id(eid)
     if (f, s) in data["cards"]:
         return f"/extras/episodes/{f}/season-{s}/#e{n}"
     if any(r["episodeId"] == eid for r in data["holiday"]["episodes"]):
         return "/extras/watch/christmas/"
-    return "/extras/watch/"
+    return watch_link(f, s)
+
+
+def watch_link(franchise_key, season):
+    """An episode's spot in the watch guide: its season's row on the franchise page."""
+    return f"/extras/watch/{franchise_key}/#season-{season}"
 
 
 def hub(data):
@@ -93,12 +107,7 @@ def hub(data):
     eps = sum(s["episodeCount"] for s in seasons)
     hours = round(sum(s["episodeCount"] * s["streamMinEst"] for s in seasons) / 60)
     cards = sorted(data["cards"].items())
-    iconic = []
-    for x in data["iconic"]:
-        if not shown(x) or not x["episodeId"]:
-            continue
-        e = data["episodes"][x["episodeId"]]
-        iconic.append({"ep": e, "fr": data["fr"][e["franchise"]], "why": x["why"], "href": episode_link(data, x["episodeId"])})
+    iconic = iconic_shown(data)
     xmas = christmas(data, datetime.date.today())
     first_card = cards[0][1] if cards else None
     return {
@@ -111,21 +120,111 @@ def hub(data):
     }
 
 
-def watch_D(data):
+def iconic_shown(data):
+    """Confirmed (public) iconic flags that name their episode, with the episode and franchise joined in."""
+    out = []
+    for x in data["iconic"]:
+        if not shown(x) or not x["episodeId"]:
+            continue
+        e = data["episodes"][x["episodeId"]]
+        out.append({**x, "ep": e, "fr": data["fr"][e["franchise"]], "href": episode_link(data, x["episodeId"])})
+    return out
+
+
+def watch(data):
+    """The watch guide bundle. Season rows: [season, episodes, premiere, finale, streamMin, partial, slotMin]."""
     start = {s["franchise"]: s for s in data["start"]}
+    stars = {}
+    for x in iconic_shown(data):
+        stars.setdefault(x["ep"]["franchise"], set()).add(x["ep"]["season"])
     out = []
     for f in data["franchises"]:
         sh = start[f["key"]]
         out.append({
             "k": f["key"], "n": f["short"], "a": f["abbr"], "st": f["statusLabel"], "stream": f["streaming"],
-            "cross": f["crossover"], "next": f["nextPremiere"]["value"] if f["nextPremiere"] else None,
             "start": sh["startHere"]["season"], "why": sh["startHere"]["reason"],
             "alt": {"season": sh["altStart"]["season"], "reason": sh["altStart"]["reason"]} if sh["altStart"] else None,
-            "eras": [[e["name"], e["from"], e["to"]] for e in sh["eras"]],
-            "s": [[s["season"], s["episodeCount"], s["premiere"], s["finale"], s["streamMinEst"], 1 if s["partial"] else 0]
+            "s": [[s["season"], s["episodeCount"], s["premiere"], s["finale"], s["streamMinEst"], 1 if s["partial"] else 0, s["slotMin"]]
                   for s in data["seasons"] if s["franchise"] == f["key"]],
+            "ic": sorted(stars.get(f["key"], ())),
         })
     return out
+
+
+def schedule_premieres(today, data_js=None):
+    """The dated premieres the schedule shows (data.js PREMIERES, from today on), keyed by franchise.
+
+    The franchise pages show this value so Extras and the schedule never disagree. Read-only: data.js is the
+    daily refresh's file and Extras never writes it.
+    """
+    data_js = data_js or os.path.join(common.ROOT, "data.js")
+    js = "const s=require('fs').readFileSync(0,'utf8');process.stdout.write(JSON.stringify(new Function(s+';return PREMIERES')()))"
+    with open(data_js, encoding="utf-8") as f:
+        rows = json.loads(subprocess.run(["node", "-e", js], stdin=f, capture_output=True, text=True, check=True).stdout)
+    abbr = {}
+    for fr in common.load("franchises.json")["franchises"]:
+        abbr[fr["abbr"].lower()] = fr["key"]
+    out = {}
+    for p in sorted(rows, key=lambda p: p["date"]):
+        k = abbr.get(str(p.get("show", "")).lower())
+        if not k or k in out or p["date"] < today.isoformat():
+            continue
+        m = re.search(r"\bS(\d+)\b", p.get("title", ""))
+        out[k] = {"date": p["date"], "season": int(m.group(1)) if m else None, "when": p.get("when", ""), "status": p.get("st", "")}
+    return out
+
+
+LOG = os.path.join(common.ROOT, "logs", "extras-log.csv")
+LOG_COLUMNS = ["run_at", "outcome", "franchises_checked", "seasons_added", "episodes_added", "counts_changed", "partial_cleared",
+               "stale_peacock_links", "broken_refs", "conflicts_found", "conflicts_open", "validation_errors", "needs_brent", "pr"]
+STALE_AFTER_DAYS = 8  # SPEC section 7: the hub's line turns amber when the newest ok row is older than this
+
+
+def log_rows(path=None):
+    p = path or LOG
+    if not os.path.exists(p):
+        return []
+    with open(p, encoding="utf-8", newline="") as f:
+        return [r for r in csv.DictReader(f) if any((v or "").strip() for v in r.values())]
+
+
+def data_checked(path=None):
+    """ISO date (Eastern) of the newest ok row of the Extras run log, or None before the first ok run."""
+    ok = [r["run_at"][:10] for r in log_rows(path) if r.get("outcome") == "ok" and r.get("run_at")]
+    return max(ok) if ok else None
+
+
+def franchise(data, key, premieres, trips_by_fr=None):
+    """Everything one franchise page shows."""
+    f = data["fr"][key]
+    sh = next(s for s in data["start"] if s["franchise"] == key)
+    seasons = [s for s in data["seasons"] if s["franchise"] == key]
+    ic = [x for x in iconic_shown(data) if x["ep"]["franchise"] == key]
+    stars = {x["ep"]["season"] for x in ic}
+    trips = [t for t in data["trips"]["trips"] if t["franchise"] == key and shown(t)]
+    trips.sort(key=lambda t: (t["season"], t["id"]))
+    eps = sum(s["episodeCount"] for s in seasons)
+    mins = sum(s["episodeCount"] * s["streamMinEst"] for s in seasons)
+    rec = [s for s in seasons if s["season"] >= sh["startHere"]["season"]]
+    other = sh["altStart"]
+    if not other and sh["startHere"]["season"] > 1:
+        other = {"season": 1, "reason": "Every season from the very first episode."}
+    return {
+        "fr": f, "start": sh["startHere"], "other": other, "eras": sh["eras"], "seasons": seasons, "stars": stars,
+        "episodes": eps, "hours": mins / 60, "rec_episodes": sum(s["episodeCount"] for s in rec),
+        "rec_hours": sum(s["episodeCount"] * s["streamMinEst"] for s in rec) / 60,
+        "iconic": ic, "trips": trips, "next": premieres.get(key),
+    }
+
+
+def iconic(data):
+    """Confirmed iconic flags grouped by franchise, in the watch guide's franchise order."""
+    groups = {}
+    for x in iconic_shown(data):
+        groups.setdefault(x["fr"]["key"], []).append(x)
+    for g in groups.values():
+        g.sort(key=lambda x: x["episodeId"])
+    return [(data["fr"][k], groups[k]) for k in plan.ORDER if k in groups]
 
 
 LEGACY_STATUS = {"confirmed": "confirmed", "title_only": "title-only", "unconfirmed": "unconfirmed",

@@ -9,6 +9,7 @@
 <link rel="icon" href="/icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/extras/ui/extras.css">
 <script src="/extras/ui/extras.js"></script>
+
 <style>
 .season{display:flex;gap:18px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:22px 26px;margin-top:8px;text-decoration:none;background:linear-gradient(135deg,#b3122b,#0b6e4f);color:#fff;border:0}
 .season b{font-size:clamp(20px,2.6vw,26px);letter-spacing:-.025em;display:block}
@@ -24,12 +25,15 @@
 .iconic .card{scroll-snap-align:start;min-height:190px}
 .iconic .code{font-size:13px;color:var(--mute);font-weight:600}
 .iconic h3{font-size:19px}
+.checked{font-size:13px;color:var(--mute);margin:14px 0 0}
+.checked:before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--good);margin-right:7px;vertical-align:1px}
+.checked.old{color:var(--warn)}.checked.old:before{background:var(--warn)}
 @media(max-width:760px){.tools{grid-template-columns:minmax(0,1fr)}.tool{min-height:0}}
 </style>
 </head><body>
 <a class="skip" href="#main">Skip to content</a>
 <div class="mesh" aria-hidden="true"></div>
-<nav class="xnav" aria-label="Clubhouse Extras"><div class="wrap"><a class="brand" href="/extras/" aria-label="Clubhouse Extras home"><i aria-hidden="true"></i><span>Clubhouse Extras</span></a><div class="links"><a href="/extras/watch/">Watch guide</a><a href="/extras/watch/christmas/">Christmas</a><a href="/extras/trips/">Trips</a><a href="/extras/episodes/rhobh/season-1/">Episodes</a><a href="/">Tonight</a></div><button class="themebtn" type="button" aria-label="Theme"></button></div></nav>
+<nav class="xnav" aria-label="Clubhouse Extras"><div class="wrap"><a class="brand" href="/extras/" aria-label="Clubhouse Extras home"><i aria-hidden="true"></i><span>Clubhouse Extras</span></a><div class="links"><a href="/extras/watch/">Watch guide</a><a href="/extras/watch/christmas/">Christmas</a><a href="/extras/trips/">Trips</a><a href="/extras/iconic/">Iconic</a><a href="/extras/episodes/rhobh/season-1/">Episodes</a><a href="/">Tonight</a></div><button class="themebtn" type="button" aria-label="Theme"></button></div></nav>
 <main id="main">
 <header class="hero wrap">
  <p class="eyebrow">From Clubhouse Tonight</p>
@@ -41,6 +45,7 @@
   <div class="tile glass"><div class="k">Cast trips mapped</div><div class="v" data-to="166">166</div><div class="s">143 confirmed</div></div>
   <div class="tile glass"><div class="k">Holiday episodes</div><div class="v" data-to="29">29</div><div class="s">8 franchises</div></div>
  </div>
+ <p class="checked old">Weekly data check: not run yet</p>
 </header>
 <div class="wrap">
  <a class="season glass" id="season" href="/extras/watch/christmas/"><span><b>🎄 The Housewives Christmas episodes</b><span class="s">The 8 to start with, what happens in each, and where to watch on Peacock.</span></span><span class="btn">See the picks</span></a>
@@ -63,11 +68,12 @@ const t=new Date(),y=t.getFullYear(),nov=new Date(y,10,1),thx=new Date(y,10,1+((
 const inSeason=t>=thx||(t.getMonth()===0&&t.getDate()<=1);
 if(!inSeason)document.getElementById("season").hidden=true;
 else if((t.getMonth()===11&&t.getDate()>25)||t.getMonth()===0){const b=document.querySelector("#season b"),s=document.querySelector("#season .s");if(b)b.textContent="🎄 Still in a holiday mood? Keep the Christmas episodes going.";if(s)s.textContent="29 holiday episodes, ranked, for the week between Christmas and New Year’s."}
+{const c=document.querySelector(".checked[data-checked]");if(c){const [y,m,d]=c.dataset.checked.split("-").map(Number),t0=new Date();t0.setHours(0,0,0,0);if((t0-new Date(y,m-1,d))/864e5>8)c.classList.add("old")}}
 const io=new IntersectionObserver(es=>es.forEach(x=>{if(x.isIntersecting){CTX.count(x.target,+x.target.dataset.to);io.unobserve(x.target)}}));
 document.querySelectorAll("[data-to]").forEach(el=>{el.dataset.v=0;el.textContent="0";io.observe(el)});
 }</script>
 </main>
-<footer class="xfoot"><div class="wrap"><nav aria-label="More from Clubhouse Tonight"><a href="/extras/">All Extras</a><a href="/extras/watch/">Watch guide</a><a href="/extras/watch/christmas/">Christmas</a><a href="/extras/trips/">Trips</a><a href="/extras/episodes/rhobh/season-1/">Episodes</a><a href="/">Tonight on Bravo</a><a href="/holiday-schedule">Holiday schedule</a><a href="/about">About</a></nav>
+<footer class="xfoot"><div class="wrap"><nav aria-label="More from Clubhouse Tonight"><a href="/extras/">All Extras</a><a href="/extras/watch/">Watch guide</a><a href="/extras/watch/christmas/">Christmas</a><a href="/extras/trips/">Trips</a><a href="/extras/iconic/">Iconic</a><a href="/extras/episodes/rhobh/season-1/">Episodes</a><a href="/">Tonight on Bravo</a><a href="/holiday-schedule">Holiday schedule</a><a href="/about">About</a></nav>
 <p>Fan-made, not affiliated with Bravo, NBCUniversal or Peacock. No network logos, key art or cast photos; every summary and fact is in our own words with its source linked.</p>
 <p>Episode counts from <a href="https://www.tvmaze.com/">TVmaze</a> (<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>). Map shapes from Natural Earth (public domain).</p>
 <p>Clubhouse Extras is a v1 prototype (Dec 2026). Part of <a href="/">Clubhouse Tonight</a>, the free Bravo schedule.</p></div></footer>
