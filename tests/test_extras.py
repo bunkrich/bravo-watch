@@ -18,7 +18,11 @@ sys.path.insert(0, os.path.join(ROOT, "extras"))
 
 import bundle  # noqa: E402
 import common  # noqa: E402
+import plan  # noqa: E402
+import refresh  # noqa: E402
 import validate  # noqa: E402
+
+NODE = shutil.which("node")
 
 
 class BrokenData(unittest.TestCase):
@@ -164,6 +168,243 @@ class Pages(unittest.TestCase):
                            capture_output=True, text=True, cwd=ROOT)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertIn("unmapped values: 0", r.stdout)
+
+
+class FinishDateMath(unittest.TestCase):
+    """SPEC section 4: 2,222 episodes; Recommended vs Season 1; 1 a night; 7 nights a week."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.D = bundle.watch(bundle.load_all())
+
+    def p(self, **o):
+        return plan.plan(self.D, o)
+
+    def test_every_episode_one_a_night_every_night(self):
+        x = self.p(f="all", rec=False, pace=1, nights=7)
+        self.assertEqual(x["episodes"], 2222)
+        self.assertEqual(x["nights"], 2222)
+        self.assertEqual(x["finishDay"], 2221)  # night 1 is today, so the last night is 2,221 days out
+
+    def test_one_night_a_week(self):
+        x = self.p(f="all", rec=False, pace=1, nights=1)
+        self.assertEqual(x["finishDay"], 2221 * 7)
+
+    def test_recommended_vs_season_one(self):
+        rec, s1 = self.p(f="all", rec=True), self.p(f="all", rec=False)
+        self.assertEqual(rec["episodes"], 1923)
+        self.assertEqual(s1["episodes"], 2222)
+        self.assertEqual(rec["nights"], 962)                 # ceil(1923 / 2)
+        self.assertEqual(rec["finishDay"], 961 * 7 // 5)     # 1,345 days at 5 nights a week
+        self.assertLess(rec["finishDay"], s1["finishDay"])
+
+    def test_single_franchise_and_paces(self):
+        bh = self.p(f="rhobh", rec=False, pace=6, nights=7)
+        self.assertEqual(bh["episodes"], sum(s["episodeCount"] for s in bundle.load_all()["seasons"] if s["franchise"] == "rhobh"))
+        self.assertEqual(bh["nights"], -(-bh["episodes"] // 6))
+        ri = self.p(f="rhori", pace=1, nights=7)
+        self.assertEqual(ri["finishDay"], ri["episodes"] - 1)  # one a night, every night: the last night is episodes - 1 days out
+
+    def test_night_spacing(self):
+        self.assertEqual([plan.day_offset(k, 5) for k in range(1, 8)], [0, 1, 2, 4, 5, 7, 8])
+        self.assertEqual([plan.day_offset(k, 7) for k in range(1, 4)], [0, 1, 2])
+        self.assertEqual([plan.day_offset(k, 1) for k in range(1, 4)], [0, 7, 14])
+
+    def test_itinerary_is_continuous(self):
+        x = self.p(f="all", rec=True, pace=3, nights=4)
+        for a, b in zip(x["rows"], x["rows"][1:]):
+            self.assertIn(b["firstNight"], (a["lastNight"], a["lastNight"] + 1))
+        self.assertEqual(x["rows"][-1]["lastNight"], x["nights"])
+        self.assertEqual(sum(r["episodes"] for r in x["rows"]), x["episodes"])
+
+    def test_tv_slot_time(self):
+        self.assertEqual(self.p(f="all", rec=False, st=False)["minutes"], 2222 * 60)
+
+    @unittest.skipUnless(NODE, "node not installed")
+    def test_browser_math_matches(self):
+        """extras/ui/plan.js (what visitors run) gives the same plans as plan.py."""
+        cases = [dict(f=f, rec=r, pace=p, nights=n, st=st) for f in ("all", "rhony", "rhodc") for r in (True, False)
+                 for p in (1, 2, 6) for n in (1, 5, 7) for st in (True, False)]
+        js = ("const P=require(process.argv[1]);const [D,C]=JSON.parse(require('fs').readFileSync(0,'utf8'));"
+              "process.stdout.write(JSON.stringify(C.map(o=>P.plan(D,o))))")
+        out = subprocess.run([NODE, "-e", js, os.path.join(ROOT, "extras", "ui", "plan.js")], input=json.dumps([self.D, cases]),
+                             capture_output=True, text=True, check=True).stdout
+        for o, got in zip(cases, json.loads(out)):
+            want = plan.plan(self.D, o)
+            for k in ("episodes", "minutes", "nights", "finishDay", "rows", "keys"):
+                self.assertEqual(got[k], want[k], f"{k} differs for {o}")
+
+
+class WatchPages(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = bundle.load_all()
+        cls.read = staticmethod(lambda rel: open(os.path.join(ROOT, rel), encoding="utf-8").read())
+
+    def test_thirteen_franchise_pages_with_unique_titles(self):
+        titles, descs = set(), set()
+        for f in self.data["franchises"]:
+            page = self.read(f"extras/watch/{f['key']}/index.html")
+            titles.add(re.search(r"<title>(.*?)</title>", page).group(1))
+            descs.add(re.search(r'<meta name="description" content="(.*?)">', page).group(1))
+            self.assertIn(f'<link rel="canonical" href="https://clubhousetonight.com/extras/watch/{f["key"]}/">', page)
+        self.assertEqual(len(titles), 13)
+        self.assertEqual(len(descs), 13)
+        self.assertTrue(all(len(html_unescape(t)) <= 62 for t in titles), titles)
+
+    def test_season_tables_match_seasons_json(self):
+        for f in self.data["franchises"]:
+            page = self.read(f"extras/watch/{f['key']}/index.html")
+            got = [(int(a), int(b)) for a, b in re.findall(r'<tr id="season-(\d+)">.*?<td class="n">(\d+)</td>', page)]
+            want = [(s["season"], s["episodeCount"]) for s in self.data["seasons"] if s["franchise"] == f["key"]]
+            self.assertEqual(got, want, f["key"])
+
+    def test_next_premiere_is_the_schedules(self):
+        prem = bundle.schedule_premieres(datetime.date(2026, 12, 9))
+        self.assertEqual(prem["rhonj"]["date"], "2027-01-19")
+        x = bundle.franchise(self.data, "rhonj", prem)
+        self.assertEqual(x["next"]["date"], "2027-01-19")
+        self.assertIsNone(bundle.franchise(self.data, "rhoc", prem)["next"])
+        self.assertIn("Not announced", self.read("extras/watch/rhoc/index.html"))
+
+    def test_iconic_page_shows_only_confirmed(self):
+        page = self.read("extras/iconic/index.html")
+        shown = [x for x in self.data["iconic"] if x["confidence"] in common.PUBLIC]
+        self.assertEqual(page.count('<li class="ic glass">'), len(shown))
+        for x in self.data["iconic"]:
+            if x["confidence"] not in common.PUBLIC:
+                self.assertNotIn(x.get("label", "§"), page)
+        self.assertIn('href="/extras/episodes/rhobh/season-1/#e9">Episode card', page)
+        self.assertIn('href="/extras/watch/rhobh/#season-1">Season 1 in the watch guide', page)
+
+    def test_watch_page_is_prerendered(self):
+        page = self.read("extras/watch/index.html")
+        self.assertIn("<strong>1,923</strong>", page)          # default plan: Recommended, every franchise
+        self.assertIn('data-d="1345"', page)                   # its finish day, turned into a date by watch.js
+        self.assertEqual(page.count('<i class="b'), 121)        # one timeline bar per season
+        self.assertIn('class="b st"', page)
+        self.assertIn('class="ts"', page)                       # gold star for a season with an iconic episode
+        self.assertEqual(json.loads(self.read("extras/data/watch.json")), bundle.watch(self.data))
+
+    def test_sitemap_lists_every_extras_page(self):
+        src = self.read("build.py")
+        sm = self.read("sitemap.xml")
+        for u in ["/extras/iconic/"] + [f"/extras/watch/{f['key']}/" for f in self.data["franchises"]]:
+            self.assertIn(f"<loc>https://clubhousetonight.com{u}</loc>", sm)
+        self.assertIn("data/extras/franchises.json", src)
+
+    def test_pages_stay_lean(self):
+        import gzip
+        for rel in ["extras/watch/index.html", "extras/iconic/index.html", "extras/index.html"] + [f"extras/watch/{f['key']}/index.html" for f in self.data["franchises"]]:
+            size = len(gzip.compress(open(os.path.join(ROOT, rel), "rb").read(), 9))
+            self.assertLessEqual(size, 12000, f"{rel} is {size} bytes gzipped (budget 12,000)")
+
+
+def html_unescape(s):
+    import html
+    return html.unescape(s)
+
+
+class FakeTVmaze:
+    """Stands in for TVmaze: only RHOBH (745) answers; every other show is unreachable."""
+
+    def __init__(self, today="2026-12-09"):
+        s1 = [{"season": 1, "number": n, "name": f"Episode {n}" if n != 9 else "The Dinner Party From Hell", "airdate": f"2010-{10 + (n > 11) * 0:02d}-14" if n == 1 else "2010-12-01",
+               "runtime": 60, "url": f"https://www.tvmaze.com/episodes/{65690 + n}/x", "type": "regular"} for n in range(1, 18)]
+        s2 = [{"season": 2, "number": n, "name": "Reunion Part 1" if n == 24 else f"S2 E{n}", "airdate": "2011-09-05", "runtime": 60,
+               "url": f"https://www.tvmaze.com/episodes/{70000 + n}/x"} for n in range(1, 25)]
+        future = [{"season": 17, "number": 1, "name": "TBA", "airdate": "2027-03-01", "runtime": 60, "url": None}]
+        special = [{"season": 1, "number": None, "name": "Secrets Revealed", "airdate": "2011-01-27"}]
+        self.data = {
+            "/shows/745/seasons": [{"number": 1, "premiereDate": "2010-10-14", "endDate": "2011-01-20", "episodeOrder": 17},
+                                   {"number": 2, "premiereDate": "2011-09-05", "endDate": "2012-02-20", "episodeOrder": 24},
+                                   {"number": 17, "premiereDate": "2027-03-01", "endDate": None, "episodeOrder": None}],
+            "/shows/745/episodes": s1 + s2 + future + special,
+        }
+
+    def get(self, path):
+        import urllib.error
+        if path in self.data:
+            return json.loads(json.dumps(self.data[path]))
+        raise urllib.error.HTTPError(path, 404, "not found", None, None)
+
+
+class Refresh(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.d = os.path.join(self.tmp, "extras")
+        shutil.copytree(common.DATA, self.d)
+        self.today = datetime.date(2026, 12, 9)
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def snapshot(self, sub):
+        out = {}
+        for root, _, files in os.walk(os.path.join(self.d, sub)):
+            for n in files:
+                out[os.path.join(root, n)] = open(os.path.join(root, n), encoding="utf-8").read()
+        return out
+
+    def test_rewrites_only_script_owned_files(self):
+        before = self.snapshot("editorial"), open(os.path.join(self.d, "sources.json")).read()
+        s = refresh.run(self.d, FakeTVmaze(), self.today, premieres={})
+        self.assertEqual((self.snapshot("editorial"), open(os.path.join(self.d, "sources.json")).read()), before)
+        self.assertEqual(s["outcome"], "partial")          # 12 franchises unreachable
+        self.assertEqual(s["franchises_checked"], 1)
+        self.assertTrue(s["changed"])
+
+    def test_counts_and_never_shrinks(self):
+        old = {(x["franchise"], x["season"]): x for x in json.load(open(os.path.join(self.d, "seasons.json")))["seasons"]}
+        s = refresh.run(self.d, FakeTVmaze(), self.today, premieres={})
+        new = {(x["franchise"], x["season"]): x for x in json.load(open(os.path.join(self.d, "seasons.json")))["seasons"]}
+        self.assertEqual(new[("rhobh", 1)]["episodeCount"], 17)
+        self.assertEqual(new[("rhobh", 2)]["episodeCount"], 24)
+        self.assertNotIn(("rhobh", 17), new)                # future season: not counted, not a failure
+        self.assertEqual(set(old), set(new))                # every old season is still there
+        self.assertEqual(new[("rhobh", 3)], old[("rhobh", 3)])
+        self.assertEqual(new[("rhony", 16)], old[("rhony", 16)])  # unreachable franchise kept as it was
+        self.assertGreater(s["conflicts_found"], 0)         # RHOBH S3..S15 missing on the fake TVmaze
+        eps = {e["id"]: e for e in json.load(open(os.path.join(self.d, "episodes", "rhobh.json")))["episodes"]}
+        self.assertEqual(eps["rhobh-s02e24"]["type"], "reunion")
+        self.assertEqual(s["broken_refs"], 0)
+        self.assertEqual(s["validation_errors"], 0)
+
+    def test_never_raises_a_confidence(self):
+        p = os.path.join(self.d, "franchises.json")
+        doc = json.load(open(p))
+        bh = next(f for f in doc["franchises"] if f["key"] == "rhobh")
+        bh["nextPremiere"] = {"value": "2027-02-10", "sources": ["ct-schedule"], "checked": "2026-12-01", "confidence": "listed"}
+        open(p, "w").write(json.dumps(doc))
+        refresh.run(self.d, FakeTVmaze(), self.today, premieres={"rhobh": {"date": "2027-02-10", "season": 16, "when": "", "status": "ok"}})
+        bh = next(f for f in json.load(open(p))["franchises"] if f["key"] == "rhobh")
+        self.assertEqual(bh["nextPremiere"]["confidence"], "listed")   # schedule says ok, but a refresh never promotes
+        self.assertEqual(bh["statusLabel"], "Season 16 premieres Feb 10, 2027")
+
+    def test_nothing_written_when_tvmaze_is_down(self):
+        class Down:
+            def get(self, path):
+                raise OSError("network unreachable")
+        before = self.snapshot("")
+        s = refresh.run(self.d, Down(), self.today, premieres={})
+        self.assertEqual(s["outcome"], "failed")
+        self.assertEqual(self.snapshot(""), before)
+
+    def test_log_rows_and_missed_weeks(self):
+        log = os.path.join(self.tmp, "extras-log.csv")
+        refresh.append_log(log, {"outcome": "ok", "franchises_checked": 13, "needs_brent": []}, run_at="2026-12-01T10:17-05:00")
+        refresh.append_log(log, {"outcome": "partial", "franchises_checked": 12, "needs_brent": ["RHOM: TVmaze read failed"]},
+                           pr="https://github.com/x/y/pull/9", run_at="2026-12-22T10:17-05:00")
+        rows = bundle.log_rows(log)
+        self.assertEqual([r["outcome"] for r in rows], ["ok", "missed", "missed", "partial"])
+        self.assertEqual(rows[1]["run_at"], "2026-12-08T00:00")
+        self.assertEqual(rows[-1]["pr"], "https://github.com/x/y/pull/9")
+        self.assertEqual(bundle.data_checked(log), "2026-12-01")
+        self.assertEqual(list(rows[0].keys()), bundle.LOG_COLUMNS)
+
+    def test_log_file_has_the_spec_columns(self):
+        with open(bundle.LOG, encoding="utf-8") as f:
+            self.assertEqual(f.readline().strip().split(","), bundle.LOG_COLUMNS)
 
 
 if __name__ == "__main__":
