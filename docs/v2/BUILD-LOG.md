@@ -1,0 +1,406 @@
+# Clubhouse Tonight v2: build log
+
+One entry per phase session, newest at the bottom. Honest, and never rounded up: what was built, what was checked, what was not, and whose call each choice was. Only decisions Brent actually made count as decisions.
+
+---
+
+## Track P1: routines in the repo, failure alert, cost log (Dec 7, 2026)
+
+Copied here from [bunkrich/clubhouse-tonight#54](https://github.com/bunkrich/clubhouse-tonight/pull/54) (merged into `main` on Dec 7, 2026), as rule R-10 asks. The words are that session's own.
+
+- **Branch / PR:** `p1-routines-alert` into `main`, one PR. Five commits, rebased once onto the 5:11 PM ET prefetch snapshot before the first push.
+- **After the PR went up:** the repo was renamed `bravo-watch` to `clubhouse-tonight` (Dec 7, about 6 PM ET, a different session). I merged `main` into the branch (no conflicts, main's generated files kept), changed the repo name in the two one-line prompts and in the `gh api` paths in `daily.md` and `weekly.md`, noted it in `CHANGES.md`, rebuilt and re-ran all 107 tests (pass). The Netlify address did not change.
+- **Read first:** `PLAN.md` and `DECISIONS.md` from `origin/v2`, `CLAUDE.md`, `docs/v1/daily-task.md`, and the two live task prompts (read from the scheduled tasks; the tasks were not changed).
+- **Built:** `.github/heartbeat.py` + workflow step; `check.js` owner sources; `logcheck.py` wired into `validate.py`; `costlog.py` + `logs/cost-log.csv` (47 rows); `logs/README.md`; `docs/routines/daily.md`, `weekly.md`, `CHANGES.md`; four 404 rules; 95 new tests.
+- **Found on the way:**
+  - The live weekly prompt had lost its fail-log step; `docs/v1/` still had it. Restored.
+  - `logs/deep-dive-log.csv`'s header never got the three Dec 6 columns (PR #45 took them back). Completed here.
+  - Three real log rewrites in history (Dec 1 twice, Dec 6). The gap check's "in date order" wording caused the first; the routine now says "append at the bottom".
+  - "Settle the past" has been enforced by `check.js` since Dec 3 but was never a step in the daily prompt. It is now, because D-04 needs it for guests.
+  - A session link in commit `ecf4388` is one character short.
+- **Decisions made by Brent in this session:** none (the session ran without questions). Everything above follows PLAN 9.4, D-01, D-04, D-05, D-09, D-10, R-01, R-02.
+- **Claude's calls, not decisions:** the six judgment calls listed above; counting only the scheduled turn in routine cost rows; marking P1 rows with "P1 routine:" in the notes so the new outcome meanings can be told apart by row; 404 rules for the two new root scripts.
+- **Checks:** build passes; 107 tests pass; alert replayed on 9 real rows (3 change from green to alert); append-only check replayed over every log's history.
+- **Not done / next:** Brent switches the tasks, removes connectors and confirms the weekly Healthchecks check. Then 1 to 2 live mornings against the acceptance list (the run followed the repo file, a cost row appeared for the run before, the alarm got its ping, the site updated). P2 and P3 are untouched.
+
+Note from the Phase D session: P1's code is on `main`. It is not on `v2` yet, because `v2` has not taken `main` in since the plan was approved. Phase 1 does that merge (PLAN 2.4).
+
+---
+
+## Phase D: design mockups (Dec 7 to 8, 2026)
+
+**Status: approved. Brent picked the Neon Night look on Dec 8 (D-17), answered the six open questions (D-18) and the two follow-ups (D-19), sent ten notes that were built in (Revision 4), and approved the result the same day (D-20). The final rules are in `DESIGN.md` (v2). No product code was written.**
+
+- **Branch / PR:** `v2-design` into `v2`, one PR: [bunkrich/clubhouse-tonight#57](https://github.com/bunkrich/clubhouse-tonight/pull/57). The first commit is only the `noindex` header in `netlify.toml`.
+- **`main` was not merged in.** `v2` is 13 commits behind `main` (Track P1 and the daily snapshots). Phase D is static mockups and the plan says no build changes, so the merge is left for Phase 1. The mockups use the data as it stood on Mon, Dec 7, 2026.
+- **Read first:** `CLAUDE.md`, `DESIGN.md` (v1), `PLAN.md`, `DECISIONS.md`, `extras/ui/extras.css`, the Notion project page, its last handoffs and open tasks. Also read for their real words and facts: `data.js`, `history.json`, `rhoslc.html`, `wwhl.html`, `about.html`, `widget.html`, `widget.js`, the Extras sources, `extras/data/trips.json`, `extras/data/world.json`, `beta/slc-receipts/index.html`.
+
+### What was built
+
+- `v2-design/ui.css`: one candidate stylesheet for the whole site (schedule and Extras), light values in `:root`, dark in a media query, no `light-dark()`.
+- 15 screens plus an index, all static HTML in `/v2-design/`:
+  - Homepage: Tonight and the 7 nights; rows open; Peacock view; nothing new tonight (a simulated Fri, Dec 11, which really is a quiet night in the Dec 7 data).
+  - Show page (RHOSLC), WWHL page.
+  - Extras hub, Christmas guide, Trip Atlas.
+  - About (the editorial and utility template), the beta page (The Receipts), the widget page.
+  - Review pages: states and parts; the two side-by-side options (air times D-12, shared header D-06); the design note with the contrast table and the weight estimate.
+- `v2-design/review.js`: the theme and width switches (R-15). A review tool only; the site itself still has no switch (D-11).
+- `v2-design/src/`: the throwaway script that fills the screens from frozen copies of `data.js` and `history.json` (as of Dec 7) and from the Extras sources. **It is not the v2 build** and is deleted with `/v2-design/` at cutover. `netlify.toml` returns 404 for `/v2-design/src/*`.
+- `netlify.toml`: `X-Robots-Tag: noindex, nofollow` on every path of the `v2` branch and its previews. Every mockup page also carries a `noindex, nofollow` meta tag. Nothing was added to the sitemap. `build.py`, `check.js`, `validate.py`, the workflows and every generated file are untouched.
+
+### Checks that were run
+
+- Every one of the 16 pages was opened in headless Chromium at 430, 1180 and 1920 px, in light and in dark (96 renders), and each render was tested by script:
+  - No sideways scrolling: pass on all 96.
+  - Tap targets at least 44 px (links, buttons, summaries, form fields; text links inside a sentence are exempt, as WCAG allows): pass on all 96.
+  - No JavaScript errors in the console: pass on all 96.
+- Screenshots of all 96 are in `.screenshots/` (git-ignored, not committed). I looked at about 27 of them by eye, not all 96.
+- Contrast: 26 text and control pairs and 24 show badges, worked out from the colours in `ui.css` at build time. All pass WCAG AA in both themes. Lowest: fine print on the page in light (4.87:1), the ★ Iconic chip in light (4.55:1), the RHONY badge (5.17:1). The full table is on the design note page.
+- The review switches were tested on an emulated iPhone 14 Pro Max and on a 1400 px desktop window, served with the same `X-Frame-Options` and `Content-Security-Policy` headers the site sends: forced light and dark, 1180 and 1920 on the phone, 430 and 1920 on the desktop, links carrying the choice from screen to screen.
+- Real data only: every schedule fact, guest, date, link, trip and episode comes from the repo's own data and pages. Three bits of text are new and are UI wording, not facts: "✓ Streaming" on Peacock-view rows (v1's word), the example search "Aspenn" on the empty-result state, and "A star means iconic" on the Extras hub (was "Gold star").
+
+### Not tested, or not done
+
+- **No real iPhone, no Safari, no Firefox.** Chromium only. The width switch on a phone depends on how iOS handles the viewport tag; that is only proven in Chromium's phone emulation.
+- **The Netlify preview itself** was not opened by this session before the PR was written. (It was opened on Dec 8; see Revision 1b, where that gap caused a real bug.)
+- No screen reader pass. No full keyboard walk-through (focus rings exist; the tab order was not walked).
+- Reduced motion was on for every screenshot, so the few animations (the "On now" pulse, the loading shimmer, the row chevron) were not looked at moving.
+- The Trip Atlas map is a still drawing. Zoom, pan, search and filters are not wired. Map pins are small and are not counted in the 44 px check; the plan's answer is that every pin is also in the list.
+- Only 3 of the 4 doubtful pins named in the Extras build note were found among the confirmed trips and hidden (RHONY S6 Missoula, RHONY S9 Tequila, RHOA S6 Mexico). The fourth (RHOC S6 Seattle) is not in the default view's data, so there was nothing to hide.
+- "Past 7 days", the Watch guide and the Episode cards pages are not mocked; the plan's Phase D list does not ask for them.
+- The weight figure is an estimate. The mockup homepage is 17,524 bytes compressed (HTML 7,977 + shared CSS 8,783 + shared JS 764). It has no head tags, no structured data, and none of the code that redraws the page at 6:00 AM or on a view switch. v1's script and data are 19,594 on their own, so **the 36,000 budget is tight**: carrying v1's script over unchanged would land near 38,100. Plan risk 4 stays open until Phase 1 and 2 measure it. (Later the same evening Brent raised the budget to 42,000; see below.)
+
+### Decisions made by Brent in this session
+
+One, made after the PR went up (Dec 7, evening ET):
+
+- **D-16: the homepage size limit goes from 36,000 to 42,000 bytes.** Brent asked why the limit was so strict and what lifting it would gain. Claude answered with the numbers and recommended one raise to 42,000; Brent said "yes raise it". Recorded in `DECISIONS.md` (new section A2) and in `PLAN.md` (2.9, check V04, the Phase 2 acceptance line, risk 4, open item 3).
+  - What that changes in this PR: only documents and the design note page. `validate.py` is **not** touched on this branch. Changing the live check is a change on `main`, so it was put to Brent as its own question.
+  - Brent's answer, the same evening: it covers the live site too ("push merge it"). That is a separate one-line PR into `main`, [bunkrich/clubhouse-tonight#58](https://github.com/bunkrich/clubhouse-tonight/pull/58): `validate.py` goes from `36_000` to `42_000`. Checked there: the bundle check on the published files, the repo's tests (113 passed, 1 skipped), `check.js`, and a padded copy of the homepage to show the check still stops a page over 42,000. A full `build.py` run was not done, because it would rewrite generated files the daily refresh owns. Merged into `main` on Dec 7 at 8:21 PM ET, after Netlify's preview and the Lighthouse check passed. This branch's own `validate.py` still says 36,000 until Phase 1 merges `main` in.
+  - The facts behind it: 36,000 was set on Dec 3 as a guard against creep, not as a speed threshold. The live homepage was 35,437 on Dec 7 (563 bytes of room; it was 32,242 on Dec 3). The estimate for v2 with v1's script unchanged is about 38,100.
+  - Not measured: the "same two bursts up to about 43 KB" reasoning is a networking rule of thumb. Nobody timed this site on a real phone at 36 KB against 42 KB.
+- Nothing else is decided. The mockups are still not approved.
+
+Fixed while updating the design note: on a phone the numbers in the weight table and the results in the two contrast tables sat off the right edge and needed a sideways swipe inside each table, with nothing to hint at it. All three tables now fit at 430 px. The earlier scripted check missed it because the page itself did not scroll sideways, only each table's own box. After the fix the same scripted checks were re-run on all 16 pages at the three widths in both themes (96 renders): all pass. The three tables were looked at by eye at 430 px.
+
+### Revision 1: look options (Dec 8, 2026)
+
+**Why.** Brent's first comments on the mockups, in chat on Dec 7: he liked the live site's colours, gradients, glow and icon style better, said "i thought the rebuild would look better", and asked "are there other looks we should explore? can I get some options?". The first mockups followed B-02 ("the Extras look") and several cautious calls of Claude's (grey switches, one typeface, flat badges, no icons). They came out flatter than the live site.
+
+**What was built.** Three more looks next to the first one, which is now called Quiet. Same markup, same words, same frozen data.
+
+- **Neon Night:** the live site's look on the v2 layout. Navy sky with pink, cyan and violet light, the cyan-to-violet switch, the pink-to-amber logo mark, the slow ring on tonight's card, glossy show tiles, the rounded number face, yellow times in dark, cyan links, line icons. Its light theme is new; the live site has none.
+- **Liquid Glass:** thicker frosted panes with lit edges over a large soft colour field, a floating top bar, a three-colour switch, app-icon show tiles.
+- **Marquee:** solid cards, each row tinted in its show's colour, large times, heavy headings, plain black or white switches.
+- `v2-design/src/looks.js` holds each look's light and dark tokens and its rules, and writes `v2-design/looks.css` (review only, 27.5 KB raw, 5.6 KB compressed, all three looks together).
+- Review tool: `?look=neon|glass|marquee`, a **Look** button in the bar at the bottom of every screen, and a "Pick a look" section on the index with a live sample of each look.
+- Small markup changes all looks share: line icons on the Peacock pill, "All episodes", "All guests" and "Past 7 days" (hidden in Quiet), the AM/PM and the day name each in their own span, and each row carrying its show's two colours.
+- The design note has a new first section: what each look brings back from the live site, what to know before picking, a contrast table per look and a weight note. The options page marks which air-time option each look uses.
+
+**Checks that were run.**
+
+- The same scripted checks as before, now on all four looks: 16 pages x 3 widths x 2 themes x 4 looks = 384 renders. No sideways scrolling, no tap target under 44 px, no script errors.
+- Contrast for the three new looks, worked out at build time with a harder test than the first table: every pair is measured over the plain page and again over each colour of the look's glow at full strength (default, Peacock view, Christmas page, each show's own page). All pass AA in light and dark. Closest calls: Neon Night 4.78 light and 5.19 dark; Liquid Glass 5.02 and 4.67; Marquee 5.38 and 4.84. Show badge letters: 4.79, 4.79 and 5.02 at the lowest. The first run failed in Neon Night dark (one pair) and Liquid Glass (nine pairs across both themes); the colours and glow strengths were changed until they passed.
+- By eye, at phone width: home (rows open), Peacock view, show page, Extras hub and Christmas in all three new looks in both themes; WWHL, Trip Atlas, quiet night and widget in Neon Night dark; states, options, About and the beta page in Liquid Glass light; states, options, Trip Atlas and widget in Marquee dark. At 1180 px: the homepage in all three (one theme each) and the index.
+
+**Found and fixed while checking.**
+
+- Liquid Glass lost its page side padding: its border colour was named `--edge`, which is the stylesheet's name for the page margin. Renamed.
+- The "See the picks" button on the Christmas banner was white on near-white in Neon Night and Liquid Glass light. All looks now leave that button alone.
+- On the index, the per-look "Open every screen" buttons were hidden by a rule meant for look-specific notes (both used the same attribute). Renamed.
+
+**Not tested, or not done.**
+
+- Still Chromium only. No real iPhone, no Safari, no Firefox, and the Netlify preview was not opened by this session.
+- Not every screen was looked at by eye in every look, theme and width. The 1920 px layouts of the new looks were only checked by script.
+- The moving parts (the ring on tonight's card in Neon Night, the glow) were not watched moving; screenshots run with reduced motion on.
+- Liquid Glass blurs every card over a large colour field. Its drawing cost on an older phone was not measured.
+- Weight: a look's rules alone compress to about 2,210 (Neon Night), 2,370 (Liquid Glass) or 2,360 (Marquee) bytes. Only the chosen look would ship, and part of it replaces Quiet's rules, so the true cost is lower but unknown. The mockup homepage is now 17,729 bytes compressed (HTML 8,182, up about 200 for the icons and spans; CSS 8,783; JS 764), and the "v1 script unchanged" estimate is about 38,300 against the 42,000 limit. On paper even the heaviest look leaves about 1,300 bytes. That is tight and is an estimate.
+- This session's worker restarted once mid-task. Nothing was lost; the local preview server was restarted and the work continued.
+
+**Not decided.** Brent has not picked a look. Picking one other than Quiet changes B-02 and D-13 item 9, and Neon Night also changes D-12 (yellow times in dark). None of those is touched until he chooses.
+
+### Revision 1b: the look switch did not work on the preview (Dec 8, 2026)
+
+**What Brent reported.** "They don't really switch between the different versions, I don't think it's working. Can I also add comments somehow?" He was right. The switches had only ever been tested on a local server, never on Netlify.
+
+**How it was found.** This session could not reach the preview address (the cloud container's network blocked it). Brent approved a new personal cloud environment, `clubhouse-tonight`, that allows `deploy-preview-57--bravo-watch.netlify.app` (and `www.bravotv.com`, which was already allowed). With that, the preview was opened in headless Chromium as an iPhone and tapped through.
+
+**Two causes, both only on a Netlify deploy preview.**
+
+1. Netlify rewrites the links between pages: `home-open.html` is served as `/v2-design/home-open`. The review tool skipped every link that starts with `/`, so no link inside a page carried the look, theme or width. The per-look buttons on the index all opened Quiet. The theme and width switches had the same fault since the first round.
+2. Netlify adds its own review toolbar to every deploy preview: a fixed strip across the bottom 48 px of the screen. It sat on top of the review bar's second row, where the Look button was, so a tap there never reached the button.
+
+**Fixes.**
+
+- The review tool reads both link forms and always writes `name.html?look=...`.
+- The review bar measures Netlify's toolbar and sits above it.
+- The bar now picks a look directly (Quiet / Neon / Glass / Marquee) instead of cycling through them. Its controls are 44 px tall and it fits a 375 px phone in two rows; on a phone the width switch is on the index page only.
+- New: a **Note** button on every screen. A note is saved on the device (localStorage, nothing is sent anywhere) and tagged with the screen, look, theme and width. The index page lists all notes with **Copy all notes**, to paste into the chat.
+
+**Checks that were run.**
+
+- A local stand-in for Netlify was written (rewritten links, clean URLs, the site's headers, a 48 px toolbar strip) and a tap-through test run against it as an iPhone 14 Pro Max: 15 steps (open each look from the index, switch look in the bar, follow a link inside the page, switch theme, next screen, back to Quiet, write a note, see it on the index, copy all notes to the clipboard, delete). All pass. The desktop frame mode passes too.
+- **The same 15 steps were then run against the real preview and all pass.** This is the first time this session has opened the preview.
+- Read back from the real preview: `X-Robots-Tag: noindex, nofollow` is on every response checked (index, a screen, `review.js`, `looks.css`). That was unconfirmed until now.
+- The bar was measured at 375, 390, 393, 430, 820 and 1400 px: nothing under 40 x 40, nothing covered, no sideways scroll.
+- The 384-render scripted check and the contrast check were re-run after the change: all pass.
+
+**Not tested.**
+
+- Still no real iPhone and no Safari. The test is Chromium pretending to be an iPhone.
+- Netlify's toolbar loads its contents from `app.netlify.com`, which this session cannot reach, so only its empty 48 px strip was seen. On a real phone it may be a different size; the bar measures it live, but that was not seen working against the real toolbar.
+- Whether Netlify's own toolbar is usable for comments on a phone is unknown. It needs a Netlify login.
+- Notes were not tried in Safari's private mode; the tool says so on screen if the browser will not keep them.
+
+### Revision 2: Neon Night is the look (Dec 8, 2026)
+
+**What Brent said.** In chat on Dec 8: "I like the NEON NIGHT the best". Then: "can you mock it up in a design board so I can make comments?" The pick is recorded as D-17 in `DECISIONS.md`.
+
+**The design board.** A private Claude design canvas with 24 frames of the Neon Night mockups: 14 phone screens in dark, 7 in light, and the homepage at 1180 px (dark) and 1920 px (dark and light). Brent can pin comments on it and they arrive in the chat. Its link is private, so it is in the chat and in Notion, not in this public repo.
+
+- Each frame is the real mockup page, converted: same markup and words, with the stylesheet worked out for that width and theme.
+- Checked: every frame was laid out in a plain page and compared with its source mockup element by element (position, size, colour, type). All 24 match.
+- **Not checked: the board was never seen in its own viewer.** The canvas type's instructions say not to render it unless asked. If a frame looks wrong there, that is new information.
+- Two honest differences from a phone: on the board the glow is painted once per screen-height down the long frame (on a phone it stays fixed behind the screen), and the fonts come from the device that opens the board.
+- The board was built just before the clean-up below, so it differs from the mockups in two small ways (the icon tile on "Watch in a list" and "Calendar" rows, and the ★ Iconic chip's tint). It will be rebuilt with the first round of changes from Brent's comments, not before, so his comments are not disturbed.
+
+**The clean-up in the repo.** Neon Night is now the only look in `/v2-design/`.
+
+- `v2-design/ui.css` holds Neon Night's colours as the stylesheet's own tokens and its rules in one section. It is edited by hand; the build no longer writes it.
+- Deleted: `v2-design/looks.css`, `v2-design/src/looks.js`, the Look switch in the review bar, the "Pick a look" section on the index, and `?look=` in links. Notes no longer record a look.
+- The contrast code moved to `v2-design/src/contrast.js`.
+- The design note was rewritten for one look (how we got here, colour, type, what changed from v1 and from the Extras prototype). The options page says plainly that the air-time question (D-12) is open again.
+- The review bar: the Note button now sits after the › arrow, and the bar is one row on phones from 375 px wide (61 px tall, was 111). At 360 px and under it wraps to two rows.
+
+**Checks that were run.**
+
+- **Before and after.** Every element on 13 screens (and each element's `::before` and `::after`) was compared between the old build with Neon Night switched on and the new build, at 430, 1180 and 1920 px, light and dark. Two things differ, both on purpose:
+  1. The icon tile in "Watch in a list" and "Calendar" rows is centred again. A rule in the old look file had knocked it off-centre by accident.
+  2. The ★ Iconic chip's tint went from 12% to 8% (see contrast, below).
+- **Contrast.** One table now, 31 pairs, each measured over the plain page and over every glow colour at full strength (default, Peacock view, Christmas, a show's own page). The ★ Iconic chip failed this harder test at 12% tint (4.28 light, 4.42 dark). At 8% it passes (4.57 and 4.70). Every pair passes AA in both themes. Lowest show tile: RHONY, 4.79.
+- **Scripted screen checks.** 16 pages x 3 widths x 2 themes = 96 renders: no sideways scrolling, no tap target under 44 px, no script errors. Re-run after the last change.
+- **Review bar.** Measured at 320, 360, 375, 390, 393, 430, 820 and 1400 px, on a plain server and on the Netlify stand-in: nothing under 40 x 40, nothing covered, nothing off the edge.
+- **Tap-through as an iPhone 14 Pro Max**, 17 steps (index, open a screen, a link inside a page, Light, next, previous, Dark, write a note, hide and show the bar, the note on the index, copy all notes, delete): all pass on the plain server and on the Netlify stand-in. The first run showed two failures; both were mistakes in the test script (it expected the first card to be the homepage, and it searched the copied notes for the word "look", which was in the test note itself). The test was fixed, not the page.
+- **By eye, at phone width:** the index, the homepage, the design note (light), the options page (dark).
+- **The real preview, after the push:** the same 17 steps pass on `deploy-preview-57--bravo-watch.netlify.app`. `X-Robots-Tag: noindex, nofollow` is on every response checked (index, a screen, `ui.css`, `review.js`). `looks.css` and `/v2-design/src/make.js` both return 404, as they should. The branch still merges into `v2` without conflict after `v2` gained two plan commits on Dec 8.
+
+**Weight.** The mockup homepage is 19,100 bytes compressed (HTML 8,176 + CSS 10,160 + JS 764). The stylesheet was 8,783 before the pick. The "v1 script unchanged" estimate is about 39,700, about 2,300 under the 42,000 limit. Still an estimate.
+
+**Not tested, or not done.**
+
+- Still Chromium only. No real iPhone, no Safari, no Firefox.
+- The ring on tonight's card and the frosted cards were not timed on a phone. Screenshots run with reduced motion on, so the ring was not watched moving.
+- `ui.css` still carries rules from the first mockups that Neon Night's rules override. They cost a few hundred bytes and are left for the final clean-up, after approval, so the before-and-after proof above stays valid.
+- Not every screen was looked at by eye after the clean-up; the before-and-after comparison stands in for that.
+
+**Not decided.** Brent picked the look as a whole. He has not approved the mockups, and he has not ruled on the open calls below.
+
+### Revision 2b: an answer page, and a fix to header option B (Dec 8, 2026)
+
+**What Brent asked for.** A page where he can answer the open questions one at a time, with pictures or links for each, and have the answers come back to Claude.
+
+**What was built.** A private Claude page (its link is in the chat and in Notion, not in this public repo). Eight steps: air times, logo mark, header, gold in the Peacock view, yellow show tiles, iPad-size layout, the design board, and anything else. Each step has pictures taken from the mockups, links to the live mockup, Claude's lean marked as a lean, and a note box. Answers save as he goes. The last step lists them and has a Send button; the page states that it does not approve anything.
+
+- Three pictures show a variant the mockups do not have: plain air times in dark, a pink-to-violet logo mark, and "gold on buttons only" in the Peacock view. They were made by overriding styles for the screenshot only. Nothing in `/v2-design/` changed for them.
+
+**Found and fixed while taking the pictures.** Header option B (the full name plus two plain links) was broken in dark mode under Neon Night: the current link was dark text on the dark bar, inside an empty outlined pill. Neon Night's switch rules were also landing on the plain-links variant. Fixed in `ui.css` (two declarations). The before-and-after comparison in Revision 2 could not catch it, because it was the same in both builds. Only the options page uses option B.
+
+**Checks that were run.**
+
+- The answer page was run as a phone (dark) and as a desktop (light) in Chromium, with stand-ins for the saving and send-to-Claude services: every step fits the screen, tap targets are 44 px or more, the pictures load, answers and notes are stored, Send posts one message with all eight answers, a reload keeps the place and the answers, and Copy answers works when nothing is connected. The first run found the page was wider than a phone screen (pictures pushed their cards wide); fixed and re-run.
+- After publishing, the page's store was read from Claude's side: reachable and empty.
+- The scripted screen checks were re-run on the options page, the homepage and the Extras hub at three widths in both themes after the header fix: all pass. The contrast table still passes.
+
+**Not tested.** The answer page in the real Claude viewer. Saving and Send use services that only exist there. If Send fails, the page says so and offers Copy answers.
+
+### Revision 3: Brent's answers, and two changes from his notes (Dec 8, 2026)
+
+**What came in.** Brent answered all eight steps of the answer page. The page sent the answers to the build session as a comment, and the same answers were read back from the page's store to check them. Six are decisions, recorded as D-18:
+
+1. Air times: yellow in dark mode, plain in light.
+2. Logo mark: pink to amber.
+3. Header: option A.
+4. Gold in the Peacock view: kept on the ring, the Today heading and tag, and the glow.
+5. Yellow show tiles: kept.
+6. iPad-size layout: good as shown.
+
+He also said the design board looked right, and wrote "it's looking good my guy! loving it". Neither is approval.
+
+**None of the six needed a change to the screens.** Each pick is what the mockups already showed. The options page was reworded from "Two things to pick" to "Two things you picked", with his pick marked on each. The design note records the round.
+
+**Two notes asked for something, and both are now in the mockups as Claude's reading of the note.**
+
+- **"Confirmed" in light mode.** His note: "I also like the dark mode's "confirmed" can we have the same colors for light mode with the more fun bright color?" Bright mint words on a light card measure about 1.6 to 1, so the words cannot simply turn mint. In light mode the dark theme's mint is now the pill, with dark green words; Unconfirmed is the dark theme's rose as the pill, with dark red words. Four token values changed in `ui.css` (`--ok`, `--ok-bg`, `--bad`, `--bad-bg` in light). Dark mode did not change.
+- **The logo in the mark.** His note: "should this have our logo in it? or is it too small?" The site icon (`icon.svg`: a TV with a play button) is already shown at 16 px in a browser tab, and the mark is 22 px, so it fits. The mark now has that TV and play button drawn in dark ink on the pink-to-amber tile, as a small drawing inside `ui.css`. No new file and no new request.
+
+**Two follow-up questions were added to the answer page** (steps 9 and 10), each with pictures of three versions: for the pill, the bright pill, the dark-mode pill unchanged, and the pill as it was; for the mark, the TV on the tile, the full site icon, and the plain tile. Someone who answered the first eight lands on step 9 when they come back. Brent's eight answers were kept. The reply to him went into the page's comment thread.
+
+**Checks that were run.**
+
+- Contrast, worked out from the tokens when the pages are built: every pair still passes in both themes. Confirmed in light is 7.86 to 1 (was 6.07), Unconfirmed in light is 7.25 to 1 (was 5.71).
+- The scripted screen checks (no sideways scroll, tap targets of 44 px or more) on all 16 pages at 430, 1180 and 1920 px in both themes: all pass.
+- Looked at by eye in Chromium: the homepage on a phone in both themes, the options page, and the header at three times its size in both themes.
+- Sizes after gzip: homepage HTML 8,176 (unchanged), shared stylesheet 10,513 (was 10,167), script 764. Rough homepage estimate about 40,050, about 1,950 under the 42,000 limit.
+- The Netlify preview for commit `138b1fd` was fetched: it serves the new stylesheet and the reworded options page, with the `noindex` header.
+- The answer page was run again with stand-ins for its saving and sending services: a returning phone lands on step 9, a different device lands there once the saved answers arrive, a first-time visitor starts at step 1, every picture loads, both new steps fit a phone with 44 px tap targets, Send carries all ten answers, and the first eight keep their choice, note and time.
+
+**Not tested, or not done.**
+
+- Nothing was checked on a real iPhone, in Safari or in Firefox.
+- The updated answer page was not opened in the real Claude viewer by Claude. The first version worked there for Brent.
+- The design board was not rebuilt. It is one round behind: no bright pill in light mode and no TV in the mark. It will be rebuilt once the two follow-ups are answered, so it is done once.
+- The first eight steps of the answer page keep their original pictures, which show the pale pill and the plain mark. They are the record of what Brent was shown when he answered.
+- `ui.css` still carries rules from the first mockups that later rules override. The clean-up waits for "approved".
+
+### Revision 3b: the two follow-ups are answered (Dec 8, 2026)
+
+Brent answered steps 9 and 10 of the answer page about three hours after they went up. Both answers match what the mockups already showed, so no screen changed:
+
+- **"Confirmed" in light mode:** the bright mint pill with dark words. Unconfirmed follows as a rose pill.
+- **The mark:** the TV on the pink-to-amber tile.
+
+Recorded as D-19. The design note's "How we got here" was updated to say so, and the pages were rebuilt. Nothing else in `/v2-design/` changed.
+
+This was also the first real use of the updated answer page: it landed him on step 9, kept his first eight answers, and sent all ten. That part had only been tested with stand-ins.
+
+**The design board was rebuilt** the same hour, so it matches the preview again. All 24 frames were made again from the current mockups: the bright Confirmed and Unconfirmed pills in light mode, the TV in the mark, and the earlier clean-up (the icon tile on "Watch in a list" and "Calendar" rows, the ★ Iconic chip's tint). Every frame keeps its place and size, except the options frame, which is 20 px taller. The board had no pinned comments, so none were disturbed.
+
+- Checked: before publishing, each frame was compared with its source mockup element by element in a plain page. All 24 matched.
+- Not checked: the board in its own viewer (the canvas type's instructions say not to render it unless asked). On the board the TV in the mark is an uploaded drawing file, because the canvas does not take a drawing written inside the stylesheet. The comparison ran before that swap, so the mark on the board is the one thing nobody has seen yet.
+
+### Revision 4: Brent's ten notes (Dec 8, 2026, evening)
+
+**What came in.** Eight notes from the mockups' Note tool, sent in chat, and two comments on the design board. None is a decision, and none is approval. His words, with the spelling tidied:
+
+1. Homepage, phone: "why don't the show names under Recent Premieres link to the actual show page, if there is one"
+2. WWHL page, phone: "there is a spacing issue between Quick Answers"
+3. WWHL page, phone: "can we add some cool mouse over animations to showcase new web stuff?"
+4. Homepage, desktop: "I don't like the look of the Peacock button under Current Weekly Lineup in desktop mode"
+5. Homepage, desktop: "the way More items drop down in the 3 columns is weird, maybe they should just be one column wide?"
+6. Homepage, iPad: "More section feels random, can we organize the site better, does it all need to live on the page?"
+7. WWHL page, phone: "I feel like these pages could be easier to read?"
+8. Christmas guide, phone: "can we use OUR version of show icons on this page? it needs some color"
+9. Board, on the calendar card: "this seems to be too much of a call out for Apple Calendar"
+10. Board, on the Extras hub's Christmas banner: "I hate this gradient, it's kind of brown"
+
+**What changed, note by note.** Each is Claude's reading of the note until Brent says otherwise.
+
+1. **Show names link.** In Recent premieres, and on the premiere cards, a show's name is a link when the live site has a page for that show. The builder checks the repo for the page file, so a show without a page stays plain text. Six names link today: Small Town Trouble: Texas, Southern Charm, Below Deck, RHOP, RHOSLC and RHONY. In the mockups only RHOSLC goes anywhere, because there is one mock show page.
+2. **The spacing.** On a phone the Quick Answers cards touched each other: their grid had a gap only on wide screens. They now have 14 px between them at every width.
+3. **Hover and motion.** See the list below.
+4. **The lineup's Peacock pill.** On the 7-day strip (1440 px and up) the pill used to sit beside a two-line entry, floating at mid-height. It now sits on the time's line, at the right, and the show name and note run the full width under it.
+5. **Folds are one column wide.** Every folded section opens in a single column, so opening one no longer pushes its neighbours around.
+6. **The "More" drawer is gone.** Its eight sections now sit with their topic. Coming Up holds the premiere cards, then On the radar, Reunions and Events. Schedule Notes holds What changed, After shows and Recent premieres. About This Schedule, a band at the foot of the page, holds What's covered and Sources. Nothing was taken off the page: whether some of it should move to the About page is a question for Brent, because it touches parity with v1.
+7. **Easier to read.** On the show page and the WWHL page the date has its own narrow column, so the eye runs down the dates. Times are 16 px (were 14), titles 18 px (were 17) and body text 16 px (was 15). "Guests not announced yet" is quieter than a real guest list. The guest-type pill sits after the names, not on a line of its own. The last line is shorter ("Episode 199 · Peacock Wed, 6:00 AM ET"). The WWHL intro is split into the answer and a smaller note.
+8. **Christmas picks.** Each pick carries our show tile, a wash of that show's two colours, and its number in the top corner. The ranked list has the show's dot.
+9. **Calendar buttons.** Apple Calendar was the one filled main button in the card. Apple Calendar, Google Calendar and Copy link are now three plain buttons of the same kind.
+10. **The banner.** It blended red into green, which goes brown in the middle. It now runs red into violet (`#c2163a` to `#8a1b9c`). The Christmas guide's headline word had the same red-into-green blend and now runs red into pink. Brent did not ask for that second change.
+
+**The motion set (note 3).** DESIGN.md's motion rules were kept: 0.2 to 0.35 s, nothing bounces, newer CSS only where the browser has it, all of it off under "reduce motion", and the thing about to be tapped never moves.
+
+- With a mouse: a card's edge lights up in the show's colours and the light follows the pointer; a show tile tips and glows; a closed row previews its edge light; the arrow on a row or fold nudges; a link's underline slides in; a Peacock pill's arrow steps forward.
+- With a finger there is no hover, so none of that runs. A press shrinks the tile slightly.
+- On any device: an opening row fades and settles in, a fold glides open and shut, and moving between pages cross-fades.
+- The first design was a white spotlight inside the card. It was dropped before it shipped: it would have cut the contrast of dark-mode text by 8 to 16%. The light is on the card's edge only, so it touches no text.
+- The list, with a card to try, is on the States and parts page under Motion.
+
+**Checks that were run.**
+
+- The scripted screen checks on all 16 pages at 430, 1180 and 1920 px in both themes (96 renders): no sideways scroll, tap targets of 44 px or more, no console errors.
+- Contrast, worked out from the tokens: 0 failures. Two rows were added: the Christmas pick's second line over the show wash (5.98 to 1 at its lowest), and the white words on the banner's lighter end (6.05 to 1).
+- A motion script at 1920 px, dark, with motion allowed: the edge light follows the pointer, the tile tips, the row previews, the tap target does not move, a row fades in, a fold passes through in-between heights opening and closing, pages change, the six premiere links exist, and a phone gets no hover styles.
+- Looked at by eye in Chromium: the WWHL page (dark and light), the show page, the homepage at 430, 1180 and 1920 px, the Christmas picks (dark and light), the banner, and the Motion section.
+- Sizes after gzip: homepage HTML 8,284 (was 8,176), shared stylesheet 11,234 (was 10,513), script 900 (was 764). Mockup total 20,418. The rough homepage estimate is now about 1,000 under the 42,000 limit (it was about 1,950 under). The motion rules first cost about 730 bytes; sharing one edge-light recipe with tonight's ring and dropping two effects brought that down.
+- CI on commit `290f482`: Lighthouse and the Netlify preview passed.
+- The design board was rebuilt: all 24 frames compared element by element with their source mockups before publishing, and all matched. Both board comments were answered in their threads.
+- Afterwards two leftover "More" labels were fixed: the header sample on the options page now shows the homepage's new jump links (This week, Coming up, Lineup, Sources), and the weight table says "every folded section". The two pages passed the scripted checks again, and the options frame on the board was replaced.
+
+**Not tested, or not done.**
+
+- Chromium only. Nothing was checked on a real iPhone, in Safari or in Firefox.
+- The fold glide needs a CSS feature only Chrome and Edge have today (`interpolate-size`). In Safari and Firefox a fold opens at once, which is how v1 behaves. The page cross-fade needs Chrome, Edge or Safari 18.2 and later; Firefox changes pages the normal way.
+- Hover exists only with a mouse. Brent wrote the hover note while looking at the phone-width WWHL page; on a real phone he gets the press, the open fade and the cross-fade, not the hover set.
+- The board was not opened in its own viewer by Claude (the canvas type says not to render it unless asked). On the board, pages do not cross-fade: that rule is taken out of the board's stylesheets because each frame is not a page.
+- `ui.css` still carries rules from the first mockups that later rules override, and about 1,600 bytes of comments. The clean-up waits for "approved".
+
+### Approved, and the wrap-up (Dec 8, 2026, night)
+
+**Approved.** With the rebuilt board open, Brent wrote in chat: "let's go with this. it looks good!" That is recorded as D-20, with how it was read: he did not use the word "approved" and did not answer the three open questions one by one, so "let's go with this" is taken as "keep it as shown". Claude said that reading back to him in chat before doing anything else.
+
+**The rulebook.** `DESIGN.md` is rewritten for v2: Neon Night's tokens for both themes, the layout rules, every component, the colour rules (gold is Peacock, with the three allowed warm yellows from D-18), the motion rules, and a "Not settled yet" list of honest gaps. The v1 rulebook is still `DESIGN.md` on `main`, and the live site follows it until cutover. When `main` is merged into `v2` in Phase 1, keep `v2`'s copy of this file.
+
+**The stylesheet clean-up.** `v2-design/ui.css` had grown in layers: the first mockups' rules, then a Neon Night block further down that overrode many of them. Nothing was wrong on screen, but the file said things twice.
+
+- A script went through every rule and found 49 declarations that a later rule always overrode, one class no page used, and 8 selectors that matched nothing on any of the 16 pages. All are gone, along with two tokens nothing read (`--thumb`, `--r2`). The Neon Night block was merged into the component each rule belongs to.
+- The file went from 44,429 to 42,575 bytes. After gzip the saving is small (101 bytes), because repeated text already squeezes well.
+- **A real bug turned up.** The rule for "reduce transparency" sat near the top of the file, and the later Neon Night rules outranked it. So on a device with that setting on, the bar and the cards stayed see-through and kept blurring. The rule now sits last in the file and switches the glass tokens to the solid colour. Checked by emulating the setting in Chromium: before, the bar and cards were see-through; after, they are solid with no blur. The same ordering problem hit the fallback for browsers without `backdrop-filter`; merging the rules fixed that too, but no such browser was at hand to check it.
+- **One small behaviour fix.** Hovering a row that was already open dimmed its edge light from full to 60%. An open row now keeps its full light under the mouse.
+
+**How "nothing else changed" was proved.** A copy of the mockups from before the clean-up (commit `1716be6`) was served next to the cleaned ones. A script opened each of the 16 pages in both, at 430, 1180 and 1920 px, in light and dark, with motion on and off (192 page states), and compared every element's full computed style, its `::before` and `::after`, and its position and size.
+
+- **At rest: 0 differences** in 192 page states, about 92,000 elements. The first pass flagged four states. All four were an opening row's fade-in caught at a different moment in the two copies (in opposite directions in light and dark). With one-shot animations run to their end before comparing, those pages show 0 differences too.
+
+- **Under the mouse: one real difference, the intended one.** 26 kinds of element (cards, rows, buttons, pills, chips, links, folds, switches, show tiles) were hovered on every page at 1180 and 1920 px in both themes: 540 hover states. Near the pointer (the hovered element, its ancestors and everything in its card or bar) every property was compared; across the rest of the page, the properties a hover rule can change (colour, light, movement, size) and every box. The open row's edge light is 100% instead of 60%, as described above. Nothing else differs.
+- **One odd reading, not a visible difference.** At 1920 px, after a run of hovers on the homepage, Chromium reported the page wrapper's side margin as 0 px in the old copy and 40 px in the new one. The wrapper sits in the same place in both (40 px in, 1,840 px wide) and screenshots of the two copies at that moment are byte-for-byte identical. It is a quirk in what the browser reports for the old copy, not something drawn differently.
+- **"Reduce transparency"** was emulated on the homepage and Trip Atlas at 1180 and 1920 px in both themes. Before: bar and cards see-through, cards still blurring. After: bar, cards, buttons and the map's zoom control solid, no blur.
+
+**Checks that were run after the rebuild.**
+
+- The scripted screen checks on all 16 pages at 430, 1180 and 1920 px in both themes (96 renders): no sideways scroll, tap targets of 44 px or more, no console errors.
+- Contrast, worked out from the tokens: 0 failures (33 pairs, 24 show tiles).
+- The motion script at 1920 px, dark, with motion allowed: every step passes (edge light, tile tip, row preview, tap target still, row fade, fold glide open and shut, page change, six premiere links, no hover styles on a phone).
+- Sizes after gzip: homepage HTML 8,284, shared stylesheet 11,133 (was 11,234), script 900. Mockup total 20,317. The rough homepage estimate is about 1,100 under the 42,000 limit (it was about 1,000 under).
+- Looked at by eye in Chromium: the homepage at 430 px in dark and the open-rows homepage at 1920 px in light.
+- `DESIGN.md`'s token table was checked value by value against the stylesheet, and its claims about v1 behaviour ("On now" timing, the offline message, the contact form's thank-you line) against `template.html`, `sw.js` and `about.html`.
+- CI on commit `f02f2bb`: Lighthouse and the Netlify preview passed.
+
+**Small text fixes in the review pages.** The index page and the design note now say the mockups are approved. A caption on States and parts said show tiles have "a base stripe"; they are glossy tiles with no stripe, and the caption now says so.
+
+**Not tested, or not done.**
+
+- Chromium only, as before. None of Claude's Phase D checks ran on a real iPhone, in Safari or in Firefox.
+- "Reduce transparency" was checked by emulation, not on a device with the setting on.
+- The fallback for a browser without `backdrop-filter` was not checked: every current browser has it.
+- The design board was not rebuilt after the clean-up, because no page looks different. It still shows the mockups as of `1716be6`.
+- The tool cards on the Extras hub still lift 3 px on hover. That is against the motion rule ("never move the thing you're about to tap"). It was in the mockups Brent approved, so it stays and is listed under "Not settled yet" in `DESIGN.md`.
+- The homepage weight is still an estimate. Phase 1 and 2 measure the real page.
+
+### Claude's calls, not decisions
+
+**Dec 8 (D-20): Brent approved the screens with all of these in them.** The eight he ruled on one by one are marked below. The rest are approved as shown, not argued one at a time, and any of them can be reopened with a comment.
+
+1. The time comes first in every row, like a timetable.
+2. Listing and Reported pills are neutral grey, not amber. Confirmed is green, Unconfirmed is red.
+3. The brand gradient in words (the Tonight heading, one headline word) is pink to violet. Since D-17 the logo mark is pink to amber again, as on the live site; its amber end sits near Peacock gold. **Decided by Brent on Dec 8: pink to amber stays (D-18).**
+4. "Watch in a list" is a soft gold tint instead of a gold outline.
+5. The Extras "★ Iconic" chip is brand pink, not gold, and the hub's wording changes with it.
+6. Words use the system font. Since D-17 the times and day numbers use the rounded number face again, as on the live site.
+7. Headings lose their trailing full stop.
+8. Between 900 and 1439 px the page has two panes (day cards stay one column, calendar and premieres beside them). The 7-day strip starts at 1440 px. **Decided by Brent on Dec 8: good as shown (D-18).**
+9. Show pages and the beta page are lit with the show's own colours.
+10. In the Peacock view, the Today card's ring, the "On Peacock now" tag and the page's warm wash are gold too. They mean Peacock but are not buttons. **Decided by Brent on Dec 8: keep them gold (D-18).**
+11. Trip Atlas pins use the schedule's show colours. Five shows that exist only in Extras (RHOBH, RHOA, RHOC, RHOM, RHOD) were given proposed colours.
+12. The homepage keeps v1's H1 text ("Next 7 Nights on Bravo") so search parity is not touched by a mockup.
+13. Header option A (the "Clubhouse" name plus a Tonight / Extras switch) is used on every screen; option B is on the options page. **Decided by Brent on Dec 8: option A (D-18).**
+14. Some show badges are yellow (Below Deck, Wife Swap, Vanderpump Rules, RHUGT). They are identity colours from `data.js`, not Peacock gold, but they sit near the gold rule. **Decided by Brent on Dec 8: leave them yellow (D-18).**
+15. Air times are yellow in dark and plain in light, because that is what Neon Night shows. On Dec 7 Brent chose plain in both themes (D-12). **Decided by Brent on Dec 8: yellow in dark, plain in light (D-18).**
+16. The ★ Iconic chip's tint is 8%, the strongest that passes contrast over the brightest glow.
+17. In light mode, Confirmed and Unconfirmed are bright pills with dark words (the dark theme's mint and rose as the fill). This was Claude's reading of Brent's Dec 8 note. **Decided by Brent on Dec 8: the bright pill with dark words (D-19).**
+18. The mark has the site icon's TV and play button drawn on the pink-to-amber tile. Brent asked whether the logo should be in it. **Decided by Brent on Dec 8: the TV on the pink-to-amber tile (D-19).**
+19. The homepage's "More" drawer is replaced by three groups: Coming Up, Schedule Notes and About This Schedule. Everything v1 shows is still on the page.
+20. Show and WWHL pages put the date in its own column, and their text is a size up.
+21. The calendar card has no main button: Apple Calendar, Google Calendar and Copy link look the same.
+22. The Extras Christmas banner runs red into violet. The Christmas guide's headline word runs red into pink; Brent did not ask for that one.
+23. On the 7-day strip the lineup's Peacock pill sits on the time's line, at the right.
+24. The motion set: which things answer the pointer, and how much. Hover is for a mouse only.
+25. A show's name links to its page wherever the site has one, on premiere cards as well as in Recent premieres.
+
+### Next
+
+Phase D is done once PR #57 is merged into `v2`.
+
+- **Phase 1 (foundation)** starts when P1 and P2 are merged into `main` and proven (PLAN, order of work). It begins by merging `main` into `v2` under the merge-from-main rule (PLAN 2.4). Keep `v2`'s `DESIGN.md` in that merge; `main` had not touched its copy as of Dec 8.
+- Phase 1 moves the tokens from `v2-design/ui.css` into `src/ui/` unchanged and measures the real size of the shared files.
+- Phase 2's phone check is the first step-by-step check on a real iPhone.
+- The open items are listed in `DESIGN.md` section 10 ("Not settled yet"), each with the phase that settles it.

@@ -2,11 +2,12 @@
 
 Started Dec 7, 2026 (Phase 0). Read with `docs/v2/PLAN.md`.
 
-**The rule for this file.** Only decisions Brent actually made count as decisions. Sections A and B hold those. Section D holds Claude's recommendations; each one says whether Brent agreed to it by name. New decisions are added at the bottom of their section with a date. Old entries are never rewritten; a changed decision gets a new entry that names the one it replaces.
+**The rule for this file.** Only decisions Brent actually made count as decisions. Sections A, A2 and B hold those. Section D holds Claude's recommendations; each one says whether Brent agreed to it by name. New decisions are added at the bottom of their section with a date. Old entries are never rewritten; a changed decision gets a new entry that names the one it replaces.
 
 **Contents**
 
 - A. Decisions Brent made in Phase 0
+- A2. Decisions Brent made after Phase 0
 - B. Decisions carried in from before Phase 0
 - C. Challenges raised under the "challenge us" rule
 - D. Claude's recommendations
@@ -102,6 +103,8 @@ Each was asked as one question with Claude's recommendation. Brent agreed with t
 
 - **Decision.** Air times are in the main text colour, bold, with tabular numerals, in both themes. Gold is for Peacock only. Phase D mocks one alternative beside it: yellow times in dark mode only.
 - **Replaces.** v1's rule that air times are warm yellow (see challenge Ch-2).
+- **Open again (Dec 8).** The look Brent picked on Dec 8 (D-17) shows the alternative: yellow in dark, plain in light. He has not said whether that replaces this decision. It is his call.
+- **Replaced (Dec 8, later).** Brent picked the alternative: yellow in dark, plain in light. See D-18.
 
 ### D-13. Nine defaults adopted in one go
 
@@ -128,6 +131,72 @@ Claude recommended these; Brent agreed to all nine.
 
 ---
 
+## A2. Decisions Brent made after Phase 0
+
+### D-16. The homepage size limit is 42,000 bytes (Dec 7, 2026, during Phase D)
+
+- **Decision.** The homepage limit goes from 36,000 to 42,000 bytes after gzip. It still counts the page plus its shared CSS and JS together. Claude asked one question and recommended raising it; Brent answered "yes raise it" in chat.
+- **Replaces.** The number in D-13 item 5. The rest of item 5 stands: if a page can't fit, Claude reports the numbers and never loosens a limit itself.
+- **Why.** 36,000 was a guard against creep, set on Dec 3 a few KB above where the homepage then sat. It was never a speed threshold. The live homepage was at 35,437 on Dec 7, with 563 bytes of room. Phase D's rough estimate put the v2 homepage near 38,100 if v1's script carried over unchanged, so fitting 36,000 would have meant rewriting working code to save about 2,000 bytes. 42,000 still arrives in the first two bursts of a fresh connection (about 43 KB). That last point is a networking rule of thumb; it was not measured on this site or on a real phone.
+- **Not changed.** 12,000 for every other page, the Extras data limits, the Lighthouse targets and zero third-party requests.
+- **Where it applies.** v2: PLAN 2.9 and check V04, built in Phase 1. The live site's `validate.py` still stops the build at 36,000. Changing that line is a change to the live build on `main`, so it was not done in the Phase D PR. Whether to change it before cutover was put to Brent as its own question.
+- **Follow-up (Dec 7, same evening).** Brent's answer: the raise covers the live site too ("didn't we just agree to raise it to 42000?", then "push merge it"). The live check moved to 42,000 in its own one-line PR into `main`: [bunkrich/clubhouse-tonight#58](https://github.com/bunkrich/clubhouse-tonight/pull/58), merged on Dec 7 at 8:21 PM ET after its preview and checks passed. `v2` picks that line up when Phase 1 merges `main` in.
+
+### D-17. The look is Neon Night (Dec 8, 2026, during Phase D)
+
+- **Decision.** The v2 site's look is Neon Night: the live site's night sky, glow, gradients, glossy show tiles, rounded number face and line icons, on the v2 layout, with a light theme. Brent's words in chat on Dec 8: "I like the NEON NIGHT the best".
+- **How it came up.** The first mockups (Dec 7) followed B-02, "the Extras look". Brent said he liked the live site's colours, gradients, glow and icon style better, and that he thought the rebuild would look better. He asked for options. Four looks went up on Dec 8: Neon Night, Liquid Glass, Marquee, and the first one, called Quiet.
+- **Replaces.** The words "the Extras look" in B-02. There is still one design system for the whole site, but it is Neon Night, and Extras takes it. It also settles D-13 item 9 ("one design direction").
+- **Not decided by this.** Brent picked the look as a whole. He has not ruled on these, so they stay open:
+  1. **Air times (D-12).** Neon Night shows yellow times in dark and plain times in light. That is the alternative D-12 turned down. Until Brent says which he wants, the mockups show yellow in dark and D-12 is open.
+  2. **The logo mark** is pink to amber again, as on the live site. Its amber end sits near Peacock gold.
+  3. The other Phase D questions on the PR: header A or B, gold in the Peacock view beyond buttons, yellow show tiles near the gold rule, and the two-pane layout from 900 to 1439 px.
+  4. **Approval.** Brent has not said "approved". He asked for a design board to comment on.
+- **Cost.** The shared stylesheet grew from 8,783 to 10,160 bytes after gzip. The rough homepage estimate moved from about 38,300 to about 39,700, which is about 2,300 under the 42,000 limit (D-16). Cards blur what is behind them again, as on the live site; that costs more to draw than the plain cards in the first mockups and was not timed on a phone.
+- **Where it applies.** `v2-design/ui.css` now holds one look. The other three were taken out of the mockups on Dec 8 and are still in the branch history (commits `086ed05` to `a4aaf25`). The final rules go into `DESIGN.md` (v2) once Brent says "approved".
+
+### D-18. Six Phase D answers: yellow times in dark, header A, and four things kept (Dec 8, 2026, during Phase D)
+
+- **Decision.** Brent answered the open Phase D questions one by one on a private answer page, with pictures of each option. The page sent his answers to the build session on Dec 8. His picks, with the label he chose in quotes:
+  1. **Air times** are yellow in dark mode and the main text colour in light. ("Yellow in dark mode")
+  2. **The logo mark** stays pink to amber. ("Pink to amber")
+  3. **The shared header** is option A: the word "Clubhouse" plus a Tonight / Extras switch. ("A")
+  4. **Gold in the Peacock view** stays on the ring around today's card, the Today heading and its "On Peacock now" tag, and the glow behind the page, as well as on the buttons. ("Keep them gold")
+  5. **Yellow show tiles** (Below Deck, Wife Swap, Vanderpump Rules, RHUGT) stay yellow. ("Leave them yellow")
+  6. **The iPad-size layout** is good as shown: from 900 to 1439 px the day cards stay in one column with the calendar and premieres beside them, and the 7-day strip starts at 1440 px. ("Good as shown")
+- **Replaces.** D-12's rule for dark mode. D-12 said plain times in both themes; times are now yellow in dark only. The evidence in Ch-2 still holds for light mode (yellow on a light background is unreadable), so light stays plain. This entry also settles the header look that D-06 left to Phase D, and items 1 to 3 under "Not decided by this" in D-17.
+- **What it does to "gold is Peacock only" (Claude's wording of the consequence, not Brent's words).** Gold on a button, a switch or a tag still means Peacock and nothing else. Three warm yellows that are not Peacock are now allowed, each seen next to the gold and kept by Brent: air times in dark mode, the amber end of the logo mark, and a show tile whose own colour is yellow. `DESIGN.md` (v2) should state the rule this way.
+- **Also said, and not decisions.** The design board looked right on his device. On "anything else" he wrote: "it's looking good my guy! loving it". That is not "approved"; the answer page says on its send screen that it approves nothing.
+- **Two notes that asked for something. Each is Claude's reading of a note, built into the mockups, and open until Brent answers its follow-up question.**
+  1. On air times he added: "I also like the dark mode's "confirmed" can we have the same colors for light mode with the more fun bright color?" Bright mint words on a light card measure about 1.6 to 1, and readable text needs 4.5 to 1. So in light mode the dark theme's mint (`#4be8a0`) is now the pill itself, with dark green words (7.86 to 1). Unconfirmed follows: the dark theme's rose (`#ffa3b6`) as the pill, with dark red words (7.25 to 1). Listing and Reported stay grey. The other way to read the note, the dark-mode pill unchanged on a light card, is shown beside it in the follow-up.
+  2. On the logo mark he asked: "should this have our logo in it? or is it too small?" It is not too small: the site icon is the same drawing at 16 px in a browser tab, and the mark is 22 px. The mockups now draw the icon's TV and play button on the pink-to-amber tile in dark ink. The full site icon (dark tile, neon TV) and the plain tile are shown beside it in the follow-up.
+- **Cost.** The shared stylesheet grew from 10,167 to 10,513 bytes after gzip, almost all of it the drawing in the mark. The rough homepage estimate moved from about 39,700 to about 40,050, which is about 1,950 under the 42,000 limit (D-16).
+- **Still open.** The two follow-ups above, and approval. Brent has not said "approved".
+- **Where it applies.** `v2-design/ui.css` and the mockups (commit `138b1fd`). The options page now marks picks 1 and 3. The final rules go into `DESIGN.md` (v2) once Brent says "approved".
+
+### D-19. Bright status pills in light mode, and the TV in the mark (Dec 8, 2026, during Phase D)
+
+- **Decision.** Brent answered the two follow-up questions on the answer page on Dec 8, each with pictures of three versions. His picks, with the label he chose in quotes:
+  1. **"Confirmed" in light mode** is a bright mint pill with dark words. ("Bright mint pill, dark words") The question said Unconfirmed would follow whichever he picked, so Unconfirmed in light is a rose pill with dark words. Listing and Reported stay grey. Dark mode does not change.
+  2. **The mark** is the site icon's TV and play button, drawn in dark on the pink-to-amber tile. ("The TV on the pink-to-amber tile")
+- **Turned down.** For the pill: the dark-mode pill unchanged on a light card, and the pale pill it had before. For the mark: the full site icon (dark tile, neon TV), and the plain tile.
+- **Settles.** The two notes D-18 left open. They were Claude's reading of a note until this answer.
+- **No change to the screens.** Both picks are what the mockups have shown since commit `138b1fd`. The cost is the one already given in D-18.
+- **Still open.** Approval. Brent has not said "approved".
+
+### D-20. The Phase D mockups are approved (Dec 8, 2026, end of Phase D)
+
+- **Decision.** Brent approved the mockups as they stood after Revision 4 (commit `1716be6`). His words in chat on Dec 8, about 6:45 PM ET, with the rebuilt design board open: "let's go with this. it looks good!"
+- **How it was read (Claude's reading, said back to Brent the same hour).** The message before his listed three open questions and asked him to say "approved" if nothing else looked off. He did not use that word and did not answer the three one by one. "Let's go with this" is taken as approval of what the mockups show, which answers the three as "keep it as shown":
+  1. Everything v1's homepage shows stays on the v2 homepage, regrouped under Coming Up, Schedule Notes and About This Schedule. No plan change.
+  2. The hover and motion set stays as built.
+  3. Nothing is trimmed for size now. The estimate stays close to the 42,000 limit (D-16) and Phase 1 and 2 still have to measure the real page.
+- **What it covers.** The look, layout, colours, type and motion on the 16 mockup pages, in light and dark. That includes the items listed as "Claude's calls" in `docs/v2/BUILD-LOG.md`: Brent saw each on the screens and approved the screens. He did not discuss them one at a time, and any of them can still be reopened with a comment.
+- **What it does not cover.** Product code (none exists yet), the real homepage weight, anything not mocked (Past 7 days, the Watch guide, Episode cards), and behaviour on a real iPhone, Safari or Firefox. Claude's checks all ran in desktop Chromium, and there was no step-by-step phone check.
+- **What follows.** The final rules are written into `DESIGN.md` (v2) in the same PR, the mockup stylesheet is cleaned of rules that later rules override, and PR #57 merges into `v2`. Phase 1 can start once P1 and P2 are merged into `main` (PLAN, Phase 1).
+
+---
+
 ## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)
 
 These came with the master prompt and the run guide. Phase 0 did not reopen them except where section C says so.
@@ -135,7 +204,7 @@ These came with the master prompt and the run guide. Phase 0 did not reopen them
 | ID | Decision | Date |
 |---|---|---|
 | B-01 | Rebuild the whole site on the same data, with a design phase first | Dec 6 |
-| B-02 | One design system for the whole site: the Extras look | Dec 6 |
+| B-02 | One design system for the whole site: the Extras look (the look is now Neon Night, see D-17) | Dec 6 |
 | B-03 | A targeted pipeline upgrade: P1 and P2 alongside the site work, P3 after cutover. The data format stays | Dec 6 |
 | B-04 | Lean first replaces "no cookies ever" (PLAN 2.2) | Dec 6 |
 | B-05 | The Christmas page leads with the top episodes and sourced blurbs, has no planner, and ships to `main` on its own before v2. Shipped Dec 7 | Dec 6 |
