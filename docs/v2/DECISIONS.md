@@ -204,6 +204,20 @@ Claude recommended these; Brent agreed to all nine.
 - **Covers these two numbers only.** It is not a standing permission. If Extras work on `main` makes a listed page heavier again, the merge stops again and the question goes back to Brent.
 - **Done in the same merge, no decision needed.** The Watch guide's title row came off the list, because `main` shortened that title to 62 characters and the list only shrinks.
 
+### D-22. Three answers after Phase 1 (Dec 9, 2026)
+
+- **Decision.** After the merge from `main`, Claude put three questions to Brent, each with a suggestion. His answer in chat on Dec 9, about 2:20 PM ET: "1. Yrs 2. Sure 3. Yes tighten". "Yrs" is read as yes.
+  1. **`reconcile.py` stays as `main` has it until cutover.** It does not move to the one loader before then.
+  2. **The size budget for the shared CSS and JS is set in Phase 2,** when a real page uses them.
+  3. **Check N03 is tightened to cover capital letters,** once `main` has its fix for the capital-letter gap.
+- **Replaces.** For 1: the line in PLAN 4.2 that lists `reconcile.py` among the readers that move to the loader. The merge rule (PLAN 2.4, always take `main`'s `reconcile.py`) stands, and the two no longer disagree. For 2: the plan's "set in Phase 1 once measured".
+- **Why.**
+  1. `main` owns `reconcile.py` and the daily refresh runs it. A `v2` copy that reads the data another way would conflict at every merge.
+  2. Phase 1 measured only the tokens and the skeleton: 3,135 bytes of CSS and 722 of JS after gzip. The components are not written yet, so a number now would be a guess.
+  3. Real requests on Dec 9 showed that `/Data/extras/franchises.json`, `/Scripts/extras/validate.py` and `/Build.py` open on the live site while their lowercase addresses answer 404. Netlify matches a rule by exact case and then finds the file in any case. N03 reads the rules by exact case, so it passes anyway.
+- **Not decided by this.** How `main` closes the gap. That question is with Brent in another session, and N03 follows whatever is chosen there.
+- **Where it applies.** 2 is Phase 2's to do. 3 is done at the first merge from `main` after the fix lands.
+
 ---
 
 ## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)
