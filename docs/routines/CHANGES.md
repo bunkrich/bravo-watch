@@ -152,3 +152,13 @@ Netlify deploy check, closing the tabs, and the cost log step.
 New prompt:
 
 > Attach the repo with add_repo (owner bunkrich, repo clubhouse-tonight, access push), clone it, cd into it and run `git checkout main && git pull`. Then read `docs/routines/stats.md` and follow it exactly: it is Brent's instruction for this run. (Followed by the unchanged COST LOG step.)
+
+## The cost log: each run measures itself (Dec 9, 2026; Brent: "yes please do it")
+
+| Step | Change | Why |
+|---|---|---|
+| Daily 10c, weekly COST LOG | Run `python3 costlog.py self --kind daily` (or `weekly`) near the end of the run, instead of reading the previous run with `list_events` | Scheduled runs don't have the claude-code-remote `list_events` tool, so the old step wrote a blank row every morning (Dec 8 and Dec 9 fail-log rows) |
+| COST SHEET | The `cost sheet row:` line now comes from `self` | Same sheet, same 14 cells |
+
+The row covers the run up to the cost step; the commit and push after it are not included, and the note says so. The scheduled-task
+prompts don't change.
