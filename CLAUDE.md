@@ -14,6 +14,7 @@ The README explains the design and the build in full. This file holds the rules 
 - Build: `python3 build.py`. It needs node; Chrome is optional and runs the pre-render. The build runs in a staged copy and only publishes if `check.js` and `validate.py` pass, so a failed build changes nothing. Fix the cause and don't work around the checks.
 - Preview: `python3 -m http.server`, then open http://localhost:8000.
 - `history.json` is the episode archive. Never trim it.
+- **Netlify serves `_public/`, not the repo root.** `public_folder.py` makes that folder on every deploy: a copy of the repo without the private files. A file is private when a 404 rule in `netlify.toml` covers it, so a new source, script, log or doc needs a rule there (a folder rule `"/dir/*"` covers everything inside it). `tests/test_public_folder.py` fails if a new kind of file would be published. Built files are still committed; never commit `_public/`.
 - **Clubhouse Extras** (`/extras/`) has its own data in `data/extras/` (schemas in `data/extras/schema/`). Edit the data, then run `python3 extras/make.py` (`--check` in CI) and `python3 scripts/extras/validate.py`. Never hand-edit the built Extras pages. `extras/BUILD-NOTE.md` logs each Extras PR.
 
 ## Shipping changes
