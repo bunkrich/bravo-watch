@@ -1,0 +1,126 @@
+{
+ "about": "Script-owned: written by the weekly Extras data refresh from TVmaze (CC BY-SA 4.0). Never edit by hand.",
+ "episodes": [
+  {
+   "id": "rhodc-s01e01",
+   "franchise": "rhodc",
+   "season": 1,
+   "number": 1,
+   "title": "Welcome to the District",
+   "aired": "2010-08-05",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/698701/the-real-housewives-of-dc-1x01-welcome-to-the-district"
+  },
+  {
+   "id": "rhodc-s01e02",
+   "franchise": "rhodc",
+   "season": 1,
+   "number": 2,
+   "title": "Disloyal to the Party",
+   "aired": "2010-08-12",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/698702/the-real-housewives-of-dc-1x02-disloyal-to-the-party"
+  },
+  {
+   "id": "rhodc-s01e03",
+   "franchise": "rhodc",
+   "season": 1,
+   "number": 3,
+   "title": "Foreign Relations",
+   "aired": "2010-08-19",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/698703/the-real-housewives-of-dc-1x03-foreign-relations"
+  },
+  {
+   "id": "rhodc-s01e04",
+   "franchise": "rhodc",
+   "season": 1,
+   "number": 4,
+   "title": "The Grape Stomp of Wrath",
+   "aired": "2010-08-26",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/698704/the-real-housewives-of-dc-1x04-the-grape-stomp-of-wrath"
+  },
+  {
+   "id": "rhodc-s01e05",
+   "franchise": "rhodc",
+   "season": 1,
+   "number": 5,
+   "title": "Special Interests",
+   "aired": "2010-09-09",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/698705/the-real-housewives-of-dc-1x05-special-interests"
+  },
+  {
+   "id": "rhodc-s01e06",
+   "franchise": "rhodc",
+   "season": 1,
+   "number": 6,
+   "title": "Securing Homeland",
+   "aired": "2010-09-16",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/698706/the-real-housewives-of-dc-1x06-securing-homeland"
+  },
+  {
+   "id": "rhodc-s01e07",
+   "franchise": "rhodc",
+   "season": 1,
+   "number": 7,
+   "title": "Perception Gap",
+   "aired": "2010-09-23",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/698707/the-real-housewives-of-dc-1x07-perception-gap"
+  },
+  {
+   "id": "rhodc-s01e08",
+   "franchise": "rhodc",
+   "season": 1,
+   "number": 8,
+   "title": "Nation Building",
+   "aired": "2010-09-30",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/698708/the-real-housewives-of-dc-1x08-nation-building"
+  },
+  {
+   "id": "rhodc-s01e09",
+   "franchise": "rhodc",
+   "season": 1,
+   "number": 9,
+   "title": "Party Politics",
+   "aired": "2010-10-07",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/698709/the-real-housewives-of-dc-1x09-party-politics"
+  },
+  {
+   "id": "rhodc-s01e10",
+   "franchise": "rhodc",
+   "season": 1,
+   "number": 10,
+   "title": "Reunion Part 1",
+   "aired": "2010-10-14",
+   "type": "reunion",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/698710/the-real-housewives-of-dc-1x10-reunion-part-1"
+  },
+  {
+   "id": "rhodc-s01e11",
+   "franchise": "rhodc",
+   "season": 1,
+   "number": 11,
+   "title": "Reunion Part 2",
+   "aired": "2010-10-21",
+   "type": "reunion",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/698711/the-real-housewives-of-dc-1x11-reunion-part-2"
+  }
+ ]
+}
