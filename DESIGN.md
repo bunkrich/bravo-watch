@@ -1,126 +1,205 @@
-# Clubhouse Tonight — Design Guidelines
+# Clubhouse Tonight — Design Guidelines (v2: Neon Night)
 
-The rulebook for how the site looks and behaves. Every change to `template.html`, `showpages.py`, the widget or any new page follows this. If a change needs to break a rule, update this file in the same PR and say why.
+The rulebook for how the v2 site looks and behaves: the schedule pages and Extras, as one site. Every v2 page, component and style follows this. If a change needs to break a rule, update this file in the same PR and say why.
 
-**North star:** the fastest, calmest answer to "when is it on, and when is it on Peacock?" Liquid glass, lightweight, polished on the newest iPhone (Pro Max, 440 px) first, still fine on older devices.
+- **Approved.** Brent picked the look on Dec 8, 2026 (D-17) and approved the Phase D mockups the same day (D-20). The decisions behind each rule are in `docs/v2/DECISIONS.md`.
+- **The pictures.** The approved mockups live in `/v2-design/` until cutover. When a rule here is unclear, the mockup is the reference. `/v2-design/states.html` shows every part in both themes.
+- **Source of truth for values.** The tokens in `:root` of `v2-design/ui.css`. Phase 1 moves them to `src/ui/` unchanged.
+- **The live site is still v1.** Until cutover, pages built by the v1 generators follow the v1 rulebook, which is `DESIGN.md` on `main`. When `main` is merged into `v2`, keep this file.
+
+**North star:** the fastest answer to "when is it on, and when is it on Peacock?", in a look that feels like a night out: a night sky, soft neon light, glass cards. Polished on the newest iPhone first, still fine on older devices.
 
 ---
 
 ## 1. Core principles
 
-1. **One look per job.** The same kind of thing always looks the same, everywhere: same component, same label, same spot. No "first one is special, the rest are different." If two elements do the same job and look different, that's a bug.
+1. **One look per job.** The same kind of thing always looks the same, everywhere: same component, same label, same spot. If two elements do the same job and look different, that's a bug.
 2. **Answer first.** The top of every page answers the question in one line (next episode, time, Peacock day). Details come after.
-3. **Quiet by default, one bright thing.** Most UI is glass and muted text. Brand color is for meaning (show color, Peacock gold), not decoration.
-4. **No bloat.** No repeated buttons, no filler copy, no cookie banner, no ads, no new trackers.
-5. **A blank beats a guess.** Never show a made-up time, title or link. If it's unknown, show nothing (or "not announced yet").
-6. **Progressive enhancement.** Base CSS works everywhere. Newer CSS (oklch P3, scroll-driven animations, `:has()`, view transitions, `interpolate-size`) always sits behind `@supports`. Always respect `prefers-reduced-motion`.
+3. **Time first.** A schedule is a timetable. The time leads every row, and the date leads every row on a show page, so the eye can run down one column.
+4. **One site.** The schedule and Extras share the bar, the cards, the buttons, the switches and the footer. Extras takes the schedule's look, not the other way round (D-06, D-17).
+5. **The theme follows the device.** Light and dark are designed together and both must pass contrast. There is no theme switch anywhere (D-11).
+6. **Colour carries meaning.** Gold means Peacock. A show's colour means that show. Cyan to violet means "picked". Nothing else gets to use them (section 5).
+7. **No bloat.** No repeated buttons, no filler copy, no cookie banner, no ads, no new trackers.
+8. **A blank beats a guess.** Never show a made-up time, title or link. If it's unknown, show nothing (or "not announced yet").
+9. **Progressive enhancement.** The base CSS works everywhere. Newer CSS is used only where a browser without it still gets a complete page: either behind `@supports`, or as a rule the old browser simply skips. Always respect `prefers-reduced-motion` and `prefers-reduced-transparency`.
 
 ---
 
-## 2. Tokens (source of truth: `:root` in template.html)
+## 2. Tokens
 
-| Token | Value | Use |
-|---|---|---|
-| `--bg` | `#07041a` | Page background |
-| `--ink` | `#f7f3ff` | Primary text |
-| `--mut` | `#b9aed6` | Secondary text, synopses |
-| `--dim` | `#9488b5` | Tertiary text, fine print |
-| `--line` / `--line2` | white 11% / 20% | Hairlines, card borders |
-| `--glass` / `--glass2` | white 5.5% / 10% | Card fill / hover fill |
-| `--bravo1→2` | `#4dc9ff → #a67aff` | Bravo view accent |
-| `--pea1→2` | `#ffe000 → #ffa800` | Peacock (gold) |
-| `--ok` / `--rep` / `--chk` | green / amber / pink | Source status: official / reported / sources disagree |
-| `--sun` | `#ffd25a` | Air times only (warm yellow). Never a button or link color |
-| `--r` | `22px` | Card radius |
-| pills | `99px` | Every pill and button is fully rounded |
-| `--ease` | `cubic-bezier(.2,.7,.2,1)` | All transitions |
+Light values sit in `:root`; dark values sit in `@media (prefers-color-scheme: dark)`. No `light-dark()` (it needs Safari 17.5+). Anything that differs between the themes is a token.
 
-**Show colors:** `SHOWS[show][1..2]` in data.js = [bright, deep], sampled from the show's current Bravo key art. Show pages are lit with `--c1/--c2`. Badges pick dark or white text, whichever has more contrast.
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `--bg` | `#f4f0ff` | `#07041a` | Page background (pale lavender / violet-navy) |
+| `--solid` | `#ffffff` | `#151227` | Opaque surface: fallbacks, "reduce transparency" |
+| `--card` | white 74% | `rgba(26,20,54,.56)` | Glass card fill |
+| `--card2` | white 60% | white 10% | Small controls: chips, inputs, the Peacock coming pill |
+| `--ink` | `#1a1033` | `#f7f3ff` | Main text |
+| `--mute` | `#574c78` | `#beb4da` | Second-line text |
+| `--faint` | `#5f5482` | `#aba1cb` | Fine print |
+| `--line` / `--line2` | violet 11% / 22% | white 11% / 20% | Hairlines and borders |
+| `--track` | violet 8% | white 7% | The groove of a switch, quiet fills |
+| `--accent` → `--accent2` | `#c2187a` → `#6b3fe0` | `#ff4fae` → `#b48cff` | Brand pink to violet, in words only |
+| `--fill1` → `--fill2`, `--on-fill` | `#4dc9ff` → `#a67aff`, `#140b24` | same | "Picked": switches, the main button, a pressed chip |
+| `--g1` → `--g2`, `--on-gold` | `#ffe000` → `#ffa800`, `#1a1200` | same | Peacock, main action |
+| `--gold-tint` / `--gold-line` / `--gold-text` | `#fff2cc` / `#e0bd5b` / `#6f4b00` | gold 10% / gold 38% / `#ffe000` | Peacock, action in a list; the "On Peacock now" tag |
+| `--ok` on `--ok-bg` | `#063d22` on `#4be8a0` | `#4be8a0` on mint 13% | Status: Confirmed |
+| `--bad` on `--bad-bg` | `#5e0a1f` on `#ffa3b6` | `#ffa3b6` on rose 15% | Status: Unconfirmed |
+| `--time` | `#1a1033` (plain) | `#ffd25a` (warm yellow) | Air times (D-18) |
+| `--link` | `#006f7a` | `#3ee6ea` | Text links |
+| `--dn` | `#5b3fd6` | `#cdbdff` | Day names on day cards |
+| `--pkc` | `#2a1d4d` | `#ddd3f5` | Words on the Peacock coming pill |
+| `--focus` | `#5b3fd6` | `#4dc9ff` | Keyboard focus ring, 3 px |
+| `--mesh1/2/3` | pink `#ff4fae`, cyan `#4dc9ff`, violet `#a67aff` | same, stronger | The three lights behind every page |
+| `--r` | `22px` | same | Card radius. Pills and buttons are fully round |
+| `--ease` | `cubic-bezier(.2,.8,.2,1)` | same | Every transition |
+| `--edge` | `max(16px, 4vw)` | same | Page side padding |
 
-**Type:** `--font` (system / SF Pro) for text; `--num` (SF Pro Rounded) for times, countdowns and numbers. Body 16 px. Times are written `9:00 PM ET` (never "p.m.", never "TBA" for something that already aired).
+**Show colours.** Each show has a bright and a deep colour from `data.js`, passed to a component as `--c1` and `--c2`. They are the same in both themes. Five shows that exist only in Extras (RHOBH, RHOA, RHOC, RHOM, RHOD) have proposed colours (section 10).
+
+**Type.**
+- `--font`: the system font (San Francisco on Apple devices). No web font is downloaded.
+- `--num`: the device's rounded number face, for air times, countdowns and big numbers, always with tabular numerals so a column lines up.
+- Body is 17 px on a phone. Reading text on show pages is 16 px, titles 18 px. Nothing is smaller than 11 px.
+- Headings are heavy (780 to 800) and tight. Section headings have no trailing full stop.
+- Times are written `9:00 PM ET` (never "p.m.", never "TBA" for something that already aired).
 
 ---
 
 ## 3. Layout
 
-- Content width `min(1200px, 100% − 2×edge)`, edge = `max(16px, 4vw)`, safe-area aware.
-- Day cards: **1 column or a full 7-day strip**, never anything in between.
-- In the 7-day strip (1440 px+), the day you opened **last** gets the one wider column (JS sets `data-wide`). Close it and the next most recent open day takes over. Never let CSS rule order pick the wide column.
-- Cards are `.glass`: glass fill, 1 px `--line` border, 22 px radius, soft shadow.
-- Spacing inside cards: 12–18 px (`--gap`).
-- Check every change at **430 px (phone), 1180 px (iPad), 1920 px (desktop)** before a PR.
+- Content width is 1200 px, 1840 px for the homepage, 820 px for reading pages. Side padding is `--edge`, safe-area aware.
+- **Day cards: 1 column or a full 7-day strip, never anything in between.**
+  - Under 900 px: one column, everything stacked.
+  - 900 to 1439 px: two panes. Day cards stay in one column; the calendar, Coming Up and Schedule Notes sit beside them (D-18).
+  - 1440 px and up: the 7-day strip.
+- **Homepage order:** the week (Tonight first), the calendar card, Coming Up, Schedule Notes, Current Weekly Lineup, About This Schedule. There is no "More" drawer: every section sits with its topic.
+  - Coming Up: premiere cards, then On the radar, Reunions, Events.
+  - Schedule Notes: What changed, After shows, Recent premieres.
+  - About This Schedule: What's covered, Sources.
+- A folded section is always one column wide, so opening one never moves its neighbours.
+- Cards are `.card`: frosted glass, a 1 px `--line` border, 22 px radius, a soft shadow.
+- Check every change at **430 px (phone), 1180 px (iPad) and 1920 px (desktop), in light and dark**, before a PR.
 
 ---
 
 ## 4. Components
 
-### 4.1 Peacock actions (the rule Brent called out on Dec 3)
+### 4.1 The shared header
+- One bar on every page, sticky and frosted: the mark, the word "Clubhouse", and a **Tonight / Extras** switch (option A, D-18).
+- The mark is the site icon's TV and play button, drawn dark on a pink-to-amber tile (D-19).
+- Section jumps sit under the bar on a phone (they scroll sideways) and on the bar's own line from 900 px. Homepage: This week / Coming up / Lineup / Sources.
+- A jump must land its heading just below the bar, every time. The page measures the real bar height (`--barH`). Don't hard-code header heights.
+
+### 4.2 Peacock actions
 There are exactly three Peacock states. Each has one look, used everywhere:
 
 | State | Component | Label | Where |
 |---|---|---|---|
 | **Coming** (not on Peacock yet) | neutral glass pill `.pk` | `Peacock · Fri 6 AM` | Any episode that hasn't dropped |
-| **Watch now, the main action** | solid gold pill `.pk.live` | `▶ Watch on Peacock` | The single "Tonight / Next new episode" card on a show page; the open row on the homepage |
-| **Watch now, in a list** | gold outline pill `.pk.pko` | `▶ Watch on Peacock` | Every aired episode in a list ("Season N So Far", drawers, WWHL nights) — **every row the same** |
-| **Watch now, compact** | gold outline pill `.pk.pko.lpk` | `▶ Peacock` | Tight one-line layouts only: the homepage Weekly Lineup |
+| **Watch now, the main action** | gold gradient pill `.pk.live` | `▶ Watch on Peacock` | The "Tonight / Next new episode" card on a show page; the open row on the homepage |
+| **Watch now, in a list** | soft gold tint pill `.pk.pko` | `▶ Watch on Peacock` | Every aired episode in a list, every row the same |
+| **Watch now, compact** | `.pk.pko.lpk` | `▶ Peacock` | Tight one-line layouts only: the homepage Weekly Lineup |
 
-- Same label, same place in every row: under the title and synopsis, left-aligned.
+- Same label, same place in every row: under the title and synopsis, left-aligned. In the lineup on the 7-day strip the pill sits on the time's line, at the right.
 - Every button gets an `aria-label` naming the episode ("Watch S12 E2 on Peacock").
-- Only real Peacock links found on Peacock. Never build one. No link → no button.
-- Retired everywhere (Dec 3): the round icon-only play button (`.pli`). It looked like a different feature and gave no label.
+- Only real Peacock links found on Peacock. Never build one. No link, no button.
+- The Bravo / Peacock switch: the Peacock side is gold when picked. In the Peacock view the ring on today's card, the Today heading, its "On Peacock now" tag and the page's glow turn gold too (D-18), and rows drop the time column because every drop is 6:00 AM.
 
-### 4.2 Buttons and pills
-- Min height 34–36 px visible, **44 px tap target** (pad with `::after` if smaller). Space neighbors so the invisible targets meet but never overlap (pill rows sit 10 px apart; 14 px in the 7-day strip and the lineup).
-- Inline text links (show names in the lineup, history) get the 44 px through vertical padding, so the line still wraps naturally. Links inside a sentence are exempt.
-- Order inside an open row: line 1 = facts (time + source pill such as ✓ Confirmed / Listing); line 2 = actions, primary first on the left, then the text link.
-- Hover/focus: outline pills fill with their gradient; neutral pills brighten the border. Always a visible `:focus-visible` state.
+### 4.3 Buttons, switches and chips
+- `.btn` is a glass pill. `.btn.p` is the one main action on a page, filled cyan to violet. Most pages have none. A card of equal choices (the calendar card: Apple Calendar, Google Calendar, Copy link) uses plain buttons only.
+- A switch (`.area`, `.seg`) shows the picked side filled cyan to violet with dark letters. A pressed chip looks the same.
+- Text links (`.txt`: "All episodes", "All guests") are `--link` with a small line icon.
+- A show's name is a link wherever the site has a page for that show (premiere cards, Recent premieres, the lineup). No page, plain text.
+- Visible height is 32 to 44 px; the **tap target is always 44 px** (padded with `::after` when the pill is smaller). Neighbours' targets may meet but never overlap.
+- Order inside an open row: line 1 is facts (time and the source pill), line 2 is actions, the Peacock action first, then the text link.
+- Always a visible `:focus-visible` ring.
 
-### 4.3 Status / source pills
-`✓ Confirmed` (ok, green; Bravo or Peacock confirmed it) · `Listing` · `Reported` (amber) · `Unconfirmed` (pink, sources disagree). Same words on every page. Small, quiet, never louder than the episode title. Not shown on aired rows in archives.
-- **Anything not confirmed shows its pill on the collapsed row**, next to the summary line, so a quick scan never reads a listing as Bravo's word. The open panel then doesn't repeat it (it shows only `✓ Confirmed`).
+### 4.4 Status pills
+`✓ Confirmed` (mint; Bravo or Peacock confirmed it) · `Listing` · `Reported` (grey) · `Unconfirmed` (rose; sources disagree). Same words on every page. Small, never louder than the episode title.
+- In dark the colour is the words, on a dim pill. In light the colour is the pill, with dark words (D-19). Bright words on a light card can't pass contrast.
+- Listing and Reported are grey, not amber, so they never look related to a gold Peacock button.
+- **Anything not confirmed shows its pill on the collapsed row**, so a quick scan never reads a listing as Bravo's word. The open panel then shows only `✓ Confirmed`.
 - WWHL keeps guest and airtime confidence apart: an unconfirmed guest pair reads `Guests: Listing`; an unconfirmed time reads `Listing`.
 
-### 4.4 Rows and drawers
-- Homepage rows: one `row()` builder; each row is a real `<button aria-expanded>` plus a panel.
-- **History:** the button always has a visible label (`Past 7 days`, then `Back to tonight`, which also scrolls Tonight back into view). Icon-only only below 350 px.
-- Long lists: newest 4 shown, the rest in a `<details class="drawer">` ("8 earlier episodes"). Drawer rows look identical to the visible ones.
-- "On now" pulse uses the episode's runtime (default 60, WWHL 30).
-- **Show pages: a list never repeats the next-up card.** The airing in the "Tonight / Next episode" card is hidden from the list below it (`data-key` on the row); the roll script brings it back once the card rolls on. The answer line plus the card is enough. (Brent, Dec 6)
+### 4.5 Day cards and rows
+- A row is a real `<button aria-expanded>` plus a panel. Its columns, in order: time, show tile, what's on, arrow.
+- Tonight's card has a slow ring of cyan, violet and pink and a faint pink wash. It is the only card with a moving ring.
+- An open row is lit on its left edge in the show's colour.
+- A night with nothing new says so in one line ("Nothing new tonight") and keeps the card.
+- Something airing right now gets "On now" with a small pulsing dot in the show's colour. It shows for the episode's runtime, as in v1: an hour unless the data says otherwise, 30 minutes for WWHL.
 
-### 4.5 Top bar and section jumps
-- Sticky glass bar. On phones it hides on scroll down and returns on scroll up.
-- Section jumps (This week / Lineup / Coming up / More) must land the heading **just below the bar, every time**: the page measures the real bar height (`--barH`), keeps the bar shown during the jump, and re-checks the landing spot when scrolling stops. Don't hard-code header heights.
+### 4.6 Show tiles and dots
+- The tile (`.badge`) is a glossy square in the show's bright colour with the show's short code in dark letters. Same in both themes. The code always passes contrast on its colour.
+- The dot (`.dot`) is the same colour, for chips and tight lists.
+- Yellow show tiles (Below Deck, Wife Swap, Vanderpump Rules, RHUGT) stay yellow (D-18).
+
+### 4.7 Show pages and the WWHL page
+- Top: the tile, the fan name big, the full name under it, then the one-line answer. A second, smaller line holds the caveat (for WWHL: Bravo moves it around).
+- The next-up card carries its own date and time, then the title, then Peacock. It is lit in the show's colours.
+- Lists use a date rail: the weekday and date in their own narrow column, then the time, title and text.
+- "Guests not announced yet" is quieter than a real guest list. The guest-type pill follows the names.
+- Long lists show the newest few; the rest sit in a drawer whose rows look identical.
+- **A list never repeats the next-up card.**
+- Quick Answers are folds, 14 px apart at every width.
+
+### 4.8 Extras
+- The hub and guides use the editorial hero: centred, a big headline with one pink-to-violet word.
+- The Christmas pages use a red-to-pink headline word and a red and green glow. The Christmas banner runs red into violet. Never blend red into green: it goes brown.
+- A Christmas pick carries the show's tile, a wash of that show's colours and its number.
+- The "★ Iconic" chip is brand pink at an 8% tint, not gold.
+- Trip Atlas pins use the schedule's show colours. Doubtful pins are hidden by default, with the count shown.
+- The Receipts (beta) uses the shared kit, lit in the show's colour.
+- The iPhone widget preview is always dark, like the real widget.
+
+### 4.9 Loading, empty and messages
+- Loading: grey skeleton bars in the row's own layout, with a slow sweep.
+- Empty: one card, one plain sentence, one way out ("No trips match “Aspenn”", then a "Clear filters" button).
+- Messages: a quiet inline bar. Failures say so: a failed copy shows a selectable link, and, as in v1, offline shows "Offline · saved <date>" and an unsaved page offline gets the offline page, never the homepage under another address.
+
+### 4.10 Footer
+The same footer on every page: site links, the fan-made disclaimer, and the credit "Designed and built by Brent Unkrich · Vibe coded with Claude".
 
 ---
 
-## 5. Color rules
+## 5. Colour rules
 
-- **Gold = Peacock, and only Peacock.** Solid gold appears once per view (the main Watch action). Lists use the outline version.
-- **Show color = identity.** Badges, show-page lighting, the "On now" dot. Not for generic buttons.
-- **View accent** (Bravo blue-violet or Peacock gold) drives the switch, progress line and section icons.
-- Text on color must pass WCAG AA (4.5:1 body, 3:1 large).
-- No new glows. Glows are soft (`0 0 16px -4px`) and only on the one bright thing (the Bravo/Peacock switch thumb, the main Peacock action, the Tonight ring). Section icons, headings, the calendar button and the progress line don't glow.
-- **Time color vs Peacock gold:** times are warm yellow `--sun`; Peacock actions are gold `--pea`. Don't use one for the other's job.
+- **Gold on a button, a switch or a tag means Peacock, and nothing else.** The gold gradient is the main Watch action; lists use the soft tint.
+- **Three warm yellows are allowed that are not Peacock** (D-18): air times in dark mode, the amber end of the logo mark, and a show tile whose own colour is yellow. Nothing else may be yellow or gold.
+- **A show's colour is identity.** The tile, the dot, the light on an open row's edge, the glow on that show's own page, the wash on its Christmas pick. Never a button, never a status.
+- **Cyan to violet is "picked".** Switches, the one main button, a pressed chip. Always with dark letters.
+- **Pink to violet is the brand, in words only:** the Tonight heading and one headline word per page.
+- **Status is mint, grey or rose** (section 4.4).
+- **Glow** is soft and belongs to the bright things only: the picked side of a switch, the main button, the main Peacock action, the ring on tonight's card, show tiles in dark, the mark. Headings, icons and plain buttons don't glow.
+- **Every text and control pair passes WCAG AA** (4.5 to 1 for text, 3 to 1 for large text), in both themes, measured over the plain page **and** over every glow colour at full strength. The table is worked out from the tokens every time the pages are built, and a failing pair is fixed before a PR opens. Phase D's table had 33 pairs and 24 show tiles, all passing; the lowest text pair was the ★ Iconic chip at 4.57 to 1.
 
 ---
 
 ## 6. Motion
 
-- Transitions 0.2–0.35 s on `--ease`. Nothing bounces.
-- Scroll-driven reveals (cards rise in) and the progress line live behind `@supports (animation-timeline:view())`.
-- `prefers-reduced-motion: reduce` turns off smooth scroll, reveals and pulses.
-- Motion never moves the thing you're about to tap.
+- Transitions run 0.2 to 0.35 s on `--ease`. Nothing bounces.
+- **Motion never moves the thing you're about to tap.** Only light, the show tile and the arrow move.
+- **A mouse gets hover; a finger gets the press.** Hover styles sit inside `@media (hover: hover)`.
+  - A card's edge lights up under the pointer, in the show's colours where the card has them. The light is on the edge only, so it never sits behind text.
+  - On a row, the show tile tips and glows, the edge light previews, and the arrow dips.
+  - A text link's underline rises into place. The play mark on a Peacock pill steps forward.
+  - On a press, the show tile shrinks slightly.
+- On every device: an opening row fades and settles in, a fold glides open and shut, and one page cross-fades into the next.
+- Always-on motion is limited to the ring on tonight's card, the "on now" pulse and the loading sweep.
+- `prefers-reduced-motion: reduce` turns all of it off: transitions, animations and smooth scroll.
+- The fold glide (`interpolate-size`) and the page cross-fade (`@view-transition`) are new. A browser without them opens a fold and changes page at once. That is a complete experience, not a bug.
 
 ---
 
 ## 7. Copy
 
-- Short, plain, fan-friendly. Lead with the fan name (RHONY, not "The Real Housewives of New York City") in titles. Show-page heroes: fan name big, full name underneath.
-- Show pages: the next-episode card carries its own date and time (`Wed, Dec 9 · 8:00 PM ET`), then the title, then Peacock.
-- Holiday page: nights still waiting on listings share one compact "Not listed yet" card per run of nights; nights with anything confirmed get a full card. Always chronological.
+- Short, plain, fan-friendly. Lead with the fan name (RHONY, not "The Real Housewives of New York City") in titles.
 - Synopses in our own words, one or two lines.
 - Numbers and times: `S12 E3`, `8:00 PM ET`, `Fri 6 AM`.
+- Section headings have no trailing full stop.
 - No exclamation points in UI. No "click here."
+- Bravo's own schedule is the top source. Anything else is tagged (section 4.4).
 
 ---
 
@@ -128,17 +207,30 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 
 - [ ] 44 px tap targets
 - [ ] Visible focus on everything interactive
-- [ ] `aria-label` on any button whose text doesn't name the episode/show
-- [ ] Contrast AA
-- [ ] Works with JavaScript off (prerendered HTML) and with reduced motion
-- [ ] Failures say so: offline shows "Offline · saved <date>", an unsaved page offline gets the offline page (never the homepage under another address), a failed copy shows a selectable link
+- [ ] `aria-label` on any button whose text doesn't name the episode or show
+- [ ] Contrast AA in **both** themes (the build's table has no failures)
+- [ ] No sideways scrolling at 430 px
+- [ ] Works with JavaScript off, with reduced motion and with reduced transparency (glass turns solid, blur stops)
+- [ ] Failures say so (section 4.9)
 - [ ] Section jumps land correctly at 430 px
 
 ## 9. Before you ship
 
 1. Does anything that does the same job look different? Fix it (rule 1.1).
-2. Rebuild with `python3 build.py` (never hand-edit generated files).
-3. Screenshot 430 / 1180 / 1920.
-4. Open a PR; Brent checks the Netlify preview before merging.
+2. Is anything gold that isn't Peacock, or coloured like a show that isn't that show? Fix it (section 5).
+3. Rebuild (never hand-edit generated files) and check 430 / 1180 / 1920 in light and dark.
+4. Stay inside the size budgets in `docs/v2/PLAN.md` section 2.9: the homepage's HTML plus shared CSS and JS is 42,000 bytes after gzip (D-16). Make the page leaner before asking for more; only Brent can change a budget.
+5. Open a PR; Brent checks the Netlify preview before merging.
 
-*Last updated Dec 4, 2026 — UX audit pass: one wide day in the strip, collapsed source pills, 44 px targets, labeled History, quieter glows, show-page hero, compact holiday nights, honest offline states.*
+## 10. Not settled yet
+
+These are honest gaps, not rules. Each is decided in the phase named.
+
+- **Never seen on a real device.** Phase D was checked in desktop Chromium only: no iPhone, no Safari, no Firefox. The light theme is new to the site and has had the least use. Phase 2's phone check is the first real test.
+- **Not mocked:** Past 7 days, the Watch guide, Episode cards. Two v1 behaviours were not mocked either: the last-opened day getting the wide column in the 7-day strip, and the bar hiding on scroll down on a phone. Phase 2 carries each over or drops it, with Brent.
+- **Tool cards on the Extras hub still lift 3 px on hover** (from the Extras prototype). That moves the thing you're about to tap, against section 6. Phase 4 removes the lift or Brent keeps it as a stated exception.
+- **One line of v1 copy breaks section 7:** the contact form's "Thanks, your message was sent! 💌". Phase 3B (the About page) rewrites it or Brent keeps it.
+- **Five proposed show colours** (RHOBH, RHOA, RHOC, RHOM, RHOD) were chosen by Claude for Trip Atlas. Phase 4 confirms them against Bravo's key art.
+- **The real homepage weight** is an estimate until Phase 1 and 2 measure it (D-16, plan risk 4).
+
+*Last updated Dec 8, 2026 — rewritten for v2 at the end of Phase D, after Brent approved the mockups (D-20). The v1 rulebook this replaces is `DESIGN.md` on `main`.*

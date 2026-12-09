@@ -184,6 +184,17 @@ Claude recommended these; Brent agreed to all nine.
 - **No change to the screens.** Both picks are what the mockups have shown since commit `138b1fd`. The cost is the one already given in D-18.
 - **Still open.** Approval. Brent has not said "approved".
 
+### D-20. The Phase D mockups are approved (Dec 8, 2026, end of Phase D)
+
+- **Decision.** Brent approved the mockups as they stood after Revision 4 (commit `1716be6`). His words in chat on Dec 8, about 6:45 PM ET, with the rebuilt design board open: "let's go with this. it looks good!"
+- **How it was read (Claude's reading, said back to Brent the same hour).** The message before his listed three open questions and asked him to say "approved" if nothing else looked off. He did not use that word and did not answer the three one by one. "Let's go with this" is taken as approval of what the mockups show, which answers the three as "keep it as shown":
+  1. Everything v1's homepage shows stays on the v2 homepage, regrouped under Coming Up, Schedule Notes and About This Schedule. No plan change.
+  2. The hover and motion set stays as built.
+  3. Nothing is trimmed for size now. The estimate stays close to the 42,000 limit (D-16) and Phase 1 and 2 still have to measure the real page.
+- **What it covers.** The look, layout, colours, type and motion on the 16 mockup pages, in light and dark. That includes the items listed as "Claude's calls" in `docs/v2/BUILD-LOG.md`: Brent saw each on the screens and approved the screens. He did not discuss them one at a time, and any of them can still be reopened with a comment.
+- **What it does not cover.** Product code (none exists yet), the real homepage weight, anything not mocked (Past 7 days, the Watch guide, Episode cards), and behaviour on a real iPhone, Safari or Firefox, which nobody has checked.
+- **What follows.** The final rules are written into `DESIGN.md` (v2) in the same PR, the mockup stylesheet is cleaned of rules that later rules override, and PR #57 merges into `v2`. Phase 1 can start once P1 and P2 are merged into `main` (PLAN, Phase 1).
+
 ---
 
 ## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)
