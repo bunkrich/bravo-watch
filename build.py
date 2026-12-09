@@ -19,7 +19,8 @@ if not os.environ.get("CT_STAGE"):
     out=set()
     for d,dirs,names in os.walk(base):
       dirs[:]=[x for x in dirs if x not in SKIP]
-      out|={os.path.relpath(os.path.join(d,n),base) for n in names if not n.endswith(".tmp")}
+      # SKIP names stay out as files too: in a git worktree .git is a file, and the delete step below must not remove it
+      out|={os.path.relpath(os.path.join(d,n),base) for n in names if n not in SKIP and not n.endswith(".tmp")}
     return out
   new,old=files(stage),files(ROOT)
   for f in sorted(new):
