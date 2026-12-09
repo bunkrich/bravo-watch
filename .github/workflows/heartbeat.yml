@@ -7,6 +7,9 @@
 #   weekly deep dive -> FAIL when the row is anything but ok or partial.
 # If a run never pushes at all (usage limit, crash), no ping arrives and Healthchecks alerts Brent after the grace time.
 # Secrets (Settings > Secrets and variables > Actions): HC_DAILY_URL, HC_WEEKLY_URL. Unset = skipped, never an error.
+# Discord (added Dec 8, 2026): the same push also posts the newest row to the private Brent HQ Alerts server:
+# every run to #run-logs, and failed or "manual help needed" runs to #alerts as well.
+# Secrets DISCORD_RUNLOGS_WEBHOOK, DISCORD_ALERTS_WEBHOOK. Unset = skipped, never an error.
 name: Heartbeat
 
 on:
@@ -55,3 +58,27 @@ jobs:
           }
           ping_for daily  logs/ops-log.csv       "$HC_DAILY_URL"  "daily refresh"
           ping_for weekly logs/deep-dive-log.csv "$HC_WEEKLY_URL" "weekly deep dive"
+
+      - name: Post each changed log to Discord
+        if: always()
+        env:
+          DISCORD_RUNLOGS_WEBHOOK: ${{ secrets.DISCORD_RUNLOGS_WEBHOOK }}
+          DISCORD_ALERTS_WEBHOOK: ${{ secrets.DISCORD_ALERTS_WEBHOOK }}
+          EVENT: ${{ github.event_name }}
+        run: |
+          changed () {  # true when this push touched the log (a manual run always posts)
+            [ "$EVENT" != "push" ] || ! git diff --quiet HEAD~1 HEAD -- "$1" 2>/dev/null
+          }
+          outcome () { tail -n 1 "$1" | cut -d, -f5; }
+          if changed logs/ops-log.csv; then
+            python3 .github/scripts/discord_notify.py --site "Clubhouse Tonight" --job "Daily refresh" \
+              --status "$(outcome logs/ops-log.csv)" --from-csv logs/ops-log.csv --summary "{notes}" \
+              --field "Minutes={minutes}" --field "Episodes added / changed={episodes_added} / {episodes_changed}" \
+              --field "Still TBA={tba_remaining}" --attention-if manual_help_needed || true
+          fi
+          if changed logs/deep-dive-log.csv; then
+            python3 .github/scripts/discord_notify.py --site "Clubhouse Tonight" --job "Weekly deep dive" \
+              --status "$(outcome logs/deep-dive-log.csv)" --from-csv logs/deep-dive-log.csv --summary "{notes}" \
+              --field "Minutes={minutes}" --field "Daily errors found={daily_errors_found}" \
+              --field "Archive fixes={archive_fixes}" || true
+          fi
