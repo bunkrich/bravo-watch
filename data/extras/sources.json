@@ -895,6 +895,62 @@
    "url": "https://www.tvmaze.com/",
    "accessed": "2026-12-06",
    "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "bravo-rhonj-s01e06",
+   "title": "The Last Supper (RHONJ S1 E6)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-new-jersey/season-1/the-last-supper",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "bravo-rhonj-best-episodes",
+   "title": "The best RHONJ episodes to watch",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-daily-dish/best-rhonj-episodes-watch-guide",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "bravo-rhony-s03e12",
+   "title": "Sun, Sand and Psychosis (RHONY S3 E12)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-new-york-city/season-3/sun-sand-and-psychosis",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "bravo-rhony-scary-island",
+   "title": "What happened on Scary Island",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-daily-dish/what-happened-on-scary-island-real-housewives-of-new-york",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "bravo-rhoa-s02e01",
+   "title": "New Attitude, Same ATL (RHOA S2 E1)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-atlanta/season-2/new-attitude-same-atl",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "bravo-rhoa-check-me-boo",
+   "title": "Sheree Whitfield's 'Who gon' check me, boo'",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-daily-dish/sheree-whitfield-who-gon-check-me-boo-real-housewives-quotes",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "bravo-rhobh-s09e08",
+   "title": "Showdown at Villa Rosa (RHOBH S9 E8)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-beverly-hills/season-9/ep-8",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "bravo-rhoslc-s02e10",
+   "title": "Highway to Vail (RHOSLC S2 E10)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-salt-lake-city/season-2/episode-10/highway-to-vail",
+   "accessed": "2026-12-09"
   }
  ]
 }

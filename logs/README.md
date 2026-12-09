@@ -239,6 +239,28 @@ experiment gets read: change one thing, log it here, look again two weeks later.
 | `pr` | The PR number or branch that shipped it |
 | `note` | What we expect it to move, or anything else worth knowing |
 
+## `extras-log.csv`: one row per weekly Extras data refresh (GitHub Action)
+
+Written by `.github/workflows/extras-refresh.yml` (code in `scripts/extras/refresh.py`), which pulls TVmaze seasons and
+episodes for the 13 Real Housewives franchises every Monday. It is separate from the daily, weekly and stats routines and
+never touches their logs. Append-only: `scripts/extras/validate.py` checks it against `main` in the Extras CI. Added Dec 9, 2026
+(Extras Phase 2). The Extras hub shows "Data checked [date]" from the newest `ok` row, in amber once that row is over 8 days old.
+
+| Column | Meaning |
+|---|---|
+| `run_at` | ISO time, Eastern (`2026-12-14T10:17-05:00`). A `missed` row uses the expected date at `T00:00` |
+| `outcome` | `ok` (all 13 read, validator passed), `partial` (some franchises unread or validator errors), `failed` (nothing written), `missed` (written by the next run when a week has no row) |
+| `franchises_checked` | Franchises read from TVmaze, of 13 |
+| `seasons_added`, `episodes_added`, `counts_changed` | What changed in the script-owned data (`seasons.json`, `episodes/*.json`) |
+| `partial_cleared` | Seasons that finished airing since the last run |
+| `stale_peacock_links` | Exact Peacock links in the editorial files not rechecked in 30 days (for a person to recheck) |
+| `broken_refs` | Episode ids in editorial files that no longer resolve |
+| `conflicts_found` | Disagreements found this run (TVmaze no longer lists a season or episode we have; schedule vs TVmaze premiere dates) |
+| `conflicts_open` | Facts stored as `conflict` in the editorial data (both values shown on the site) |
+| `validation_errors` | Schema or cross-file failures after the refresh |
+| `needs_brent` | Short plain-English list, or blank |
+| `pr` | Link to the draft PR with the data diff, or blank when nothing changed |
+
 ## Coming later
 
 - `logs/grid-apply-log.csv` (Track P2, from Dec 8, 2026): one row for every grid difference `apply_grid.py` looked at each morning. Append-only.

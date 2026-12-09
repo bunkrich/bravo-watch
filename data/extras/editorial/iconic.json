@@ -99,8 +99,17 @@
    "why": "The table flip that defined New Jersey.",
    "kind": "moment",
    "confidence": "unconfirmed",
-   "sources": [],
-   "checked": "2026-12-06"
+   "sources": [
+    "bravo-rhonj-s01e06",
+    "bravo-rhonj-best-episodes"
+   ],
+   "checked": "2026-12-09",
+   "pin": {
+    "episodeId": "rhonj-s01e06",
+    "title": "The Last Supper",
+    "aired": "2009-06-16",
+    "note": "Bravo's episode page: S1 E6, the season finale. Bravo's watch guide: the episode where Teresa flipped the table."
+   }
   },
   {
    "episodeId": null,
@@ -109,8 +118,17 @@
    "why": "The Saint John trip that gave the franchise its scariest night.",
    "kind": "moment",
    "confidence": "unconfirmed",
-   "sources": [],
-   "checked": "2026-12-06"
+   "sources": [
+    "bravo-rhony-s03e12",
+    "bravo-rhony-scary-island"
+   ],
+   "checked": "2026-12-09",
+   "pin": {
+    "episodeId": "rhony-s03e12",
+    "title": "Sun, Sand and Psychosis",
+    "aired": "2010-05-20",
+    "note": "Bravo calls S3 E12 the 'scary island' episode. The trip starts in S3 E11 'Housewives Overboard'."
+   }
   },
   {
    "episodeId": null,
@@ -119,8 +137,17 @@
    "why": "Four words that became a catchphrase.",
    "kind": "moment",
    "confidence": "unconfirmed",
-   "sources": [],
-   "checked": "2026-12-06"
+   "sources": [
+    "bravo-rhoa-s02e01",
+    "bravo-rhoa-check-me-boo"
+   ],
+   "checked": "2026-12-09",
+   "pin": {
+    "episodeId": "rhoa-s02e01",
+    "title": "New Attitude, Same ATL",
+    "aired": "2009-07-30",
+    "note": "Season 2 premiere, not Season 1: Bravo's episode page and its Daily Dish piece on the quote."
+   }
   },
   {
    "episodeId": null,
@@ -129,8 +156,16 @@
    "why": "The dog adoption that took over a whole season.",
    "kind": "moment",
    "confidence": "unconfirmed",
-   "sources": [],
-   "checked": "2026-12-06"
+   "sources": [
+    "bravo-rhobh-s09e08"
+   ],
+   "checked": "2026-12-09",
+   "pin": {
+    "episodeId": "rhobh-s09e08",
+    "title": "Showdown at Villa Rosa",
+    "aired": "2019-04-02",
+    "note": "The story runs all season (from E1 'Lucy Lucy Apple Juicy'); E8 is where it goes public. One press snippet points at E7, so keep it unconfirmed until a second source agrees."
+   }
   },
   {
    "episodeId": null,
@@ -139,8 +174,16 @@
    "why": "The arrest that happened while cameras rolled on a cast trip.",
    "kind": "moment",
    "confidence": "unconfirmed",
-   "sources": [],
-   "checked": "2026-12-06"
+   "sources": [
+    "bravo-rhoslc-s02e10"
+   ],
+   "checked": "2026-12-09",
+   "pin": {
+    "episodeId": "rhoslc-s02e10",
+    "title": "Highway to Vail",
+    "aired": "2021-11-14",
+    "note": "Bravo's episode page and Daily Dish both put the arrest in S2 E10; E9 ends on the phone call."
+   }
   }
  ]
 }

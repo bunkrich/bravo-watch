@@ -6,7 +6,10 @@
         "http://localhost/index.html",
         "http://localhost/rhony.html",
         "http://localhost/wwhl.html",
-        "http://localhost/widget.html"
+        "http://localhost/widget.html",
+        "http://localhost/extras/watch/index.html",
+        "http://localhost/extras/watch/rhony/index.html",
+        "http://localhost/extras/iconic/index.html"
       ],
       "numberOfRuns": 3
     },
