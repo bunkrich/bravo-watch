@@ -437,19 +437,22 @@ In the plan's order (Phase 1 scope, items 1 to 8):
 - **No page looks different:** 22 pages at 430, 1180 and 1920 px, in light and dark, on `main` and on this branch with the browser clock frozen. 132 pairs, every one the same pixel for pixel. No page scrolled sideways and none threw a script error. Desktop Chromium only.
 - **Contrast:** 32 colour pairs and 19 show tiles, worked out from the tokens on every build. All pass WCAG AA. The lowest text pair is the Iconic chip at 4.57 to 1, the same as Phase D's table. The Python numbers match the mockups' own script to nine decimal places.
 - **Calendar IDs:** v2 makes exactly the event IDs v1 makes on the three fixture days (43, 41 and 43 IDs), including a double episode and an untimed premiere.
+- **On GitHub's runner:** the new `v2 checks` workflow passed on its first run on the PR (Python 3.14.4, Node 24.22.3, Chrome 158): 329 tests in 69 seconds, then parity with zero differences in 12 cases in 26 seconds. So the suite has now passed on Python 3.12, 3.13 and 3.14.
+- **Netlify** built the PR's preview and processed all 47 redirect rules and 17 header rules without errors.
 
 ### Found on the way
 
 - **A v1 check that could never fire.** V01 ("a section rendered empty") counted the section's own closing tag as content, so an empty section passed. v2's copy is tightened, and the test shows v1 letting it through. This is the one rule whose behaviour changed.
-- **Three build templates were open to the public**, on the live site too: `/template`, `/widget.tpl` and `/developers.tpl` (Netlify serves `x.html` at `/x` as well, and the old 404 rules named only the `.html` address). v2 now blocks them. `main` does not yet.
+- **Three build templates were open to the public:** `/template`, `/widget.tpl` and `/developers.tpl`. Netlify serves `x.html` at `/x` as well (that is how `/rhony` works), and the old 404 rules named only the `.html` address. v2 now blocks them. `main` has the same rules as before, so the live site very likely serves them too; that was not confirmed with a live request, because this session cannot reach the live host.
 - **`build.py` deletes a git worktree's `.git` file.** In a worktree `.git` is a file, the staging copy skips it, and the publish step then removes "files the build no longer makes". Not fixed here: it is v1 code that `main` owns.
 - **`main`'s `tests/test_check_owners.py` copies `check.js` alone** into a temp folder, which no longer works once the rules live in `src/`. Two guarded lines copy `src/` too. It is the only `main`-owned test this phase touched.
 - **The plan's day-one numbers were a little off.** Measured: RHOBH season 1 is 15,174 bytes (plan: 15,139) and Trip Atlas 12,613 (plan: 12,634). The four long Extras titles match. The plan expected five Extras pages missing from the sitemap; `main` added them on Dec 8, so that list is empty.
-- **Brent closed [#61](https://github.com/bunkrich/clubhouse-tonight/pull/61)** ("Block /data.js with a 404") without merging it on Dec 8. The new N03 check therefore lists `data.js` as public on purpose, as it is on the live site.
+- **`/data.js` stays public.** [#61](https://github.com/bunkrich/clubhouse-tonight/pull/61) ("Block /data.js with a 404") was closed without merging on Dec 8. That session's Notion handoff records why: Brent said "do what you think is best", and the call was to leave it open (the repo is public and `schedule.json` carries the same data, so a 404 protects nothing). The new N03 check therefore lists `data.js` as public on purpose.
 
 ### Not tested, or not done
 
 - **`python3 build.py` on the real clock stops right now, on `main` and on this branch, with the same five messages.** It was run at 1:11 AM ET on Dec 9: tomorrow's rows were last checked on Dec 8, and the daily refresh has not run yet. That is v1's rule working. The build passes at every frozen moment of Dec 8 (the parity cases). The built files in this branch are still the ones `v2` built on Dec 8, so they carry the older build ID until the next real build.
+- **The four new 404 rules were not checked with a real request.** This session's network rules allow only the PR #57 preview host, so the PR #72 preview could not be opened from here. What stands in: Netlify accepted the rules, and the N03 check reads `netlify.toml` the way Netlify does and fails if a private file has no rule. Brent can tap the four links in the PR, or allow the host.
 - **No real iPhone, no Safari, no Firefox.** Nothing a visitor sees changed, and the comparison ran in desktop Chromium.
 - **The routines were not run.** The daily refresh still runs on `main` only.
 - **`reconcile.py` and `apply_grid.py` still read `data.js` their own way.** The plan (4.2) lists `reconcile.py` as one of the five readers that move to the loader, and the merge rule (2.4) says always take `main`'s `reconcile.py`. The two disagree; it was left alone and put to Brent. `build.py` still reads `data.js` as text for the build ID and the updated date.
@@ -469,7 +472,7 @@ None. He asked to start ("can we do that now?") and later to continue after a us
 2. N20 checks every colour pair the tokens can answer (32 pairs), not only show badges, air times and Peacock buttons. `DESIGN.md` section 5 holds every pair to AA.
 3. The day-one list lives in `src/checks/day_one.py`, because the check inside the build needs it. The plan says "inside the test".
 4. The mockups (`/v2-design/`) are not held to the page-weight and title rules (one is 37,924 bytes). They are held to noindex, own-hosts, no-cookies and script syntax, and N14 requires them gone at cutover.
-5. `data.js` is on the public list (above).
+5. `data.js` is on the public list, following the Dec 8 call above. It was not asked again.
 6. What went into `src/ui/`: the tokens, the base block and the two "reduce" rules, and the mockup script without its demo-only hooks. Components wait for the page that first uses them.
 7. `netlify.toml` is read by a small reader of its own when Python is older than 3.11 (no `tomllib`). A test holds it equal to `tomllib` on `v2`'s and `main`'s files.
 8. The PR was opened as a draft before the real-clock build could pass, so the new workflow and the deploy preview could be checked overnight.
