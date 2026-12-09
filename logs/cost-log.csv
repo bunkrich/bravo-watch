@@ -47,3 +47,4 @@ date,kind,minutes,model,steps,tokens_new,tokens_reread,tokens_written,tokens_out
 2026-12-07,build,,claude-opus-5-5,,261423,101799534,638728,132287,28.0391,,https://claude.ai/code/session_01RsSahDxJiJxE1q3KNmKX41,"whole-session totals as read on 2026-12-07; steps, minutes and per-model split not in the record"
 2026-12-07,build,,claude-fable-5-2,,23293,33877636,961872,290877,33.9573,,https://claude.ai/code/session_01RsSahFm27HSsjJRwUkqUTL,"whole-session totals as read on 2026-12-07; steps, minutes and per-model split not in the record"
 2026-12-07,build,,claude-opus-5-5,,2342,11177173,294632,49037,5.5826,,https://claude.ai/code/session_01RsSahFAwFQrnngu7MCsrv5,"whole-session totals as read on 2026-12-07; steps, minutes and per-model split not in the record"
+2026-12-08,daily,,,,,,,,,,https://claude.ai/code/session_01RsSahGDU5GMwFNfNmjffSj,not measured: list_events tool of the claude-code-remote connector not available in this session (ToolSearch found no match)

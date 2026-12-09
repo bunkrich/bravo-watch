@@ -15,6 +15,7 @@ The README explains the design and the build in full. This file holds the rules 
 - Build: `python3 build.py`. It needs node; Chrome is optional and runs the pre-render. The build runs in a staged copy and only publishes if `check.js` and `validate.py` pass, so a failed build changes nothing. Fix the cause and don't work around the checks.
 - Preview: `python3 -m http.server`, then open http://localhost:8000.
 - `history.json` is the episode archive. Never trim it.
+- **Clubhouse Extras** (`/extras/`) has its own data in `data/extras/` (schemas in `data/extras/schema/`). Edit the data, then run `python3 extras/make.py` (`--check` in CI) and `python3 scripts/extras/validate.py`. Never hand-edit the built Extras pages. `extras/BUILD-NOTE.md` logs each Extras PR.
 
 ## Shipping changes
 - Work on a branch and open a PR. Netlify builds a preview for each PR. `main` deploys live automatically.

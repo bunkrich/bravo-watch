@@ -25,7 +25,13 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 import history  # noqa: E402
-import validate  # noqa: E402
+# The site's validate.py is loaded by its path, under a name of its own. main's tests/test_extras.py imports a
+# different module that is also called "validate" (scripts/extras/validate.py), and one test run can hold only one
+# module per name: whichever test file loaded first would decide what the other one gets.
+import importlib.util  # noqa: E402
+_spec = importlib.util.spec_from_file_location("ct_site_validate", os.path.join(ROOT, "validate.py"))
+validate = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(validate)
 from src.checks import bundle as rules  # noqa: E402
 from src.data import loader  # noqa: E402
 

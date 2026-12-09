@@ -1,0 +1,308 @@
+"""Validate every file in data/extras/ (CI runs this; exit 1 on any error).
+
+1. Each file against its JSON Schema in data/extras/schema/ (a small stdlib-only subset of draft 2020-12:
+   type, enum, not, pattern, minLength, minimum, maximum, required, properties, additionalProperties, items,
+   minItems, uniqueItems; no third-party packages, per the repo's rule for checks).
+2. Cross-file rules the schemas can't express:
+   - every source id resolves in sources.json; every franchise and season exists
+   - holiday, iconic and card episodes resolve in episodes/*.json; trip episodes fall inside seasons.json
+   - holiday ranks run 1..N with no gaps; picks (rows with a blurb) have a Peacock link
+   - a conflict fact keeps at least two sources (both values shown)
+   - no pin at a private home: stop types home/address/residence fail, and so does a venue-precision stop whose
+     name says it is someone's home
+   - a confirmed iconic flag names its episode and a source
+
+3. logs/extras-log.csv is append-only: compared with the same file at --log-base (default HEAD; CI passes
+   origin/main), using the site's own rule in logcheck.py.
+
+Run: python3 scripts/extras/validate.py [--data DIR] [--quiet] [--log-base REF]
+"""
+import json
+import os
+import re
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import common  # noqa: E402
+
+TYPES = {"object": dict, "array": list, "string": str, "boolean": bool, "null": type(None)}
+
+
+def type_ok(v, t):
+    if t == "integer":
+        return isinstance(v, int) and not isinstance(v, bool)
+    if t == "number":
+        return isinstance(v, (int, float)) and not isinstance(v, bool)
+    return isinstance(v, TYPES[t])
+
+
+def check(v, s, at, errs):
+    """Validate value v against schema s; append 'path: message' strings to errs."""
+    t = s.get("type")
+    if t is not None:
+        ts = t if isinstance(t, list) else [t]
+        if not any(type_ok(v, x) for x in ts):
+            errs.append(f"{at}: expected {'/'.join(ts)}, got {type(v).__name__}")
+            return
+    if "enum" in s and v not in s["enum"]:
+        errs.append(f"{at}: {v!r} is not one of {s['enum']}")
+    if "not" in s:
+        sub = []
+        check(v, s["not"], at, sub)
+        if not sub:
+            errs.append(f"{at}: {v!r} is not allowed")
+    if isinstance(v, str):
+        if "pattern" in s and not re.search(s["pattern"], v):
+            errs.append(f"{at}: {v!r} does not match {s['pattern']}")
+        if len(v) < s.get("minLength", 0):
+            errs.append(f"{at}: empty text")
+    if isinstance(v, (int, float)) and not isinstance(v, bool):
+        if "minimum" in s and v < s["minimum"]:
+            errs.append(f"{at}: {v} < {s['minimum']}")
+        if "maximum" in s and v > s["maximum"]:
+            errs.append(f"{at}: {v} > {s['maximum']}")
+    if isinstance(v, dict):
+        for k in s.get("required", []):
+            if k not in v:
+                errs.append(f"{at}: missing {k!r}")
+        props = s.get("properties", {})
+        for k, x in v.items():
+            if k in props:
+                check(x, props[k], f"{at}.{k}", errs)
+            elif s.get("additionalProperties") is False:
+                errs.append(f"{at}: unknown field {k!r}")
+    if isinstance(v, list):
+        if len(v) < s.get("minItems", 0):
+            errs.append(f"{at}: needs at least {s['minItems']} item(s)")
+        if s.get("uniqueItems") and len({json.dumps(x, sort_keys=True) for x in v}) != len(v):
+            errs.append(f"{at}: duplicate items")
+        if "items" in s:
+            for i, x in enumerate(v):
+                check(x, s["items"], f"{at}[{i}]", errs)
+
+
+RESIDENCE = re.compile(r"\b(house|residence|apartment|condo|mansion)\b|\bhome\b(?! (arena|games?|court|base|stadium|field|team))"
+                       r"|['’]s (place|pad)\b", re.I)
+
+
+def validate(data_dir=None):
+    """Return (errors, warnings, stats) for the data folder."""
+    d = data_dir or common.DATA
+    errs, warns = [], []
+
+    def load(rel):
+        try:
+            with open(os.path.join(d, rel), encoding="utf-8") as f:
+                return json.load(f)
+        except FileNotFoundError:
+            errs.append(f"{rel}: missing")
+        except json.JSONDecodeError as e:
+            errs.append(f"{rel}: not valid JSON ({e})")
+        return None
+
+    def schema(name):
+        with open(os.path.join(d, "schema", f"{name}.schema.json"), encoding="utf-8") as f:
+            return json.load(f)
+
+    files = {"franchises.json": "franchises", "seasons.json": "seasons", "sources.json": "sources",
+             "editorial/start-here.json": "start-here", "editorial/holiday.json": "holiday",
+             "editorial/iconic.json": "iconic", "editorial/trips.json": "trips"}
+    for rel in sorted(os.listdir(os.path.join(d, "episodes"))):
+        files[f"episodes/{rel}"] = "episodes"
+    for rel in sorted(os.listdir(os.path.join(d, "editorial", "cards"))):
+        files[f"editorial/cards/{rel}"] = "cards"
+    docs = {}
+    for rel, sch in files.items():
+        obj = load(rel)
+        if obj is None:
+            continue
+        docs[rel] = obj
+        check(obj, schema(sch), rel, errs)
+    if errs:  # cross-file rules assume the shapes are right
+        return errs, warns, {}
+
+    sources = {s["id"] for s in docs["sources.json"]["sources"]}
+    if len(sources) != len(docs["sources.json"]["sources"]):
+        errs.append("sources.json: duplicate source ids")
+    used = set()
+
+    def refs(rel, at, ids):
+        for sid in ids:
+            used.add(sid)
+            if sid not in sources:
+                errs.append(f"{rel}: {at}: unknown source {sid!r}")
+
+    fr = {f["key"]: f for f in docs["franchises.json"]["franchises"]}
+    for f in fr.values():
+        if f["nextPremiere"]:
+            refs("franchises.json", f["key"], f["nextPremiere"]["sources"])
+    seasons = {}
+    for s in docs["seasons.json"]["seasons"]:
+        k = (s["franchise"], s["season"])
+        if k in seasons:
+            errs.append(f"seasons.json: duplicate {k}")
+        seasons[k] = s
+        if s["franchise"] not in fr:
+            errs.append(f"seasons.json: unknown franchise {s['franchise']}")
+        refs("seasons.json", f"{k}", [s["source"]])
+    for f in docs["editorial/start-here.json"]["franchises"]:
+        for which in ("startHere", "altStart"):
+            if f[which] and (f["franchise"], f[which]["season"]) not in seasons:
+                errs.append(f"editorial/start-here.json: {f['franchise']} {which} season {f[which]['season']} not in seasons.json")
+
+    episodes = {}
+    for rel, doc in docs.items():
+        if not rel.startswith("episodes/"):
+            continue
+        for e in doc["episodes"]:
+            if common.ep_id(e["franchise"], e["season"], e["number"]) != e["id"]:
+                errs.append(f"{rel}: id {e['id']} doesn't match franchise/season/number")
+            if rel != f"episodes/{e['franchise']}.json":
+                errs.append(f"{rel}: {e['id']} is in the wrong file")
+            if e["id"] in episodes:
+                errs.append(f"{rel}: duplicate episode {e['id']}")
+            episodes[e["id"]] = e
+            s = seasons.get((e["franchise"], e["season"]))
+            if not s:
+                errs.append(f"{rel}: {e['id']}: season not in seasons.json")
+
+    def in_season(eid):
+        f, s, n = common.parse_ep_id(eid)
+        ss = seasons.get((f, s))
+        return bool(ss) and 1 <= n <= ss["episodeCount"] + 3  # +3: specials/reunion parts keep TVmaze numbers
+
+    def conflict_ok(rel, at, item):
+        if item["confidence"] == "conflict" and len(item["sources"]) < 2:
+            errs.append(f"{rel}: {at}: a conflict needs both sources")
+
+    # holiday
+    rel = "editorial/holiday.json"
+    rows = docs[rel]["episodes"]
+    ranks = sorted(r["playlistRank"] for r in rows)
+    if ranks != list(range(1, len(rows) + 1)):
+        errs.append(f"{rel}: playlistRank must run 1..{len(rows)} with no gaps or repeats")
+    seen = set()
+    for r in rows:
+        at = r["episodeId"]
+        if at in seen:
+            errs.append(f"{rel}: {at} listed twice")
+        seen.add(at)
+        if at not in episodes:
+            errs.append(f"{rel}: {at} not in episodes/*.json")
+        refs(rel, at, r["sources"])
+        conflict_ok(rel, at, r)
+        if "blurb" in r and not r["peacock"]:
+            errs.append(f"{rel}: {at}: a pick needs its Peacock link")
+    franchises_h = {common.parse_ep_id(r["episodeId"])[0] for r in rows if r["confidence"] in common.PUBLIC}
+    for qa in docs[rel].get("faq", []):
+        for n in re.findall(r"(\d+) franchises", qa["a"]):
+            if int(n) != len(franchises_h):
+                errs.append(f"{rel}: FAQ says {n} franchises, data has {len(franchises_h)}")
+        for n in re.findall(r"all (\d+) holiday episodes", qa["a"]):
+            if int(n) != len(rows):
+                errs.append(f"{rel}: FAQ says all {n}, data has {len(rows)}")
+
+    # iconic
+    rel = "editorial/iconic.json"
+    for i, x in enumerate(docs[rel]["iconic"]):
+        at = x["episodeId"] or x.get("label", f"#{i}")
+        refs(rel, at, x["sources"])
+        if x["episodeId"] and x["episodeId"] not in episodes:
+            errs.append(f"{rel}: {at} not in episodes/*.json")
+        if x["confidence"] in common.PUBLIC and (not x["episodeId"] or not x["sources"]):
+            errs.append(f"{rel}: {at}: a shown iconic flag needs its episode and a source")
+        if not x["episodeId"] and not (x.get("franchise") and x.get("label")):
+            errs.append(f"{rel}: #{i}: an idea without an episode needs franchise and label")
+        pin = x.get("pin")
+        if pin:
+            if x["episodeId"] or not pin["episodeId"].startswith(f"{x.get('franchise')}-s"):
+                errs.append(f"{rel}: {at}: a pin belongs on an idea without an episode, in its own franchise")
+            elif pin["episodeId"] in episodes and x["sources"]:
+                warns.append(f"{rel}: {at}: pinned to {pin['episodeId']}, which now exists; promote it by hand if the sources hold up")
+
+    # cards
+    for rel, doc in docs.items():
+        if not rel.startswith("editorial/cards/"):
+            continue
+        refs(rel, "season", doc["season"]["sources"])
+        for c in doc["episodes"]:
+            at = c["episodeId"]
+            if at not in episodes:
+                errs.append(f"{rel}: {at} not in episodes/*.json")
+            refs(rel, at, c["dramaSources"])
+            for j, f in enumerate(c["facts"]):
+                refs(rel, f"{at} fact {j + 1}", f["sources"])
+                conflict_ok(rel, f"{at} fact {j + 1}", f)
+            for j, l in enumerate(c["locations"]):
+                refs(rel, f"{at} location {j + 1}", l["sources"])
+                if l["kind"] == "venue" and RESIDENCE.search(l["name"]):
+                    errs.append(f"{rel}: {at}: venue {l['name']!r} looks like a private home")
+
+    # trips
+    rel = "editorial/trips.json"
+    ids = set()
+    for t in docs[rel]["trips"]:
+        at = t["id"]
+        if at in ids:
+            errs.append(f"{rel}: duplicate trip id {at}")
+        ids.add(at)
+        refs(rel, at, t["sources"])
+        if (t["franchise"], t["season"]) not in seasons:
+            errs.append(f"{rel}: {at}: season not in seasons.json")
+        if not at.startswith(f"{t['franchise']}-s{t['season']:02d}-"):
+            errs.append(f"{rel}: {at}: id doesn't match franchise and season")
+        for eid in t["episodeIds"]:
+            if not in_season(eid):
+                errs.append(f"{rel}: {at}: episode {eid} is outside its season")
+        for s in t["stops"]:
+            if s["precision"] == "venue" and RESIDENCE.search(s["name"]):
+                errs.append(f"{rel}: {at}: venue stop {s['name']!r} looks like a private home")
+
+    for sid in sorted(sources - used):
+        warns.append(f"sources.json: {sid} is not used anywhere")
+
+    stats = {
+        "episodes": len(episodes),
+        "holiday": len(rows),
+        "iconic_shown": sum(1 for x in docs["editorial/iconic.json"]["iconic"] if x["confidence"] in common.PUBLIC),
+        "trips": len(docs[rel]["trips"]),
+        "facts": sum(len(c["facts"]) for r, doc in docs.items() if r.startswith("editorial/cards/") for c in doc["episodes"]),
+        "sources": len(sources),
+    }
+    return errs, warns, stats
+
+
+def log_problems(base="HEAD"):
+    """Rows of logs/extras-log.csv that were lost or changed compared with `base` (a new file passes)."""
+    import subprocess
+    sys.path.insert(0, common.ROOT)
+    import logcheck
+    rel = "logs/extras-log.csv"
+    old = subprocess.run(["git", "show", f"{base}:{rel}"], cwd=common.ROOT, capture_output=True, text=True)
+    if old.returncode or not os.path.exists(os.path.join(common.ROOT, rel)):
+        return []
+    with open(os.path.join(common.ROOT, rel), encoding="utf-8") as f:
+        return logcheck.compare(old.stdout, f.read(), rel)
+
+
+def main():
+    d = None
+    if "--data" in sys.argv:
+        d = sys.argv[sys.argv.index("--data") + 1]
+    errs, warns, stats = validate(d)
+    if d is None:
+        errs += log_problems(sys.argv[sys.argv.index("--log-base") + 1] if "--log-base" in sys.argv else "HEAD")
+    if "--quiet" not in sys.argv:
+        for w in warns:
+            print("warning: " + w)
+    for e in errs:
+        print("ERROR: " + e)
+    if errs:
+        print(f"data/extras: {len(errs)} error(s)")
+        return 1
+    print("data/extras OK: " + ", ".join(f"{k} {v}" for k, v in stats.items()))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

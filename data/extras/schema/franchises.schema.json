@@ -1,0 +1,163 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Franchises (script + hand)",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "franchises"
+ ],
+ "properties": {
+  "about": {
+   "type": "string"
+  },
+  "franchises": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "key",
+     "abbr",
+     "name",
+     "short",
+     "homeCity",
+     "colorToken",
+     "tvmazeId",
+     "statusLabel",
+     "streaming",
+     "crossover",
+     "nextPremiere"
+    ],
+    "properties": {
+     "key": {
+      "enum": [
+       "rhobh",
+       "rhony",
+       "rhoa",
+       "rhoc",
+       "rhonj",
+       "rhop",
+       "rhoslc",
+       "rhom",
+       "rhod",
+       "rhodc",
+       "rhodubai",
+       "rhori",
+       "rhugt"
+      ]
+     },
+     "abbr": {
+      "type": "string",
+      "minLength": 1
+     },
+     "name": {
+      "type": "string",
+      "minLength": 1
+     },
+     "short": {
+      "type": "string",
+      "minLength": 1
+     },
+     "homeCity": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "name",
+       "lat",
+       "lng"
+      ],
+      "properties": {
+       "name": {
+        "type": "string",
+        "minLength": 1
+       },
+       "lat": {
+        "type": "number",
+        "minimum": -90,
+        "maximum": 90
+       },
+       "lng": {
+        "type": "number",
+        "minimum": -180,
+        "maximum": 180
+       }
+      }
+     },
+     "colorToken": {
+      "type": "string",
+      "pattern": "^--fr-[a-z]+$"
+     },
+     "color": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^#[0-9a-f]{6}$"
+     },
+     "tvmazeId": {
+      "type": [
+       "integer",
+       "null"
+      ],
+      "minimum": 1
+     },
+     "statusLabel": {
+      "type": "string",
+      "minLength": 1
+     },
+     "streaming": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "crossover": {
+      "type": "boolean"
+     },
+     "nextPremiere": {
+      "type": [
+       "object",
+       "null"
+      ],
+      "additionalProperties": false,
+      "required": [
+       "value",
+       "sources",
+       "checked",
+       "confidence"
+      ],
+      "properties": {
+       "value": {},
+       "sources": {
+        "type": "array",
+        "items": {
+         "type": "string",
+         "pattern": "^[a-z0-9][A-Za-z0-9-]*$"
+        },
+        "uniqueItems": true
+       },
+       "checked": {
+        "type": "string",
+        "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+       },
+       "confidence": {
+        "enum": [
+         "confirmed",
+         "listed",
+         "inferred",
+         "cast_claim",
+         "conflict",
+         "title_only",
+         "unconfirmed"
+        ]
+       }
+      }
+     }
+    }
+   }
+  }
+ }
+}

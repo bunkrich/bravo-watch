@@ -195,6 +195,15 @@ Claude recommended these; Brent agreed to all nine.
 - **What it does not cover.** Product code (none exists yet), the real homepage weight, anything not mocked (Past 7 days, the Watch guide, Episode cards), and behaviour on a real iPhone, Safari or Firefox. Claude's checks all ran in desktop Chromium, and there was no step-by-step phone check.
 - **What follows.** The final rules are written into `DESIGN.md` (v2) in the same PR, the mockup stylesheet is cleaned of rules that later rules override, and PR #57 merges into `v2`. Phase 1 can start once P1 and P2 are merged into `main` (PLAN, Phase 1).
 
+### D-21. Two known-failure sizes measured again after Extras Phase 2 (Dec 9, 2026, after Phase 1)
+
+- **Decision.** The two page-size rows on v2's known-failures list (`src/checks/day_one.py`) are measured again: the RHOBH season 1 guide goes from 15,174 to 15,201 bytes after gzip and the Trip Atlas from 12,613 to 12,633. Claude asked one question with three options and recommended this one. Brent picked it: "Re-measure the 2 rows".
+- **Why it came up.** `main`'s Extras Phase 2 ([bunkrich/clubhouse-tonight#74](https://github.com/bunkrich/clubhouse-tonight/pull/74)) added an "Iconic" link to the Extras menu and footer and a label on the brand link. Both pages were already over the 12,000 budget and on the list. The list says a listed page may not get worse, so merging `main` into `v2` stopped the build. `v2` takes `main`'s Extras pages as they are until Phase 4 (PLAN 2.4), so the pages could not be made lighter on `v2`.
+- **Turned down.** Making the two pages lighter on `main` first. Leaving `v2` unmerged until the Phase 2 session.
+- **Not changed.** The 12,000 limit. The rule itself: a listed page may not get worse than its recorded number. Both pages stay on the list as over budget, with Phase 4 as the fix.
+- **Covers these two numbers only.** It is not a standing permission. If Extras work on `main` makes a listed page heavier again, the merge stops again and the question goes back to Brent.
+- **Done in the same merge, no decision needed.** The Watch guide's title row came off the list, because `main` shortened that title to 62 characters and the list only shrinks.
+
 ---
 
 ## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)

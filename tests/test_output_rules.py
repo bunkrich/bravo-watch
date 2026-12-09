@@ -215,7 +215,8 @@ class DayOneList(Base):
         with self.changed("extras/trips/index.html", lambda s: s.replace("</body>", filler(2_000) + "</body>", 1)):
             said = output.apply_day_one(self.findings())
             self.assertEqual(len(said), 1)
-            self.assertRegex(said[0], r"^N01 extras/trips/index\.html: it is on the day-one list at 12,613 \(measured 2026-12-09\) and is now \d\d,\d{3}\. A listed page may not get worse \(R-11\)$")
+            listed = next(k[2] for k in day_one.KNOWN if k[:2] == ("N01", "extras/trips/index.html"))   # the number on the list
+            self.assertRegex(said[0], rf"^N01 extras/trips/index\.html: it is on the day-one list at {listed:,} \(measured {day_one.MEASURED}\) and is now \d\d,\d{{3}}\. A listed page may not get worse \(R-11\)$")
 
     def test_a_listed_page_that_passes_again_must_come_off_the_list(self):
         with self.changed("extras/index.html", lambda s: re.sub(r"<title>.*?</title>", "<title>Clubhouse Extras</title>", s, count=1, flags=re.S)):

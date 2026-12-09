@@ -1,0 +1,91 @@
+{
+ "$schema": "https://json-schema.org/draft/2020-12/schema",
+ "title": "Seasons (script-owned)",
+ "type": "object",
+ "additionalProperties": false,
+ "required": [
+  "seasons"
+ ],
+ "properties": {
+  "about": {
+   "type": "string"
+  },
+  "seasons": {
+   "type": "array",
+   "items": {
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+     "franchise",
+     "season",
+     "year",
+     "premiere",
+     "finale",
+     "episodeCount",
+     "slotMin",
+     "streamMinEst",
+     "partial",
+     "source"
+    ],
+    "properties": {
+     "franchise": {
+      "enum": [
+       "rhobh",
+       "rhony",
+       "rhoa",
+       "rhoc",
+       "rhonj",
+       "rhop",
+       "rhoslc",
+       "rhom",
+       "rhod",
+       "rhodc",
+       "rhodubai",
+       "rhori",
+       "rhugt"
+      ]
+     },
+     "season": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "year": {
+      "type": "integer",
+      "minimum": 2006,
+      "maximum": 2100
+     },
+     "premiere": {
+      "type": "string",
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "finale": {
+      "type": [
+       "string",
+       "null"
+      ],
+      "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+     },
+     "episodeCount": {
+      "type": "integer",
+      "minimum": 1
+     },
+     "slotMin": {
+      "type": "integer",
+      "minimum": 15
+     },
+     "streamMinEst": {
+      "type": "integer",
+      "minimum": 15
+     },
+     "partial": {
+      "type": "boolean"
+     },
+     "source": {
+      "type": "string",
+      "minLength": 1
+     }
+    }
+   }
+  }
+ }
+}

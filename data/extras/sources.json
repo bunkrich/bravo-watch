@@ -1,0 +1,963 @@
+{
+ "about": "Hand-owned. Every source id used anywhere in data/extras/.",
+ "sources": [
+  {
+   "id": "ajc-rhoa-s08e17",
+   "title": "AJC recap page for rhoa-s08e17",
+   "publisher": "The Atlanta Journal-Constitution",
+   "url": "https://ajc.com/blog/radiotvtalk/how-dull-was-the-real-housewives-atlanta-season-final-let-count-thy-ways/lGSmF9kaJiceE6Dc45Ve6K",
+   "accessed": "2026-12-07",
+   "label": "AJC recap"
+  },
+  {
+   "id": "bravo-party-rhop-s05e19",
+   "title": "Bravo: the party page for rhop-s05e19",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-potomac/style-living/see-the-party-where-juan-dixon-proposed-to-robyn-dixon",
+   "accessed": "2026-12-07",
+   "label": "Bravo: the party"
+  },
+  {
+   "id": "bravo-rhoa-s08e17",
+   "title": "Bravo page for rhoa-s08e17",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-atlanta/season-8/ep-17-whos-been-naughty-whos-been-nice",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "bravo-rhoa-s13e18",
+   "title": "Bravo page for rhoa-s13e18",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-atlanta/season-13/episode-18/how-the-wig-stole-christmas",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "bravo-rhonj-s03e10",
+   "title": "Bravo page for rhonj-s03e10",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-new-jersey/season-3/episode-10-there-arose-such-a-clatter",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "bravo-rhony-s08e09",
+   "title": "Bravo page for rhony-s08e09",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-new-york-city/season-8/ep-9-december-berkshires-county",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "bravo-rhony-s10e09",
+   "title": "Bravo page for rhony-s10e09",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-new-york-city/season-10/ep-9",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "bravo-rhony-s11e17",
+   "title": "Bravo page for rhony-s11e17",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-new-york-city/season-11/ep-17-jesus-the-countess-and-joseph",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "bravo-rhop-s05e19",
+   "title": "Bravo page for rhop-s05e19",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-potomac/season-5/episode-19/deck-the-halls-with-drama",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "ct-schedule",
+   "title": "Clubhouse Tonight schedule (data.js), sourced from Bravo's schedule",
+   "publisher": "Clubhouse Tonight",
+   "url": "https://clubhousetonight.com/",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "peacock-rhoa-s08e17",
+   "title": "Peacock page for rhoa-s08e17",
+   "publisher": "Peacock",
+   "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-atlanta/6574381223813355112/seasons/8/episodes/whos-been-naughty-whos-been-nice-episode-17/4231ce6a-e664-342e-a96d-4bf67beb41fb",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "peacock-rhoa-s13e18",
+   "title": "Peacock page for rhoa-s13e18",
+   "publisher": "Peacock",
+   "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-atlanta/6574381223813355112/seasons/13/episodes/how-the-wig-stole-christmas-episode-18/2efeff32-d1b2-3880-9183-0e51b7ace32e",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "peacock-rhonj-s03e10",
+   "title": "Peacock page for rhonj-s03e10",
+   "publisher": "Peacock",
+   "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-jersey/6825525389042832112/seasons/3/episodes/there-arose-such-a-clatter-episode-10/9788b2c0-4cf5-3d2c-ab0d-3e38356a7c0f",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "peacock-rhonj-s07e01",
+   "title": "Peacock page for rhonj-s07e01",
+   "publisher": "Peacock",
+   "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-jersey/6825525389042832112/seasons/7/episodes/jingle-bells-and-prison-cells-episode-1/33f586cc-efb8-3457-b595-b3087c9c4249",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "peacock-rhony-s08e09",
+   "title": "Peacock page for rhony-s08e09",
+   "publisher": "Peacock",
+   "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/8/episodes/december-berkshires-county-episode-9/012f314f-6a84-31a4-826b-6b5ad1c67d1f",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "peacock-rhony-s10e09",
+   "title": "Peacock page for rhony-s10e09",
+   "publisher": "Peacock",
+   "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/10/episodes/holidazed-and-confused-episode-9/0a14b3a8-4c8f-392c-9d1a-58c46546588a",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "peacock-rhony-s11e17",
+   "title": "Peacock page for rhony-s11e17",
+   "publisher": "Peacock",
+   "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/11/episodes/jesus-the-countess-and-joseph-episode-17/1ab1cbcf-6ec0-30a4-84e2-b022232d448e",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "peacock-rhop-s05e19",
+   "title": "Peacock page for rhop-s05e19",
+   "publisher": "Peacock",
+   "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-potomac/8038056425113847112/seasons/5/episodes/deck-the-halls-with-drama-episode-19/4f74f4b6-39fa-355b-aa67-a6072e2d2606",
+   "accessed": "2026-12-07"
+  },
+  {
+   "id": "rhobh-s01-bravoDPFH",
+   "title": "What to know about the infamous Dinner Parties from Hell (Nov 28, 2023)",
+   "publisher": "Bravo Daily Dish",
+   "url": "https://www.bravotv.com/the-daily-dish/what-is-the-dinner-party-from-hell-everything-to-know-spoilers",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-bravoE1",
+   "title": "Life, Liberty and the Pursuit of Wealthiness",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-beverly-hills/season-1/life-liberty-and-the-pursuit-of-wealthiness",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-bravoE13",
+   "title": "Unforgivable",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-beverly-hills/season-1/unforgivable",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-bravoE3",
+   "title": "Plenty of Baggage",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-beverly-hills/season-1/plenty-of-baggage",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-bravoE5",
+   "title": "I Would Never Say That",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-beverly-hills/season-1/i-would-never-say-that",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-bravoTea",
+   "title": "How Taylor Armstrong feels about Kennedy's tea party (Jun 30, 2022)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-ultimate-girls-trip-ex-wives-club/style-living/how-taylor-armstrong-feels-about-kennedys-50k-party",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-broadwaycom",
+   "title": "La Cage aux Folles opening night: Kelsey and Camille Grammer",
+   "publisher": "Broadway.com",
+   "url": "https://www.broadway.com/shows/la-cage-aux-folles/photos/the-best-of-times-oh-yeah-la-cage-aux-folles-opens-with-jerry-herman-in-the-house/150716/la-cage-aux-folles-opening-night-kelsey-grammer-camille-grammer",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-dailybeast",
+   "title": "Real Housewives of Beverly Hills secrets (Dec 15, 2010)",
+   "publisher": "The Daily Beast",
+   "url": "https://www.thedailybeast.com/articles/2010/12/15/real-housewives-of-beverly-hills-secrets-about-camille-grammer-cast",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-dubois",
+   "title": "Allison DuBois",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Allison_DuBois",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "rhobh-s01-etonline",
+   "title": "Kelsey & Camille Grammer's Tony fall-out one year later (Jun 12, 2011)",
+   "publisher": "ET",
+   "url": "https://www.etonline.com/tv/111486_Kelsey_Camille_Grammer_s_Tony_Fall_Out_One_Year_Later",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-hockey",
+   "title": "2010 Olympic men's gold medal game, Feb 28 (CAN vs USA)",
+   "publisher": "Hockey Canada",
+   "url": "https://video.hockeycanada.ca/Team-Canada/Men/Olympics/2010/Schedule/Game-Summaries/Feb-28-CAN-USA-gld",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-imdb",
+   "title": "RHOBH trivia",
+   "publisher": "IMDb",
+   "url": "https://www.imdb.com/title/tt1720601/trivia/",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-kyleBlog",
+   "title": "Kyle Richards cast blog: All in White (Jan 6, 2011)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-beverly-hills/season-1/blogs/kyle-richards/all-in-white",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-playbill",
+   "title": "Photo call: La Cage aux Folles opens on Broadway (Apr 19, 2010)",
+   "publisher": "Playbill",
+   "url": "https://playbill.com/article/photo-call-la-cage-aux-folles-opens-on-broadway-com-167752",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-realitytea",
+   "title": "RHOBH finale recap (Jan 21, 2011)",
+   "publisher": "Reality Tea",
+   "url": "https://www.realitytea.com/?p=22516",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-rinna",
+   "title": "Lisa Rinna reacts to RHOBH Season 1 (Dec 28, 2017)",
+   "publisher": "Bravo Daily Dish",
+   "url": "https://www.bravotv.com/the-daily-dish/the-real-housewives-of-beverly-hills-season-1-lisa-rinna-reacts",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-screenrant",
+   "title": "Kim and Kyle's Season 1 feud set the foundation",
+   "publisher": "Screen Rant",
+   "url": "https://screenrant.com/kim-kyle-rhobh-season-1-feud-perfect-foundation/",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-today",
+   "title": "Kelsey Grammer called Bravo to help seal Housewives deal (2010)",
+   "publisher": "TODAY",
+   "url": "https://www.today.com/popculture/kelsey-grammer-called-bravo-help-seal-housewives-deal-6C9555250",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-tvmaze",
+   "title": "RHOBH episode guide",
+   "publisher": "TVmaze (CC BY-SA 4.0)",
+   "url": "https://www.tvmaze.com/shows/745/the-real-housewives-of-beverly-hills/episodes?season=1",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "rhobh-s01-villaBlanca",
+   "title": "Villa Blanca",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/Villa_Blanca",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "rhobh-s01-whiteParty",
+   "title": "What is Kyle Richards' White Party? (Feb 20, 2024)",
+   "publisher": "Bravo Daily Dish",
+   "url": "https://www.bravotv.com/the-daily-dish/what-is-kyle-richards-white-party-rhobh",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "rhobh-s01-wiki",
+   "title": "The Real Housewives of Beverly Hills season 1",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Beverly_Hills_season_1",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-001",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-daily-dish/every-cast-trip-featured-on-the-real-housewives-of-beverly-hills",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-002",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Beverly_Hills_season_6",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-003",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Beverly_Hills_episodes",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-004",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Beverly_Hills_season_9",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-005",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_New_York_City_episodes",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-006",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-daily-dish/the-real-housewives-of-new-york-citys-vacations-girls-trip",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-007",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_4",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-008",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_6",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-009",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_7",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-010",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_9",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-011",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://bravotv.com/the-daily-dish/real-housewives-of-new-york-city-season-9-mexico-trip-the-most-epic-in-show-history",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-012",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_10",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-013",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_11",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-014",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://bravotv.com/the-daily-dish/the-real-housewives-of-new-york-city-miami-trip-season-11-secrets",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-015",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/index%2Ephp/the-daily-dish/leah-mcsweeney-shares-look-at-rhony-trip-to-mexico",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-016",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_York_City_season_14",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-017",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/index%2ephp/the-daily-dish/where-is-the-cast-trip-for-rhony-season-14",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-018",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_3",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-019",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_4",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-020",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_5",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-021",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_6",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-022",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_7",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-023",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_8",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-024",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_9",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-025",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Atlanta_episodes",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-026",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_11",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-027",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_12",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-028",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-daily-dish/rhoa-cast-trip-to-greece-behind-the-scenes-secrets",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-029",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_15",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-030",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Atlanta_season_16",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-031",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/index%2Ephp/the-daily-dish/rhoa-cast-reveals-grenada-trip-unseen-moments-exclusive",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-032",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Orange_County_episodes",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-033",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_7",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-034",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_8",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-035",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_9",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-036",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_10",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-037",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-orange-county/photos/behind-the-scenes-the-oc-wives-travel-to-tahiti",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-038",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_11",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-039",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_12",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-040",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-daily-dish/shannon-beador-tamra-judge-preview-rhoc-season-13-mexico-trip",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-041",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/index%2ephp/the-real-housewives-of-orange-county/jetset/jamaica-trip-itinerary-jewel-grande-resort-montego-bay",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-042",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_14",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-043",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_15",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-044",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/index%2ephp/the-daily-dish/rhoc-heather-dubrow-gina-kirschenheiter-reveal-secrets-from-season-16-cabo-trip",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-045",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Orange_County_season_16",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-046",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://bravotv.com/the-daily-dish/rhoc-season-18-episode-7-girls-trips-shop-merch",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-047",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_2",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-048",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_3",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-049",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_5",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-050",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_6",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-051",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_7",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-052",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_8",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-053",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_New_Jersey_episodes",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-054",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_10",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-055",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_New_Jersey_season_12",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-056",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/index%2ephp/the-real-housewives-of-new-jersey/style-living/rhonj-trip-to-ireland-restaurants-bars-castle",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-057",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-daily-dish/cast-trips-rhop-seasons-episode-photos",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-058",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Potomac_episodes",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-059",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Potomac_season_8",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-060",
+   "title": "Trip source (realitytea.com)",
+   "publisher": "realitytea.com",
+   "url": "https://www.realitytea.com/?p=864028",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-061",
+   "title": "Trip source (thegrio.com)",
+   "publisher": "thegrio.com",
+   "url": "https://thegrio.com/2021/01/21/rhoslc-no-mary-cosby-vegas-cast-trip/",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-062",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://bravotv.com/the-daily-dish/meredith-marks-previews-rhoslc-vail-trip",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-063",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-daily-dish/rhoslc-heather-gay-reacts-zion-trip-recap",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-064",
+   "title": "Trip source (yahoo.com)",
+   "publisher": "yahoo.com",
+   "url": "https://www.yahoo.com/entertainment/real-housewives-salt-lake-city-020006514.html",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-065",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-daily-dish/rhoslc-meredith-marks-lisa-barlow-reflect-on-san-diego-drama",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-066",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Salt_Lake_City_season_4",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-067",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Salt_Lake_City_season_5",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-068",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Salt_Lake_City_season_6",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-069",
+   "title": "Trip source (Bravo)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/index%2Ephp/the-daily-dish/every-cast-trip-on-the-real-housewives-of-miami",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-070",
+   "title": "Trip source (cordcutting.com)",
+   "publisher": "cordcutting.com",
+   "url": "https://cordcutting.com/what-to-watch/real-housewives-cast-trips-ranked",
+   "accessed": "2026-12-06"
+  },
+  {
+   "id": "trip-src-071",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/List_of_The_Real_Housewives_of_Miami_episodes",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-072",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Miami_season_7",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-073",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Dallas_season_1",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-074",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Dallas_season_2",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-075",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Dallas_season_3",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-076",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Dallas_season_4",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-077",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_of_Dallas_season_5",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "trip-src-078",
+   "title": "Trip source (Wikipedia)",
+   "publisher": "Wikipedia",
+   "url": "https://en.wikipedia.org/wiki/The_Real_Housewives_Ultimate_Girls_Trip",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "tvmaze",
+   "title": "Episode guides for the Real Housewives franchises",
+   "publisher": "TVmaze",
+   "url": "https://www.tvmaze.com/",
+   "accessed": "2026-12-06",
+   "licence": "CC BY-SA 4.0"
+  },
+  {
+   "id": "bravo-rhonj-s01e06",
+   "title": "The Last Supper (RHONJ S1 E6)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-new-jersey/season-1/the-last-supper",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "bravo-rhonj-best-episodes",
+   "title": "The best RHONJ episodes to watch",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-daily-dish/best-rhonj-episodes-watch-guide",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "bravo-rhony-s03e12",
+   "title": "Sun, Sand and Psychosis (RHONY S3 E12)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-new-york-city/season-3/sun-sand-and-psychosis",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "bravo-rhony-scary-island",
+   "title": "What happened on Scary Island",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-daily-dish/what-happened-on-scary-island-real-housewives-of-new-york",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "bravo-rhoa-s02e01",
+   "title": "New Attitude, Same ATL (RHOA S2 E1)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-atlanta/season-2/new-attitude-same-atl",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "bravo-rhoa-check-me-boo",
+   "title": "Sheree Whitfield's 'Who gon' check me, boo'",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-daily-dish/sheree-whitfield-who-gon-check-me-boo-real-housewives-quotes",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "bravo-rhobh-s09e08",
+   "title": "Showdown at Villa Rosa (RHOBH S9 E8)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-beverly-hills/season-9/ep-8",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "bravo-rhoslc-s02e10",
+   "title": "Highway to Vail (RHOSLC S2 E10)",
+   "publisher": "Bravo",
+   "url": "https://www.bravotv.com/the-real-housewives-of-salt-lake-city/season-2/episode-10/highway-to-vail",
+   "accessed": "2026-12-09"
+  },
+  {
+   "id": "peacock-rhobh-s09e08",
+   "title": "Showdown at Villa Rosa (RHOBH S9 E8) on Peacock",
+   "publisher": "Peacock",
+   "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/9/episodes/showdown-at-villa-rosa-episode-8/56776397-1c06-3c92-a206-ccc2c242b5b9",
+   "accessed": "2026-12-09"
+  }
+ ]
+}

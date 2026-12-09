@@ -1,0 +1,242 @@
+{
+ "about": "Script + hand. One record per US franchise.",
+ "franchises": [
+  {
+   "key": "rhoc",
+   "abbr": "RHOC",
+   "name": "The Real Housewives of Orange County",
+   "short": "Orange County",
+   "homeCity": {
+    "name": "Orange County",
+    "lat": 33.64,
+    "lng": -117.6
+   },
+   "colorToken": "--fr-rhoc",
+   "color": "#f47230",
+   "tvmazeId": 846,
+   "statusLabel": "Between seasons",
+   "streaming": "Peacock",
+   "crossover": false,
+   "nextPremiere": null
+  },
+  {
+   "key": "rhony",
+   "abbr": "RHONY",
+   "name": "The Real Housewives of New York City",
+   "short": "New York City",
+   "homeCity": {
+    "name": "New York City",
+    "lat": 40.71,
+    "lng": -74.0
+   },
+   "colorToken": "--fr-rhony",
+   "color": "#257de0",
+   "tvmazeId": 750,
+   "statusLabel": "Airing now (S16)",
+   "streaming": "Peacock",
+   "crossover": false,
+   "nextPremiere": null
+  },
+  {
+   "key": "rhoa",
+   "abbr": "RHOA",
+   "name": "The Real Housewives of Atlanta",
+   "short": "Atlanta",
+   "homeCity": {
+    "name": "Atlanta",
+    "lat": 33.75,
+    "lng": -84.39
+   },
+   "colorToken": "--fr-rhoa",
+   "color": "#e09a00",
+   "tvmazeId": 597,
+   "statusLabel": "Between seasons",
+   "streaming": "Peacock",
+   "crossover": false,
+   "nextPremiere": null
+  },
+  {
+   "key": "rhonj",
+   "abbr": "RHONJ",
+   "name": "The Real Housewives of New Jersey",
+   "short": "New Jersey",
+   "homeCity": {
+    "name": "New Jersey",
+    "lat": 40.9,
+    "lng": -74.2
+   },
+   "colorToken": "--fr-rhonj",
+   "color": "#1f9a3a",
+   "tvmazeId": 521,
+   "statusLabel": "Season 15 premieres Jan 19, 2027",
+   "streaming": "Peacock",
+   "crossover": false,
+   "nextPremiere": {
+    "value": "2027-01-19",
+    "sources": [
+     "ct-schedule"
+    ],
+    "checked": "2026-12-09",
+    "confidence": "confirmed"
+   }
+  },
+  {
+   "key": "rhobh",
+   "abbr": "RHOBH",
+   "name": "The Real Housewives of Beverly Hills",
+   "short": "Beverly Hills",
+   "homeCity": {
+    "name": "Beverly Hills",
+    "lat": 34.07,
+    "lng": -118.4
+   },
+   "colorToken": "--fr-rhobh",
+   "color": "#e3306d",
+   "tvmazeId": 745,
+   "statusLabel": "Season 16 cast announced, date TBC",
+   "streaming": "Peacock",
+   "crossover": false,
+   "nextPremiere": null
+  },
+  {
+   "key": "rhom",
+   "abbr": "RHOM",
+   "name": "The Real Housewives of Miami",
+   "short": "Miami",
+   "homeCity": {
+    "name": "Miami",
+    "lat": 25.76,
+    "lng": -80.19
+   },
+   "colorToken": "--fr-rhom",
+   "color": "#ee6fa8",
+   "tvmazeId": 5493,
+   "statusLabel": "Between seasons",
+   "streaming": "Peacock",
+   "crossover": false,
+   "nextPremiere": null
+  },
+  {
+   "key": "rhop",
+   "abbr": "RHOP",
+   "name": "The Real Housewives of Potomac",
+   "short": "Potomac",
+   "homeCity": {
+    "name": "Potomac",
+    "lat": 39.02,
+    "lng": -77.2
+   },
+   "colorToken": "--fr-rhop",
+   "color": "#6a4ce2",
+   "tvmazeId": 10040,
+   "statusLabel": "Airing now (S11)",
+   "streaming": "Peacock",
+   "crossover": false,
+   "nextPremiere": null
+  },
+  {
+   "key": "rhoslc",
+   "abbr": "RHOSLC",
+   "name": "The Real Housewives of Salt Lake City",
+   "short": "Salt Lake City",
+   "homeCity": {
+    "name": "Salt Lake City",
+    "lat": 40.76,
+    "lng": -111.89
+   },
+   "colorToken": "--fr-rhoslc",
+   "color": "#00a7a0",
+   "tvmazeId": 49980,
+   "statusLabel": "Airing now (S7)",
+   "streaming": "Peacock",
+   "crossover": false,
+   "nextPremiere": null
+  },
+  {
+   "key": "rhodubai",
+   "abbr": "RHODubai",
+   "name": "The Real Housewives of Dubai",
+   "short": "Dubai",
+   "homeCity": {
+    "name": "Dubai",
+    "lat": 25.2,
+    "lng": 55.27
+   },
+   "colorToken": "--fr-rhodubai",
+   "color": null,
+   "tvmazeId": 61377,
+   "statusLabel": "Ended or paused",
+   "streaming": "Peacock",
+   "crossover": false,
+   "nextPremiere": null
+  },
+  {
+   "key": "rhori",
+   "abbr": "RHORI",
+   "name": "The Real Housewives of Rhode Island",
+   "short": "Rhode Island",
+   "homeCity": {
+    "name": "Providence, RI",
+    "lat": 41.82,
+    "lng": -71.41
+   },
+   "colorToken": "--fr-rhori",
+   "color": null,
+   "tvmazeId": 88426,
+   "statusLabel": "Between seasons",
+   "streaming": "Peacock",
+   "crossover": false,
+   "nextPremiere": null
+  },
+  {
+   "key": "rhugt",
+   "abbr": "RHUGT",
+   "name": "The Real Housewives Ultimate Girls Trip",
+   "short": "Ultimate Girls Trip",
+   "homeCity": null,
+   "colorToken": "--fr-rhugt",
+   "color": "#55627a",
+   "tvmazeId": 59007,
+   "statusLabel": "Between seasons",
+   "streaming": "Peacock",
+   "crossover": true,
+   "nextPremiere": null
+  },
+  {
+   "key": "rhod",
+   "abbr": "RHOD",
+   "name": "The Real Housewives of Dallas",
+   "short": "Dallas",
+   "homeCity": {
+    "name": "Dallas",
+    "lat": 32.78,
+    "lng": -96.8
+   },
+   "colorToken": "--fr-rhod",
+   "color": "#a35a2a",
+   "tvmazeId": 14239,
+   "statusLabel": "Ended (2021)",
+   "streaming": "Peacock",
+   "crossover": false,
+   "nextPremiere": null
+  },
+  {
+   "key": "rhodc",
+   "abbr": "RHODC",
+   "name": "The Real Housewives of D.C.",
+   "short": "D.C.",
+   "homeCity": {
+    "name": "Washington, D.C.",
+    "lat": 38.9,
+    "lng": -77.04
+   },
+   "colorToken": "--fr-rhodc",
+   "color": null,
+   "tvmazeId": 15368,
+   "statusLabel": "Ended (2010)",
+   "streaming": "Peacock",
+   "crossover": false,
+   "nextPremiere": null
+  }
+ ]
+}

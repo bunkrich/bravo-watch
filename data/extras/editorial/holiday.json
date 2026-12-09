@@ -1,0 +1,420 @@
+{
+ "about": "Hand-owned. The Christmas page (/extras/watch/christmas/) renders from this file only. Rows with a blurb are the picks at the top of the page, in playlistRank order. Brent (Dec 6-7): no planner, no advent calendar; RHONY S13E13 is 'Sort-of Christmas'; RHOBH S12E12 is a holiday episode; RHODC S1 is not.",
+ "episodes": [
+  {
+   "episodeId": "rhonj-s07e01",
+   "playlistRank": 1,
+   "holiday": "christmas",
+   "hook": "Teresa comes home from prison just in time for Christmas.",
+   "blurb": "The Season 7 premiere opens with Teresa coming home after nearly a year in prison, just in time for Christmas. It is the homecoming the whole franchise had been building toward, and the episode gives it room to breathe. If you only watch one New Jersey holiday episode, make it this one.",
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-jersey/6825525389042832112/seasons/7/episodes/jingle-bells-and-prison-cells-episode-1/33f586cc-efb8-3457-b595-b3087c9c4249",
+    "exact": true,
+    "checked": "2026-12-07"
+   },
+   "sources": [
+    "peacock-rhonj-s07e01"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhony-s10e09",
+   "playlistRank": 2,
+   "holiday": "holiday_party",
+   "hook": "Bethenny’s holiday party gets interrupted, and Luann is arrested over the holiday.",
+   "blurb": "Bethenny’s holiday party gets interrupted, and the hurt feelings outlast the night. Carole and Bethenny are still sorting out the murder mystery dinner, Luann holds a blood drive, and Ramona and Bethenny have it out on a phone call from the sidewalk. Then the holiday takes a turn: Luann is arrested. Peak New York chaos, with a tree in the corner.",
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/10/episodes/holidazed-and-confused-episode-9/0a14b3a8-4c8f-392c-9d1a-58c46546588a",
+    "exact": true,
+    "checked": "2026-12-07"
+   },
+   "sources": [
+    "peacock-rhony-s10e09",
+    "bravo-rhony-s10e09"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhoa-s08e17",
+   "playlistRank": 3,
+   "holiday": "holiday_party",
+   "hook": "Phaedra hosts a Christmas party and Kenya arrives dressed as the Grinch.",
+   "blurb": "The Season 8 finale ends at Phaedra’s lavish Christmas party, organized by Dwight, and Kenya arrives dressed as the Grinch. Under the tinsel, nobody trusts anybody: federal agents have come looking for Apollo’s assets, and most of the group suspects Phaedra tipped them off. Kandi decides to keep Phaedra at a distance.",
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-atlanta/6574381223813355112/seasons/8/episodes/whos-been-naughty-whos-been-nice-episode-17/4231ce6a-e664-342e-a96d-4bf67beb41fb",
+    "exact": true,
+    "checked": "2026-12-07"
+   },
+   "sources": [
+    "peacock-rhoa-s08e17",
+    "bravo-rhoa-s08e17",
+    "ajc-rhoa-s08e17"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhony-s08e09",
+   "playlistRank": 4,
+   "holiday": "christmas",
+   "hook": "Dorinda’s Berkshires holiday party, and her epic meltdown.",
+   "blurb": "Dorinda hosts a holiday party at her place in the Berkshires, and the festive mood hits ice almost at once. Luann and Bethenny clash, Ramona accuses Luann of breaking girl code, and Dorinda has an epic meltdown. Jules’ first weekend away with the group is interrupted by a family emergency.",
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/8/episodes/december-berkshires-county-episode-9/012f314f-6a84-31a4-826b-6b5ad1c67d1f",
+    "exact": true,
+    "checked": "2026-12-07"
+   },
+   "sources": [
+    "peacock-rhony-s08e09",
+    "bravo-rhony-s08e09"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhonj-s03e10",
+   "playlistRank": 5,
+   "holiday": "christmas",
+   "hook": "Two rival Christmas parties on one night force the family to pick a side.",
+   "blurb": "Teresa and Kathy throw rival Christmas parties, and the family has to pick a side. The Manzos have had it with Kim G., which leaves Chris Manzo stuck between his family and his oldest friend. Melissa and Joe make a decision that Teresa does not like one bit. The cousins’ feud, in full holiday dress.",
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-jersey/6825525389042832112/seasons/3/episodes/there-arose-such-a-clatter-episode-10/9788b2c0-4cf5-3d2c-ab0d-3e38356a7c0f",
+    "exact": true,
+    "checked": "2026-12-07"
+   },
+   "sources": [
+    "peacock-rhonj-s03e10",
+    "bravo-rhonj-s03e10"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhoa-s13e18",
+   "playlistRank": 6,
+   "holiday": "christmas",
+   "hook": "Cynthia’s Friendmas, and the $1,000 wig gift.",
+   "blurb": "Cynthia hosts a holiday Friendmas, and one gift sets off the drama: Drew’s $1,000 wig. The reactions are pure shade, and Drew and Toya clash. Away from the party, Drew and Ralph arrange a meeting between her oldest son and his biological father.",
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-atlanta/6574381223813355112/seasons/13/episodes/how-the-wig-stole-christmas-episode-18/2efeff32-d1b2-3880-9183-0e51b7ace32e",
+    "exact": true,
+    "checked": "2026-12-07"
+   },
+   "sources": [
+    "peacock-rhoa-s13e18",
+    "bravo-rhoa-s13e18"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhop-s05e19",
+   "playlistRank": 7,
+   "holiday": "holiday_party",
+   "hook": "Robyn and Juan’s winter wonderland party, where Juan proposes.",
+   "blurb": "Robyn and Juan try couples therapy to work out their next step, and it ends at their winter wonderland holiday party, where Juan proposes. It is their second engagement, and Gizelle makes sure the surprise goes off without a hitch. Candiace confronts Karen about setting her up. It is the last episode before the Season 5 reunion.",
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-potomac/8038056425113847112/seasons/5/episodes/deck-the-halls-with-drama-episode-19/4f74f4b6-39fa-355b-aa67-a6072e2d2606",
+    "exact": true,
+    "checked": "2026-12-07"
+   },
+   "sources": [
+    "peacock-rhop-s05e19",
+    "bravo-rhop-s05e19",
+    "bravo-party-rhop-s05e19"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhony-s11e17",
+   "playlistRank": 8,
+   "holiday": "christmas",
+   "hook": "Luann performs her Christmas cabaret, even after the others snub it.",
+   "blurb": "Luann takes her Christmas cabaret to the stage, even after the other women snub it. The show must go on, and it does. Meanwhile Tinsley is accused of lying, and Bethenny throws a S’mores and Whores party.",
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-new-york-city/8023583101930400112/seasons/11/episodes/jesus-the-countess-and-joseph-episode-17/1ab1cbcf-6ec0-30a4-84e2-b022232d448e",
+    "exact": true,
+    "checked": "2026-12-07"
+   },
+   "sources": [
+    "peacock-rhony-s11e17",
+    "bravo-rhony-s11e17"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhonj-s03e09",
+   "playlistRank": 9,
+   "holiday": "christmas",
+   "hook": "Melissa hosts her own holiday party and not everyone feels welcome.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhoc-s09e08",
+   "playlistRank": 10,
+   "holiday": "christmas",
+   "hook": "Shannon throws a Christmas party, and silent it isn’t.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhonj-s03e11",
+   "playlistRank": 11,
+   "holiday": "christmas",
+   "hook": "Christmas morning, Jersey style, with the cousins’ feud still hanging over the holiday.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhony-s08e10",
+   "playlistRank": 12,
+   "holiday": "holiday_party",
+   "hook": "Ramona’s holiday party lives up to the episode title.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhobh-s11e13",
+   "playlistRank": 13,
+   "holiday": "christmas",
+   "hook": "Kyle hosts Christmas dinner while Garcelle shares a Haitian holiday meal.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhoc-s09e04",
+   "playlistRank": 14,
+   "holiday": "holiday_party",
+   "hook": "An ugly sweater holiday party where the outfits are the least ugly part.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhony-s05e11",
+   "playlistRank": 15,
+   "holiday": "holiday_party",
+   "hook": "Carole’s White Elephant swap gets competitive fast.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhonj-s06e02",
+   "playlistRank": 16,
+   "holiday": "christmas",
+   "hook": "Teresa makes the most of one last Christmas at home while Melissa keeps her family’s traditions going.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhom-s07e17",
+   "playlistRank": 17,
+   "holiday": "christmas",
+   "hook": "Marysol’s Christmas pajama gift grab, with rival holiday plans pulling the group apart.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhonj-s07e02",
+   "playlistRank": 18,
+   "holiday": "christmas",
+   "hook": "Christmas Eve dinner brings the family together, with New Year’s plans on the horizon.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhony-s08e08",
+   "playlistRank": 19,
+   "holiday": "holiday_party",
+   "hook": "Bethenny’s holiday gift exchange tests who brought the good presents and who brought a grudge.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhobh-s12e12",
+   "playlistRank": 20,
+   "holiday": "christmas",
+   "hook": "Diana’s Christmas party opens the episode, and not everyone keeps the peace.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhonj-s03e08",
+   "playlistRank": 21,
+   "holiday": "holiday_party",
+   "hook": "Jacqueline throws a holiday party and the season’s big rift keeps simmering under the tinsel.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhony-s09e11",
+   "playlistRank": 22,
+   "holiday": "holiday_party",
+   "hook": "Bethenny’s yearly holiday bash goes on without one longtime guest, and a New Year’s Eve wedding gets closer.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhonj-s03e12",
+   "playlistRank": 23,
+   "holiday": "new_years_eve",
+   "hook": "The group rings in the new year at the Brownstone, and old grudges come along.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhod-s02e10",
+   "playlistRank": 24,
+   "holiday": "holiday_party",
+   "hook": "Brandi’s annual holiday party gets messy.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhony-s13e12",
+   "playlistRank": 25,
+   "holiday": "christmas",
+   "hook": "Luann records a holiday song for charity.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhony-s14e07",
+   "playlistRank": 26,
+   "holiday": "holiday_party",
+   "hook": "Brynn’s wreath-making party ends with someone walking out.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhony-s05e10",
+   "playlistRank": 27,
+   "holiday": "holiday_party",
+   "hook": "Luann’s holiday party turns into a stage for her singing ambitions.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhobh-s11e20",
+   "playlistRank": 28,
+   "holiday": "lunar_new_year",
+   "hook": "Crystal celebrates Lunar New Year with the group, and last year’s tension tags along.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": "rhony-s13e13",
+   "playlistRank": 29,
+   "holiday": "sort_of_christmas",
+   "hook": "Not a holiday party: the cast glams up for Luann’s music video shoot, after she records a holiday song in Episode 12.",
+   "peacock": null,
+   "sources": [
+    "tvmaze"
+   ],
+   "confidence": "confirmed",
+   "checked": "2026-12-06"
+  }
+ ],
+ "faq": [
+  {
+   "q": "What are the best Real Housewives Christmas episodes?",
+   "a": "Our top three: New Jersey Season 7, Episode 1, “Jingle Bells and Prison Cells”; New York City Season 10, Episode 9, “Holidazed and Confused”; and Atlanta Season 8, Episode 17, “Who’s Been Naughty Who’s Been Nice”. The eight we’d start with are at the top of this page, and all 29 holiday episodes are in the full list."
+  },
+  {
+   "q": "Which Real Housewives episode has Teresa home for Christmas?",
+   "a": "New Jersey Season 7, Episode 1, “Jingle Bells and Prison Cells” (first aired July 10, 2016). After nearly a year in prison, Teresa comes home just in time for Christmas."
+  },
+  {
+   "q": "Where can I stream the Real Housewives Christmas episodes?",
+   "a": "On Peacock. Each of the eight episodes at the top of this page links straight to its episode page on Peacock."
+  },
+  {
+   "q": "Are there Real Housewives Christmas episodes from every city?",
+   "a": "No. Holiday episodes turn up in 8 franchises: New York City, New Jersey, Atlanta, Beverly Hills, Orange County, Potomac, Dallas and Miami. New York and New Jersey have the most."
+  }
+ ]
+}
