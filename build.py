@@ -4,7 +4,7 @@ import json, os, re, subprocess, sys
 if not os.environ.get("CT_STAGE"):
   import shutil, tempfile, hashlib as _hl
   ROOT=os.getcwd()
-  SKIP={".git","node_modules","__pycache__",".netlify","prefetch",".github","tests"}
+  SKIP={".git","node_modules","__pycache__",".netlify","prefetch",".github","tests",".screenshots"}  # .screenshots: review images, never part of a build
   stage=tempfile.mkdtemp(prefix="ct-build-")
   shutil.copytree(ROOT,stage,dirs_exist_ok=True,ignore=lambda d,names:[n for n in names if n in SKIP or n.endswith(".tmp")])
   r=subprocess.run([sys.executable,"build.py"],cwd=stage,env={**os.environ,"CT_STAGE":"1","CT_ROOT":ROOT})
@@ -40,7 +40,13 @@ t=open("template.html").read(); d=open("data.js").read()
 CAND=".index.build.html"
 import hashlib
 # build id: changes whenever the page or its data changes; open tabs and Home Screen apps compare it to /version.txt and reload
-BUILD=hashlib.sha1((t+d+"".join(open(f).read() for f in ("build.py","prerender.py","showpages.py","history.py","aifiles.py","weekly.py","calfeed.py","holiday.py","widget.js","widget.tpl.html","developers.tpl.html","sw.tpl.js"))).encode()).hexdigest()[:12]
+_h=hashlib.sha1((t+d+"".join(open(f).read() for f in ("build.py","prerender.py","showpages.py","history.py","aifiles.py","weekly.py","calfeed.py","holiday.py","widget.js","widget.tpl.html","developers.tpl.html","sw.tpl.js"))).encode())
+# v2: every file under src/ counts too, so a change to v2's templates, CSS, JS or checks reaches returning visitors
+for _dp,_dn,_fn in os.walk("src"):
+  _dn[:]=sorted(x for x in _dn if x!="__pycache__")
+  for _f in sorted(_fn):
+    _p=os.path.join(_dp,_f).replace(os.sep,"/"); _h.update(_p.encode()); _h.update(open(_p,"rb").read())
+BUILD=_h.hexdigest()[:12]
 m=re.search(r'UPDATED\s*=\s*"(\d{4}-\d{2}-\d{2})"',d)
 lm=m.group(1) if m else ""
 
@@ -57,8 +63,8 @@ for p in old:
 # the page gets data.js as compact JSON, minus its comments and the fields only other pages use,
 # and the CSS loses its comments. validate.py holds the page to a size budget.
 PAGE_SKIP={"CAST","TBA_CHECK","SKIPS","PEACOCK_DROP"}  # show pages / checks only; the homepage script never reads them
-names=re.findall(r'^const\s+([A-Z_][A-Z0-9_]*)\s*=',d,re.M)
-slim=subprocess.run(["node","-e","const s=require('fs').readFileSync(0,'utf8');const n=JSON.parse(process.argv[1]);const o=new Function(s+';return {'+n.join(',')+'}')();process.stdout.write(n.map(k=>'const '+k+'='+JSON.stringify(o[k])+';').join('\\n'))",json.dumps([n for n in names if n not in PAGE_SKIP])],input=d,capture_output=True,text=True,check=True).stdout
+from src.data import loader as _loader  # the one loader (PLAN 4.2): the same reader check.js, validate.py and the show pages use
+slim=_loader.page_script(sorted(PAGE_SKIP))
 import aifiles, html as _hh
 # tonight's + tomorrow's lineup as the search snippet (aifiles.describe, made during showpages.run above)
 _desc=_hh.escape(aifiles.DESC or "What's new on Bravo tonight and the next 7 nights: air times, WWHL guests and Peacock drops, updated every morning.")

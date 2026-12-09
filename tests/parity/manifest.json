@@ -1,0 +1,108 @@
+{
+  "_about": [
+    "File classes for the parity script (PLAN 6.2). Read by tests/parity/run.py.",
+    "Every file that main's build or v2's build holds must match a rule here. A file that matches none fails parity.",
+    "Rules are read top to bottom and the first match wins, so the narrow rules sit above the wide ones.",
+    "'*' stays inside one folder; '**' crosses folders.",
+    "Classes: identical (same bytes), facts (same facts, read by a named reader), by-design (differs for a stated reason,",
+    "with a decision and a check), new (only v2 has it), retired (only main has it).",
+    "Facts never go in by-design. Each phase moves its pages from identical to facts, and lists its new files."
+  ],
+  "rules": [
+    {
+      "class": "new",
+      "match": ["src/**", "assets/**"],
+      "why": "v2's sources (blocked from the public by one 404 rule) and its built shared CSS and JS (R-04, R-14)"
+    },
+    {
+      "class": "new",
+      "match": ["v2-design/**"],
+      "why": "The Phase D mockups. They stay until the cutover PR deletes them (check N14)"
+    },
+    {
+      "class": "new",
+      "match": ["docs/v2/**"],
+      "why": "The plan, the decisions and the build log live on v2 only"
+    },
+    {
+      "class": "new",
+      "match": [
+        "tests/parity/**", "tests/js/**", "tests/fixtures/README.md", "tests/fixtures/derive_days.py", "tests/fixtures/record_uids.py", "tests/fixtures/day-*/**",
+        "tests/v1_validate.py", "tests/test_parity.py", "tests/test_data_rules.py", "tests/test_bundle.py", "tests/test_gates.py",
+        "tests/test_output_rules.py", "tests/test_loader.py", "tests/test_ui.py", "tests/test_v2_workflow.py"
+      ],
+      "why": "v2's own tests, the parity script and its fixture days (Phase 1)"
+    },
+    {
+      "class": "new",
+      "match": [".github/workflows/v2-checks.yml"],
+      "why": "The one workflow v2 adds: tests and parity on every PR into v2 (R-03). v2 never edits a workflow main has"
+    },
+    {
+      "class": "by-design",
+      "match": ["version.txt", "sw.js"],
+      "decision": "PLAN 6.2 and Phase 1 item 8",
+      "check": "build-id",
+      "why": "They carry the build ID, which is a hash of the build's own source files, and v2's sources differ from main's. Everything else in them must match"
+    },
+    {
+      "class": "identical",
+      "match": ["index.html"],
+      "mask": "build-id",
+      "why": "The homepage, still built by v1's generator. It prints the build ID in one place, so each side's own ID is masked before the bytes are compared"
+    },
+    {
+      "class": "by-design",
+      "match": ["netlify.toml"],
+      "decision": "PLAN 2.8.5 and Phase 1 item 7",
+      "check": "additions-only",
+      "why": "v2 adds the preview noindex header and the 404 rules for its own folders. It may add lines; it may not drop or move one of main's"
+    },
+    {
+      "class": "by-design",
+      "match": [".gitignore"],
+      "decision": "PLAN Phase 1 item 7",
+      "check": "additions-only",
+      "why": "v2 adds its own ignore entries (.parity/)"
+    },
+    {
+      "class": "by-design",
+      "match": ["build.py", "check.js", "validate.py", "showpages.py"],
+      "decision": "PLAN Phase 1 (files) and 4.2",
+      "check": "source",
+      "why": "Build scripts the public cannot open. Phase 1 gives them thin hooks into src/. What they produce is compared file by file above and below"
+    },
+    {
+      "class": "by-design",
+      "match": ["tests/test_check_owners.py"],
+      "decision": "PLAN 5.1 (the data rules move into src/checks/data_rules.js, called by check.js)",
+      "check": "source",
+      "why": "Main's owner-source test copies check.js by itself into a temp folder. On v2 it copies the rule module too (two guarded lines). The tests in it are unchanged"
+    },
+    {
+      "class": "by-design",
+      "match": ["CLAUDE.md", "DESIGN.md"],
+      "decision": "PLAN 2.8.7 (CLAUDE.md) and D-20 (DESIGN.md)",
+      "check": "source",
+      "why": "Session notes and the design rulebook, both blocked from the public. v2 has its own versions"
+    },
+    {
+      "class": "identical",
+      "match": [
+        "*.html", "*.json", "*.txt", "*.xml", "*.ics", "*.md", "*.webmanifest",
+        "*.png", "*.jpg", "*.svg", "*.py", "*.js", "*.toml"
+      ],
+      "why": "Everything in the site's root: pages, feeds, icons and the v1 scripts. Every page is still built by v1's generators"
+    },
+    {
+      "class": "identical",
+      "match": ["beta/**", "extras/**", "netlify/**"],
+      "why": "The beta page, the Extras pages and data (built by extras/make.py until Phase 4) and the Netlify functions"
+    },
+    {
+      "class": "identical",
+      "match": ["logs/**", "prefetch/**", "docs/**", ".github/**", "tests/**"],
+      "why": "Main owns these (PLAN 2.4). v2 carries them unchanged"
+    }
+  ]
+}
