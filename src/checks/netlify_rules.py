@@ -5,7 +5,11 @@ The matching follows what Netlify was seen to do on a deploy preview (Dec 8, 202
   - a page saved as x.html is also served at /x, and a rule for /x.html does NOT cover /x
     (v1 blocks /template.html, yet /template answered 200), so both addresses are checked;
   - netlify.toml and files whose name starts with a dot are never served (both answered 404 with no rule).
+
+Python 3.11 and newer read the file with tomllib. Older Pythons use the small reader below, which the tests hold to
+the same result, so the build needs nothing beyond the standard library on any Python 3.9 or newer.
 """
+import json
 import os
 import re
 
@@ -16,10 +20,59 @@ except ImportError:  # Python older than 3.11
 
 
 def load(base):
-    if tomllib is None:
-        raise RuntimeError("the netlify.toml checks need Python 3.11 or newer (tomllib)")
     with open(os.path.join(base, "netlify.toml"), "rb") as f:
-        return tomllib.load(f)
+        raw = f.read()
+    return tomllib.loads(raw.decode("utf-8")) if tomllib else mini_toml(raw.decode("utf-8"))
+
+
+_STR = r'"((?:[^"\\]|\\.)*)"'
+
+
+def _value(text, line):
+    text = text.strip()
+    m = re.match("^" + _STR + r"\s*(?:#.*)?$", text)
+    if m:
+        return json.loads('"' + m.group(1) + '"')
+    m = re.match(r"^'([^']*)'\s*(?:#.*)?$", text)
+    if m:
+        return m.group(1)
+    m = re.match(r"^(true|false|-?\d+)\s*(?:#.*)?$", text)
+    if m:
+        return {"true": True, "false": False}.get(m.group(1), None) if m.group(1) in ("true", "false") else int(m.group(1))
+    raise ValueError(f"netlify.toml: this reader does not understand the value in: {line.strip()}")
+
+
+def mini_toml(text):
+    """Enough TOML to read netlify.toml where Python has no tomllib (before 3.11): [table], [[list of tables]],
+    a sub-table of the newest list entry ([headers.values]) and key = "text" / number / true / false.
+    tests/test_output_rules.py requires it to read netlify.toml exactly as tomllib does."""
+    doc = {}
+    cur = doc
+    for line in text.splitlines():
+        t = line.strip()
+        if not t or t.startswith("#"):
+            continue
+        m = re.match(r"^\[\[([A-Za-z0-9_.-]+)\]\]\s*(?:#.*)?$", t)
+        if m:
+            cur = {}
+            doc.setdefault(m.group(1), []).append(cur)
+            continue
+        m = re.match(r"^\[([A-Za-z0-9_.-]+)\]\s*(?:#.*)?$", t)
+        if m:
+            cur = doc
+            for part in m.group(1).split("."):
+                nxt = cur.get(part)
+                if isinstance(nxt, list):
+                    nxt = nxt[-1]
+                elif nxt is None:
+                    nxt = cur[part] = {}
+                cur = nxt
+            continue
+        m = re.match(r'^([A-Za-z0-9_-]+|"[^"]+")\s*=\s*(.+)$', t)
+        if not m:
+            raise ValueError(f"netlify.toml: this reader does not understand the line: {t}")
+        cur[m.group(1).strip('"')] = _value(m.group(2), line)
+    return doc
 
 
 def _hit(pattern, url):

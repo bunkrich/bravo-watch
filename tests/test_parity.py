@@ -156,6 +156,18 @@ class Proofs(unittest.TestCase):
             parity.write_text(full, before)
         self.said("main changed a bundle rule (page budget 14,000, not 12,000) and v2 has not ported it", probs, r"^main's validate\.py is no longer .* main changed a rule")
 
+    def test_9c_a_recorded_calendar_id_list_that_main_no_longer_makes_fails(self):
+        self.assertEqual(parity.check_recorded_ids(DAY, self.main), [])
+        self.assertIn(("recorded calendar IDs still match main (N10)", []), self.base["checks"])
+        stale = os.path.join(self.tmp, "stale", "day-dec08")
+        os.makedirs(stale)
+        listed = parity.read(os.path.join(DAY, "calendar-uids.txt")).decode("utf-8")
+        parity.write_text(os.path.join(stale, "calendar-uids.txt"), listed.replace("rhop-s11e8@", "rhop-s11e80@", 1))
+        self.said("One ID in a fixture day's recorded calendar list was changed, so it no longer matches what main makes",
+                  parity.check_recorded_ids(stale, self.main), r"calendar-uids\.txt no longer matches the calendar main makes .*recorded but no longer made: rhop-s11e80@")
+        os.remove(os.path.join(stale, "calendar-uids.txt"))
+        self.said("(a fixture day with no recorded list at all)", parity.check_recorded_ids(stale, self.main), r"calendar-uids\.txt is missing")
+
 
 class NoBrowser(unittest.TestCase):
     def test_no_browser_is_a_failure_not_a_skip(self):

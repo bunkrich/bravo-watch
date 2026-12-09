@@ -16,3 +16,8 @@ what it covers, and the frozen moments parity builds it at. A folder with a `bas
 The two edited days are made by `derive_days.py`. Run it to rebuild them; it stops if an edit no longer matches the real file.
 
 A fixture never holds a log. The logs are append-only, so a parity copy always keeps `main`'s.
+
+Each `day-*` folder also has a `calendar-uids.txt`: the calendar event IDs v1 makes from that day's data, recorded from
+`main` by `record_uids.py`. A calendar app follows an event by its ID, so v2 must make exactly these (rule N10).
+`tests/test_output_rules.py` holds v2 to the list, and the parity script fails if a list stops matching what `main` makes.
+Never edit one by hand. If `main` changes how IDs are made, that is Brent's call before anything is re-recorded.

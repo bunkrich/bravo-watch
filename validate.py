@@ -22,6 +22,11 @@ def bundle(stage, root):
     # 6. run logs are append-only (N21): nothing committed may be lost or changed (see logcheck.py)
     import logcheck
     p += logcheck.problems(root)
+
+    # 7. the output rules new in v2 (N01 to N20: sizes in every folder, titles, private files, JS syntax, feed formats,
+    #    sitemap, old addresses, the preview guard, noindex, third-party loads, cookies, contrast). See src/checks/output.py
+    from src.checks import output
+    p += output.run(stage, root)
     return p
 
 

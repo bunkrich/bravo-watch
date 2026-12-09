@@ -6,6 +6,7 @@ breaks ONE thing in that copy and then requires:
   2. no other rule fires, unless the test says so;
   3. v1's validate.py (tests/v1_validate.py, a frozen copy of main's file from Dec 8, 2026) says the same thing about
      the same broken build, run as a separate process. The one place v2 is stricter on purpose (V01) says so.
+     v2's gate may add lines after v1's, from the rules that are new in v2 (N01 to N22, tests/test_output_rules.py).
 
 It also writes .parity/proof-bundle-rules.md, the table that goes in the pull request.
 """
@@ -119,6 +120,16 @@ class Bundle(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stderr[-1500:])
         return json.loads(r.stdout.strip().splitlines()[-1])
 
+    def same_as_v1(self, root=None, stricter=()):
+        """v2's gate must say everything v1's gate says, in the same order, word for word. After that it may add
+        lines from the rules that are new in v2 (they start with their ID, N01 to N22), and nothing else."""
+        said, old = validate.bundle(self.stage, root or self.root), self.v1(root)
+        kept = [m for m in said if m not in stricter]
+        self.assertEqual(kept[:len(old)], old, "v1's validate.py and the new one must say the same thing")
+        extra = [m for m in kept[len(old):] if not re.match(r"^(N\d\d|R-11) ", m)]
+        self.assertEqual(extra, [], "v2 added a message that is not from one of its new rules")
+        return said
+
     def expect(self, rule, what, want, root=None, also=(), same_as_v1=True):
         """The build is broken right now: `rule` must say exactly `want`, and nothing else may fire but `also`."""
         found, finished = rules.check(self.stage, root or self.root)
@@ -129,10 +140,8 @@ class Bundle(unittest.TestCase):
         else:
             self.assertTrue(all(want.search(m) for m in mine), mine)
         self.assertEqual(sorted({r for r, _ in found}), sorted({rule, *also}), found)
-        said = validate.bundle(self.stage, root or self.root)
+        said = self.same_as_v1(root, stricter=() if same_as_v1 else mine)
         self.assertEqual(said[:len(found)], [m for _, m in found])
-        if same_as_v1:
-            self.assertEqual(said, self.v1(root), "v1's validate.py and the new one must say the same thing")
         SEEN.add(rule)
         PROOF.setdefault(rule, (what, mine[0] + ("" if same_as_v1 else "  (v1 let this through: see the note on V01)")))
         return found, finished
@@ -264,7 +273,7 @@ class Bundle(unittest.TestCase):
             want = f"tonight.txt is missing {e[2]} {parts[0]} ({e[0]})"
             self.assertIn(("V13", want), found)
             self.assertEqual({r for r, _ in found}, {"V13"})
-            self.assertEqual(validate.bundle(self.stage, self.root), self.v1())
+            self.same_as_v1()
             PROOF.setdefault("V13", ("tonight.txt lost an episode that data.js lists this week", want))
 
     def test_V14_tonight_txt_missing(self):
@@ -329,14 +338,14 @@ class Bundle(unittest.TestCase):
             found, _ = rules.check(self.stage, self.root)
             self.assertEqual(found, [("V19", f"history.json would lose (vs working copy): {listed}"),
                                      ("V20", f"history.json would lose (vs last commit): {listed}")])
-            self.assertEqual(validate.bundle(self.stage, self.root), self.v1())
+            self.same_as_v1()
 
     def test_several_rules_at_once_come_out_in_v1s_order(self):
         with self.changed("version.txt", lambda s: "000000000000\n"), self.changed("tonight.txt", None), \
                 self.changed("sitemap.xml", lambda s: s.replace("/holiday-schedule<", "/holiday<")):
             found, _ = rules.check(self.stage, self.root)
             self.assertEqual([r for r, _ in found], ["V02", "V14", "V17"])
-            self.assertEqual(validate.bundle(self.stage, self.root), self.v1())
+            self.same_as_v1()
 
     def test_the_log_check_still_runs_after_the_bundle_rules_and_not_after_an_early_stop(self):
         """N21 (append-only logs) rides behind the bundle rules, exactly as in v1: it runs when they finish."""
@@ -346,15 +355,13 @@ class Bundle(unittest.TestCase):
             lines[1] = lines[1] + "x"
             return "\n".join(lines)
         with self.changed(log, edit, base=self.root):
-            said = validate.bundle(self.stage, self.root)
+            said = self.same_as_v1()
             self.assertEqual(len(said), 1, said)
             self.assertIn("ops-log.csv", said[0])
-            self.assertEqual(said, self.v1())
             with self.changed("schedule.json", lambda s: "{ not json"):
-                said = validate.bundle(self.stage, self.root)
+                said = self.same_as_v1()
                 self.assertEqual(len(said), 1, said)
                 self.assertTrue(said[0].startswith("schedule.json unreadable"))
-                self.assertEqual(said, self.v1())
 
     def test_zz_every_rule_has_a_failing_on_purpose_test(self):
         self.assertEqual([i for i in rules.IDS if i not in PROOF], [], "bundle rules with no failing-on-purpose test")

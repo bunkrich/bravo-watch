@@ -1,0 +1,35 @@
+/* Clubhouse Tonight v2 shared base: the reset, focus ring, page widths, the glow behind every page, the glass card
+   and the three accessibility switches (reduced motion, reduced transparency, keyboard focus). DESIGN.md sections 3, 6, 8.
+   Copied from the approved Phase D mockup stylesheet. Components (top bar, day cards, rows, pills, Peacock actions)
+   arrive with the page that first uses them, from Phase 2 on.
+   Phase 1: no page loads this file yet. It goes after tokens.css; the two "reduce" rules stay last in the built file,
+   so no component rule outranks them. */
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:calc(var(--barH,96px) + 12px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.47 var(--font);letter-spacing:-.011em;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+h1,h2,h3,h4,p,ul,ol,dl,dd,figure{margin:0}
+ul,ol{padding:0;list-style:none}
+img,svg{max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:-999px;top:8px;z-index:99;background:var(--solid);padding:10px 14px;border-radius:10px}.skip:focus{left:8px}
+.num,.tm{font-variant-numeric:tabular-nums}
+.wrap{max-width:1200px;margin:0 auto;padding:0 var(--edge)}
+.wrap.wide{max-width:1840px}
+.wrap.read{max-width:820px}
+/* the glow behind every page: three soft lights, fixed to the screen */
+.mesh{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(42vmax 42vmax at 6% -4%,color-mix(in srgb,var(--mesh1) var(--w1),transparent),transparent 62%),
+  radial-gradient(40vmax 40vmax at 104% 18%,color-mix(in srgb,var(--mesh2) var(--w2),transparent),transparent 62%),
+  radial-gradient(46vmax 46vmax at 60% 112%,color-mix(in srgb,var(--mesh3) var(--w3),transparent),transparent 62%)}
+/* glass: a translucent, frosted card. position:relative anchors its edge light (see motion). */
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);-webkit-backdrop-filter:blur(22px) saturate(160%);backdrop-filter:blur(22px) saturate(160%)}
+.g{background:linear-gradient(100deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+
+/* ---------- motion and transparency switches (kept last) ---------- */
+@media (prefers-reduced-motion:no-preference){@view-transition{navigation:auto}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* "reduce transparency": every glass surface turns solid and stops blurring. Last, so no component rule outranks it. */
+@media (prefers-reduced-transparency:reduce){:root{--card:var(--solid);--bar:var(--solid)}.bar,.card{-webkit-backdrop-filter:none;backdrop-filter:none}}

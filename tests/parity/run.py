@@ -335,6 +335,28 @@ def check_calendar(main_dir, v2_dir):
     return out
 
 
+def check_recorded_ids(fx_dir, main_dir):
+    """The ID list recorded for a fixture day (calendar-uids.txt) is still what main makes from that day's data.
+    tests/test_output_rules.py holds v2 to the recorded list, so a list that has gone stale would hold v2 to the wrong IDs."""
+    day, rec = os.path.basename(fx_dir), os.path.join(fx_dir, "calendar-uids.txt")
+    if not os.path.isfile(rec):
+        return [f"tests/fixtures/{day}/calendar-uids.txt is missing, so nothing holds v2 to v1's calendar IDs on this day. "
+                "Run: python3 tests/fixtures/record_uids.py"]
+    want = [x for x in read(rec).decode("utf-8").splitlines() if x and not x.startswith("#")]
+    try:
+        have = calendar_uids(read(os.path.join(main_dir, "calendar.ics")).decode("utf-8"))
+    except OSError as ex:
+        return [f"calendar.ics: could not be read ({ex.filename})"]
+    if want == have:
+        return []
+    gone, new = sorted(set(want) - set(have)), sorted(set(have) - set(want))
+    what = "; ".join(x for x in (f"recorded but no longer made: {', '.join(gone[:3])}" if gone else "",
+                                 f"made but not recorded: {', '.join(new[:3])}" if new else "",
+                                 "" if gone or new else "same IDs in a different order") if x)
+    return [f"tests/fixtures/{day}/calendar-uids.txt no longer matches the calendar main makes from this day ({what}). "
+            "If main changed how IDs are made, that needs Brent before anything is re-recorded"]
+
+
 V1_COPIES = [   # (main's file, v2's frozen copy of it, where v2 keeps those rules, how to refresh the copy)
     ("check.js", "tests/js/v1_check.js", "src/checks/data_rules.js"),
     ("validate.py", "tests/v1_validate.py", "src/checks/bundle.py"),
@@ -479,7 +501,10 @@ def run_case(case, main_dir, v2_dir, rules, path=None, keep_out=None):
     res["problems"] += clock_coverage(main_dir, "main") + clock_coverage(v2_dir, "v2")
     rows, problems = compare(main_dir, v2_dir, rules)
     res["rows"], res["problems"] = rows, res["problems"] + problems
-    for name, probs in both_sides_checks(main_dir, v2_dir):
+    checks = both_sides_checks(main_dir, v2_dir)
+    if case.get("data"):
+        checks.append(("recorded calendar IDs still match main (N10)", check_recorded_ids(case["data"], main_dir)))
+    for name, probs in checks:
         res["checks"].append((name, probs))
         res["problems"] += probs
     return res
