@@ -335,9 +335,29 @@ def check_calendar(main_dir, v2_dir):
     return out
 
 
+def check_rules_in_step(main_dir, v2_dir):
+    """main still keeps its data rules inside check.js; v2 keeps them in src/checks/data_rules.js. The data-rule tests
+    compare the two through tests/js/v1_check.js, a copy of main's file. If main changes a rule, that copy goes stale
+    and the comparison would keep passing against yesterday's rules, so parity stops here until the rule is ported."""
+    try:
+        theirs = read(os.path.join(main_dir, "check.js"))
+    except OSError:
+        return ["check.js is missing from main"]
+    try:
+        copy = read(os.path.join(v2_dir, "tests", "js", "v1_check.js"))
+    except OSError:
+        return ["tests/js/v1_check.js is missing from v2, so nothing proves v2's data rules match main's"]
+    if copy != theirs:
+        return ["main's check.js is no longer the file tests/js/v1_check.js was copied from: main changed a data rule. "
+                "Port the change into src/checks/data_rules.js, refresh the copy (git show origin/main:check.js > "
+                "tests/js/v1_check.js) and run the tests, which then prove the port matches"]
+    return []
+
+
 def both_sides_checks(main_dir, v2_dir):
     """Returns (name, problems) pairs. The feed-format and old-address checks live in src/checks and join in here."""
-    out = [("calendar IDs (N10)", check_calendar(main_dir, v2_dir))]
+    out = [("calendar IDs (N10)", check_calendar(main_dir, v2_dir)),
+           ("data rules in step with main (C01 to C69)", check_rules_in_step(main_dir, v2_dir))]
     try:
         sys.path.insert(0, v2_dir)
         try:

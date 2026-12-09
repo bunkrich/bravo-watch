@@ -133,6 +133,18 @@ class Proofs(unittest.TestCase):
         probs = self.tamper("netlify.toml", lambda s: s.replace('  from = "/build.py"\n', "", 1))
         self.said("netlify.toml may only gain lines: one of main's lines removed", probs, r"^netlify\.toml: v2 may only add lines")
 
+    def test_9_main_changing_a_data_rule_fails_until_it_is_ported(self):
+        """main keeps its rules in check.js, v2 in src/checks/data_rules.js: a rule changed on main must not be missed."""
+        full = os.path.join(self.main, "check.js")
+        before = parity.read(full).decode("utf-8")
+        self.assertIn(">=7", before)
+        parity.write_text(full, before.replace(">=7", ">=6", 1))
+        try:
+            probs = self.problems()
+        finally:
+            parity.write_text(full, before)
+        self.said("main changed a data rule (RADAR verified within 6 days, not 7) and v2 has not ported it", probs, r"main changed a data rule")
+
 
 class NoBrowser(unittest.TestCase):
     def test_no_browser_is_a_failure_not_a_skip(self):

@@ -74,6 +74,13 @@
     },
     {
       "class": "by-design",
+      "match": ["tests/test_check_owners.py"],
+      "decision": "PLAN 5.1 (the data rules move into src/checks/data_rules.js, called by check.js)",
+      "check": "source",
+      "why": "Main's owner-source test copies check.js by itself into a temp folder. On v2 it copies the rule module too (two guarded lines). The tests in it are unchanged"
+    },
+    {
+      "class": "by-design",
       "match": ["CLAUDE.md", "DESIGN.md"],
       "decision": "PLAN 2.8.7 (CLAUDE.md) and D-20 (DESIGN.md)",
       "check": "source",
