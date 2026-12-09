@@ -483,3 +483,21 @@ None. He asked to start ("can we do that now?") and later to continue after a us
 - After the Dec 9 refresh lands on `main`: merge it into this branch under the merge rule, rebuild on the real clock, run every test and parity again, push, and mark the PR ready.
 - Brent reads the PR, opens the preview's homepage and one show page beside the live site, and says whether he approves. Claude merges only then.
 - Phase 2 (homepage and 7 nights) starts after that, in a fresh session.
+
+### After the PR: merged, then `main` merged into `v2` (Dec 9, 2026)
+
+- **Brent merged PR #72 into `v2` himself** on Dec 9 at 9:14 AM ET (merge commit `f88d585`), at the head he had been shown (`1e5033b`). Claude did not merge it. The three questions the PR put to him are still open (last item).
+- **The real-clock build the PR could not show.** At 6:46 AM ET, after the daily refresh landed (`a22709e`), Claude merged it into the phase branch in its own copy: `python3 build.py` passed on the real clock, 329 tests passed and parity showed zero differences. That commit was never pushed, because the PR was merged first. The same checks were then run on `v2` itself (next items).
+- **`main` merged into `v2` under the merge rule** (Dec 9, about 1:40 PM ET, `main` at `db19bc8`: the daily refresh plus Extras Phase 1 and 2, PRs #68, #73, #74 and #76). `main` changed no check. `build.py`, `netlify.toml` and `CLAUDE.md` merged line by line with no conflict. Two generated files conflicted (`index.html`, `prerendered.json`) and were rebuilt by `v2`'s build. What `v2` needed:
+  1. **D-21, Brent's decision.** Extras Phase 2 added an "Iconic" link to the Extras menu and footer. The two pages on the known-failures list got heavier (15,174 to 15,201 bytes and 12,613 to 12,633), the size check stopped the build, and Claude asked. Brent chose to measure the two rows again. Before he answered, Claude tried to check the rest of the merge with the two numbers raised in its local copy only. The session's permission check refused that, and nothing was changed until Brent said yes.
+  2. **The Watch guide's title row came off the list.** `main` shortened the title to 62 characters, and the list only shrinks.
+  3. **`tests/test_bundle.py` loads the site's `validate.py` by its path.** `main`'s new `tests/test_extras.py` imports a different module that is also called `validate`. In one test run the first to load wins, so 17 of `main`'s tests errored on `v2` until this.
+  4. **`tests/parity/manifest.json`:** `data/extras/**` and `scripts/extras/**` are compared byte for byte. 36 files had no class.
+  5. **`src/checks/v1_addresses.txt`:** the 17 addresses the live site gained (the Iconic page, 13 franchise guides, the planner's two scripts and its data file) are now guarded by N12.
+  6. `tests/test_output_rules.py` reads the listed size from the list instead of repeating the number.
+- **Results on the merged `v2`.** `python3 build.py` passes on the real clock (1:37 PM ET). `python3 extras/make.py --check` and `python3 scripts/extras/validate.py` pass. 373 tests pass: the 329 from the PR plus `main`'s 44 Extras tests. Parity: zero differences in 12 cases and 290 files (194 identical, 11 different by design, 85 new).
+- **Still not done.**
+  - These results are from Claude's machine. The `v2 checks` workflow runs on PRs into `v2` only, so a direct merge from `main` does not start it.
+  - The four 404 rules have still not been checked with a real request.
+  - Brent's three questions are open: `reconcile.py` and the loader, a budget for the shared CSS and JS, and the two small fixes for `main` (the three open templates; `build.py` deleting a worktree's `.git` file).
+  - D-21 covers two numbers once. If Extras work on `main` makes a listed page heavier again, the next merge stops and asks again.

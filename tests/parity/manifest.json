@@ -101,8 +101,8 @@
     },
     {
       "class": "identical",
-      "match": ["logs/**", "prefetch/**", "docs/**", ".github/**", "tests/**"],
-      "why": "Main owns these (PLAN 2.4). v2 carries them unchanged"
+      "match": ["logs/**", "prefetch/**", "docs/**", ".github/**", "tests/**", "data/extras/**", "scripts/extras/**"],
+      "why": "Main owns these (PLAN 2.4). v2 carries them unchanged. data/extras/ and scripts/extras/ came with Extras Phase 1 and 2 on Dec 9, 2026; main blocks both from the public"
     }
   ]
 }

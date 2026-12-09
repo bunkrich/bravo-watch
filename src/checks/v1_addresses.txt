@@ -49,3 +49,21 @@
 /widget.js
 /wife-swap-rh-edition
 /wwhl
+# Added Dec 9, 2026 (main at db19bc8): the addresses Extras Phase 1 and 2 gave the live site.
+/extras/data/watch.json
+/extras/iconic/
+/extras/ui/plan.js
+/extras/ui/watch.js
+/extras/watch/rhoa/
+/extras/watch/rhobh/
+/extras/watch/rhoc/
+/extras/watch/rhod/
+/extras/watch/rhodc/
+/extras/watch/rhodubai/
+/extras/watch/rhom/
+/extras/watch/rhonj/
+/extras/watch/rhony/
+/extras/watch/rhop/
+/extras/watch/rhori/
+/extras/watch/rhoslc/
+/extras/watch/rhugt/
