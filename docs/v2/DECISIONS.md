@@ -192,7 +192,7 @@ Claude recommended these; Brent agreed to all nine.
   2. The hover and motion set stays as built.
   3. Nothing is trimmed for size now. The estimate stays close to the 42,000 limit (D-16) and Phase 1 and 2 still have to measure the real page.
 - **What it covers.** The look, layout, colours, type and motion on the 16 mockup pages, in light and dark. That includes the items listed as "Claude's calls" in `docs/v2/BUILD-LOG.md`: Brent saw each on the screens and approved the screens. He did not discuss them one at a time, and any of them can still be reopened with a comment.
-- **What it does not cover.** Product code (none exists yet), the real homepage weight, anything not mocked (Past 7 days, the Watch guide, Episode cards), and behaviour on a real iPhone, Safari or Firefox, which nobody has checked.
+- **What it does not cover.** Product code (none exists yet), the real homepage weight, anything not mocked (Past 7 days, the Watch guide, Episode cards), and behaviour on a real iPhone, Safari or Firefox. Claude's checks all ran in desktop Chromium, and there was no step-by-step phone check.
 - **What follows.** The final rules are written into `DESIGN.md` (v2) in the same PR, the mockup stylesheet is cleaned of rules that later rules override, and PR #57 merges into `v2`. Phase 1 can start once P1 and P2 are merged into `main` (PLAN, Phase 1).
 
 ---

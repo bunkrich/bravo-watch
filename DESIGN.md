@@ -226,7 +226,7 @@ The same footer on every page: site links, the fan-made disclaimer, and the cred
 
 These are honest gaps, not rules. Each is decided in the phase named.
 
-- **Never seen on a real device.** Phase D was checked in desktop Chromium only: no iPhone, no Safari, no Firefox. The light theme is new to the site and has had the least use. Phase 2's phone check is the first real test.
+- **Never tested on a real device.** Every Phase D check ran in desktop Chromium: no iPhone, no Safari, no Firefox. Brent looked through the mockups himself, but there was no step-by-step phone check. The light theme is new to the site and has had the least use. Phase 2's phone check is the first real test.
 - **Not mocked:** Past 7 days, the Watch guide, Episode cards. Two v1 behaviours were not mocked either: the last-opened day getting the wide column in the 7-day strip, and the bar hiding on scroll down on a phone. Phase 2 carries each over or drops it, with Brent.
 - **Tool cards on the Extras hub still lift 3 px on hover** (from the Extras prototype). That moves the thing you're about to tap, against section 6. Phase 4 removes the lift or Brent keeps it as a stated exception.
 - **One line of v1 copy breaks section 7:** the contact form's "Thanks, your message was sent! 💌". Phase 3B (the About page) rewrites it or Brent keeps it.

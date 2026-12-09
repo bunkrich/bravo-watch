@@ -29,7 +29,7 @@ Note from the Phase D session: P1's code is on `main`. It is not on `v2` yet, be
 
 ## Phase D: design mockups (Dec 7 to 8, 2026)
 
-**Status: Brent picked the Neon Night look on Dec 8 (D-17), answered the six open questions (D-18) and the two follow-ups (D-19) the same day. No design question is open. Not approved yet: that takes the word "approved" in chat. No product code was written.**
+**Status: approved. Brent picked the Neon Night look on Dec 8 (D-17), answered the six open questions (D-18) and the two follow-ups (D-19), sent ten notes that were built in (Revision 4), and approved the result the same day (D-20). The final rules are in `DESIGN.md` (v2). No product code was written.**
 
 - **Branch / PR:** `v2-design` into `v2`, one PR: [bunkrich/clubhouse-tonight#57](https://github.com/bunkrich/clubhouse-tonight/pull/57). The first commit is only the `noindex` header in `netlify.toml`.
 - **`main` was not merged in.** `v2` is 13 commits behind `main` (Track P1 and the daily snapshots). Phase D is static mockups and the plan says no build changes, so the merge is left for Phase 1. The mockups use the data as it stood on Mon, Dec 7, 2026.
@@ -324,7 +324,51 @@ This was also the first real use of the updated answer page: it landed him on st
 - The board was not opened in its own viewer by Claude (the canvas type says not to render it unless asked). On the board, pages do not cross-fade: that rule is taken out of the board's stylesheets because each frame is not a page.
 - `ui.css` still carries rules from the first mockups that later rules override, and about 1,600 bytes of comments. The clean-up waits for "approved".
 
-### Claude's calls, not decisions (each is open until Brent says so)
+### Approved, and the wrap-up (Dec 8, 2026, night)
+
+**Approved.** With the rebuilt board open, Brent wrote in chat: "let's go with this. it looks good!" That is recorded as D-20, with how it was read: he did not use the word "approved" and did not answer the three open questions one by one, so "let's go with this" is taken as "keep it as shown". Claude said that reading back to him in chat before doing anything else.
+
+**The rulebook.** `DESIGN.md` is rewritten for v2: Neon Night's tokens for both themes, the layout rules, every component, the colour rules (gold is Peacock, with the three allowed warm yellows from D-18), the motion rules, and a "Not settled yet" list of honest gaps. The v1 rulebook is still `DESIGN.md` on `main`, and the live site follows it until cutover. When `main` is merged into `v2` in Phase 1, keep `v2`'s copy of this file.
+
+**The stylesheet clean-up.** `v2-design/ui.css` had grown in layers: the first mockups' rules, then a Neon Night block further down that overrode many of them. Nothing was wrong on screen, but the file said things twice.
+
+- A script went through every rule and found 49 declarations that a later rule always overrode, one class no page used, and 8 selectors that matched nothing on any of the 16 pages. All are gone, along with two tokens nothing read (`--thumb`, `--r2`). The Neon Night block was merged into the component each rule belongs to.
+- The file went from 44,429 to 42,575 bytes. After gzip the saving is small (101 bytes), because repeated text already squeezes well.
+- **A real bug turned up.** The rule for "reduce transparency" sat near the top of the file, and the later Neon Night rules outranked it. So on a device with that setting on, the bar and the cards stayed see-through and kept blurring. The rule now sits last in the file and switches the glass tokens to the solid colour. Checked by emulating the setting in Chromium: before, the bar and cards were see-through; after, they are solid with no blur. The same ordering problem hit the fallback for browsers without `backdrop-filter`; merging the rules fixed that too, but no such browser was at hand to check it.
+- **One small behaviour fix.** Hovering a row that was already open dimmed its edge light from full to 60%. An open row now keeps its full light under the mouse.
+
+**How "nothing else changed" was proved.** A copy of the mockups from before the clean-up (commit `1716be6`) was served next to the cleaned ones. A script opened each of the 16 pages in both, at 430, 1180 and 1920 px, in light and dark, with motion on and off (192 page states), and compared every element's full computed style, its `::before` and `::after`, and its position and size.
+
+- **At rest: 0 differences** in 192 page states, about 92,000 elements. The first pass flagged four states. All four were an opening row's fade-in caught at a different moment in the two copies (in opposite directions in light and dark). With one-shot animations run to their end before comparing, those pages show 0 differences too.
+
+- **Under the mouse: one real difference, the intended one.** 26 kinds of element (cards, rows, buttons, pills, chips, links, folds, switches, show tiles) were hovered on every page at 1180 and 1920 px in both themes: 540 hover states. Near the pointer (the hovered element, its ancestors and everything in its card or bar) every property was compared; across the rest of the page, the properties a hover rule can change (colour, light, movement, size) and every box. The open row's edge light is 100% instead of 60%, as described above. Nothing else differs.
+- **One odd reading, not a visible difference.** At 1920 px, after a run of hovers on the homepage, Chromium reported the page wrapper's side margin as 0 px in the old copy and 40 px in the new one. The wrapper sits in the same place in both (40 px in, 1,840 px wide) and screenshots of the two copies at that moment are byte-for-byte identical. It is a quirk in what the browser reports for the old copy, not something drawn differently.
+- **"Reduce transparency"** was emulated on the homepage and Trip Atlas at 1180 and 1920 px in both themes. Before: bar and cards see-through, cards still blurring. After: bar, cards, buttons and the map's zoom control solid, no blur.
+
+**Checks that were run after the rebuild.**
+
+- The scripted screen checks on all 16 pages at 430, 1180 and 1920 px in both themes (96 renders): no sideways scroll, tap targets of 44 px or more, no console errors.
+- Contrast, worked out from the tokens: 0 failures (33 pairs, 24 show tiles).
+- The motion script at 1920 px, dark, with motion allowed: every step passes (edge light, tile tip, row preview, tap target still, row fade, fold glide open and shut, page change, six premiere links, no hover styles on a phone).
+- Sizes after gzip: homepage HTML 8,284, shared stylesheet 11,133 (was 11,234), script 900. Mockup total 20,317. The rough homepage estimate is about 1,100 under the 42,000 limit (it was about 1,000 under).
+- Looked at by eye in Chromium: the homepage at 430 px in dark and the open-rows homepage at 1920 px in light.
+- `DESIGN.md`'s token table was checked value by value against the stylesheet, and its claims about v1 behaviour ("On now" timing, the offline message, the contact form's thank-you line) against `template.html`, `sw.js` and `about.html`.
+- CI on commit `f02f2bb`: Lighthouse and the Netlify preview passed.
+
+**Small text fixes in the review pages.** The index page and the design note now say the mockups are approved. A caption on States and parts said show tiles have "a base stripe"; they are glossy tiles with no stripe, and the caption now says so.
+
+**Not tested, or not done.**
+
+- Chromium only, as before. None of Claude's Phase D checks ran on a real iPhone, in Safari or in Firefox.
+- "Reduce transparency" was checked by emulation, not on a device with the setting on.
+- The fallback for a browser without `backdrop-filter` was not checked: every current browser has it.
+- The design board was not rebuilt after the clean-up, because no page looks different. It still shows the mockups as of `1716be6`.
+- The tool cards on the Extras hub still lift 3 px on hover. That is against the motion rule ("never move the thing you're about to tap"). It was in the mockups Brent approved, so it stays and is listed under "Not settled yet" in `DESIGN.md`.
+- The homepage weight is still an estimate. Phase 1 and 2 measure the real page.
+
+### Claude's calls, not decisions
+
+**Dec 8 (D-20): Brent approved the screens with all of these in them.** The eight he ruled on one by one are marked below. The rest are approved as shown, not argued one at a time, and any of them can be reopened with a comment.
 
 1. The time comes first in every row, like a timetable.
 2. Listing and Reported pills are neutral grey, not amber. Confirmed is green, Unconfirmed is red.
@@ -354,4 +398,9 @@ This was also the first real use of the updated answer page: it landed him on st
 
 ### Next
 
-Three things are open with Brent after Revision 4: whether What's covered, Sources and Recent premieres should move off the homepage to the About page (a plan change, because of parity); whether the hover motion is the right amount; and that the size estimate is down to about 1,000 bytes under the limit. He comments on anything else on the design board or the PR's preview. Revise until he says "approved" in chat. Then, in the same PR: write the final rules into `DESIGN.md` (v2), record his decisions in `DECISIONS.md`, and add a closing line here. Phase 1 starts only after that.
+Phase D is done once PR #57 is merged into `v2`.
+
+- **Phase 1 (foundation)** starts when P1 and P2 are merged into `main` and proven (PLAN, order of work). It begins by merging `main` into `v2` under the merge-from-main rule (PLAN 2.4). Keep `v2`'s `DESIGN.md` in that merge; `main` had not touched its copy as of Dec 8.
+- Phase 1 moves the tokens from `v2-design/ui.css` into `src/ui/` unchanged and measures the real size of the shared files.
+- Phase 2's phone check is the first step-by-step check on a real iPhone.
+- The open items are listed in `DESIGN.md` section 10 ("Not settled yet"), each with the phase that settles it.
