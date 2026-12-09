@@ -48,7 +48,9 @@ jobs:
             echo '```'; diff -rq data/extras "$RUNNER_TEMP/extras" || true; echo '```'
             echo "### seasons.json diff (first 200 lines)"
             echo '```diff'; diff -u data/extras/seasons.json "$RUNNER_TEMP/extras/seasons.json" | head -200 || true; echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
+            echo "### franchises.json diff"
+            echo '```diff'; diff -u data/extras/franchises.json "$RUNNER_TEMP/extras/franchises.json" || true; echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: extras-refresh-dry-run
