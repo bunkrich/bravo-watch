@@ -1,0 +1,159 @@
+{
+ "about": "Script-owned: written by the weekly Extras data refresh from TVmaze (CC BY-SA 4.0). Never edit by hand.",
+ "episodes": [
+  {
+   "id": "rhori-s01e01",
+   "franchise": "rhori",
+   "season": 1,
+   "number": 1,
+   "title": "Welcome to Rhode Island",
+   "aired": "2026-04-02",
+   "type": "episode",
+   "runtimeMin": 75,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/3540742/the-real-housewives-of-rhode-island-1x01-welcome-to-rhode-island"
+  },
+  {
+   "id": "rhori-s01e02",
+   "franchise": "rhori",
+   "season": 1,
+   "number": 2,
+   "title": "Ocean State of Affairs",
+   "aired": "2026-04-05",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/3572961/the-real-housewives-of-rhode-island-1x02-ocean-state-of-affairs"
+  },
+  {
+   "id": "rhori-s01e03",
+   "franchise": "rhori",
+   "season": 1,
+   "number": 3,
+   "title": "Saturday Night Fever Dream",
+   "aired": "2026-04-12",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/3573611/the-real-housewives-of-rhode-island-1x03-saturday-night-fever-dream"
+  },
+  {
+   "id": "rhori-s01e04",
+   "franchise": "rhori",
+   "season": 1,
+   "number": 4,
+   "title": "De-Railed Divas",
+   "aired": "2026-04-19",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/3583417/the-real-housewives-of-rhode-island-1x04-de-railed-divas"
+  },
+  {
+   "id": "rhori-s01e05",
+   "franchise": "rhori",
+   "season": 1,
+   "number": 5,
+   "title": "Schooner or Later",
+   "aired": "2026-04-26",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/3592248/the-real-housewives-of-rhode-island-1x05-schooner-or-later"
+  },
+  {
+   "id": "rhori-s01e06",
+   "franchise": "rhori",
+   "season": 1,
+   "number": 6,
+   "title": "Newport, New Problems",
+   "aired": "2026-05-03",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/3592249/the-real-housewives-of-rhode-island-1x06-newport-new-problems"
+  },
+  {
+   "id": "rhori-s01e07",
+   "franchise": "rhori",
+   "season": 1,
+   "number": 7,
+   "title": "Boats, Lies & Videotape",
+   "aired": "2026-05-10",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/3592250/the-real-housewives-of-rhode-island-1x07-boats-lies-videotape"
+  },
+  {
+   "id": "rhori-s01e08",
+   "franchise": "rhori",
+   "season": 1,
+   "number": 8,
+   "title": "Splitting Hairs",
+   "aired": "2026-05-17",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/3604863/the-real-housewives-of-rhode-island-1x08-splitting-hairs"
+  },
+  {
+   "id": "rhori-s01e09",
+   "franchise": "rhori",
+   "season": 1,
+   "number": 9,
+   "title": "Questionable Behavior",
+   "aired": "2026-05-24",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/3609253/the-real-housewives-of-rhode-island-1x09-questionable-behavior"
+  },
+  {
+   "id": "rhori-s01e10",
+   "franchise": "rhori",
+   "season": 1,
+   "number": 10,
+   "title": "Fools Rush In",
+   "aired": "2026-05-31",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/3610491/the-real-housewives-of-rhode-island-1x10-fools-rush-in"
+  },
+  {
+   "id": "rhori-s01e11",
+   "franchise": "rhori",
+   "season": 1,
+   "number": 11,
+   "title": "Stay Clam & Carry On",
+   "aired": "2026-06-07",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/3619519/the-real-housewives-of-rhode-island-1x11-stay-clam-carry-on"
+  },
+  {
+   "id": "rhori-s01e12",
+   "franchise": "rhori",
+   "season": 1,
+   "number": 12,
+   "title": "The Ferry-Tale Is Over",
+   "aired": "2026-06-14",
+   "type": "episode",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/3626529/the-real-housewives-of-rhode-island-1x12-the-ferry-tale-is-over"
+  },
+  {
+   "id": "rhori-s01e13",
+   "franchise": "rhori",
+   "season": 1,
+   "number": 13,
+   "title": "Reunion Part 1",
+   "aired": "2026-06-21",
+   "type": "reunion",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/3626530/the-real-housewives-of-rhode-island-1x13-reunion-part-1"
+  },
+  {
+   "id": "rhori-s01e14",
+   "franchise": "rhori",
+   "season": 1,
+   "number": 14,
+   "title": "Reunion Part 2",
+   "aired": "2026-06-28",
+   "type": "reunion",
+   "runtimeMin": 60,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/3641793/the-real-housewives-of-rhode-island-1x14-reunion-part-2"
+  }
+ ]
+}
