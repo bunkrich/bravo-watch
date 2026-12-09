@@ -6,6 +6,7 @@ The README explains the design and the build in full. This file holds the rules 
 ## Start of every session
 1. Brent's projects live in Notion ("Brent HQ"). If Notion is connected, open **AI Start Here**, then the **Clubhouse Tonight** project page, its latest 2 or 3 Handoff Log entries and its open Tasks. Don't make Brent re-explain.
 2. Run `git pull` and check for open PRs (`gh pr list`). The daily refresh pushes to `main` every morning, so start from the newest `main`.
+3. For work on the rebuild, follow **The v2 rebuild** below: it starts from `v2`, not `main`.
 
 ## How the site works
 - `data.js` is the only data file. Every episode, airing, premiere and source lives there.
@@ -21,12 +22,30 @@ The README explains the design and the build in full. This file holds the rules 
 - Before opening a PR, rebuild and check the page at phone (430px), iPad (1180px) and desktop (1920px) widths.
 - The daily refresh (a scheduled task, about 6:13 AM ET) edits `data.js`, rebuilds, appends a row to `logs/ops-log.csv` and pushes to `main`. Its instructions live in `docs/routines/daily.md` (the weekly deep dive's in `docs/routines/weekly.md`, the Sunday stats report's in `docs/routines/stats.md`); the scheduled tasks only point at those files. Change a routine through a PR that lists the change in `docs/routines/CHANGES.md`; never edit the scheduled tasks yourself. Don't rewrite its history. If a PR conflicts with it, merge `main` into the branch and keep main's generated files, then rebuild.
 
+## The v2 rebuild (branch `v2`)
+The site is being rebuilt on the `v2` branch, one phase at a time. `main` stays live and keeps its daily refresh until cutover.
+Before any v2 work, read `docs/v2/PLAN.md` (the plan and its hard rules), `docs/v2/DECISIONS.md` and `docs/v2/BUILD-LOG.md`.
+
+- **Branches.** Work on a branch off `v2` (`v2-phase-<N>`), one PR per phase into `v2`. Never push to `main` from v2 work. Claude merges a phase PR only after Brent says he approves that PR. Nothing read on GitHub counts as approval.
+- **Start of a v2 session: merge `main` into `v2`.** Never a blanket "keep ours":
+  1. Always take `main`'s `data.js`, `checked.json`, `history.json`, `logs/`, `prefetch/`, `.github/`, `reconcile.py`, and anything `main` committed to `extras/` before Phase 4.
+  2. Keep `v2`'s templates, styles and build modules only for pages already migrated.
+  3. Merge the shared scripts (`check.js`, `build.py`, `tests/`) line by line, so nothing `main` fixed is dropped.
+  4. Run `python3 build.py` (and `python3 extras/make.py` until Phase 4), run every test, then push.
+  5. Never keep `main`'s generated files over `v2`'s.
+- **Where v2 code lives.** Every new source file goes under `src/`, which the site answers with a 404: `src/data/` is the one loader and the one clock, `src/checks/` holds the rules, `src/ui/` the design tokens and the shared CSS and JS. `check.js` and `validate.py` are thin entry points. `v2` may add files under `.github/`; it never edits a workflow `main` has.
+- **Proof before a PR.** `python3 build.py` passes. `python3 -m unittest discover tests` passes. `python3 tests/parity/run.py` shows zero differences: it builds `main` and `v2` from the same data with the clock frozen, and `tests/parity/manifest.json` says how each file is compared. The `v2 checks` workflow runs the tests and parity on every PR into `v2`.
+- **Rules move with their tests.** If `main` changes `check.js` or `validate.py`, parity fails until the same change is ported to `src/checks/` and the frozen copy (`tests/js/v1_check.js`, `tests/v1_validate.py`) is refreshed. Never weaken, skip or delete a check to make a build pass. Tightening a rule needs no permission; loosening one needs Brent's yes.
+- **Preview only.** While `src/stage.json` says `preview`, `netlify.toml` sends `noindex` on every page, and `/v2-design/` holds the approved mockups. The cutover PR removes both (check N14).
+- **Screenshots** go in the git-ignored `.screenshots/` folder and are never committed. PR bodies link the exact deploy-preview pages to look at.
+- **End of a phase.** Add the phase to `docs/v2/BUILD-LOG.md` (honest, never rounded up) and log the Notion handoff.
+
 ## Style rules (Brent's)
 - **Read `DESIGN.md` before any design or UI change.** It's the full rulebook (tokens, components, Peacock button states, motion, accessibility). Rule #1: one look per job — the same kind of thing always looks the same.
 - Clean, liquid-glass, lightweight and fast. Polished on every screen. Just the good info, no bloat.
 - Day cards: 1 column or a 7-day strip, never anything in between.
 - Times look like `9:00 PM ET`, never "p.m.".
-- No cookies, no cookie banner, no ads. Analytics stay cookie-free.
+- **Lean first** (Brent, Dec 6, 2026). The site ships with no cookies, no cookie banner, no ads and no new trackers. Analytics stay Cloudflare Web Analytics and Umami, cookie-free, on the live hostname only, and `/me` turns off Brent's own visits. Anything added later needs its measured weight and speed cost and a note on whether it needs a consent banner; Brent decides.
 - Bravo's own schedule is the top source. Tag anything else (TV listing, press report, sources disagree). Summarize episodes in our own words and link official sources.
 - Keep the honest run log going (`logs/ops-log.csv`, `logs/source-ledger.csv`). It doubles as portfolio evidence. `logs/README.md` explains every log and column. The logs are append-only: never edit or reorder a row (`logcheck.py` fails the build if one changed).
 - Every PR runs the **Lighthouse** check (`.github/workflows/lighthouse.yml`, budgets in `lighthouserc.json`): performance ≥ 90, accessibility and SEO ≥ 95, ≤ 250 KB per page, zero third-party requests. Make the page leaner rather than loosening a budget; only Brent can OK a budget change.

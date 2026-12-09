@@ -4,7 +4,7 @@ import json, os, re, subprocess, sys
 if not os.environ.get("CT_STAGE"):
   import shutil, tempfile, hashlib as _hl
   ROOT=os.getcwd()
-  SKIP={".git","node_modules","__pycache__",".netlify","prefetch",".github","tests"}
+  SKIP={".git","node_modules","__pycache__",".netlify","prefetch",".github","tests",".screenshots"}  # .screenshots: review images, never part of a build
   stage=tempfile.mkdtemp(prefix="ct-build-")
   shutil.copytree(ROOT,stage,dirs_exist_ok=True,ignore=lambda d,names:[n for n in names if n in SKIP or n.endswith(".tmp")])
   r=subprocess.run([sys.executable,"build.py"],cwd=stage,env={**os.environ,"CT_STAGE":"1","CT_ROOT":ROOT})
@@ -40,7 +40,13 @@ t=open("template.html").read(); d=open("data.js").read()
 CAND=".index.build.html"
 import hashlib
 # build id: changes whenever the page or its data changes; open tabs and Home Screen apps compare it to /version.txt and reload
-BUILD=hashlib.sha1((t+d+"".join(open(f).read() for f in ("build.py","prerender.py","showpages.py","history.py","aifiles.py","weekly.py","calfeed.py","holiday.py","widget.js","widget.tpl.html","developers.tpl.html","sw.tpl.js"))).encode()).hexdigest()[:12]
+_h=hashlib.sha1((t+d+"".join(open(f).read() for f in ("build.py","prerender.py","showpages.py","history.py","aifiles.py","weekly.py","calfeed.py","holiday.py","widget.js","widget.tpl.html","developers.tpl.html","sw.tpl.js"))).encode())
+# v2: every file under src/ counts too, so a change to v2's templates, CSS, JS or checks reaches returning visitors
+for _dp,_dn,_fn in os.walk("src"):
+  _dn[:]=sorted(x for x in _dn if x!="__pycache__")
+  for _f in sorted(_fn):
+    _p=os.path.join(_dp,_f).replace(os.sep,"/"); _h.update(_p.encode()); _h.update(open(_p,"rb").read())
+BUILD=_h.hexdigest()[:12]
 m=re.search(r'UPDATED\s*=\s*"(\d{4}-\d{2}-\d{2})"',d)
 lm=m.group(1) if m else ""
 

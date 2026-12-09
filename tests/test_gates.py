@@ -87,6 +87,46 @@ class BuildGates(unittest.TestCase):
         self.assertEqual(changed, [], "a stopped build changed these files")
         return b["out"]
 
+    def build_id(self):
+        b = parity.run_build(self.copy, NOW, "v2")
+        self.assertTrue(b["ok"], b["out"][-800:])
+        bid = read(os.path.join(self.copy, "version.txt")).strip()
+        self.assertRegex(bid, r"^[0-9a-f]{12}$")
+        self.assertIn(bid, read(os.path.join(self.copy, "sw.js")), "the service worker's cache is named after the build ID")
+        return bid
+
+    def test_B6_the_build_id_covers_v2s_sources(self):
+        """Phase 1 item 8: a change under src/ must reach returning visitors, so it must change the build ID."""
+        first = self.build_id()
+        self.assertEqual(self.build_id(), first, "same files, same ID")
+        self.edit("src/ui/base.css", lambda s: s + "/* TEST FIXTURE: one more line */\n")
+        styled = self.build_id()
+        self.assertNotEqual(styled, first, "a change to a v2 stylesheet did not change the build ID")
+        self.edit("src/checks/day_one.py", lambda s: s + "# TEST FIXTURE\n")
+        self.assertNotEqual(self.build_id(), styled, "a change to a v2 check did not change the build ID")
+        # a file that only moves keeps its bytes, so the ID has to count names too
+        before = self.build_id()
+        os.replace(os.path.join(self.copy, "src", "ui", "site.js"), os.path.join(self.copy, "src", "ui", "shared.js"))
+        self.assertNotEqual(self.build_id(), before, "renaming a v2 source file did not change the build ID")
+
+    def test_B6_leftover_python_caches_do_not_change_the_build_id(self):
+        first = self.build_id()
+        cache = os.path.join(self.copy, "src", "ui", "__pycache__")
+        os.makedirs(cache)
+        write(os.path.join(cache, "x.cpython-313.pyc"), "TEST FIXTURE")
+        self.assertEqual(self.build_id(), first)
+
+    def test_review_screenshots_are_not_copied_into_the_staged_build(self):
+        """A link that points nowhere cannot be copied, so the build would stop if it tried to stage this folder."""
+        shots = os.path.join(self.copy, ".screenshots")
+        os.makedirs(shots, exist_ok=True)
+        os.symlink(os.path.join(self.tmp, "nothing-here.png"), os.path.join(shots, "home-430-dark.png"))
+        b = parity.run_build(self.copy, NOW, "v2")
+        self.assertTrue(b["ok"], "the build tried to copy .screenshots/:\n" + b["out"][-600:])
+        os.symlink(os.path.join(self.tmp, "nothing-here.png"), os.path.join(self.copy, "home-430-dark.png"))
+        b = parity.run_build(self.copy, NOW, "v2")
+        self.assertFalse(b["ok"], "control: the same link outside .screenshots/ should stop the copy")
+
     def test_B0_control_a_good_build_publishes_and_does_change_files(self):
         """The control for B1: 'nothing changed' only means something if a good build does change the tree."""
         os.remove(os.path.join(self.copy, "tonight.txt"))
