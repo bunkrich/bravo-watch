@@ -109,6 +109,16 @@
   status = 404
   force = true
 [[redirects]]
+  from = "/package.json"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/node_modules/*"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
   from = "/README.md"
   to = "/404.html"
   status = 404
@@ -187,6 +197,33 @@
   force = true
 [[redirects]]
   from = "/developers.tpl.html"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# Track P1 (Dec 2026): two v1 source files that were still downloadable (PLAN 2.7.12), plus P1's own scripts
+[[redirects]]
+  from = "/holiday.py"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/bravo_grid.js"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/logcheck.py"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/costlog.py"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/apply_grid.py"
   to = "/404.html"
   status = 404
   force = true

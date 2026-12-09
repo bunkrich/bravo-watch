@@ -4,3 +4,4 @@ __pycache__/
 .lighthouseci/
 .lighthouseci-reports/
 .screenshots/
+node_modules/

@@ -3,9 +3,9 @@
 | Day | Time (ET) | Show | Episode | On Peacock |
 |:--|:--|:--|:--|:--|
 | Sun 12/6 | 8:00 PM | RHOP | S11 E9 · Sorori-Tea! Fun | Mon 12/7, 6 AM |
-| Sun 12/6 | Mon 12/7 3:31 AM | WWHL | Hannah John-Kamen & Robyn Dixon † | Mon 12/7, 6 AM |
+| Sun 12/6 | Mon 12/7 3:31 AM | WWHL | Hannah John-Kamen & Robyn Dixon | Mon 12/7, 6 AM |
 | Mon 12/7 | 8:00 PM | Below Deck | S13 E9 · Smoke and Mirrors | Tue 12/8, 6 AM |
-| Mon 12/7 | Tue 12/8 3:30 AM | WWHL | Moe Vilomar & Capt. Kerry Titheradge † | Tue 12/8, 6 AM |
+| Mon 12/7 | Tue 12/8 3:30 AM | WWHL | Moe Vilomar & Capt. Kerry Titheradge | Tue 12/8, 6 AM |
 | Tue 12/8 | 8:00 PM | RHONY | S16 E13 · Good Vibes Only | Wed 12/9, 6 AM |
 | Tue 12/8 | Wed 12/9 3:30 AM | WWHL | Jessel Taank & Devyn Simone † | Wed 12/9, 6 AM |
 | Wed 12/9 | 8:00 PM | RHOSLC | S7 E13 · Hostess With the Roastest | Thu 12/10, 6 AM |
@@ -17,4 +17,4 @@
 All times Eastern. New episodes usually hit Peacock at 6 AM ET the morning after.
 † From TV listings or press; not yet confirmed by Bravo.
 
-^(Schedule via) [^(Clubhouse Tonight)](https://clubhousetonight.com) ^(· free, fan-made, updated daily · Dec 7)
+^(Schedule via) [^(Clubhouse Tonight)](https://clubhousetonight.com) ^(· free, fan-made, updated daily · Dec 8)

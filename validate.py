@@ -45,7 +45,7 @@ def bundle(stage, root):
 
     # 1b. size budget (Brent wants it fast, not bloated): compressed size of what a phone downloads
     import gzip
-    BUDGET = {"index.html": 36_000}  # bytes after gzip; raise only on purpose
+    BUDGET = {"index.html": 42_000}  # bytes after gzip; raise only on purpose (Brent raised it from 36,000 on Dec 7, 2026)
     for f, cap in BUDGET.items():
         gz = len(gzip.compress(rd(f).encode(), 9))
         if gz > cap:
@@ -128,6 +128,10 @@ def bundle(stage, root):
                 p.append(f"history.json would lose (vs {label}): " + ", ".join(gone[:8]) + (" ..." if len(gone) > 8 else ""))
     finally:
         sys.path.pop(0)
+
+    # 6. run logs are append-only (N21): nothing committed may be lost or changed (see logcheck.py)
+    import logcheck
+    p += logcheck.problems(root)
     return p
 
 

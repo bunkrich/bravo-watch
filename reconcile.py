@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Reconcile: compare Bravo's grid (prefetch/bravo-grid.json) with data.js and list the exact fixes.
 
-Writes prefetch/diff.json. It never edits data.js: the daily refresh applies the items (or records why not).
+Writes prefetch/diff.json. It never edits data.js: apply_grid.py applies the grid-owned items, and the daily run handles the rest or records why not.
 Bravo's grid owns air date, time, runtime, season/episode number and title, so every mismatch here is a fix to make.
 
 Usage:
@@ -167,8 +167,9 @@ def reconcile(grid, data, today):
         "items": items, "counts": counts, "total": len(items),
         "tonight_or_tomorrow": sum(1 for it in items if it["tonight_or_tomorrow"]),
         "skipped_grid_rows": skipped,
-        "rules": "Bravo's grid owns date, time, runtime, season/episode and title. Apply each item, or add it to DIFF_DECISIONS "
-                 "in data.js with a reason. Never edits data.js itself. TVmaze is not read here.",
+        "rules": "Bravo's grid owns date, time, runtime, season/episode and title. apply_grid.py applies what it may; any other "
+                 "item is applied by the daily run or recorded in checked.json \"decisions\" as \"<key>|<kind>\": reason. "
+                 "reconcile.py never edits data.js itself. TVmaze is not read here.",
     }
 
 

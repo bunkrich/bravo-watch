@@ -13,6 +13,13 @@ on:
     - cron: "47 9 * * *"   # 4:47 AM EST / 5:47 AM EDT
     - cron: "37 10 * * *"  # 5:37 AM EST / 6:37 AM EDT
   workflow_dispatch: {}
+  # Fresh-read request by push (added Dec 8, 2026; Brent approved "fix B"). The daily and weekly routines start a read by
+  # committing a new line to prefetch/request.txt. A push needs no GitHub API access, which the scheduled tasks lost
+  # when the repo was renamed (Dec 8 run: dispatch refused with HTTP 403). The workflow only writes the grid files,
+  # never request.txt, so it can't trigger itself.
+  push:
+    branches: [main]
+    paths: ["prefetch/request.txt"]
 
 permissions:
   contents: write
@@ -67,3 +74,20 @@ jobs:
           if [ "$JOB_STATUS" != "success" ] || [ "$grid_ok" != "True" ]; then suffix="/fail"; fi
           echo "job=$JOB_STATUS grid_ok=$grid_ok -> ping${suffix:- success}"
           curl -fsS -m 10 --retry 3 --data-raw "$(tail -n 1 prefetch/run-log.csv)" "$HC_PREFETCH_URL$suffix" > /dev/null || echo "::warning::Healthchecks ping failed"
+
+      # Discord (added Dec 8, 2026): every run to #run-logs; failed or "needs Brent" runs to #alerts too.
+      # Secrets DISCORD_RUNLOGS_WEBHOOK, DISCORD_ALERTS_WEBHOOK; unset = skipped. Never fails the workflow.
+      - name: Post to Discord
+        if: always()
+        env:
+          DISCORD_RUNLOGS_WEBHOOK: ${{ secrets.DISCORD_RUNLOGS_WEBHOOK }}
+          DISCORD_ALERTS_WEBHOOK: ${{ secrets.DISCORD_ALERTS_WEBHOOK }}
+          JOB_STATUS: ${{ job.status }}
+        run: |
+          grid_ok=$(python3 -c "import json;print(json.load(open('prefetch/status.json'))['bravo_grid']['ok'])" 2>/dev/null || echo False)
+          status=$(tail -n 1 prefetch/run-log.csv | cut -d, -f4)
+          if [ "$JOB_STATUS" != "success" ] || [ "$grid_ok" != "True" ]; then status=failed; fi
+          python3 .github/scripts/discord_notify.py --site "Clubhouse Tonight" --job "Morning prefetch" \
+            --status "$status" --from-csv prefetch/run-log.csv --summary "{errors}" \
+            --field "Bravo grid={bravo_grid} · {bravo_rows} rows" --field "TVmaze={tvmaze} · {tvmaze_rows} rows" \
+            --field "Changes to review={diff_items}" --attention-if needs_brent || true

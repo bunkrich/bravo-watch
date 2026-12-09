@@ -1,0 +1,3 @@
+# Fresh-read requests for the Morning prefetch Action (fix B, Dec 8, 2026).
+# The daily and weekly routines append one line "<UTC time> daily|weekly"; each push of this file starts a grid read.
+# Append only. The Action never writes this file.
