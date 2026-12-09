@@ -6,35 +6,14 @@ open at "/x": until Dec 9, 2026 that was true of /template, /widget.tpl and /dev
 Each rule test starts from good rules, breaks one thing, and proves the check names the address left open.
 Run: python3 -m unittest discover tests
 """
-import os, re, unittest
+import os, re, sys, unittest
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
-SKIP = {".git", "node_modules", "__pycache__", ".netlify"}  # never part of the published site
+sys.path.insert(0, ROOT)
+from public_folder import redirects, blocks, blocked  # noqa: E402  (the rule reader the published folder is made with)
 
-
-def redirects(toml):
-    """Every [[redirects]] rule in a netlify.toml, as a dict of its keys (values as written, without quotes)."""
-    tables = re.split(r"^\s*(?=\[)", toml, flags=re.M)
-    return [dict(re.findall(r'^\s*(\w+)\s*=\s*"?([^"\n]*?)"?\s*$', t, re.M))
-            for t in tables if t.startswith("[[redirects]]")]
-
-
-def blocks(toml):
-    """The addresses that answer 404 whatever file exists there: status 404 and force (without force the file wins)."""
-    return [r["from"] for r in redirects(toml) if r.get("status") == "404" and r.get("force") == "true"]
-
-
-def blocked(path, froms):
-    """Does a block rule cover this address? Netlify ignores a trailing slash, and "/dir/*" also covers "/dir"."""
-    path = path.rstrip("/") or "/"
-    for f in froms:
-        if f.endswith("/*"):
-            if path == f[:-2] or path.startswith(f[:-1]):
-                return True
-        elif path == (f.rstrip("/") or "/"):
-            return True
-    return False
+SKIP = {".git", "node_modules", "__pycache__", ".netlify", "_public"}  # never part of the published site
 
 
 def short_address(path):
