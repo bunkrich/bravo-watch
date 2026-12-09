@@ -93,7 +93,9 @@ class BrokenData(unittest.TestCase):
         self.assertIn("a conflict needs both sources", self.errors())
 
     def test_shown_iconic_needs_episode(self):
-        self.edit("editorial/iconic.json", lambda o: o["iconic"][-1].update(confidence="confirmed"))
+        idea = {"episodeId": None, "franchise": "rhony", "label": "A test idea", "why": "Test.", "kind": "moment",
+                "confidence": "confirmed", "sources": [], "checked": "2026-12-09"}
+        self.edit("editorial/iconic.json", lambda o: o["iconic"].append(idea))
         self.assertIn("needs its episode and a source", self.errors())
 
     def test_faq_count_must_match(self):
@@ -134,18 +136,29 @@ class Pages(unittest.TestCase):
         self.assertFalse(any(r["watch"] for r in bundle.christmas(data, datetime.date(2027, 2, 1))["picks"]))
 
     def test_hub_stats_follow_data(self):
-        h = bundle.hub(bundle.load_all())
-        self.assertEqual((h["episodes"], h["hours"], h["franchises"]), (2222, 1595, 13))
+        data = bundle.load_all()
+        h = bundle.hub(data)
+        eps = sum(s["episodeCount"] for s in data["seasons"])   # the refresh moves these counts week to week
+        hours = round(sum(s["episodeCount"] * s["streamMinEst"] for s in data["seasons"]) / 60)
+        self.assertEqual((h["episodes"], h["hours"], h["franchises"]), (eps, hours, 13))
+        self.assertGreaterEqual(eps, 2222)                       # never shrinks below the Phase 1 library
         self.assertEqual((h["trips"], h["trips_confirmed"], h["countries"]), (166, 143, 37))
-        self.assertEqual(len(h["iconic"]), 9)
+        self.assertGreaterEqual(len(h["iconic"]), 9)
         page = open(os.path.join(ROOT, "extras", "index.html"), encoding="utf-8").read()
-        self.assertIn('data-to="2222">2,222<', page)
+        self.assertIn(f'data-to="{eps}">{eps:,}<', page)
         self.assertIn("29 episodes · 8 to start with", page)
 
     def test_unconfirmed_iconic_ideas_stay_hidden(self):
-        page = open(os.path.join(ROOT, "extras", "index.html"), encoding="utf-8").read()
-        self.assertNotIn("Puppygate", page)
-        self.assertNotIn("Scary Island", page.split('<div class="iconic">')[1].split("</div>")[0])
+        data = bundle.load_all()
+        data["iconic"] = data["iconic"] + [
+            {"episodeId": None, "franchise": "rhony", "label": "An unpinned idea", "why": "Test.", "kind": "moment",
+             "confidence": "unconfirmed", "sources": [], "checked": "2026-12-09"},
+            {"episodeId": "rhony-s03e11", "why": "Test.", "kind": "moment", "confidence": "unconfirmed",
+             "sources": ["tvmaze"], "checked": "2026-12-09"}]
+        shown = bundle.iconic_shown(data)
+        self.assertNotIn("rhony-s03e11", [x["episodeId"] for x in shown])
+        self.assertTrue(all(x["episodeId"] for x in shown))
+        self.assertEqual(len(shown), len([x for x in data["iconic"] if x["confidence"] in common.PUBLIC]))
 
     def test_cards_page_matches_card_data(self):
         """Until Phase 4 rebuilds the card page, its embedded JSON and editorial/cards must agree."""
@@ -156,7 +169,8 @@ class Pages(unittest.TestCase):
         status = {"cast claim": "cast_claim"}
         self.assertEqual([e["id"] for e in page["episodes"]], [c["episodeId"] for c in cards["episodes"]])
         for pe, c in zip(page["episodes"], cards["episodes"]):
-            self.assertEqual(pe["title"], eps[c["episodeId"]]["title"])
+            norm = lambda t: re.sub(r"[^a-z0-9]", "", t.casefold())   # TVmaze re-cases and re-punctuates titles
+            self.assertEqual(norm(pe["title"]), norm(eps[c["episodeId"]]["title"]))
             self.assertEqual([(f["text"], status.get(f["status"], f["status"])) for f in pe["facts"]],
                              [(f["text"], f["confidence"]) for f in c["facts"]], pe["id"])
 
@@ -171,11 +185,16 @@ class Pages(unittest.TestCase):
 
 
 class FinishDateMath(unittest.TestCase):
-    """SPEC section 4: 2,222 episodes; Recommended vs Season 1; 1 a night; 7 nights a week."""
+    """SPEC section 4: 2,222 episodes; Recommended vs Season 1; 1 a night; 7 nights a week.
+
+    The math runs on a frozen copy of the watch bundle (tests/fixtures/extras-watch-2222.json, the
+    2,222-episode library of 2026-12-08), so the weekly data refresh can change real counts without
+    breaking these exact-number checks. LiveWatchData below checks the live bundle the same way."""
 
     @classmethod
     def setUpClass(cls):
-        cls.D = bundle.watch(bundle.load_all())
+        with open(os.path.join(ROOT, "tests", "fixtures", "extras-watch-2222.json"), encoding="utf-8") as f:
+            cls.D = json.load(f)
 
     def p(self, **o):
         return plan.plan(self.D, o)
@@ -200,7 +219,7 @@ class FinishDateMath(unittest.TestCase):
 
     def test_single_franchise_and_paces(self):
         bh = self.p(f="rhobh", rec=False, pace=6, nights=7)
-        self.assertEqual(bh["episodes"], sum(s["episodeCount"] for s in bundle.load_all()["seasons"] if s["franchise"] == "rhobh"))
+        self.assertEqual(bh["episodes"], sum(r[1] for fr in self.D if fr["k"] == "rhobh" for r in fr["s"]))
         self.assertEqual(bh["nights"], -(-bh["episodes"] // 6))
         ri = self.p(f="rhori", pace=1, nights=7)
         self.assertEqual(ri["finishDay"], ri["episodes"] - 1)  # one a night, every night: the last night is episodes - 1 days out
@@ -233,6 +252,17 @@ class FinishDateMath(unittest.TestCase):
             want = plan.plan(self.D, o)
             for k in ("episodes", "minutes", "nights", "finishDay", "rows", "keys"):
                 self.assertEqual(got[k], want[k], f"{k} differs for {o}")
+
+
+class LiveWatchData(unittest.TestCase):
+    """The live bundle (whatever the refresh last wrote) plans every episode in seasons.json."""
+
+    def test_live_totals_match_seasons(self):
+        data = bundle.load_all()
+        total = sum(s["episodeCount"] for s in data["seasons"])
+        x = plan.plan(bundle.watch(data), {"f": "all", "rec": False, "pace": 1, "nights": 7})
+        self.assertEqual(x["episodes"], total)
+        self.assertEqual(x["finishDay"], total - 1)
 
 
 class WatchPages(unittest.TestCase):
@@ -279,9 +309,11 @@ class WatchPages(unittest.TestCase):
 
     def test_watch_page_is_prerendered(self):
         page = self.read("extras/watch/index.html")
-        self.assertIn("<strong>1,923</strong>", page)          # default plan: Recommended, every franchise
-        self.assertIn('data-d="1345"', page)                   # its finish day, turned into a date by watch.js
-        self.assertEqual(page.count('<i class="b'), 121)        # one timeline bar per season
+        data = bundle.load_all()
+        x = plan.plan(bundle.watch(data), dict(plan.DEFAULT))
+        self.assertIn(f"<strong>{x['episodes']:,}</strong>", page)    # default plan: Recommended, every franchise
+        self.assertIn(f'data-d="{x["finishDay"]}"', page)            # its finish day, turned into a date by watch.js
+        self.assertEqual(page.count('<i class="b'), len(data["seasons"]))  # one timeline bar per season
         self.assertIn('class="b st"', page)
         self.assertIn('class="ts"', page)                       # gold star for a season with an iconic episode
         self.assertEqual(json.loads(self.read("extras/data/watch.json")), bundle.watch(self.data))
