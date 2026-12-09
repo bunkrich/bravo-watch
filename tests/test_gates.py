@@ -1,0 +1,278 @@
+"""The build gates (B1 to B5) and the archive gates (H1 to H7), each shown failing on purpose (PLAN 5.3, Phase 1).
+
+v2 keeps these exactly as v1 has them: Phase 1 does not change build.py's staging or history.py. What was missing is
+a test for each one, so a later phase cannot weaken a gate without a test going red.
+
+B gates: real builds, in a throwaway copy of this working tree holding the Dec 8 fixture day, with the clock frozen.
+         After every stopped build the copy must be byte for byte what it was (B1: a failed build changes nothing).
+H gates: history.py's own guards, called directly on small broken archives. Rows are TEST FIXTURE rows, not real.
+"""
+import json
+import os
+import shutil
+import stat
+import sys
+import tempfile
+import unittest
+import warnings
+from unittest import mock
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "tests", "parity"))
+
+import history  # noqa: E402
+import run as parity  # noqa: E402
+
+DAY = os.path.join(ROOT, "tests", "fixtures", "day-dec08")
+NOW = "2026-12-08T15:00:00-05:00"
+FACT = "EP|2026-12-08|RHONY"
+
+
+def read(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+
+def write(path, text):
+    with open(path, "w", encoding="utf-8") as f:
+        f.write(text)
+
+
+class BuildGates(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp(prefix="ct-gates-")
+        cls.copy = os.path.join(cls.tmp, "copy")
+        parity.clone("HEAD", cls.copy)
+        parity.overlay_working_tree(cls.copy)
+        parity.apply_fixture(DAY, cls.copy)
+        parity.commit_copy(cls.copy)
+        cls.sha = parity.sh(["git", "rev-parse", "HEAD"], cwd=cls.copy).stdout.strip()
+        # a PATH with node, git and python3 but no browser (B5), and one whose "Chrome" renders nothing (B4)
+        cls.no_chrome = os.path.join(cls.tmp, "bin-no-chrome")
+        cls.bad_chrome = os.path.join(cls.tmp, "bin-bad-chrome")
+        for d in (cls.no_chrome, cls.bad_chrome):
+            os.makedirs(d)
+            for tool in ("node", "git", "python3"):
+                os.symlink(shutil.which(tool), os.path.join(d, tool))
+        fake = os.path.join(cls.bad_chrome, "google-chrome")
+        write(fake, "#!/bin/sh\necho '<html><head></head><body>TEST FIXTURE: a browser that rendered nothing</body></html>'\n")
+        os.chmod(fake, os.stat(fake).st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp, ignore_errors=True)
+
+    def setUp(self):
+        parity.reset_copy(self.copy, self.sha)
+
+    def snapshot(self):
+        return {p: parity.read(full) for p, full in parity.walk(self.copy).items()}
+
+    def edit(self, name, change):
+        full = os.path.join(self.copy, name)
+        before = read(full)
+        after = change(before)
+        self.assertNotEqual(before, after)
+        write(full, after)
+
+    def stopped(self, path=None):
+        """Build the copy as it stands. It must stop, and it must leave every file exactly as it was (B1)."""
+        before = self.snapshot()
+        b = parity.run_build(self.copy, NOW, "v2", path=path)
+        self.assertFalse(b["ok"], "the build should have stopped:\n" + b["out"][-800:])
+        after = self.snapshot()
+        changed = sorted(p for p in set(before) | set(after) if before.get(p) != after.get(p))
+        self.assertEqual(changed, [], "a stopped build changed these files")
+        return b["out"]
+
+    def test_B0_control_a_good_build_publishes_and_does_change_files(self):
+        """The control for B1: 'nothing changed' only means something if a good build does change the tree."""
+        os.remove(os.path.join(self.copy, "tonight.txt"))
+        before = self.snapshot()
+        b = parity.run_build(self.copy, NOW, "v2")
+        self.assertTrue(b["ok"], b["out"][-800:])
+        self.assertIn("published the checked build", b["out"])
+        after = self.snapshot()
+        self.assertNotIn("tonight.txt", before)
+        self.assertIn("tonight.txt", after, "a good build writes its outputs back into the tree")
+
+    def test_B1_B2_a_failed_freshness_check_stops_the_build_and_changes_nothing(self):
+        self.edit("data.js", lambda s: s.replace('const UPDATED = "2026-12-08"', 'const UPDATED = "2026-12-01"', 1))
+        out = self.stopped()
+        self.assertIn("FRESHNESS CHECK FAILED:\n- UPDATED is 2026-12-01; bump it", out)
+        self.assertIn("build stopped: fix the freshness errors above", out)
+        self.assertIn("build stopped: nothing was changed (see the errors above)", out)
+        PROOF.append(("B2", "UPDATED in data.js is a week old", "build stopped: fix the freshness errors above"))
+
+    def test_B1_a_build_that_does_not_hang_together_changes_nothing(self):
+        import random
+        r = random.Random(1)
+        write(os.path.join(self.copy, "big.html"), "<!doctype html><title>TEST FIXTURE</title><!-- "
+              + "".join(r.choice("0123456789abcdef") for _ in range(40_000)) + " -->")
+        out = self.stopped()
+        self.assertIn("build stopped: the new build doesn't hang together, so nothing was changed:", out)
+        self.assertRegex(out, r"- big\.html is \d\d,\d{3} bytes compressed, over the 12,000 page budget")
+        PROOF.append(("B1", "a page far over its size budget was added, so the finished build fails its bundle check",
+                      "build stopped: the new build doesn't hang together, so nothing was changed (and every file in the tree was byte for byte what it was)"))
+
+    def test_B3_check_dates_are_stamped_from_the_grid_before_the_checks_run(self):
+        def forget(s):
+            c = json.loads(s)
+            del c["facts"][FACT]
+            return json.dumps(c, indent=1)
+        # with Bravo's grid at hand: the build stamps tonight's row from it first, so the check passes
+        self.edit("checked.json", forget)
+        b = parity.run_build(self.copy, NOW, "v2")
+        self.assertTrue(b["ok"], b["out"][-800:])
+        stamped = json.loads(read(os.path.join(self.copy, "checked.json")))["facts"].get(FACT)
+        self.assertEqual(stamped, ["bravo_schedule", "2026-12-08"])
+        # the control: the same data with no grid file has nothing to stamp from, so the check stops the build
+        parity.reset_copy(self.copy, self.sha)
+        self.edit("checked.json", forget)
+        os.remove(os.path.join(self.copy, "prefetch", "bravo-grid.json"))
+        out = self.stopped()
+        self.assertIn(f'- checked.json has no check date for {FACT}: re-check it against its source and record ["source","2026-12-08"], or set it to "chk"', out)
+        PROOF.append(("B3", "tonight's check date was removed. With Bravo's grid the build stamps it first and passes; with the grid file gone",
+                      f"checked.json has no check date for {FACT}: re-check it against its source ..."))
+
+    def test_B4_an_incomplete_pre_render_stops_the_build(self):
+        out = self.stopped(path=self.bad_chrome)
+        self.assertIn("prerender skipped: no output from Chrome", out)
+        self.assertIn("build stopped: Chrome is installed but the pre-render came back incomplete, so index.html was left unchanged. "
+                      "Fix the page script (it is probably throwing an error) and rebuild.", out)
+        PROOF.append(("B4", "the browser rendered nothing", "build stopped: Chrome is installed but the pre-render came back incomplete, so index.html was left unchanged."))
+
+    def test_B5_no_chrome_and_no_saved_pre_render_stops_the_build(self):
+        os.remove(os.path.join(self.copy, "prerendered.json"))
+        out = self.stopped(path=self.no_chrome)
+        self.assertIn("build stopped: Chrome isn't installed here and there's no saved pre-render, so the page would ship with an empty schedule. "
+                      "Build on a machine with Chrome.", out)
+        PROOF.append(("B5", "no browser on the machine and prerendered.json deleted",
+                      "build stopped: Chrome isn't installed here and there's no saved pre-render, so the page would ship with an empty schedule."))
+
+    def test_B5_no_chrome_with_a_saved_pre_render_still_builds_with_only_python_and_node(self):
+        b = parity.run_build(self.copy, NOW, "v2", path=self.no_chrome)
+        self.assertTrue(b["ok"], b["out"][-800:])
+        self.assertIn("WARNING: Chrome not found; reused the saved pre-render", b["out"])
+        self.assertIn("published the checked build", b["out"])
+        self.assertEqual(b["frozen"]["chrome"], 0)
+
+
+PROOF = []   # (gate, what was broken, what the build said), for the table in the pull request
+
+ROW = ["2026-01-06", "20:00", "TEST FIXTURE Show", "S1 E1 · Not real", "ok", ""]
+ROW2 = ["2026-01-13", "20:00", "TEST FIXTURE Show", "S1 E2 · Not real either", "ok", "A summary"]
+NIGHT = {"ep": 1, "at": "2026-01-06 22:00", "st": "ok", "guests": "TEST FIXTURE guest", "gst": "ok"}
+
+
+class ArchiveGates(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp(prefix="ct-archive-")
+        self.file = os.path.join(self.tmp, "history.json")
+        patch = mock.patch.object(history, "PATH", self.file)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        env = mock.patch.dict(os.environ)
+        env.start()
+        self.addCleanup(env.stop)
+        os.environ.pop("HISTORY_INIT", None)
+        quiet = warnings.catch_warnings()   # history.py (v1, kept as is) opens the archive without closing it
+        quiet.__enter__()
+        self.addCleanup(quiet.__exit__, None, None, None)
+        warnings.simplefilter("ignore", ResourceWarning)
+
+    def put(self, value):
+        write(self.file, value if isinstance(value, str) else json.dumps(value))
+
+    def stops(self, rule, what, want):
+        with self.assertRaises(history.ArchiveError) as cm:
+            history.load()
+        self.assertEqual(str(cm.exception), want)
+        PROOF.append((rule, what, want))
+
+    def test_H0_a_good_archive_loads(self):
+        self.put({"episodes": [ROW, ROW2], "wwhl": {"2026-01-06": NIGHT}})
+        h = history.load()
+        self.assertEqual(h["episodes"], [ROW, ROW2])
+        self.assertEqual(h["wwhl"], {"2026-01-06": NIGHT})
+
+    def test_H1_missing(self):
+        self.stops("H1", "history.json is missing",
+                   "build stopped: history.json is missing. Restore it from git (git checkout -- history.json); "
+                   "only for a brand-new archive run HISTORY_INIT=1 python3 build.py")
+
+    def test_H1_a_new_archive_needs_the_explicit_switch(self):
+        os.environ["HISTORY_INIT"] = "1"
+        self.assertEqual(history.load()["episodes"], [])
+
+    def test_H2_not_json(self):
+        self.put("{ not json")
+        self.stops("H2", "history.json is not JSON",
+                   "build stopped: history.json is not valid JSON (Expecting property name enclosed in double quotes: line 1 column 3 (char 2)). Restore it from git.")
+
+    def test_H3_wrong_shape(self):
+        for bad in ([], {"episodes": {}}, {"episodes": [], "wwhl": []}):
+            self.put(bad)
+            self.stops("H3", f"history.json is {json.dumps(bad)}",
+                       "build stopped: history.json has the wrong shape (needs an episodes list and a wwhl object). Restore it from git.")
+
+    def test_H4_empty(self):
+        for empty in ({}, {"episodes": [], "wwhl": {}}):
+            self.put(empty)
+            self.stops("H4", f"history.json is {json.dumps(empty)}",
+                       "build stopped: history.json is empty. Restore it from git (an empty archive would wipe the episode history).")
+
+    def test_H5_malformed_rows(self):
+        short = ["2026-01-06", "20:00", "TEST FIXTURE Show"]
+        self.put({"episodes": [ROW, short], "wwhl": {}})
+        self.stops("H5", "an archive row has only three fields",
+                   f"build stopped: history.json has 1 malformed episode row(s), e.g. {short!r}")
+
+    def test_H6_same_episode_twice(self):
+        self.put({"episodes": [ROW, list(ROW)], "wwhl": {}})
+        self.stops("H6", "the archive lists one episode twice",
+                   "build stopped: history.json lists the same episode twice: TEST FIXTURE Show|S1E1. Merge those rows by hand.")
+
+    def test_H7_lost_names_everything_that_would_go_missing(self):
+        old = {"episodes": [ROW, ROW2], "wwhl": {"2026-01-06": NIGHT, "2026-01-07": NIGHT}}
+        blanked = list(ROW2)
+        blanked[5] = ""
+        new = {"episodes": [blanked], "wwhl": {"2026-01-06": {**NIGHT, "guests": ""}}}
+        self.assertEqual(history.lost(old, new), ["episode TEST FIXTURE Show|S1E1", "TEST FIXTURE Show|S1E2 field 5",
+                                                  "WWHL 2026-01-06 guests", "WWHL night 2026-01-07"])
+        self.assertEqual(history.lost(old, old), [])
+
+    def test_H7_an_update_that_would_lose_a_row_stops_and_leaves_the_file_alone(self):
+        self.put({"episodes": [ROW, ROW2], "wwhl": {"2026-01-06": NIGHT}})
+        before = read(self.file)
+        def careless(h, c, today):   # stands in for a future bug in the step that folds data.js into the archive
+            h["episodes"] = h["episodes"][1:]
+            return h
+        with mock.patch.object(history, "add", careless):
+            with self.assertRaises(history.ArchiveError) as cm:
+                history.update({}, "2026-12-08")
+        self.assertEqual(str(cm.exception), "build stopped: the archive would lose episode TEST FIXTURE Show|S1E1")
+        self.assertEqual(read(self.file), before)
+        PROOF.append(("H7", "the archive step would drop a row", str(cm.exception)))
+
+
+def tearDownModule():
+    want = {"B%d" % i for i in range(1, 6)} | {"H%d" % i for i in range(1, 8)}
+    if {r for r, _, _ in PROOF} != want:
+        return   # only write the table from a full, passing run
+    os.makedirs(os.path.join(ROOT, ".parity"), exist_ok=True)
+    seen, rows = set(), []
+    for rule, what, said in sorted(PROOF):
+        if rule not in seen:
+            seen.add(rule)
+            rows.append(f"| {rule} | {what.replace('|', '¦')} | `{said.replace('|', '¦')}` |")
+    write(os.path.join(ROOT, ".parity", "proof-gates.md"),
+          "# Build gates B1 to B5 and archive gates H1 to H7, each failing on purpose\n\n"
+          "| Gate | What was broken on purpose | What the build said |\n|---|---|---|\n" + "\n".join(rows) + "\n")
+
+
+if __name__ == "__main__":
+    unittest.main()

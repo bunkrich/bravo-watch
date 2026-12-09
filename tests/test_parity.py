@@ -143,7 +143,18 @@ class Proofs(unittest.TestCase):
             probs = self.problems()
         finally:
             parity.write_text(full, before)
-        self.said("main changed a data rule (RADAR verified within 6 days, not 7) and v2 has not ported it", probs, r"main changed a data rule")
+        self.said("main changed a data rule (RADAR verified within 6 days, not 7) and v2 has not ported it", probs, r"^main's check\.js is no longer .* main changed a rule")
+
+    def test_9b_main_changing_a_bundle_rule_fails_until_it_is_ported(self):
+        full = os.path.join(self.main, "validate.py")
+        before = parity.read(full).decode("utf-8")
+        self.assertIn("12_000", before)
+        parity.write_text(full, before.replace("12_000", "14_000", 1))
+        try:
+            probs = self.problems()
+        finally:
+            parity.write_text(full, before)
+        self.said("main changed a bundle rule (page budget 14,000, not 12,000) and v2 has not ported it", probs, r"^main's validate\.py is no longer .* main changed a rule")
 
 
 class NoBrowser(unittest.TestCase):

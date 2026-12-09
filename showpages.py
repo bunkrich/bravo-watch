@@ -7,10 +7,8 @@ SITE = "https://clubhousetonight.com"
 
 
 def load():
-    js = r"""const fs=require('fs'),vm=require('vm');const c={};vm.createContext(c);
-vm.runInContext(fs.readFileSync('data.js','utf8').replace(/^const /gm,'var '),c);
-const o={};for(const k of Object.keys(c))o[k]=c[k];process.stdout.write(JSON.stringify(o));"""
-    return json.loads(subprocess.run(["node", "-e", js], capture_output=True, text=True, check=True).stdout)
+    from src.data import loader  # the one loader (PLAN 4.2): the same reader check.js, validate.py and build.py use
+    return loader.data()
 
 
 def slug(s):

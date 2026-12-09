@@ -28,7 +28,7 @@
       "class": "new",
       "match": [
         "tests/parity/**", "tests/js/**", "tests/fixtures/README.md", "tests/fixtures/derive_days.py", "tests/fixtures/day-*/**",
-        "tests/test_parity.py", "tests/test_data_rules.py", "tests/test_bundle.py", "tests/test_gates.py",
+        "tests/v1_validate.py", "tests/test_parity.py", "tests/test_data_rules.py", "tests/test_bundle.py", "tests/test_gates.py",
         "tests/test_output_rules.py", "tests/test_loader.py"
       ],
       "why": "v2's own tests, the parity script and its fixture days (Phase 1)"

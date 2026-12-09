@@ -335,29 +335,39 @@ def check_calendar(main_dir, v2_dir):
     return out
 
 
+V1_COPIES = [   # (main's file, v2's frozen copy of it, where v2 keeps those rules, how to refresh the copy)
+    ("check.js", "tests/js/v1_check.js", "src/checks/data_rules.js"),
+    ("validate.py", "tests/v1_validate.py", "src/checks/bundle.py"),
+]
+
+
 def check_rules_in_step(main_dir, v2_dir):
-    """main still keeps its data rules inside check.js; v2 keeps them in src/checks/data_rules.js. The data-rule tests
-    compare the two through tests/js/v1_check.js, a copy of main's file. If main changes a rule, that copy goes stale
-    and the comparison would keep passing against yesterday's rules, so parity stops here until the rule is ported."""
-    try:
-        theirs = read(os.path.join(main_dir, "check.js"))
-    except OSError:
-        return ["check.js is missing from main"]
-    try:
-        copy = read(os.path.join(v2_dir, "tests", "js", "v1_check.js"))
-    except OSError:
-        return ["tests/js/v1_check.js is missing from v2, so nothing proves v2's data rules match main's"]
-    if copy != theirs:
-        return ["main's check.js is no longer the file tests/js/v1_check.js was copied from: main changed a data rule. "
-                "Port the change into src/checks/data_rules.js, refresh the copy (git show origin/main:check.js > "
-                "tests/js/v1_check.js) and run the tests, which then prove the port matches"]
-    return []
+    """main still keeps its rules inside check.js and validate.py; v2 keeps them in src/checks/. The rule tests compare
+    the two through frozen copies of main's files. If main changes a rule, a copy goes stale and the comparison would
+    keep passing against yesterday's rules, so parity stops here until the rule is ported."""
+    out = []
+    for theirs, copy, home in V1_COPIES:
+        try:
+            a = read(os.path.join(main_dir, theirs))
+        except OSError:
+            out.append(f"{theirs} is missing from main")
+            continue
+        try:
+            b = read(os.path.join(v2_dir, *copy.split("/")))
+        except OSError:
+            out.append(f"{copy} is missing from v2, so nothing proves v2's rules match main's {theirs}")
+            continue
+        if a != b:
+            out.append(f"main's {theirs} is no longer the file {copy} was copied from: main changed a rule. Port the change "
+                       f"into {home}, refresh the copy (git show origin/main:{theirs} > {copy}) and run the tests, "
+                       "which then prove the port matches")
+    return out
 
 
 def both_sides_checks(main_dir, v2_dir):
     """Returns (name, problems) pairs. The feed-format and old-address checks live in src/checks and join in here."""
     out = [("calendar IDs (N10)", check_calendar(main_dir, v2_dir)),
-           ("data rules in step with main (C01 to C69)", check_rules_in_step(main_dir, v2_dir))]
+           ("rules in step with main (C01 to C69, V01 to V20)", check_rules_in_step(main_dir, v2_dir))]
     try:
         sys.path.insert(0, v2_dir)
         try:

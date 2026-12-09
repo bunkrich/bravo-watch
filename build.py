@@ -57,8 +57,8 @@ for p in old:
 # the page gets data.js as compact JSON, minus its comments and the fields only other pages use,
 # and the CSS loses its comments. validate.py holds the page to a size budget.
 PAGE_SKIP={"CAST","TBA_CHECK","SKIPS","PEACOCK_DROP"}  # show pages / checks only; the homepage script never reads them
-names=re.findall(r'^const\s+([A-Z_][A-Z0-9_]*)\s*=',d,re.M)
-slim=subprocess.run(["node","-e","const s=require('fs').readFileSync(0,'utf8');const n=JSON.parse(process.argv[1]);const o=new Function(s+';return {'+n.join(',')+'}')();process.stdout.write(n.map(k=>'const '+k+'='+JSON.stringify(o[k])+';').join('\\n'))",json.dumps([n for n in names if n not in PAGE_SKIP])],input=d,capture_output=True,text=True,check=True).stdout
+from src.data import loader as _loader  # the one loader (PLAN 4.2): the same reader check.js, validate.py and the show pages use
+slim=_loader.page_script(sorted(PAGE_SKIP))
 import aifiles, html as _hh
 # tonight's + tomorrow's lineup as the search snippet (aifiles.describe, made during showpages.run above)
 _desc=_hh.escape(aifiles.DESC or "What's new on Bravo tonight and the next 7 nights: air times, WWHL guests and Peacock drops, updated every morning.")
