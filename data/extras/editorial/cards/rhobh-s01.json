@@ -1,0 +1,1204 @@
+{
+ "about": "Hand-owned. RHOBH Season 1 is the episode-card template season (SPEC Phase 4).",
+ "checked": "2026-12-06",
+ "season": {
+  "number": 1,
+  "years": "2010-2011",
+  "premiere": "2010-10-14",
+  "finale": "2011-01-20",
+  "episodes": 17,
+  "regular": 13,
+  "reunion": 2,
+  "specials": 2,
+  "filmed": "Late Feb to June 2010 (inferred from the Olympic hockey final and the Tony Awards on screen)",
+  "locations": [
+   "Beverly Hills",
+   "Los Angeles area",
+   "Malibu",
+   "Sacramento",
+   "Palm Desert area",
+   "Las Vegas",
+   "Hawaii",
+   "New York",
+   "Napa Valley"
+  ],
+  "cast": [
+   "Kyle Richards",
+   "Kim Richards",
+   "Lisa Vanderpump",
+   "Camille Grammer",
+   "Taylor Armstrong",
+   "Adrienne Maloof"
+  ],
+  "friends": [
+   "Faye Resnick (guest, Episode 9)"
+  ],
+  "peacock": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1",
+  "tagline": "Where it all started: six women, one psychic, and a limo.",
+  "why": "The founding season of RHOBH: complete, well documented, and home to two of the franchise's most famous moments.",
+  "franchise": "rhobh",
+  "sources": [
+   "rhobh-s01-wiki",
+   "rhobh-s01-tvmaze"
+  ]
+ },
+ "episodes": [
+  {
+   "episodeId": "rhobh-s01e01",
+   "logline": "Meet the six, then hop a private jet to courtside seats in Sacramento.",
+   "drama": "Adrienne treats the group to a private jet and courtside seats at her family's NBA team. Kim gives newcomer Taylor the cold shoulder, and a squabble between the Richards sisters ends with Kyle walking off.",
+   "dramaSources": [
+    "rhobh-s01-wiki",
+    "rhobh-s01-tvmaze"
+   ],
+   "locations": [
+    {
+     "name": "Beverly Hills, CA",
+     "kind": "city",
+     "note": "Home base for the whole season",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "Sacramento, CA",
+     "kind": "city",
+     "note": "Courtside at a Sacramento Kings home game, flown in by private jet",
+     "sources": [
+      "rhobh-s01-wiki",
+      "rhobh-s01-bravoE1"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "Kings home arena (then ARCO Arena)",
+     "kind": "venue",
+     "note": "Bravo doesn't name the arena; ARCO was the Kings' home in 2010",
+     "sources": [
+      "rhobh-s01-bravoE1"
+     ],
+     "confidence": "inferred"
+    }
+   ],
+   "facts": [
+    {
+     "text": "When the show started, Adrienne's family owned both the Sacramento Kings and the Palms casino in Las Vegas, which explains the jet and the courtside seats.",
+     "sources": [
+      "rhobh-s01-bravoE1"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Kim and Kyle were introduced as former child actresses and the aunts of Paris Hilton.",
+     "sources": [
+      "rhobh-s01-bravoE1"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "The premiere ends with Kelsey Grammer driving off to spend a year starring on Broadway, which quietly sets up Camille's whole season.",
+     "sources": [
+      "rhobh-s01-today"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Camille says she first said no to the show. Adrienne claimed Kelsey ended up being the one who really wanted Camille to do it.",
+     "sources": [
+      "rhobh-s01-today"
+     ],
+     "confidence": "cast_claim"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [],
+   "viewersM": 1.53,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1/episodes/life-liberty-and-the-pursuit-of-wealthiness-episode-1/2bd24f88-bde6-3398-815e-047326d46cb4",
+    "exact": true,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e02",
+   "logline": "A sister fight in the desert and an awkward Vegas photo shoot.",
+   "drama": "At the family desert house, Kim gets accused of having no life outside her kids, and the sisters blow up. The fight follows them to a spa birthday for Kim's daughter. In Vegas, Adrienne's photo shoot with a male model gets awkward once her husband Paul tags along.",
+   "dramaSources": [
+    "rhobh-s01-wiki",
+    "rhobh-s01-tvmaze"
+   ],
+   "locations": [
+    {
+     "name": "Palm Desert, CA area",
+     "kind": "city",
+     "note": "The Richards family vacation house (city only). Sources split between Palm Desert and Palm Springs.",
+     "sources": [
+      "rhobh-s01-tvmaze",
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "Las Vegas, NV",
+     "kind": "city",
+     "note": "Adrienne's photo shoot with a male model",
+     "sources": [
+      "rhobh-s01-wiki",
+      "rhobh-s01-tvmaze"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "Beverly Hills spa",
+     "kind": "venue",
+     "note": "Birthday party for Kim's daughter; the spa isn't named",
+     "sources": [
+      "rhobh-s01-wiki",
+      "rhobh-s01-tvmaze"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "facts": [
+    {
+     "text": "It's the first of two Las Vegas trips in back-to-back episodes.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [
+    "Paul Nassif"
+   ],
+   "viewersM": 1.42,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1/episodes/chocolate-louboutins-episode-2/6a2697d0-c3b6-3c54-949a-dd8b88f83ef3",
+    "exact": true,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e03",
+   "logline": "Jay-Z at the Palms, and the Kyle vs. Camille feud is born.",
+   "drama": "Adrienne hosts the women and their husbands at the Palms for a Jay-Z concert. Camille, flying solo while Kelsey rehearses on Broadway, is having a great time until she and Kyle start clashing. The fight comes home with them.",
+   "dramaSources": [
+    "rhobh-s01-bravoE3",
+    "rhobh-s01-wiki"
+   ],
+   "locations": [
+    {
+     "name": "Las Vegas, NV",
+     "kind": "city",
+     "note": "Weekend trip with the husbands",
+     "sources": [
+      "rhobh-s01-bravoE3"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "The Palms Casino Resort",
+     "kind": "hotel",
+     "note": "Adrienne's family's resort, where the group sees Jay-Z perform",
+     "sources": [
+      "rhobh-s01-bravoE3",
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "facts": [
+    {
+     "text": "Camille was the only wife there without her husband, because Kelsey was in New York rehearsing his Broadway show.",
+     "sources": [
+      "rhobh-s01-bravoE3"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "This Vegas clash is the fight that the New York episodes keep circling back to two weeks later.",
+     "sources": [
+      "rhobh-s01-bravoE5"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Fewest viewers of any regular episode this season, at 1.23 million. The show more than doubled that by the finale.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [],
+   "viewersM": 1.23,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1",
+    "exact": false,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e04",
+   "logline": "A Mad Hatter tea party for a four-year-old, and a puppy that steals the show.",
+   "drama": "After a joint party with Kim falls through, Taylor goes all out on a Mad Hatter tea party for daughter Kennedy's fourth birthday, then husband Russell upstages her with a puppy. Kyle throws Portia's party on the day of the Olympic hockey final. Camille opens up about her marriage from Hawaii, and Lisa gets a sentimental birthday surprise.",
+   "dramaSources": [
+    "rhobh-s01-wiki",
+    "rhobh-s01-tvmaze"
+   ],
+   "locations": [
+    {
+     "name": "Beverly Hills, CA",
+     "kind": "city",
+     "note": "Kennedy's Mad Hatter tea party; venue not named",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "Hawaii",
+     "kind": "state",
+     "note": "Camille talks about her marriage from her home there (state only)",
+     "sources": [
+      "rhobh-s01-wiki",
+      "rhobh-s01-tvmaze"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "Los Angeles area",
+     "kind": "city",
+     "note": "Portia's birthday party at Kyle's",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "facts": [
+    {
+     "text": "The tea party's price tag depends on who you ask: Wikipedia says $60,000, while Bravo has called it a $50,000 party.",
+     "sources": [
+      "rhobh-s01-wiki",
+      "rhobh-s01-bravoTea"
+     ],
+     "confidence": "conflict"
+    },
+    {
+     "text": "Years later, on Ultimate Girls Trip: Ex-Wives Club, the tea party got a do-over, and Taylor said today's kids' parties make hers look small.",
+     "sources": [
+      "rhobh-s01-bravoTea"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Portia's party fell on the USA vs. Canada Olympic hockey final, which was February 28, 2010. So cameras were rolling by late February, months before the June start some sources give.",
+     "sources": [
+      "rhobh-s01-wiki",
+      "rhobh-s01-hockey"
+     ],
+     "confidence": "inferred"
+    },
+    {
+     "text": "Kyle reportedly spent about $12,000 on Portia's party.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [
+    "Russell Armstrong",
+    "Cedric Martinez"
+   ],
+   "viewersM": 1.87,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1/episodes/its-my-party-and-ill-spend-if-i-want-to-episode-4/69dfaf4e-df0f-347c-b253-302f62a81c7a",
+    "exact": true,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e05",
+   "logline": "Broadway week in New York goes sideways at a group dinner.",
+   "drama": "Camille flies everyone to New York for Kelsey's Broadway opening. Adrienne gets bad news from home, and Kyle is still nervous about Vegas. At dinner it all comes out: Kyle and Camille turn on each other, Taylor threatens Kim, and Kim doesn't back up her sister.",
+   "dramaSources": [
+    "rhobh-s01-bravoE5",
+    "rhobh-s01-wiki"
+   ],
+   "locations": [
+    {
+     "name": "New York, NY",
+     "kind": "city",
+     "note": "Trip for Kelsey's Broadway opening",
+     "sources": [
+      "rhobh-s01-bravoE5"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "Longacre Theatre, Broadway",
+     "kind": "venue",
+     "note": "Home of the 2010 La Cage aux Folles revival",
+     "sources": [
+      "rhobh-s01-playbill"
+     ],
+     "confidence": "inferred"
+    },
+    {
+     "name": "Group dinner in Manhattan",
+     "kind": "restaurant",
+     "note": "The restaurant isn't named",
+     "sources": [
+      "rhobh-s01-bravoE5"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "facts": [
+    {
+     "text": "The show was the La Cage aux Folles revival, which opened at the Longacre Theatre on April 18, 2010. That dates this trip to mid-April.",
+     "sources": [
+      "rhobh-s01-playbill"
+     ],
+     "confidence": "inferred"
+    },
+    {
+     "text": "Adrienne said Kelsey called the producers himself about filming at his opening night.",
+     "sources": [
+      "rhobh-s01-today"
+     ],
+     "confidence": "cast_claim"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [],
+   "viewersM": 1.75,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1",
+    "exact": false,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e06",
+   "logline": "Smiles for the red carpet, then the sisters make up on the way home.",
+   "drama": "The morning after, nobody has cooled off. Kim still won't take Kyle's side against Camille, so the group puts on a united front for opening night and saves the rest for later. Kyle and Kim finally patch things up on the trip home.",
+   "dramaSources": [
+    "rhobh-s01-tvmaze",
+    "rhobh-s01-wiki"
+   ],
+   "locations": [
+    {
+     "name": "New York, NY",
+     "kind": "city",
+     "note": "Day after the dinner",
+     "sources": [
+      "rhobh-s01-tvmaze"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "Longacre Theatre, Broadway",
+     "kind": "venue",
+     "note": "La Cage aux Folles opening night",
+     "sources": [
+      "rhobh-s01-playbill",
+      "rhobh-s01-broadwaycom"
+     ],
+     "confidence": "inferred"
+    }
+   ],
+   "facts": [
+    {
+     "text": "The red carpet was real: Broadway.com ran photos of Kelsey and Camille at the La Cage opening.",
+     "sources": [
+      "rhobh-s01-broadwaycom"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Lisa Rinna later called out the Kyle vs. Camille New York showdown as one of Season 1's classic moments.",
+     "sources": [
+      "rhobh-s01-rinna"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "The Richards sisters' peace treaty is signed on the trip home and lasts until the finale.",
+     "sources": [
+      "rhobh-s01-realitytea"
+     ],
+     "confidence": "inferred"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [
+    "Kelsey Grammer"
+   ],
+   "viewersM": 1.82,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1/episodes/the-art-of-war-episode-6/e8dc4bb5-346a-36df-8293-3defc8b116c5",
+    "exact": true,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e07",
+   "logline": "Lisa plays matchmaker, and Camille shops through a Tony nomination.",
+   "drama": "Lisa tries to lighten things up by setting Kim up with a millionaire friend, and the date includes a tour of a $55 million house. Camille celebrates Kelsey's Tony nomination with a big dress-shopping spree.",
+   "dramaSources": [
+    "rhobh-s01-wiki",
+    "rhobh-s01-tvmaze"
+   ],
+   "locations": [
+    {
+     "name": "Los Angeles area",
+     "kind": "city",
+     "note": "Kim's date includes a tour of a $55 million home (private, not named)",
+     "sources": [
+      "rhobh-s01-tvmaze"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "Beverly Hills boutiques",
+     "kind": "venue",
+     "note": "Camille's dress spree; stores not named",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "facts": [
+    {
+     "text": "The show took Thanksgiving week off, so this episode landed two weeks after the last one.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "First regular episode to pass 2 million viewers.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Kelsey's Tony nomination was for the same La Cage aux Folles the women had just seen in New York.",
+     "sources": [
+      "rhobh-s01-wiki",
+      "rhobh-s01-playbill"
+     ],
+     "confidence": "inferred"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [],
+   "viewersM": 2.02,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1",
+    "exact": false,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e08",
+   "logline": "A Napa bike ride debate, a brave speech at a poker night, and a DMV trip.",
+   "drama": "Kyle and Mauricio argue over whether their girls can handle a tough charity bike ride in Napa Valley. At a charity poker tournament, with Adrienne there for support, Taylor shares that she grew up around domestic violence. Camille's marriage takes a turn, and Lisa takes houseguest Cedric to the DMV.",
+   "dramaSources": [
+    "rhobh-s01-wiki",
+    "rhobh-s01-tvmaze"
+   ],
+   "locations": [
+    {
+     "name": "Napa Valley, CA",
+     "kind": "region",
+     "note": "Kyle and Mauricio's charity bike ride",
+     "sources": [
+      "rhobh-s01-wiki",
+      "rhobh-s01-tvmaze"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "Charity poker tournament",
+     "kind": "venue",
+     "note": "Where Taylor speaks; venue not named",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "A Los Angeles DMV",
+     "kind": "venue",
+     "note": "Lisa takes Cedric for his license; office not named",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "facts": [
+    {
+     "text": "Cedric Martinez, Lisa's live-in houseguest, turns into a season-long storyline that doesn't wrap up until the reunion.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Lisa helping Cedric get his driver's license is the first sign of how much she's been looking after him.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "inferred"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [
+    "Mauricio Umansky",
+    "Cedric Martinez"
+   ],
+   "viewersM": 1.91,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1/episodes/charity-cases-episode-8/e4b5909d-a39f-397e-92fa-50c615407b28",
+    "exact": true,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e09",
+   "logline": "A psychic, a lot of wine, and the dinner that named a genre.",
+   "drama": "Camille hosts dinner with her friend, psychic Allison DuBois, and Kyle brings Faye Resnick. DuBois drinks, then tells Kyle her marriage won't fulfill her. Faye defends Kyle, Kim drags Taylor into another fight, and the night falls apart. Outside, Kyle confronts Kim before everyone leaves.",
+   "dramaSources": [
+    "rhobh-s01-wiki",
+    "rhobh-s01-bravoDPFH",
+    "rhobh-s01-tvmaze"
+   ],
+   "locations": [
+    {
+     "name": "Malibu, CA",
+     "kind": "city",
+     "note": "Camille's home (city only)",
+     "sources": [
+      "rhobh-s01-bravoDPFH",
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "facts": [
+    {
+     "text": "Allison DuBois's life inspired the drama Medium, which ran from 2005 to 2011 on NBC and CBS.",
+     "sources": [
+      "rhobh-s01-dubois"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Her line about Mauricio came back in July 2023: after Kyle and Mauricio separated, DuBois posted that she'd seen it coming.",
+     "sources": [
+      "rhobh-s01-dubois"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Camille opened by asking who Faye was, then brought up Faye's Playboy past. Faye was best known for her part in the O.J. Simpson case.",
+     "sources": [
+      "rhobh-s01-dailybeast",
+      "rhobh-s01-bravoDPFH"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Vulture ranked it the wildest Housewives dinner party ever, and 'Dinner Party From Hell' became Bravo shorthand for any meal that goes off the rails.",
+     "sources": [
+      "rhobh-s01-bravoDPFH"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "cast": [
+    "Camille Grammer",
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [
+    "Allison DuBois",
+    "Faye Resnick"
+   ],
+   "viewersM": 2.17,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1/episodes/the-dinner-party-from-hell-episode-9/3d29b698-2e18-38f9-84fe-985eecaa71ad",
+    "exact": true,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e10",
+   "logline": "Charity night at Villa Blanca, a business breakup by text, and a Roaring '20s truce.",
+   "drama": "At Lisa's charity night at Villa Blanca, Kyle gets a text from Camille: the Grammers won't be working with Mauricio anymore. Taylor and Kim try to patch things up. Then Lisa and Cedric show up to Taylor's Roaring '20s party in drag, and Kyle and Camille come face to face for the first time since Malibu and make peace.",
+   "dramaSources": [
+    "rhobh-s01-wiki",
+    "rhobh-s01-tvmaze"
+   ],
+   "locations": [
+    {
+     "name": "Villa Blanca, Beverly Hills",
+     "kind": "restaurant",
+     "note": "Lisa's restaurant on Brighton Way, where she hosts a charity event",
+     "sources": [
+      "rhobh-s01-wiki",
+      "rhobh-s01-villaBlanca"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "Taylor's Roaring '20s party",
+     "kind": "venue",
+     "note": "Venue not named",
+     "sources": [
+      "rhobh-s01-wiki",
+      "rhobh-s01-tvmaze"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "facts": [
+    {
+     "text": "Villa Blanca, Lisa's first big Beverly Hills spot, opened around 2009 and closed for good in 2020 during the pandemic.",
+     "sources": [
+      "rhobh-s01-villaBlanca"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "The text was a business breakup: Mauricio was a realtor, and Camille and Kelsey stopped working with him.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Camille skipped Lisa's event entirely, so the make-up didn't happen until Taylor's party.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [
+    "Cedric Martinez"
+   ],
+   "viewersM": 1.81,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1/episodes/paybacks-a-b.-just-ask-your-husband-episode-10/33baf7c9-4220-38b3-a800-fa6353bd7456",
+    "exact": true,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e11",
+   "logline": "Tennis with Camille, Cedric's backstory, and Kyle's first White Party on the show.",
+   "drama": "Camille hosts a tennis and swim day that actually goes well. At Lisa's daughter's birthday, Cedric opens up about growing up on the streets of Paris and in foster homes until Lisa took him in. At Kyle's White Party, Russell leaves early and Taylor's marriage trouble shows.",
+   "dramaSources": [
+    "rhobh-s01-wiki",
+    "rhobh-s01-tvmaze",
+    "rhobh-s01-kyleBlog"
+   ],
+   "locations": [
+    {
+     "name": "Los Angeles area",
+     "kind": "city",
+     "note": "Camille's tennis and pool day, Pandora's birthday and Kyle's White Party are all at private homes; no public venues named",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "facts": [
+    {
+     "text": "The episode title comes from the book Camille gave Kyle at the party, How to Behave and Why. Kyle took it as a joke with a little dig in it.",
+     "sources": [
+      "rhobh-s01-kyleBlog"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "The White Party was for Mauricio's 40th. It became an RHOBH tradition and moved from Kyle's backyard to SoFi Stadium in Season 13.",
+     "sources": [
+      "rhobh-s01-kyleBlog",
+      "rhobh-s01-whiteParty"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Kyle checked with Camille before the party to make sure they were still good, and Camille came.",
+     "sources": [
+      "rhobh-s01-kyleBlog"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "It was the first new episode after a two-week holiday break.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [
+    "Cedric Martinez",
+    "Mauricio Umansky",
+    "Russell Armstrong"
+   ],
+   "viewersM": 2.16,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1",
+    "exact": false,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e12",
+   "logline": "A secret divorce, the Tonys, and the Hiltons skip graduation.",
+   "drama": "Lisa feels left out as Kyle and Taylor get close. Camille throws a party without telling anyone Kelsey has asked for a divorce, then flies to New York for the Tonys. Ken tells Cedric it's time to move out, and Kyle is hurt when her nieces Paris and Nicky Hilton pick a Europe trip over Farrah's college graduation.",
+   "dramaSources": [
+    "rhobh-s01-wiki",
+    "rhobh-s01-tvmaze"
+   ],
+   "locations": [
+    {
+     "name": "Los Angeles, CA",
+     "kind": "city",
+     "note": "Camille's party",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "New York, NY",
+     "kind": "city",
+     "note": "The Tony Awards",
+     "sources": [
+      "rhobh-s01-wiki",
+      "rhobh-s01-etonline"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "A winery",
+     "kind": "venue",
+     "note": "Where Ken talks to Cedric; winery and region not named",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "facts": [
+    {
+     "text": "At the 2010 Tonys, Camille and Kelsey smiled through the red carpet while the marriage was ending. ET later described it as putting on brave faces.",
+     "sources": [
+      "rhobh-s01-etonline"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Kim says she wants to act again now that her kids are grown. She'd been a child star in Escape to Witch Mountain.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Paris and Nicky Hilton are Kyle's nieces: their mom, Kathy Hilton, is Kim and Kyle's half-sister.",
+     "sources": [
+      "rhobh-s01-wiki",
+      "rhobh-s01-imdb"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [
+    "Ken Todd",
+    "Cedric Martinez"
+   ],
+   "viewersM": 2.31,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1",
+    "exact": false,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e13",
+   "logline": "Taylor's rooftop birthday ends with the limo fight.",
+   "drama": "Kyle sees her psychic about Kim. At Taylor's rooftop birthday, a tipsy Kim confronts Taylor about New York and the fight spreads. Kim heads for the limo, Kyle follows, and it ends with Kyle calling Kim a liar and an alcoholic. Camille skips the party after learning Kelsey wants out.",
+   "dramaSources": [
+    "rhobh-s01-wiki",
+    "rhobh-s01-bravoE13",
+    "rhobh-s01-realitytea"
+   ],
+   "locations": [
+    {
+     "name": "Beverly Hills hotel rooftop",
+     "kind": "hotel",
+     "note": "Taylor's birthday party; Bravo doesn't name the hotel",
+     "sources": [
+      "rhobh-s01-bravoE13",
+      "rhobh-s01-tvmaze"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "name": "Limo outside the party",
+     "kind": "venue",
+     "note": "Site of the sisters' fight",
+     "sources": [
+      "rhobh-s01-realitytea"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "facts": [
+    {
+     "text": "In the limo, Kim accused Kyle of taking her house, and Kyle told her to take it back. Adrienne was in the middle, literally.",
+     "sources": [
+      "rhobh-s01-realitytea"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "The sisters reportedly didn't speak for weeks afterward, and Kyle called it their biggest fight ever.",
+     "sources": [
+      "rhobh-s01-realitytea"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Screen Rant calls the limo fight the start of years of Kim and Kyle storylines.",
+     "sources": [
+      "rhobh-s01-screenrant"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "The most-watched episode of the season, with 2.76 million viewers.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [
+    "Ken Todd",
+    "Cedric Martinez"
+   ],
+   "viewersM": 2.76,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1/episodes/unforgivable-episode-13/a5353b7c-e139-329a-af51-31b26598cac2",
+    "exact": true,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e14",
+   "logline": "Andy Cohen sits the women down for the first time.",
+   "drama": "Andy Cohen hosts the first Beverly Hills reunion, and the women go back over the season's fights.",
+   "dramaSources": [
+    "rhobh-s01-tvmaze",
+    "rhobh-s01-wiki"
+   ],
+   "locations": [
+    {
+     "name": "Reunion set",
+     "kind": "venue",
+     "note": "Taping location not confirmed",
+     "sources": [
+      "rhobh-s01-tvmaze"
+     ],
+     "confidence": "unconfirmed"
+    }
+   ],
+   "facts": [
+    {
+     "text": "Andy Cohen hosts, with all six women on the couch.",
+     "sources": [
+      "rhobh-s01-tvmaze",
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Drew 2.55 million viewers, close to the finale's number.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [
+    "Andy Cohen"
+   ],
+   "viewersM": 2.55,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1/episodes/reunion-part-1-episode-14/f9975e28-7cc8-3da4-bfaa-3234ef543368",
+    "exact": true,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e15",
+   "logline": "The husbands join, and Ken says what he really thinks about Cedric.",
+   "drama": "The women keep going, then the husbands join the couch, and Ken finally says how he feels about Cedric.",
+   "dramaSources": [
+    "rhobh-s01-wiki",
+    "rhobh-s01-tvmaze"
+   ],
+   "locations": [
+    {
+     "name": "Reunion set",
+     "kind": "venue",
+     "note": "Taping location not confirmed",
+     "sources": [
+      "rhobh-s01-tvmaze"
+     ],
+     "confidence": "unconfirmed"
+    }
+   ],
+   "facts": [
+    {
+     "text": "The season's last three episodes moved from Thursday to Tuesday nights.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "inferred"
+    },
+    {
+     "text": "Bringing the husbands in gave Ken the last word on the Cedric storyline.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [
+    "Andy Cohen",
+    "Ken Todd"
+   ],
+   "viewersM": 2.69,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1",
+    "exact": false,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e16",
+   "logline": "Scenes that didn't make the season.",
+   "drama": "A special of unseen moments from Season 1.",
+   "dramaSources": [
+    "rhobh-s01-wiki",
+    "rhobh-s01-tvmaze"
+   ],
+   "locations": [],
+   "facts": [
+    {
+     "text": "One of two bonus specials Bravo added after the reunion, stretching the season to 17 episodes.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "cast": [
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Camille Grammer",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [],
+   "viewersM": 1.6,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1",
+    "exact": false,
+    "checked": "2026-12-06"
+   }
+  },
+  {
+   "episodeId": "rhobh-s01e17",
+   "logline": "The Malibu dinner again, longer, with new interviews.",
+   "drama": "An extended cut of the Episode 9 dinner, with footage that didn't air and new interviews.",
+   "dramaSources": [
+    "rhobh-s01-wiki",
+    "rhobh-s01-tvmaze"
+   ],
+   "locations": [
+    {
+     "name": "Malibu, CA",
+     "kind": "city",
+     "note": "Same dinner as Episode 9",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "facts": [
+    {
+     "text": "That one dinner got its own extended episode, which tells you how big it was.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    },
+    {
+     "text": "Fewest viewers of the 17, at 1.12 million, as the season's finale special.",
+     "sources": [
+      "rhobh-s01-wiki"
+     ],
+     "confidence": "confirmed"
+    }
+   ],
+   "cast": [
+    "Camille Grammer",
+    "Kyle Richards",
+    "Kim Richards",
+    "Lisa Vanderpump",
+    "Taylor Armstrong",
+    "Adrienne Maloof"
+   ],
+   "guests": [
+    "Allison DuBois",
+    "Faye Resnick"
+   ],
+   "viewersM": 1.12,
+   "peacock": {
+    "url": "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-beverly-hills/5893707088515488112/seasons/1/episodes/dinner-party-from-hell-producers-cut-episode-17/49867e17-f813-3bb9-85d3-e3002edeff45",
+    "exact": true,
+    "checked": "2026-12-06"
+   }
+  }
+ ]
+}

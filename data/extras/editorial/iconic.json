@@ -1,0 +1,146 @@
+{
+ "about": "Hand-owned. Only confirmed flags show on the site; unconfirmed ideas stay here, hidden, until a source pins the episode.",
+ "iconic": [
+  {
+   "episodeId": "rhonj-s07e01",
+   "why": "Teresa's homecoming for Christmas is one of the franchise's biggest emotional moments.",
+   "kind": "holiday",
+   "confidence": "confirmed",
+   "sources": [
+    "tvmaze"
+   ],
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhony-s10e09",
+   "why": "Bethenny's holiday party gets interrupted, and Luann is arrested over the holiday.",
+   "kind": "holiday",
+   "confidence": "confirmed",
+   "sources": [
+    "tvmaze"
+   ],
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhoa-s08e17",
+   "why": "Kenya shows up to a holiday party in full Grinch costume.",
+   "kind": "holiday",
+   "confidence": "confirmed",
+   "sources": [
+    "tvmaze"
+   ],
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhony-s08e09",
+   "why": "Dorinda's Berkshires holiday party, and her epic meltdown.",
+   "kind": "holiday",
+   "confidence": "confirmed",
+   "sources": [
+    "tvmaze"
+   ],
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhonj-s03e10",
+   "why": "Two rival Christmas parties on one night: the cousins' feud at its most festive.",
+   "kind": "holiday",
+   "confidence": "confirmed",
+   "sources": [
+    "tvmaze"
+   ],
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhoa-s13e18",
+   "why": "Cynthia's Friendmas, and the $1,000 wig gift that starts the drama.",
+   "kind": "holiday",
+   "confidence": "confirmed",
+   "sources": [
+    "tvmaze"
+   ],
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhop-s05e19",
+   "why": "Juan proposes to Robyn, for the second time, at their winter wonderland holiday party.",
+   "kind": "holiday",
+   "confidence": "confirmed",
+   "sources": [
+    "tvmaze"
+   ],
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhony-s11e17",
+   "why": "Luann performs her Christmas cabaret, even after the other women snub it.",
+   "kind": "holiday",
+   "confidence": "confirmed",
+   "sources": [
+    "tvmaze"
+   ],
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": "rhobh-s01e09",
+   "why": "The dinner party from hell: the night the Season 1 friendships cracked.",
+   "kind": "moment",
+   "confidence": "confirmed",
+   "sources": [
+    "rhobh-s01-wiki",
+    "rhobh-s01-bravoDPFH"
+   ],
+   "checked": "2026-12-07"
+  },
+  {
+   "episodeId": null,
+   "franchise": "rhonj",
+   "label": "The Season 1 finale table flip",
+   "why": "The table flip that defined New Jersey.",
+   "kind": "moment",
+   "confidence": "unconfirmed",
+   "sources": [],
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": null,
+   "franchise": "rhony",
+   "label": "Season 3 'Scary Island'",
+   "why": "The Saint John trip that gave the franchise its scariest night.",
+   "kind": "moment",
+   "confidence": "unconfirmed",
+   "sources": [],
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": null,
+   "franchise": "rhoa",
+   "label": "Sheree's 'Who gon' check me, boo'",
+   "why": "Four words that became a catchphrase.",
+   "kind": "moment",
+   "confidence": "unconfirmed",
+   "sources": [],
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": null,
+   "franchise": "rhobh",
+   "label": "Season 9 'Puppygate'",
+   "why": "The dog adoption that took over a whole season.",
+   "kind": "moment",
+   "confidence": "unconfirmed",
+   "sources": [],
+   "checked": "2026-12-06"
+  },
+  {
+   "episodeId": null,
+   "franchise": "rhoslc",
+   "label": "Season 2: Jen Shah's arrest",
+   "why": "The arrest that happened while cameras rolled on a cast trip.",
+   "kind": "moment",
+   "confidence": "unconfirmed",
+   "sources": [],
+   "checked": "2026-12-06"
+  }
+ ]
+}

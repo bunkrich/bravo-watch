@@ -1,0 +1,27 @@
+{
+ "about": "Script-owned. Phase 1 holds only the episodes Extras pages reference; the weekly TVmaze refresh (Phase 2) fills in every episode.",
+ "episodes": [
+  {
+   "id": "rhoa-s08e17",
+   "franchise": "rhoa",
+   "season": 8,
+   "number": 17,
+   "title": "Who’s Been Naughty Who’s Been Nice",
+   "aired": "2016-03-13",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  },
+  {
+   "id": "rhoa-s13e18",
+   "franchise": "rhoa",
+   "season": 13,
+   "number": 18,
+   "title": "How the Wig Stole Christmas",
+   "aired": "2021-04-18",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  }
+ ]
+}

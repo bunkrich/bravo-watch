@@ -1,0 +1,126 @@
+{
+ "about": "Script-owned. Phase 1 holds only the episodes Extras pages reference; the weekly TVmaze refresh (Phase 2) fills in every episode.",
+ "episodes": [
+  {
+   "id": "rhony-s05e10",
+   "franchise": "rhony",
+   "season": 5,
+   "number": 10,
+   "title": "You Want to What Me in the Where?",
+   "aired": "2012-08-06",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  },
+  {
+   "id": "rhony-s05e11",
+   "franchise": "rhony",
+   "season": 5,
+   "number": 11,
+   "title": "This Party Is Toast",
+   "aired": "2012-08-13",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  },
+  {
+   "id": "rhony-s08e08",
+   "franchise": "rhony",
+   "season": 8,
+   "number": 8,
+   "title": "All the Countess’s Men",
+   "aired": "2016-05-25",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  },
+  {
+   "id": "rhony-s08e09",
+   "franchise": "rhony",
+   "season": 8,
+   "number": 9,
+   "title": "December: Berkshires County",
+   "aired": "2016-06-01",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  },
+  {
+   "id": "rhony-s08e10",
+   "franchise": "rhony",
+   "season": 8,
+   "number": 10,
+   "title": "Unhappy Holidays",
+   "aired": "2016-06-08",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  },
+  {
+   "id": "rhony-s09e11",
+   "franchise": "rhony",
+   "season": 9,
+   "number": 11,
+   "title": "A Countess No More",
+   "aired": "2017-06-14",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  },
+  {
+   "id": "rhony-s10e09",
+   "franchise": "rhony",
+   "season": 10,
+   "number": 9,
+   "title": "Holidazed and Confused",
+   "aired": "2018-05-30",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  },
+  {
+   "id": "rhony-s11e17",
+   "franchise": "rhony",
+   "season": 11,
+   "number": 17,
+   "title": "Jesus, the Countess and Joseph",
+   "aired": "2019-06-27",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  },
+  {
+   "id": "rhony-s13e12",
+   "franchise": "rhony",
+   "season": 13,
+   "number": 12,
+   "title": "Baby It’s Cold Inside",
+   "aired": "2021-07-27",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  },
+  {
+   "id": "rhony-s13e13",
+   "franchise": "rhony",
+   "season": 13,
+   "number": 13,
+   "title": "Ho Ho Holidays",
+   "aired": "2021-08-03",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  },
+  {
+   "id": "rhony-s14e07",
+   "franchise": "rhony",
+   "season": 14,
+   "number": 7,
+   "title": "You Wreath What You Sow",
+   "aired": "2023-08-27",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  }
+ ]
+}

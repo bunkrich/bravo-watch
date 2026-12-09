@@ -1,0 +1,225 @@
+{
+ "about": "Script-owned. Phase 1 holds only the episodes Extras pages reference; the weekly TVmaze refresh (Phase 2) fills in every episode.",
+ "episodes": [
+  {
+   "id": "rhobh-s01e01",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 1,
+   "title": "Life, Liberty and the Pursuit of Wealthiness",
+   "aired": "2010-10-14",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65699/the-real-housewives-of-beverly-hills-1x01-life-liberty-and-the-pursuit-of-wealthiness"
+  },
+  {
+   "id": "rhobh-s01e02",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 2,
+   "title": "Chocolate Louboutins",
+   "aired": "2010-10-21",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65700/the-real-housewives-of-beverly-hills-1x02-chocolate-louboutins"
+  },
+  {
+   "id": "rhobh-s01e03",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 3,
+   "title": "Plenty of Baggage",
+   "aired": "2010-10-28",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65701/the-real-housewives-of-beverly-hills-1x03-plenty-of-baggage"
+  },
+  {
+   "id": "rhobh-s01e04",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 4,
+   "title": "It's My Party and I'll Spend If I Want To",
+   "aired": "2010-11-04",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65702/the-real-housewives-of-beverly-hills-1x04-its-my-party-and-ill-spend-if-i-want-to"
+  },
+  {
+   "id": "rhobh-s01e05",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 5,
+   "title": "I Would Never Say That",
+   "aired": "2010-11-11",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65703/the-real-housewives-of-beverly-hills-1x05-i-would-never-say-that"
+  },
+  {
+   "id": "rhobh-s01e06",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 6,
+   "title": "The Art of War",
+   "aired": "2010-11-18",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65704/the-real-housewives-of-beverly-hills-1x06-the-art-of-war"
+  },
+  {
+   "id": "rhobh-s01e07",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 7,
+   "title": "My Mansion Is Bigger Than Your Mansion",
+   "aired": "2010-12-02",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65705/the-real-housewives-of-beverly-hills-1x07-my-mansion-is-bigger-than-your-mansion"
+  },
+  {
+   "id": "rhobh-s01e08",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 8,
+   "title": "Charity Cases",
+   "aired": "2010-12-09",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65706/the-real-housewives-of-beverly-hills-1x08-charity-cases"
+  },
+  {
+   "id": "rhobh-s01e09",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 9,
+   "title": "The Dinner Party From Hell",
+   "aired": "2010-12-16",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65707/the-real-housewives-of-beverly-hills-1x09-the-dinner-party-from-hell"
+  },
+  {
+   "id": "rhobh-s01e10",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 10,
+   "title": "Payback's a Bitch… Just Ask Your Husband",
+   "aired": "2010-12-23",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65708/the-real-housewives-of-beverly-hills-1x10-paybacks-a-bitch-just-ask-your-husband"
+  },
+  {
+   "id": "rhobh-s01e11",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 11,
+   "title": "How to Behave",
+   "aired": "2011-01-06",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65709/the-real-housewives-of-beverly-hills-1x11-how-to-behave"
+  },
+  {
+   "id": "rhobh-s01e12",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 12,
+   "title": "Turn, Turn, Turn",
+   "aired": "2011-01-13",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65710/the-real-housewives-of-beverly-hills-1x12-turn-turn-turn"
+  },
+  {
+   "id": "rhobh-s01e13",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 13,
+   "title": "Unforgivable",
+   "aired": "2011-01-20",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65711/the-real-housewives-of-beverly-hills-1x13-unforgivable"
+  },
+  {
+   "id": "rhobh-s01e14",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 14,
+   "title": "Reunion: Part 1",
+   "aired": "2011-01-27",
+   "type": "reunion",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65712/the-real-housewives-of-beverly-hills-1x14-reunion-part-1"
+  },
+  {
+   "id": "rhobh-s01e15",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 15,
+   "title": "Reunion: Part 2",
+   "aired": "2011-02-01",
+   "type": "reunion",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65713/the-real-housewives-of-beverly-hills-1x15-reunion-part-2"
+  },
+  {
+   "id": "rhobh-s01e16",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 16,
+   "title": "The Lost Footage",
+   "aired": "2011-02-08",
+   "type": "special",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65714/the-real-housewives-of-beverly-hills-1x16-the-lost-footage"
+  },
+  {
+   "id": "rhobh-s01e17",
+   "franchise": "rhobh",
+   "season": 1,
+   "number": 17,
+   "title": "Dinner Party From Hell: Producers Cut",
+   "aired": "2011-02-15",
+   "type": "special",
+   "runtimeMin": null,
+   "tvmazeUrl": "https://www.tvmaze.com/episodes/65715/the-real-housewives-of-beverly-hills-1x17-dinner-party-from-hell-producers-cut"
+  },
+  {
+   "id": "rhobh-s11e13",
+   "franchise": "rhobh",
+   "season": 11,
+   "number": 13,
+   "title": "Season’s Grillings",
+   "aired": "2021-08-18",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  },
+  {
+   "id": "rhobh-s11e20",
+   "franchise": "rhobh",
+   "season": 11,
+   "number": 20,
+   "title": "New Year, Old Grudges",
+   "aired": "2021-10-06",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  },
+  {
+   "id": "rhobh-s12e12",
+   "franchise": "rhobh",
+   "season": 12,
+   "number": 12,
+   "title": "Beverly Hills Blackout",
+   "aired": "2022-07-27",
+   "type": "episode",
+   "runtimeMin": null,
+   "tvmazeUrl": null
+  }
+ ]
+}

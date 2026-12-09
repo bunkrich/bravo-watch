@@ -1,0 +1,38 @@
+# Clubhouse Extras data checks (SPEC section 3/6): schema + cross-file validation, built pages up to date, unit tests.
+# Separate from the schedule's workflows; it never touches data.js, prefetch/ or the logs.
+name: Extras data
+
+on:
+  pull_request:
+    paths:
+      - "data/extras/**"
+      - "scripts/extras/**"
+      - "extras/**"
+      - "tests/test_extras.py"
+      - ".github/workflows/extras.yml"
+  push:
+    branches: [main]
+    paths:
+      - "data/extras/**"
+      - "scripts/extras/**"
+      - "extras/**"
+      - "tests/test_extras.py"
+      - ".github/workflows/extras.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the migration test reads the v1 prototype from git history
+      - name: Validate data/extras against the schemas
+        run: python3 scripts/extras/validate.py
+      - name: Built Extras pages match their data
+        run: python3 extras/make.py --check
+      - name: Extras tests
+        run: python3 -m unittest tests.test_extras -v

@@ -3,7 +3,7 @@
    motion that explains. Every page links this file and adds only layout of its own.
    Theme: follows the phone (light or dark); the toggle in the nav overrides and is remembered. */
 :root{color-scheme:light dark;
- --bg:light-dark(#f5f5f7,#000);--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#5f5f66,#a1a1a6);--faint:light-dark(#76767c,#8a8a90);
+ --bg:light-dark(#f5f5f7,#000);--ink:light-dark(#1d1d1f,#f5f5f7);--mute:light-dark(#5f5f66,#a1a1a6);--faint:light-dark(#6a6a70,#8a8a90);
  --glass:light-dark(rgba(255,255,255,.72),rgba(28,28,30,.7));--glass2:light-dark(rgba(255,255,255,.55),rgba(44,44,46,.6));
  --solid:light-dark(#fff,#1c1c1e);
  --line:light-dark(rgba(0,0,0,.08),rgba(255,255,255,.1));--line2:light-dark(rgba(0,0,0,.15),rgba(255,255,255,.2));
