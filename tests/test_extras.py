@@ -93,7 +93,9 @@ class BrokenData(unittest.TestCase):
         self.assertIn("a conflict needs both sources", self.errors())
 
     def test_shown_iconic_needs_episode(self):
-        self.edit("editorial/iconic.json", lambda o: o["iconic"][-1].update(confidence="confirmed"))
+        idea = {"episodeId": None, "franchise": "rhony", "label": "A test idea", "why": "Test.", "kind": "moment",
+                "confidence": "confirmed", "sources": [], "checked": "2026-12-09"}
+        self.edit("editorial/iconic.json", lambda o: o["iconic"].append(idea))
         self.assertIn("needs its episode and a source", self.errors())
 
     def test_faq_count_must_match(self):
@@ -147,9 +149,16 @@ class Pages(unittest.TestCase):
         self.assertIn("29 episodes · 8 to start with", page)
 
     def test_unconfirmed_iconic_ideas_stay_hidden(self):
-        page = open(os.path.join(ROOT, "extras", "index.html"), encoding="utf-8").read()
-        self.assertNotIn("Puppygate", page)
-        self.assertNotIn("Scary Island", page.split('<div class="iconic">')[1].split("</div>")[0])
+        data = bundle.load_all()
+        data["iconic"] = data["iconic"] + [
+            {"episodeId": None, "franchise": "rhony", "label": "An unpinned idea", "why": "Test.", "kind": "moment",
+             "confidence": "unconfirmed", "sources": [], "checked": "2026-12-09"},
+            {"episodeId": "rhony-s03e11", "why": "Test.", "kind": "moment", "confidence": "unconfirmed",
+             "sources": ["tvmaze"], "checked": "2026-12-09"}]
+        shown = bundle.iconic_shown(data)
+        self.assertNotIn("rhony-s03e11", [x["episodeId"] for x in shown])
+        self.assertTrue(all(x["episodeId"] for x in shown))
+        self.assertEqual(len(shown), len([x for x in data["iconic"] if x["confidence"] in common.PUBLIC]))
 
     def test_cards_page_matches_card_data(self):
         """Until Phase 4 rebuilds the card page, its embedded JSON and editorial/cards must agree."""
