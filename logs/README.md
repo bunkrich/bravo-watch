@@ -163,10 +163,13 @@ New in P1 (decision D-10). One row per run: every daily refresh, every weekly de
 session that changed the repo). **These are API list prices as the platform reports them, not Brent's bill.** The runs are on
 a subscription; the list price is the common yardstick for "how much work was this".
 
-Numbers are copied from the platform's own record of the session by `costlog.py`, never typed and never estimated. A run can't
-measure itself while it is still going, so each run records the run before it (found through the `Claude-Session` link in that
-run's commit). If a record can't be read, the row is still added with the number cells blank and a note that starts
-`not measured:`.
+Numbers come from the platform's own measurements, added up by `costlog.py`, never typed and never estimated. From Dec 9, 2026
+the daily and weekly runs measure themselves: `costlog.py self` reads the run's own transcript near the end of the run, adds up
+every API call's measured token counts and prices them at API list prices (the price table is in `costlog.py`; its Opus 5.5 row
+reproduces the platform's own totals to the cent). The commit and push after that step are not in the row. Before Dec 9 each
+run recorded the run before it through the `list_events` tool, which scheduled runs turned out not to have, so the Dec 8 row is
+blank. Build sessions still record a session after the fact (`costlog.py add --kind build`). If a record can't be read, the row
+is still added with the number cells blank and a note that starts `not measured:`.
 
 Brent also keeps one Google Sheet with the cost of all his scheduled tasks. For a daily or weekly run, `costlog.py add` prints
 the same row in that sheet's shape (`cost sheet row: [...]`: date, start time, task, then the columns below from `minutes` on),

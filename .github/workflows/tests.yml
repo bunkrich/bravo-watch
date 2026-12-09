@@ -1,15 +1,12 @@
-# Every test on every PR into main (added Dec 9, 2026; Brent approved).
-# Runs `python3 -m unittest discover tests`, the same command as on a laptop. Before this, CI ran only the Extras tests,
-# and only when Extras files changed, so the other tests counted only when someone ran them by hand.
-# - Nothing is installed and no secrets are used: it runs on the Python and Node that GitHub's runner already has.
-# - Full history is fetched: the log replay (tests/test_logcheck.py) and the Extras migration test read old commits,
-#   and the replay skips itself on a shallow clone.
-# - PRs into v2 are covered by v2's own workflow (v2-checks.yml), so this one only watches main.
+# Runs every test in tests/ on every PR (added Dec 9, 2026; Brent approved).
+# Before this, only the Extras tests ran in CI, and only when Extras files changed (extras.yml). The rest ran when
+# someone remembered to run them by hand: the failure-alarm decision, the append-only logs, the grid apply, the cost
+# log, build.py's publish step and the private-file rules.
+# Standard library only: nothing is installed, and nothing here touches data.js, prefetch/ or the logs.
 name: Tests
 
 on:
   pull_request:
-    branches: [main]
   workflow_dispatch: {}
 
 permissions:
@@ -26,12 +23,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # the log replay and the Extras migration test read git history
+          fetch-depth: 0  # two tests read git history (the log replay and the Extras migration); a shallow clone skips them
 
-      - name: What this runner has
-        run: |
-          python3 --version
-          node --version
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"  # two test files run the site's own Node scripts
 
-      - name: Every test
-        run: python3 -m unittest discover tests
+      - name: Run every test
+        run: python3 -m unittest discover tests -v
