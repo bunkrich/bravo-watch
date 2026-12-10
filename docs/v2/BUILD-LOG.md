@@ -633,3 +633,14 @@ Each one is in the PR for Brent to overrule.
 
 - Brent looks at the preview again on his phone (the four changes from his first check), and says which two headings his third note meant. Claude merges the PR only when he says he approves it.
 - Phase 3A (feeds, show pages, WWHL and the holiday schedule) starts after that, in a fresh session.
+
+### After the PR: approved and merged (Dec 10, 2026)
+
+- **Brent approved PR #85 in chat on Dec 10** ("it's fine, let's just merge, we can do consolidated feedback later"). Claude merged it into `v2` at 12:21 PM ET (merge commit `42c0b20`), at the head he had been shown (`f5c163f`). At the merge `main` was still at `1322b88`, the PR's three checks were green on that head, and `v2` after the merge is the same tree as the phase branch, so no check was run again.
+- **Left open for the feedback round Brent said comes later.** None of these is decided:
+  1. Which two headings his third phone note meant ("Cooking up" and "so far"). Claude's guess is "Coming up" and "Sources"; nothing was changed for it.
+  2. The countdown numbers wear the show's colour in dark, so one show's are yellow (D-23 asked for the glow back; the colour is Claude's reading).
+  3. The old footer credit in the approved mockups under `/v2-design/`. The page itself follows `main`'s rule; the mockups were left as approved.
+  4. The text-heavy pages read hard on a phone (his note; a task in Notion, for a later phase).
+- **Still not tested.** Brent did not look at the preview a second time before approving, so the top bar's fix and the safe-area rules have not been seen on a real iPhone.
+- **Next:** Phase 3A (feeds, show pages, WWHL and the holiday schedule), in a fresh session. It starts by merging `main` into `v2` under the merge rule.
