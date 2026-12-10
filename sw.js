@@ -2,7 +2,7 @@
    build.py fills in BUILD and PAGES and writes sw.js. Every build gets its own cache, so a cached page
    always matches one published build (never a mix). When a new build deploys, sw.js changes, the
    browser installs the new worker in the background, and open pages reload once onto the new build. */
-const BUILD="cb0955080e61";
+const BUILD="c4cc17fd2182";
 const CACHE="ct-"+BUILD;
 const PAGES=["/", "/rhony", "/rhoslc", "/small-town-trouble-texas", "/southern-charm", "/rhop", "/below-deck", "/wife-swap-rh-edition", "/rhonj", "/wwhl", "/holiday-schedule", "/about", "/widget", "/developers"];           /* clean URLs of every page, e.g. "/", "/rhony" */
 const ASSETS=["/icon.svg","/apple-touch-icon.png","/site.webmanifest"];
