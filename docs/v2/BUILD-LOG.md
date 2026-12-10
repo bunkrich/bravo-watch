@@ -725,3 +725,76 @@ None.
 - **`main` moved during the phase and is not in `v2` yet.** It went from `1322b88` to `34e34ff` (PR #90, a Discord forms card) after the last parity run. Parity will fail on `netlify/` until `main` is merged into `v2`, which is the first step of the next session.
 - **Still not tested.** A real phone and Safari, unless Brent's own look covered them (he did not say), and a keyboard or screen-reader pass.
 - **Next:** Phase 3B (about, me, widget, developers, 404 and the beta page), in a fresh session. It starts by merging `main` into `v2` under the merge rule.
+
+## Phase 3B: about, me, widget, developers, 404 and the beta page (Dec 10, 2026)
+
+- **Branch / PR:** `v2-phase-3b` into `v2`, one PR: [#91](https://github.com/bunkrich/clubhouse-tonight/pull/91), opened ready for review.
+- **What started it:** Brent's Phase 3B message (six numbered steps). He sent the same message a second time while the work was under way; nothing in it changed. His open feedback stayed parked, as he asked.
+- **First step: `main` into `v2`.** `main` was at `34e34ff` (PR #90, the Discord forms card: `netlify/functions/submission-created.js` only). Merged under the merge rule (`fdefa36`), rebuilt (`a8e4a23`). `python3 build.py` passed, 671 tests passed (1 skipped), parity was zero differences in 13 cases, then `v2` was pushed.
+
+### What was built
+
+- **Six more pages are v2's:** `/about`, `/me`, `/widget`, `/developers`, the 404 page and `/beta/slc-receipts/`. That makes 17; the 19 pages still v1's are all Extras.
+- **`src/build/pages.js` draws them** from `src/pages/`. Each page's own small CSS and JS is written into the page (`docs.css` is shared by `/widget` and `/developers`). `build.py` runs that step and stops if it fails. `widget.tpl.html` and `developers.tpl.html` are retired on `v2`.
+- **The words are v1's.** Nothing from the mockups that v1 does not have was added.
+- **`/about`.** The contact form and its thank-you note are `main`'s markup byte for byte (checked with a diff, and held by N15 and by parity). At `/about?sent=1#contact` the note replaces the form and `contact_sent` goes out once, 1.5 seconds later, as on v1.
+- **`/widget`.** The code box is `widget.js` itself. `widget.js` has no diff against `main`.
+- **`/me`.** Drawn by its script, as on v1. Its button still switches `umami.disabled`. `noindex, nofollow`.
+- **The beta page.** Its five entries and five stages moved to `src/pages/beta.json`, taken from v1's page by a script, not retyped. Every entry is in the built HTML; those after the premiere are hidden, so the premiere stage reads without JavaScript. Every `?through=` value works, Back works, and an unknown value means the premiere. Still `noindex,nofollow,noarchive` and not in the sitemap.
+- **Events.** `tiktok_click`, `contact_sent`, `widget_copy` and `feed_click {file}`, with v1's details. `feed_click` is on the `.json` and `.md` links, which is what v1 counted.
+- **Rules.** New N15 (the contact form contract: name, action, method, honeypot, hidden `form-name`, fields, the sent state). New N23 (the code box equals `widget.js`). N06, N07 and N08 hold the new pages. N07 now also fails if `/me`, the 404 page or the beta page load analytics. No rule was loosened.
+- **Parity.** The six pages are compared as facts by a new reader: every block of words, every link with its `rel` and `target`, every anchor, the head tags, the form's bytes and the code box. `/me` (both states) and the beta page (every stage, Back, an unknown stage, both copy paths) are drawn in Chrome on both sides. A new check compares the analytics values v2's shared script sends with what `main`'s three pages send.
+
+### Checks that were run
+
+- **`python3 build.py`** passes on the real clock.
+- **Tests:** 754 pass, 1 skipped (671 before). New: `tests/test_pages.py` (69 tests) and 14 in `tests/test_parity.py`.
+- **Parity against `main` at `34e34ff`: zero differences in 13 cases.** In today's case: 354 files, 179 identical, 17 compared as facts, 14 by-design, 138 new, 6 retired.
+- **N15 and N16 pass.** `output.run` reports nothing for the six pages.
+- **Each rule failing on purpose:** 60 breaks of the built pages, each caught by its rule with the expected words (`.parity/proof-utility-pages.md`). 29 breaks of v2's side, each caught by parity (a changed word, a dropped row, a form attribute, the thank-you note, a lost `rel`, a renamed anchor, head tags, the code box, `widget.js` itself, a beta entry shown too early, a stage cutoff, the copy messages, the `/me` wording and its stored switch, the Umami ID).
+- **All 19 events fire against the mock in headless Chrome:** the homepage's 14 in `tests/test_events.py`, `show_page_nav` in `tests/test_shows.py`, and the last four in `tests/test_pages.py`.
+- **Sizes after gzip** (budget 12,000): about 3,841, me 1,928, widget 6,411, developers 4,164, 404 1,186, beta 4,202. The two shared files are 10,059 of 12,000 (9,995 before; `site.js` gained two event names).
+- **`widget.js`** has no diff against `main`. **The sitemap** has `/about`, `/widget` and `/developers`, and not `/me`, the 404 page or the beta page.
+- **Lighthouse (mobile, one run each, on this machine):** 100 / 100 / 100 / 100 on `/about`, `/widget` and `/developers`, layout shift 0. `/me` and the beta page: 100 on performance, accessibility and best practices; SEO 54, because they are `noindex` on purpose and have no description (as on v1).
+- **Looked at** 430, 1180 and 1920 px in light and dark: the six pages, plus `/about?sent=1#contact` and the beta page at `?through=all` (48 screenshots in the git-ignored `.screenshots/`). No sideways scroll and no page error.
+
+### Found on the way
+
+- **`/me` first drew broken** (its card laid out sideways, 28 px of sideways scroll at 430 px). Its script set the class `on`, which the shared stylesheet uses for something else. The state is now a `data-counted` attribute.
+- **Parity's first drawing of the beta page compared only the "browser will not copy" path.** Headless Chrome refuses the clipboard, on both sides, so a reworded "copied" message went unseen. The drawing now uses a stand-in clipboard and compares both paths.
+- **16 older tests described Phase 3A's state** (for example "about.html is still v1's"). Each was updated to Phase 3B's state at the same strictness or tighter. None was skipped or deleted.
+- **I had first added the mockup's status-tag key to `/about`.** v1 has no such thing, so it was taken out before any check ran.
+- **Headless Chrome tried one background connection of its own** (a Google update host) during the browser tests. This session's network refused it. The tests already pass Chrome the flags that turn that off; nothing from the site was involved.
+- **The container restarted once mid-run.** No work was lost; the full test run and parity were run again from the start afterwards.
+
+### Not tested, or not done
+
+- **The deploy preview.** This session cannot reach the preview host. Every look was at the same files served locally.
+- **A real form submission.** Netlify Forms only runs on Netlify. The markup is unchanged, and the sent state was tested by opening `/about?sent=1#contact`.
+- **A real phone, and Safari,** including copy on iOS. Both copy buttons were tested with a stand-in clipboard, when it works and when it refuses.
+- **No keyboard or screen-reader pass by hand.**
+- **Lighthouse on the 404 page.** Lighthouse will not score a page that answers 404.
+- **Lighthouse was one run per page here,** not three. The PR's own Lighthouse check covers `/widget`.
+- **The 1180 and 1920 px screenshots were spot-checked,** nine of the 32, not every one. Every 430 px page was looked at in one theme or the other.
+
+### Decisions made by Brent in this session
+
+None.
+
+### Claude's calls, not decisions
+
+1. **Each page's own CSS and JS is written into that page,** not added to the shared stylesheet, so the shared files stay inside their budget.
+2. **`/me`, the 404 page and the beta page load no analytics and no shared script,** as on v1. N07 now enforces it.
+3. **`/about`, `/widget` and `/developers` also send the shared events** every v2 page sends (`nav`, `outbound`, `seen`, `engaged`). v1 sent none of these there. The 19 names are unchanged.
+4. **Those three pages gain `og:site_name`,** and the beta page takes the shared header, footer and head. Listed as differences made on purpose in `tests/parity/facts.py`.
+5. **N23 is a new rule,** a tightening. Its row was added to the plan's check table.
+6. **The thank-you line is v1's:** "Thanks, your message was sent! 💌". DESIGN.md leaves it to Brent to keep or rewrite.
+7. **Mockup extras were not built:** the widget preview on `/widget` and the status-tag key on `/about`. v1 has neither.
+8. **The first beta stage is in the built HTML;** v1 drew every entry with JavaScript.
+9. **The speculation rules are on the three public pages only.**
+
+### Next
+
+- Brent looks at the preview on his phone and says whether he approves PR #91. Claude merges it only then.
+- For him: the thank-you line (call 6) and the mockup extras (call 7).
+- Phase 4 (Extras) after that, in a fresh session. It starts by merging `main` into `v2` under the merge rule.
