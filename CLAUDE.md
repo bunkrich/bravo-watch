@@ -28,6 +28,7 @@ The README explains the design and the build in full. This file holds the rules 
 - Clean, liquid-glass, lightweight and fast. Polished on every screen. Just the good info, no bloat.
 - Day cards: 1 column or a 7-day strip, never anything in between.
 - Times look like `9:00 PM ET`, never "p.m.".
+- **Attribution (BUNKRICH Stack, Dec 9):** no personal name, "vibe coded" or AI-tool credit in the homepage footer. Creator credit and the build story live on `/about` ("Who made it", "How it's made"). Keep the source credits and the "not affiliated" line. Shared standard: the **New Site Playbook** in Brent HQ.
 - No cookies, no cookie banner, no ads. Analytics stay cookie-free.
 - Bravo's own schedule is the top source. Tag anything else (TV listing, press report, sources disagree). Summarize episodes in our own words and link official sources.
 - Keep the honest run log going (`logs/ops-log.csv`, `logs/source-ledger.csv`). It doubles as portfolio evidence. `logs/README.md` explains every log and column. The logs are append-only: never edit or reorder a row (`logcheck.py` fails the build if one changed).
