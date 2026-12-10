@@ -37,6 +37,7 @@ def setUpModule():
 
 PROOF_HOME = []
 PROOF_SHOW = []
+PROOF_UTIL = []
 BUILT = {}   # the two builds every proof starts from: made once, shared by Proofs and HomepageFacts
 
 
@@ -53,12 +54,12 @@ def two_builds():
 def tearDownModule():
     if BUILT:
         shutil.rmtree(BUILT["tmp"], ignore_errors=True)
-    if len(PROOF) < 12 or len(PROOF_HOME) < 8 or len(PROOF_SHOW) < 12:
+    if len(PROOF) < 12 or len(PROOF_HOME) < 8 or len(PROOF_SHOW) < 12 or len(PROOF_UTIL) < 18:
         return   # only write the table from a full run
     os.makedirs(parity.OUT, exist_ok=True)
     with open(os.path.join(parity.OUT, "proof-parity.md"), "w", encoding="utf-8") as f:
         f.write("| What was broken on purpose | What parity said |\n|---|---|\n")
-        for what, said in PROOF + PROOF_HOME + PROOF_SHOW:
+        for what, said in PROOF + PROOF_HOME + PROOF_SHOW + PROOF_UTIL:
             f.write(f"| {what} | {said.replace('|', '¦')} |\n")
 
 
@@ -85,6 +86,10 @@ class Two(unittest.TestCase):
         """Every show page and /wwhl drawn in a browser on both sides, at four moments (Phase 3A)."""
         return parity.check_show_views(self.main, self.v2, NOW)
 
+    def utility_views(self):
+        """/me in both its states and the beta page at every stage, drawn in a browser on both sides (Phase 3B)."""
+        return parity.check_utility_views(self.main, self.v2, NOW)
+
     def tamper(self, path, change, views=False):
         """Change one v2 output file, collect what parity says, then put the file back."""
         full = os.path.join(self.v2, path)
@@ -93,7 +98,7 @@ class Two(unittest.TestCase):
         self.assertNotEqual(before, after, f"the tamper did not change {path}")
         parity.write_text(full, after)
         try:
-            return self.show_views() if views == "show" else self.views() if views else self.problems()
+            return self.utility_views() if views == "utility" else self.show_views() if views == "show" else self.views() if views else self.problems()
         finally:
             parity.write_text(full, before)
 
@@ -116,8 +121,8 @@ class Proofs(Two):
         self.assertIn(("homepage views drawn in a browser: Bravo, Peacock, each with Past 7 days (PLAN 6.3)", []), self.base["checks"])
 
     def test_1_a_changed_air_time_fails(self):
-        probs = self.tamper("about.html", lambda s: s.replace("every morning", "every evening", 1))
-        self.said("One word on a page v1 still builds: 'every morning' became 'every evening' in v2's about.html", probs, r"^about\.html: differs")
+        probs = self.tamper("extras/index.html", lambda s: s.replace("The tools.", "The toys.", 1))
+        self.said("One word on a page v1 still builds: 'The tools.' became 'The toys.' in v2's extras/index.html", probs, r"^extras/index\.html: differs")
         probs = self.tamper("schedule.json", lambda s: s.replace('"time":"8:00 PM"', '"time":"9:00 PM"', 1))
         self.said("One air time in a feed: the same change in v2's schedule.json", probs, r"^schedule\.json: differs")
         self.said("(the same change, seen by the feed-format check)", probs, r"N09 schedule\.json .* disagree")
@@ -293,7 +298,7 @@ class ShowPageFacts(Two):
         self.assertEqual(self.show_views(), [])
         self.assertIn(("show pages and /wwhl drawn in a browser at four moments: the card rolls forward the same on both sides (PLAN 2.7.7)", []), self.base["checks"])
         done = [p for p, c, _ in self.base["rows"] if c == "facts"]
-        self.assertEqual(len(done), 11, done)
+        self.assertEqual(len(done), 11 + 6, done)   # the homepage, /wwhl, /holiday-schedule and 8 shows; since Phase 3B the six utility pages
 
     def test_1_a_changed_air_time_on_a_show_page(self):
         probs = self.tamper("rhony.html", lambda s: re.sub(r'(data-fact="when">Tonight · <span class="tm">)8:00', r"\g<1>9:00", s, count=1))
@@ -360,6 +365,119 @@ class ShowPageFacts(Two):
                   r"^wwhl\.html: the build's checks treat it as a page v2 builds, but parity compares it as identical, not as facts")
 
 
+class UtilityPageFacts(Two):
+    """/about, /me, /widget, /developers, the 404 page and the beta page are class "facts" (Phase 3B): compared as what
+    they say. Each test breaks one thing on v2's side only."""
+    LOG = PROOF_UTIL
+    BETA = "beta/slc-receipts/index.html"
+
+    def test_00_they_match_to_begin_with_built_and_in_a_browser(self):
+        self.assertEqual(self.utility_views(), [])
+        self.assertIn(("/me in both states and the beta page at every ?through= stage, drawn in a browser on both sides (Phase 3B)", []), self.base["checks"])
+        rows = {p: (c, state) for p, c, state in self.base["rows"]}
+        for page in ("about.html", "me.html", "widget.html", "developers.html", "404.html", self.BETA):
+            self.assertEqual(rows[page], ("facts", "ok"), page)
+        self.assertEqual(rows["widget.js"], ("identical", "ok"), "widget.js is main's, byte for byte (PLAN 2.7.4)")
+        for gone in ("widget.tpl.html", "developers.tpl.html"):
+            self.assertEqual(rows[gone], ("retired", "ok"), gone)
+
+    def test_01_a_changed_word(self):
+        probs = self.tamper("about.html", lambda s: s.replace("One page, no clutter", "One page, some clutter", 1))
+        self.said("About: 'no clutter' became 'some clutter' on v2's page", probs, r"^about\.html: facts differ: only main says 'Every new Bravo episode for the next 7 nights")
+        probs = self.tamper("404.html", lambda s: s.replace("got cut", "was cut", 1))
+        self.said("404: the heading was reworded", probs, r"^404\.html: facts differ: only main says 'This episode got cut'; only v2 says 'This episode was cut'")
+        probs = self.tamper("me.html", lambda s: s.replace(">This device<", ">Your device<", 1))
+        self.said("/me: its label was reworded", probs, r"^me\.html: facts differ: only main says 'This device'")
+
+    def test_02_a_dropped_row(self):
+        probs = self.tamper("developers.html", lambda s: re.sub(r'<tr><td><a href="/tonight\.txt">.*?</tr>\n', "", s, count=1, flags=re.S))
+        self.said("Developers: the /tonight.txt row was dropped from the feeds table", probs, r"^developers\.html: facts differ: only main says '/tonight\.txt'")
+        self.said("(the same change: the link is gone too)", probs, r"main's page links to /tonight\.txt and v2's page links to it nowhere")
+
+    def test_03_the_contact_form(self):
+        probs = self.tamper("about.html", lambda s: s.replace('<input name="name" autocomplete="name">', '<input name="name" autocomplete="name" placeholder="You">', 1))
+        self.said("About: one attribute added to a field of the contact form", probs, r"^about\.html: facts differ: the form's markup differs \(main has 1 form\(s\), v2 1\): it must be the same byte for byte")
+        probs = self.tamper("about.html", lambda s: s.replace("Thanks, your message was sent! 💌", "Thanks, sent.", 1))
+        self.said("About: the thank-you note was reworded", probs, r"^about\.html: facts differ: .*the thank-you note shown after the form is sent differs")
+
+    def test_04_links_and_anchors(self):
+        probs = self.tamper("about.html", lambda s: s.replace(' rel="me noopener" target="_blank"', ' target="_blank"', 1))
+        self.said("About: the TikTok link lost rel=\"me noopener\"", probs, r"v2's page links to https://www\.tiktok\.com/@bunkrich \(rel none, target _blank\) and main's has no such link")
+        probs = self.tamper("about.html", lambda s: s.replace('<a href="https://github.com/bunkrich/clubhouse-tonight">Code and run logs on GitHub</a>', "Code and run logs on GitHub", 1))
+        self.said("About: the GitHub link became plain words", probs, r"main's page links to https://github\.com/bunkrich/clubhouse-tonight and v2's page links to it nowhere")
+        probs = self.tamper("about.html", lambda s: s.replace('id="privacy"', 'id="private"', 1))
+        self.said("About: the Privacy section's anchor was renamed", probs, r"main's page has the anchor #privacy and v2's has none")
+
+    def test_05_the_head(self):
+        probs = self.tamper("about.html", lambda s: s.replace("checked every morning against official sources", "checked every evening against official sources", 1))
+        self.said("About: one word in the search description", probs, r"^about\.html: facts differ: head: <meta description> differs")
+        probs = self.tamper("widget.html", lambda s: s.replace("<title>Bravo Schedule iPhone Widget", "<title>Bravo iPhone Widget", 1))
+        self.said("Widget: the title was shortened", probs, r"^widget\.html: facts differ: head: <title> differs")
+        probs = self.tamper(self.BETA, lambda s: s.replace('content="noindex,nofollow,noarchive"', 'content="noindex"', 1))
+        self.said("Beta: the robots tag lost nofollow and noarchive", probs, r"^beta/slc-receipts/index\.html: facts differ: head: <meta robots> differs")
+        probs = self.tamper("me.html", lambda s: s.replace('<meta name="robots" content="noindex, nofollow">\n', "", 1))
+        self.said("/me: the robots tag is gone", probs, r"^me\.html: facts differ: head: main has <meta robots> \['noindex, nofollow'\] and v2 has none")
+
+    def test_06_a_difference_made_on_purpose_that_is_no_longer_there(self):
+        probs = self.tamper("about.html", lambda s: s.replace('<meta property="og:site_name" content="Clubhouse Tonight">', "", 1))
+        self.said("About: og:site_name, listed as added on purpose, was not added", probs, r"head: <meta og:site_name> is listed as a difference made on purpose and no longer differs")
+        probs = self.tamper("widget.html", lambda s: s.replace('<p class="note">Times are Eastern. Not affiliated with Bravo, NBCUniversal, Peacock or Scriptable.</p>\n', "", 1))
+        self.said("Widget: the sentence moved up from v1's footer is missing", probs, r"^widget\.html: facts differ: v2's page no longer says 'Times are Eastern\. Not affiliated with Bravo, NBCUniversal, Peacock or', which is listed as a difference made on purpose")
+
+    def test_07_the_widget_code(self):
+        probs = self.tamper("widget.html", lambda s: s.replace("const FEED = ", "const  FEED = ", 1))
+        self.said("Widget: one space added to the code in the box", probs, r"^widget\.html: facts differ: .*the code in the box differs between main's page and v2's")
+        probs = self.tamper("widget.js", lambda s: s + "// one more line\n")
+        self.said("widget.js itself: one line added", probs, r"^widget\.js: differs, and it must be the same byte for byte")
+
+    def test_08_the_beta_page_as_built(self):
+        probs = self.tamper(self.BETA, lambda s: s.replace("How far have you watched?", "Where are you up to?", 1))
+        self.said("Beta: the picker's label was reworded", probs, r"^beta/slc-receipts/index\.html: facts differ: only main says 'How far have you watched\?'")
+        probs = self.tamper(self.BETA, lambda s: s.replace('<a href="/rhoslc">RHOSLC show guide</a>', "", 1))
+        self.said("Beta: the link to the show's page was dropped", probs, r"^beta/slc-receipts/index\.html: facts differ: only main says 'RHOSLC show guide'")
+
+    def test_09_me_in_a_browser(self):
+        probs = self.tamper("me.html", lambda s: s.replace('"Not counted"', '"Hidden"', 1), views="utility")
+        self.said("/me in a browser: 'Not counted' became 'Hidden' once the button is used", probs, r"^/me in a browser, after its button: only main says 'Not counted'")
+        self.assertFalse([p for p in probs if "as it opens" in p], "the page as it opens still matches")
+        probs = self.tamper("me.html", lambda s: s.replace("localStorage.setItem(K, \"1\")", "localStorage.setItem(K + \"x\", \"1\")", 1), views="utility")
+        self.said("/me in a browser: the button stores its switch under another name", probs, r"^/me in a browser, after its button: main's page leaves stored = '1' and v2's leaves None")
+
+    def test_10_the_beta_page_in_a_browser(self):
+        probs = self.tamper(self.BETA, lambda s: s.replace('<article class="card" data-date="2024-01-02" hidden>', '<article class="card" data-date="2023-09-01" hidden>', 1), views="utility")
+        self.said("Beta in a browser: the finale's entry is dated early, so it shows at the premiere stage (a spoiler)", probs,
+                  r"^/beta/slc-receipts/ in a browser, premiere picked: only v2 says 'Jan 2, 2024'")
+        self.said("(the same change, counted)", probs, r"^/beta/slc-receipts/ in a browser, premiere picked: main's page leaves entries = 1 and v2's leaves 2")
+        probs = self.tamper(self.BETA, lambda s: s.replace('value="reunion2" data-end="2024-01-16"', 'value="reunion2" data-end="2024-01-23"', 1), views="utility")
+        self.said("Beta in a browser: Reunion Part 2's cutoff moved a week later", probs, r"^/beta/slc-receipts/ in a browser, opened at \?through=reunion2: only v2 says")
+        probs = self.tamper(self.BETA, lambda s: s.replace('cut.value = known ? want : cut.options[0].value;', 'cut.value = known ? want : "all";', 1), views="utility")
+        self.said("Beta in a browser: an unknown stage opens the full archive (every spoiler)", probs,
+                  r"^/beta/slc-receipts/ in a browser, an address with a stage nobody knows: main's page leaves picked = 'premiere' and v2's leaves 'all'")
+        probs = self.tamper(self.BETA, lambda s: s.replace('"Link copied with episode cutoff."', '"Copied."', 1), views="utility")
+        self.said("Beta in a browser: the Copy button's message was reworded", probs, r"^/beta/slc-receipts/ in a browser, Copy this timeline: only main says 'Link copied with episode cutoff\.'")
+        probs = self.tamper(self.BETA, lambda s: s.replace('link.hidden = false; ', '', 1), views="utility")
+        self.said("Beta in a browser: when the browser will not copy, the link is no longer shown", probs,
+                  r"^/beta/slc-receipts/ in a browser, Copy this timeline, in a browser that will not copy: main's page leaves link = '/\?through=reunion3' and v2's leaves None")
+
+    def test_11_the_analytics_values(self):
+        probs = self.tamper("assets/site.js", lambda s: s.replace("cfb9dce1-a6ac-41b5-8f97-0c982d277fe9", "00000000-0000-0000-0000-000000000000", 1))
+        self.said("The shared script sends another Umami website ID than main's pages do", probs,
+                  r"^analytics: main's pages send the Umami website ID 'cfb9dce1-a6ac-41b5-8f97-0c982d277fe9' and v2's shared script sends \['00000000-0000-0000-0000-000000000000'\]")
+
+    def test_12_a_page_the_checks_hold_as_v2s_must_be_compared_as_facts(self):
+        rows = [(p, "identical" if p == "me.html" else c, s) for p, c, s in self.base["rows"]]
+        self.assertEqual(parity.check_migrated_list(self.v2, rows), ["me.html: the build's checks treat it as a page v2 builds, but parity compares it as identical, not as facts"])
+        self.assertEqual(parity.check_migrated_list(self.v2, self.base["rows"]), [])
+
+    def test_13_a_page_with_no_rules_cannot_be_compared(self):
+        self.assertEqual(parity.facts.compare_utility("new-page.html", "<body><p>a</p></body>", "<main><p>a</p></main>"),
+                         ["no rules for the utility page new-page.html (tests/parity/facts.py, UTILITY), so it cannot be compared"])
+        self.assertEqual(parity.facts.compare_utility("404.html", "<body><p>a</p><p>b</p></body>", "<main><p>a</p><p>b</p></main>"),
+                         ["too few words were read to compare anything (main 2 blocks, v2 2): a reader has lost the page"])
+        self.assertEqual(parity.facts.compare_utility("404.html", "<body><p>a</p><p>b</p><p>c</p></body>", "<main><p>a</p><p>b</p><p>c</p><p hidden>d</p></main><footer><p>e</p></footer>"), [])
+        self.assertEqual(parity.facts.compare_utility("404.html", "<body><p>a</p><p>b</p><p>c</p></body>", "<main><p>a</p><p>b</p><p>c</p><p>d</p></main>"), ["only v2 says 'd'"])
+
+
 class FeedLists(Two):
     """The before and after lists PLAN section 8 asks Phase 3A for (.parity/feeds-before-after.md)."""
 
@@ -392,19 +510,19 @@ class FeedLists(Two):
 class PagesListed(unittest.TestCase):
     """The report says which pages v2 builds itself and lists the rest as not yet migrated."""
     ROWS = [("index.html", "facts", "ok"), ("rhony.html", "identical", "ok"), ("extras/index.html", "identical", "ok"),
-            ("about.html", "identical", "ok"), ("v2-design/home.html", "new", "ok"), ("widget.tpl.html", "identical", "ok"),
+            ("about.html", "facts", "ok"), ("v2-design/home.html", "new", "ok"), ("src/pages/widget.html", "new", "ok"),
             ("src/pages/home.html", "new", "ok"), ("schedule.json", "identical", "ok"), ("sw.js", "by-design", "ok")]
 
     def test_the_homepage_is_v2s_and_every_other_page_is_listed_as_not_yet_migrated(self):
         done, waiting, other = parity.page_status(self.ROWS)
-        self.assertEqual(done, [("index.html", "facts")])
-        self.assertEqual(waiting, ["rhony.html", "extras/index.html", "about.html"])
+        self.assertEqual(done, [("index.html", "facts"), ("about.html", "facts")])
+        self.assertEqual(waiting, ["rhony.html", "extras/index.html"])
         self.assertEqual(other, [])
 
     def test_mockups_templates_sources_and_feeds_are_not_pages(self):
         done, waiting, other = parity.page_status(self.ROWS)
         listed = [p for p, _ in done] + waiting + [p for p, _ in other]
-        for path in ("v2-design/home.html", "widget.tpl.html", "src/pages/home.html", "schedule.json", "sw.js"):
+        for path in ("v2-design/home.html", "src/pages/widget.html", "src/pages/home.html", "schedule.json", "sw.js"):
             self.assertNotIn(path, listed)
 
     def test_a_page_that_is_neither_is_named_not_hidden(self):
@@ -413,8 +531,8 @@ class PagesListed(unittest.TestCase):
 
     def test_the_report_says_it_in_words(self):
         text = "\n".join(parity.pages_section(self.ROWS))
-        self.assertIn("**Built by v2's own code (1):** `index.html` (compared as facts).", text)
-        self.assertIn("**Not yet migrated (3):** still made by v1's code on v2, and compared with main byte for byte. `rhony.html`, `extras/index.html`, `about.html`.", text)
+        self.assertIn("**Built by v2's own code (2):** `index.html` (compared as facts), `about.html` (compared as facts).", text)
+        self.assertIn("**Not yet migrated (2):** still made by v1's code on v2, and compared with main byte for byte. `rhony.html`, `extras/index.html`.", text)
 
 
 class ShallowCheckout(unittest.TestCase):
@@ -558,11 +676,13 @@ class Manifest(unittest.TestCase):
         self.assertEqual(parity.classify("rhony.html", rules)["class"], "facts")       # Phase 3A: a show page
         self.assertEqual(parity.classify("rhony.html", rules)["reader"], "showpage")
         self.assertEqual(parity.classify("holiday-schedule.html", rules)["reader"], "showpage")
-        for waiting in ("about.html", "widget.html", "developers.html", "me.html", "404.html", "widget.tpl.html"):
+        for utility in ("about.html", "widget.html", "developers.html", "me.html", "404.html", "beta/slc-receipts/index.html"):   # Phase 3B
+            self.assertEqual((parity.classify(utility, rules)["class"], parity.classify(utility, rules)["reader"]), ("facts", "utility"), utility)
+        for waiting in ("beta/another-page/index.html", "extras/index.html", "extras/trips/index.html"):
             self.assertEqual(parity.classify(waiting, rules)["class"], "identical", waiting)
         for feed in ("schedule.json", "calendar.ics", "history.json", "tonight.txt", "llms.txt", "weekly.md", "weekly-rhop.md"):
             self.assertEqual(parity.classify(feed, rules)["class"], "identical", feed)
-        for retired in ("template.html", "prerender.py", "prerendered.json", "sw.tpl.js"):
+        for retired in ("template.html", "prerender.py", "prerendered.json", "sw.tpl.js", "widget.tpl.html", "developers.tpl.html"):
             self.assertEqual(parity.classify(retired, rules)["class"], "retired")
         self.assertEqual(parity.classify("sw.js", rules)["check"], "sw-handover")
         self.assertEqual(parity.classify("assets/site.css", rules)["class"], "new")

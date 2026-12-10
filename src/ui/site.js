@@ -48,6 +48,8 @@
     peacock: function (el) { return show ? { show: show, area: "show_page" } : { show: showOf(el), area: area(el), night: night(el) }; },
     show_page_nav: function (el) { return { from: show, to: txt(el) }; },
     show_link: function (el) { return { show: own(el), area: area(el) }; },
+    tiktok_click: function () { },   // /about: v1 sent the name alone
+    feed_click: function (el, h) { return { file: h }; },   // /developers: which feed file
   };
   d.addEventListener("click", function (e) {
     var el = e.target.closest && e.target.closest("[data-track],a");

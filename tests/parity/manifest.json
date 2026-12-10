@@ -30,9 +30,10 @@
         "tests/parity/**", "tests/js/**", "tests/fixtures/README.md", "tests/fixtures/derive_days.py", "tests/fixtures/record_uids.py", "tests/fixtures/day-*/**",
         "tests/v1_validate.py", "tests/test_parity.py", "tests/test_data_rules.py", "tests/test_bundle.py", "tests/test_gates.py",
         "tests/test_output_rules.py", "tests/test_loader.py", "tests/test_ui.py", "tests/test_v2_workflow.py",
-        "tests/test_sw.py", "tests/test_home.py", "tests/test_events.py", "tests/test_facts.py", "tests/test_shows.py"
+        "tests/test_sw.py", "tests/test_home.py", "tests/test_events.py", "tests/test_facts.py", "tests/test_shows.py",
+        "tests/test_pages.py"
       ],
-      "why": "v2's own tests, the parity script and its fixture days (Phase 1), and the homepage, service worker, event and facts tests (Phase 2)"
+      "why": "v2's own tests, the parity script and its fixture days (Phase 1), the homepage, service worker, event and facts tests (Phase 2), the show-page tests (Phase 3A) and the utility-page tests (Phase 3B)"
     },
     {
       "class": "new",
@@ -116,7 +117,7 @@
       "match": ["tests/test_public_folder.py"],
       "decision": "D-02 (template.html is retired on v2, Phase 2)",
       "check": "source",
-      "why": "Main's test of the published folder names template.html among the private files that must exist. v2 retired that file, so v2's copy names the homepage's template at its new place (src/pages/home.html), with the render code and the service worker's source. That list is the only change; every test in it is unchanged"
+      "why": "Main's test of the published folder names template.html among the private files that must exist. v2 retired that file, so v2's copy names the homepage's template at its new place (src/pages/home.html), with the render code and the service worker's source; Phase 3B retired widget.tpl.html and developers.tpl.html the same way, and the list names their new places. That list is the only change; every test in it is unchanged"
     },
     {
       "class": "by-design",
@@ -126,9 +127,15 @@
       "why": "Session notes and the design rulebook, both blocked from the public. v2 has its own versions"
     },
     {
-      "class": "identical",
-      "match": ["404.html", "about.html", "me.html", "widget.html", "developers.html", "widget.tpl.html", "developers.tpl.html"],
-      "why": "The root pages not yet migrated (Phase 3B), and v1's two page templates: still v1's code on v2, so the same as main's byte for byte"
+      "class": "facts",
+      "match": ["about.html", "me.html", "widget.html", "developers.html", "404.html"],
+      "reader": "utility",
+      "why": "The utility pages, migrated in Phase 3B: drawn in Node by src/build/pages.js from src/pages/, on the shared bar, footer and stylesheet. They hold no schedule, so they are compared as what they say: every block of words, every link (with its rel and target), every anchor, the contact form and its thank-you note byte for byte, the code box on /widget, and the <head> tag for tag (tests/parity/facts.py; UTILITY lists each difference made on purpose). /me draws its words in the browser, so it is also opened in headless Chrome on both sides, in both its states"
+    },
+    {
+      "class": "retired",
+      "match": ["widget.tpl.html", "developers.tpl.html"],
+      "why": "v1's two page templates. v2's are src/pages/widget.html and src/pages/developers.html (Phase 3B). netlify.toml still answers the old addresses with a 404"
     },
     {
       "class": "facts",
@@ -145,9 +152,15 @@
       "why": "Everything else in the site's root: feeds, icons and the v1 scripts. schedule.json, calendar.ics, history.json, tonight.txt, llms.txt and the weekly files must match main byte for byte"
     },
     {
+      "class": "facts",
+      "match": ["beta/slc-receipts/index.html"],
+      "reader": "utility",
+      "why": "The unlisted beta page, migrated in Phase 3B (kept and designed into v2: Brent, Dec 6). Compared like the other utility pages. v1's page is empty until its script runs; v2's holds the first stage in its HTML and hides the rest, so built, v2 may say more than main, never less. In a browser the two are compared at every ?through= stage, after Back, and at an address with an unknown stage or none"
+    },
+    {
       "class": "identical",
       "match": ["beta/**", "extras/**", "netlify/**"],
-      "why": "The beta page, the Extras pages and data (built by extras/make.py until Phase 4) and the Netlify functions"
+      "why": "Anything else under beta/, the Extras pages and data (built by extras/make.py until Phase 4) and the Netlify functions"
     },
     {
       "class": "identical",

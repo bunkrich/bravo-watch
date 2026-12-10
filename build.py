@@ -39,7 +39,7 @@ if subprocess.run(['node','check.js']).returncode: sys.exit('build stopped: fix 
 d=open("data.js").read()
 import hashlib
 # build id: changes whenever the page or its data changes; open tabs and Home Screen apps compare it to /version.txt and reload
-_h=hashlib.sha1((d+"".join(open(f).read() for f in ("build.py","showpages.py","history.py","aifiles.py","weekly.py","calfeed.py","holiday.py","widget.js","widget.tpl.html","developers.tpl.html"))).encode())
+_h=hashlib.sha1((d+"".join(open(f).read() for f in ("build.py","showpages.py","history.py","aifiles.py","weekly.py","calfeed.py","holiday.py","widget.js"))).encode())
 # v2: every file under src/ counts too (the homepage template, the render code, the CSS and JS, the service worker, the checks),
 # so a change to any of them reaches returning visitors
 for _dp,_dn,_fn in os.walk("src"):
@@ -78,14 +78,14 @@ if _shows.returncode:
   sys.stderr.write(_shows.stderr)
   sys.exit("build stopped: the show pages could not be drawn, so nothing was changed. Fix the render code (the error is above) and rebuild.")
 
-# widget setup page (code embedded from widget.js so it never drifts)
-import html as _h
-code=open("widget.js").read()
-open("widget.html","w").write(open("widget.tpl.html").read().replace("/*WIDGET_CODE*/",_h.escape(code)))
-# developers page (lists the per-show weekly Markdown files that exist this build)
+# The utility pages (v2, Phase 3B): /about, /me, /widget, /developers, the 404 page and /beta/slc-receipts/, drawn by
+# src/build/pages.js from the templates in src/pages/. The widget page's code box is widget.js itself, so it never drifts;
+# the developers page lists the per-show weekly Markdown files that exist this build. A page that cannot be drawn stops the build.
 wk=[("weekly.md","All shows")]+[(f"weekly-{p}.md",showpages.SHORT.get(p,p)) for p in pages if os.path.exists(f"weekly-{p}.md")]
-links="".join(f'<a class="pill" href="/{f}">{_h.escape(n)}</a>' for f,n in wk)
-open("developers.html","w").write(open("developers.tpl.html").read().replace("__WEEKLY__",links))
+_util=subprocess.run(["node","src/build/pages.js"],input=json.dumps({"root":".","build":BUILD,"weekly":wk}),capture_output=True,text=True)
+if _util.returncode:
+  sys.stderr.write(_util.stderr)
+  sys.exit("build stopped: the utility pages (about, me, widget, developers, 404, beta) could not be drawn, so nothing was changed. Fix the cause (the error is above) and rebuild.")
 urls=[("https://clubhousetonight.com/",lm,"daily")]+[(f"https://clubhousetonight.com/{p}",lm,"daily") for p in pages]+[("https://clubhousetonight.com/holiday-schedule",lm,"daily"),("https://clubhousetonight.com/about","",""),("https://clubhousetonight.com/widget","",""),("https://clubhousetonight.com/developers","","")]+[(f"https://clubhousetonight.com/extras/{x}","","") for x in ["","watch/","watch/christmas/","trips/","episodes/rhobh/season-1/","iconic/"]+[f"watch/{f['key']}/" for f in json.load(open("data/extras/franchises.json"))["franchises"]]]
 body="".join(f"<url><loc>{u}</loc>"+(f"<lastmod>{l}</lastmod>" if l else "")+(f"<changefreq>{c}</changefreq>" if c else "")+"</url>" for u,l,c in urls)
 open("sitemap.xml","w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n')

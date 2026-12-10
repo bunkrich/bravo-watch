@@ -303,6 +303,21 @@ def draw_pages(base, now, pages, path=None, budget=8000):
     return out
 
 
+# -------------------------------------------------------------------------------------- one page that is not the homepage
+def draw_file(base, page, now, start="/", **kw):
+    """draw() for any one page of the build in base ("about.html", "beta/slc-receipts/index.html"): the page is served
+    at "/" from a folder of its own, with the build's shared files beside it, so draw() freezes its clock and runs the
+    taps on it. start may carry what the address would ("/?sent=1#contact", "/?through=finale"). Phase 3B."""
+    folder = tempfile.mkdtemp(prefix="ct-page-")
+    try:
+        if os.path.isdir(os.path.join(base, "assets")):
+            shutil.copytree(os.path.join(base, "assets"), os.path.join(folder, "assets"))
+        shutil.copy(os.path.join(base, page), os.path.join(folder, "index.html"))
+        return draw(folder, now, start=start, **kw)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 if __name__ == "__main__":
     import sys
     got = draw(sys.argv[1], sys.argv[2])
