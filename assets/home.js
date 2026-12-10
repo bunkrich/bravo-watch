@@ -169,9 +169,9 @@ const eps = E.filter(e => e[0] === d).sort(byTime), w = wwFor(d, now);
 body = (eps.length ? eps.map(e => ({ t: e[1], html: epRow(e, now) })).concat(asFor(d, eps, now)).sort((x, y) => x.t.localeCompare(y.t)).map(x => x.html).join("") : "") + (w ? wwRow(w, d, now) : "");
 if (!eps.length && (!w || w.off)) q = none(d);
 }
-out += `<article class="day card${i ? "" : " now"}${i < 0 ? " past" : ""}${body ? "" : " none"}" data-date="${d}" data-facts="day"><header><h3><span class="dn" data-fact="label">${lbl}</span>` +
+out += `<article class="day card${i ? "" : " now"}${i < 0 ? " past" : ""}${body ? "" : " none"}" data-date="${d}" data-facts="day"><header><h2><span class="dn" data-fact="label">${lbl}</span>` +
 (q ? `<span class="quiet" data-fact="quiet">${q}</span>` : "") + (tag ? `<span class="live-tag" data-fact="quiet">${tag}</span>` : "") +
-`</h3><span class="date" data-fact="date">${i ? md(d) : dmd(d)}${pk7 ? (body ? " · 6:00 AM ET" : "") : i ? "" : " · times ET"}</span></header>${body}</article>`;
+`</h2><span class="date" data-fact="date">${i ? md(d) : dmd(d)}${pk7 ? (body ? " · 6:00 AM ET" : "") : i ? "" : " · times ET"}</span></header>${body}</article>`;
 }
 return out;
 };

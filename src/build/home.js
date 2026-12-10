@@ -47,7 +47,7 @@ function render(o) {
   const S = R.schedule(all, o.pages), day = R.today(now), w = R.words("bravo", false);
   const src = u => u ? `<div class="acts"><a class="txt" href="${esc(u)}" data-fact="src" data-track="source">Source</a></div>` : "";
   const fold = (id, icon, title, sub, inner) => `<details class="fold card" id="${id}" data-track="section_open"><summary><span class="fi">${IC[icon]}</span><span><b>${title}</b><span>${esc(sub)}</span></span>${CHEV}</summary><div class="in">${inner}</div></details>`;
-  const item = (kind, title, st, body, links, attrs) => `<div class="ep" data-facts="${kind}"${attrs || ""}><h4><span data-fact="title">${esc(title)}</span> ${pill(st)}</h4>${body}${links || ""}</div>`;
+  const item = (kind, title, st, body, links, attrs) => `<div class="ep" data-facts="${kind}"${attrs || ""}><h3><span data-fact="title">${esc(title)}</span> ${pill(st)}</h3>${body}${links || ""}</div>`;
   const name = (s, label) => S.hasPage(s) ? `<a class="shl" href="/${S.slug(s)}" data-fact="name" data-track="show_link">${esc(label)}</a>` : `<span data-fact="name">${esc(label)}</span>`;
 
   // ---- Coming Up: premiere cards with a countdown ----

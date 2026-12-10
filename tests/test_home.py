@@ -63,6 +63,12 @@ def nights(page):
     return re.findall(r'<article class="day[^"]*" data-date="(\d{4}-\d\d-\d\d)"', page[i:])
 
 
+def skipped(levels):
+    """Where a list of heading levels jumps down by more than one (an <h3> straight after an <h1>, say)."""
+    return ["h%d straight after h%d (heading %d of %d)" % (b, a, i + 2, len(levels))
+            for i, (a, b) in enumerate(zip(levels, levels[1:])) if b > a + 1]
+
+
 class TheBuiltPage(unittest.TestCase):
     """What the build writes, before any script runs."""
 
@@ -102,6 +108,23 @@ class TheBuiltPage(unittest.TestCase):
         self.assertEqual(sorted(box), ["D", "day", "pages", "sig"])
         self.assertEqual(sorted(box["D"]), ["AFTERSHOWS", "EPISODES", "FULL", "GRID", "LISTED_THROUGH", "SHOWS", "UPDATED", "WWHL"])
         self.assertEqual(box["day"], "2026-12-08")
+
+    def test_headings_step_down_one_level_at_a_time(self):
+        """What a screen reader's heading list holds: one <h1>, then no level skipped on the way down (PLAN section 8 asks
+        for Lighthouse accessibility 100, and its heading-order audit is this rule)."""
+        levels = [int(n) for n in re.findall(r"<h([1-6])\b", PAGE[PAGE.index("<body"):])]
+        self.assertEqual(levels[0], 1, "the page's own heading comes first")
+        self.assertEqual(levels.count(1), 1, "one <h1>")
+        self.assertEqual(skipped(levels), [])
+        days = re.findall(r'<article class="day[^>]*><header><h([1-6])>', PAGE)
+        self.assertEqual(days, ["2"] * 7, "a day's name sits right under the page's heading")
+        items = re.findall(r'<div class="ep" data-facts="[a-z]+"[^>]*><h([1-6])>', PAGE)
+        self.assertGreater(len(items), 5)
+        self.assertEqual(set(items), {"3"}, "an item inside a fold sits under its section's <h2>")
+
+    def test_the_heading_rule_catches_a_skipped_level(self):
+        self.assertEqual(skipped([1, 3, 2, 2, 4]), ["h3 straight after h1 (heading 2 of 5)", "h4 straight after h2 (heading 5 of 5)"])
+        self.assertEqual(skipped([1, 2, 3, 3, 2, 3, 4, 2]), [])
 
     def test_no_pictures_and_no_fonts_from_anywhere(self):
         """PLAN 2.7: no logos or cast photos, and nothing loaded from another site."""
@@ -181,6 +204,22 @@ class Views(unittest.TestCase):
         plan = """[["come back", function(){}, function(){return [].map.call(d.querySelectorAll("details.fold[open]"),function(x){return x.id}).join(",")}]]"""
         got = draw.notes(draw.draw(FOLDER, NOW, start="/", taps=draw.steps(plan, before='localStorage.setItem("bravoOpen",\'["s-history"]\');'), budget=4000))
         self.assertEqual(got["come back"], "s-history")
+
+    def test_headings_step_down_one_level_at_a_time_in_every_view(self):
+        """The headings a screen reader gets (the ones drawn), with every fold open, in each of the four views."""
+        heads = ('function(){return [].filter.call(d.querySelectorAll("h1,h2,h3,h4,h5,h6"),function(h){return h.getClientRects().length})'
+                 '.map(function(h){return h.tagName.charAt(1)}).join("")}')
+        plan = """[["Bravo", function(){[].forEach.call(d.querySelectorAll("details.fold"),function(x){x.open=true})}, %s],
+                   ["Peacock", function(){tap('.seg [data-v="peacock"]')}, %s],
+                   ["Peacock with the past 7 days", function(){tap("#pastB")}, %s],
+                   ["Bravo with the past 7 days", function(){tap('.seg [data-v="bravo"]')}, %s]]""" % (heads, heads, heads, heads)
+        got = draw.notes(draw.draw(FOLDER, NOW, start="/", taps=draw.steps(plan), budget=7000))
+        for view, days in (("Bravo", 7), ("Peacock", 7), ("Peacock with the past 7 days", 14), ("Bravo with the past 7 days", 14)):
+            levels = [int(c) for c in got[view]]
+            self.assertEqual((levels[0], levels.count(1)), (1, 1), view)
+            self.assertEqual(skipped(levels), [], view)
+            self.assertGreaterEqual(levels.count(2), days + 4, "%s: a heading for each day and each section" % view)
+            self.assertGreater(levels.count(3), 5, "%s: the open folds' items are in the list" % view)
 
     def test_the_calendar_link_copies_or_shows_itself_to_copy(self):
         clip = 'Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:function(t){window.copied=t;return %s}}});'

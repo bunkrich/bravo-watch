@@ -316,7 +316,9 @@ def unread(html, facts_list=None):
 def _v2_label(k):
     if k.get("data-fact") is not None:
         return True                                   # a tagged fact: the comparison has it
-    if k.tag in ("summary", "h2") or k.get("id") in ("s-extras", "pastB", "calSt") or {"badge", "seg", "cal", "lede"} & set(k.classes):
+    if k.tag == "summary" or k.get("id") in ("s-extras", "pastB", "calSt") or {"badge", "seg", "cal", "lede"} & set(k.classes):
+        return True
+    if k.tag == "h2" and "sec" in k.classes:          # a section's heading. A day's name is an <h2> too, and every word in it must be tagged
         return True
     if k.tag == "p" and "full" in k.classes:          # "Watch What Happens Live with Andy Cohen" in a WWHL row (an episode's full name is tagged)
         return True
