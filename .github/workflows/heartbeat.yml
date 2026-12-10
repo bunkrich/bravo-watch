@@ -10,6 +10,10 @@
 # Discord (added Dec 8, 2026): the same push also posts the newest row to the private Brent HQ Alerts server:
 # every run to #run-logs, and failed or "manual help needed" runs to #alerts as well.
 # Secrets DISCORD_RUNLOGS_WEBHOOK, DISCORD_ALERTS_WEBHOOK. Unset = skipped, never an error.
+# Self-Healing CT (added Dec 10, 2026; Brent approved the proof of concept): when the daily refresh fails, the last step
+# starts the incident-responder Claude Code routine (docs/routines/incident.md) through .github/scripts/fire_incident.py.
+# Run this workflow by hand with force_fail = true to test that path: it starts the routine in TEST mode and skips the
+# Healthchecks ping and Discord cards. Secrets CT_INCIDENT_ROUTINE_URL, CT_INCIDENT_ROUTINE_TOKEN. Unset = skipped.
 name: Heartbeat
 
 on:
@@ -18,7 +22,12 @@ on:
     paths:
       - logs/ops-log.csv
       - logs/deep-dive-log.csv
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      force_fail:
+        description: "Test the incident routine (nothing is broken; skips the ping and Discord cards)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -33,6 +42,7 @@ jobs:
           fetch-depth: 2
 
       - name: Ping Healthchecks for each log that changed
+        if: ${{ !inputs.force_fail }}
         env:
           HC_DAILY_URL: ${{ secrets.HC_DAILY_URL }}
           HC_WEEKLY_URL: ${{ secrets.HC_WEEKLY_URL }}
@@ -60,7 +70,7 @@ jobs:
           ping_for weekly logs/deep-dive-log.csv "$HC_WEEKLY_URL" "weekly deep dive"
 
       - name: Post each changed log to Discord
-        if: always()
+        if: ${{ always() && !inputs.force_fail }}
         env:
           DISCORD_RUNLOGS_WEBHOOK: ${{ secrets.DISCORD_RUNLOGS_WEBHOOK }}
           DISCORD_ALERTS_WEBHOOK: ${{ secrets.DISCORD_ALERTS_WEBHOOK }}
@@ -82,3 +92,30 @@ jobs:
               --field "Minutes={minutes}" --field "Daily errors found={daily_errors_found}" \
               --field "Archive fixes={archive_fixes}" || true
           fi
+
+      - name: Start the incident routine when the daily refresh failed
+        if: always()
+        env:
+          CT_INCIDENT_ROUTINE_URL: ${{ secrets.CT_INCIDENT_ROUTINE_URL }}
+          CT_INCIDENT_ROUTINE_TOKEN: ${{ secrets.CT_INCIDENT_ROUTINE_TOKEN }}
+          EVENT: ${{ github.event_name }}
+          FORCE_FAIL: ${{ inputs.force_fail }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ "$FORCE_FAIL" = "true" ]; then
+            printf 'force_fail test from the Heartbeat workflow\n' > "$RUNNER_TEMP/incident-context.txt"
+            python3 .github/scripts/fire_incident.py --test --job "Forced test" \
+              --reason "force_fail test run (nothing is actually broken)" --run-url "$RUN_URL" \
+              --context-file "$RUNNER_TEMP/incident-context.txt" || true
+            exit 0
+          fi
+          if [ "$EVENT" = "push" ] && git diff --quiet HEAD~1 HEAD -- logs/ops-log.csv 2>/dev/null; then
+            echo "daily log unchanged in this push: nothing to check"; exit 0
+          fi
+          TODAY=$(TZ=America/New_York date +%F)
+          out=$(python3 .github/heartbeat.py --kind daily --log logs/ops-log.csv --data data.js --today "$TODAY") \
+            || out=$(printf 'fail\talert script error (.github/heartbeat.py)')
+          if [ "$(printf '%s' "$out" | cut -f1)" = "success" ]; then echo "daily refresh ok: no incident"; exit 0; fi
+          { head -n 1 logs/ops-log.csv; tail -n 1 logs/ops-log.csv; } > "$RUNNER_TEMP/incident-context.txt"
+          python3 .github/scripts/fire_incident.py --job "Daily refresh" --reason "$(printf '%s' "$out" | cut -f2-)" \
+            --run-url "$RUN_URL" --context-file "$RUNNER_TEMP/incident-context.txt" || true

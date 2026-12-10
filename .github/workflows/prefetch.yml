@@ -45,7 +45,8 @@ jobs:
           npx playwright install --with-deps chromium
 
       - name: Fetch schedules
-        run: python3 .github/prefetch.py
+        shell: bash  # pipefail: a failed fetch still fails the step; the output is kept for the incident routine
+        run: python3 .github/prefetch.py 2>&1 | tee "$RUNNER_TEMP/prefetch-output.txt"
 
       - name: Commit snapshot
         run: |
@@ -91,3 +92,27 @@ jobs:
             --status "$status" --from-csv prefetch/run-log.csv --summary "{errors}" \
             --field "Bravo grid={bravo_grid} · {bravo_rows} rows" --field "TVmaze={tvmaze} · {tvmaze_rows} rows" \
             --field "Changes to review={diff_items}" --attention-if needs_brent || true
+
+      # Self-Healing CT (added Dec 10, 2026): when the job failed or Bravo's grid wasn't read, start the incident-responder
+      # routine (docs/routines/incident.md) with the fetch output and status. Dedupes on the incident/<fingerprint> branch,
+      # so the backup runs don't start it again. Secrets CT_INCIDENT_ROUTINE_URL, CT_INCIDENT_ROUTINE_TOKEN; unset = skipped.
+      - name: Start the incident routine when the prefetch failed
+        if: always()
+        env:
+          CT_INCIDENT_ROUTINE_URL: ${{ secrets.CT_INCIDENT_ROUTINE_URL }}
+          CT_INCIDENT_ROUTINE_TOKEN: ${{ secrets.CT_INCIDENT_ROUTINE_TOKEN }}
+          JOB_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          grid_ok=$(python3 -c "import json;print(json.load(open('prefetch/status.json'))['bravo_grid']['ok'])" 2>/dev/null || echo False)
+          if [ "$JOB_STATUS" = "success" ] && [ "$grid_ok" = "True" ]; then echo "prefetch ok: no incident"; exit 0; fi
+          # The first Bravo grid error goes into the fingerprint, so different breakages become different incidents.
+          first=$(python3 -c "import json;e=[x for x in json.load(open('prefetch/status.json')).get('errors',[]) if x.startswith('bravo_grid')];print(e[0][:200] if e else '')" 2>/dev/null || true)
+          if [ "$JOB_STATUS" != "success" ]; then reason="Morning prefetch job failed"; else reason="Bravo grid was not read${first:+: $first}"; fi
+          ctx="$RUNNER_TEMP/incident-context.txt"
+          { echo "== fetch output (last lines) =="; tail -n 60 "$RUNNER_TEMP/prefetch-output.txt" 2>/dev/null
+            echo "== prefetch/status.json =="; cat prefetch/status.json 2>/dev/null
+            echo "== prefetch/run-log.csv (newest row) =="; head -n 1 prefetch/run-log.csv 2>/dev/null; tail -n 1 prefetch/run-log.csv 2>/dev/null
+          } > "$ctx"
+          python3 .github/scripts/fire_incident.py --job "Morning prefetch" --reason "$reason" \
+            --run-url "$RUN_URL" --context-file "$ctx" || true

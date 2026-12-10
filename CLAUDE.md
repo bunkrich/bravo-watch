@@ -47,6 +47,7 @@ Before any v2 work, read `docs/v2/PLAN.md` (the plan and its hard rules), `docs/
 - Clean, liquid-glass, lightweight and fast. Polished on every screen. Just the good info, no bloat.
 - Day cards: 1 column or a 7-day strip, never anything in between.
 - Times look like `9:00 PM ET`, never "p.m.".
+- **Attribution (BUNKRICH Stack, Dec 9):** no personal name, "vibe coded" or AI-tool credit in the homepage footer. Creator credit and the build story live on `/about` ("Who made it", "How it's made"). Keep the source credits and the "not affiliated" line. Shared standard: the **New Site Playbook** in Brent HQ.
 - **Lean first** (Brent, Dec 6, 2026). The site ships with no cookies, no cookie banner, no ads and no new trackers. Analytics stay Cloudflare Web Analytics and Umami, cookie-free, on the live hostname only, and `/me` turns off Brent's own visits. Anything added later needs its measured weight and speed cost and a note on whether it needs a consent banner; Brent decides.
 - Bravo's own schedule is the top source. Tag anything else (TV listing, press report, sources disagree). Summarize episodes in our own words and link official sources.
 - Keep the honest run log going (`logs/ops-log.csv`, `logs/source-ledger.csv`). It doubles as portfolio evidence. `logs/README.md` explains every log and column. The logs are append-only: never edit or reorder a row (`logcheck.py` fails the build if one changed).
@@ -54,6 +55,7 @@ Before any v2 work, read `docs/v2/PLAN.md` (the plan and its hard rules), `docs/
 - Every PR also runs **every test** in `tests/` (`.github/workflows/tests.yml`). Run them first yourself: `python3 -m unittest discover tests`. Fix the cause of a failure; don't skip or delete a test to get green.
 - **Failure alarms (Healthchecks.io):** pushing a new row to `logs/ops-log.csv` or `logs/deep-dive-log.csv` triggers `heartbeat.yml`. The decision is made by `.github/heartbeat.py` (tested in `tests/test_heartbeat.py`): the alarm fires when the newest row is `failed`, when `manual_help_needed` is `yes`, or when `UPDATED` in `data.js` isn't today; `partial` never fires it. The prefetch pings at the end of every run. A routine that never pushes = no ping = Brent gets alerted. So the log row must always be pushed, even on a failed run.
 - **Discord (Brent HQ Alerts):** forms go to `#forms` (`netlify/functions/submission-created.js`), Healthchecks to `#health`, every routine run to `#run-logs` and failed or needs-Brent runs to `#alerts` (`.github/scripts/discord_notify.py`). Webhook URLs live only in Netlify and GitHub secrets, never in the repo, Notion or chat.
+- **Self-healing incidents:** when the daily refresh or the prefetch fails, `.github/scripts/fire_incident.py` starts the incident-responder routine (`docs/routines/incident.md`). It pushes an `incident/<fingerprint>` branch with a note in `.github/incidents/`; `incident-pr.yml` opens the draft PR and posts to `#alerts`. Never merge an incident PR Brent hasn't approved.
 
 ## Talking to Brent
 - Start with a TLDR and use emojis so the main points stand out. Mark every question or decision for him with 💜.
