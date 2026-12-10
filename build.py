@@ -36,13 +36,12 @@ if not os.environ.get("CT_STAGE"):
 _grid=os.path.join(os.environ.get("CT_ROOT",os.getcwd()),"prefetch","bravo-grid.json")
 if os.path.exists(_grid): subprocess.run([sys.executable,"reconcile.py","--stamp","--grid",_grid])
 if subprocess.run(['node','check.js']).returncode: sys.exit('build stopped: fix the freshness errors above')
-t=open("template.html").read(); d=open("data.js").read()
-# Build into a candidate file; index.html is only replaced once the prerender succeeds (see the end).
-CAND=".index.build.html"
+d=open("data.js").read()
 import hashlib
 # build id: changes whenever the page or its data changes; open tabs and Home Screen apps compare it to /version.txt and reload
-_h=hashlib.sha1((t+d+"".join(open(f).read() for f in ("build.py","prerender.py","showpages.py","history.py","aifiles.py","weekly.py","calfeed.py","holiday.py","widget.js","widget.tpl.html","developers.tpl.html","sw.tpl.js"))).encode())
-# v2: every file under src/ counts too, so a change to v2's templates, CSS, JS or checks reaches returning visitors
+_h=hashlib.sha1((d+"".join(open(f).read() for f in ("build.py","showpages.py","history.py","aifiles.py","weekly.py","calfeed.py","holiday.py","widget.js","widget.tpl.html","developers.tpl.html"))).encode())
+# v2: every file under src/ counts too (the homepage template, the render code, the CSS and JS, the service worker, the checks),
+# so a change to any of them reaches returning visitors
 for _dp,_dn,_fn in os.walk("src"):
   _dn[:]=sorted(x for x in _dn if x!="__pycache__")
   for _f in sorted(_fn):
@@ -60,17 +59,18 @@ pages=showpages.run()
 for p in old:
   for f in (p+".html", "weekly-"+p+".md"):
     if p not in pages and os.path.exists(f): os.remove(f)
-# Slim what the browser downloads (data.js and template.html stay readable for editing):
-# the page gets data.js as compact JSON, minus its comments and the fields only other pages use,
-# and the CSS loses its comments. validate.py holds the page to a size budget.
-PAGE_SKIP={"CAST","TBA_CHECK","SKIPS","PEACOCK_DROP"}  # show pages / checks only; the homepage script never reads them
-from src.data import loader as _loader  # the one loader (PLAN 4.2): the same reader check.js, validate.py and the show pages use
-slim=_loader.page_script(sorted(PAGE_SKIP))
+# The homepage (v2, Phase 2): src/pages/home.html, drawn in Node by the same render code the browser loads (src/render/schedule.js).
+# No browser is needed, so there is no pre-render and no saved copy of yesterday's page to fall back on (D-02):
+# if the page cannot be drawn the build stops here, and because this is the staged copy, nothing is published.
 import aifiles, html as _hh
 # tonight's + tomorrow's lineup as the search snippet (aifiles.describe, made during showpages.run above)
 _desc=_hh.escape(aifiles.DESC or "What's new on Bravo tonight and the next 7 nights: air times, WWHL guests and Peacock drops, updated every morning.")
-t_page=re.sub(r'<style>(.*?)</style>',lambda m:'<style>'+re.sub(r'/\*.*?\*/','',m.group(1),flags=re.S)+'</style>',t,flags=re.S)
-open(CAND,"w").write(t_page.replace("/*DATA*/",slim).replace("__BUILD__",BUILD).replace("__PAGES__",json.dumps(pages)).replace("__UPDATED__",lm).replace("__DESC__",_desc))
+if subprocess.run(["node","src/build/assets.js","."]).returncode: sys.exit("build stopped: the shared CSS and JS could not be built (see the error above)")
+_home=subprocess.run(["node","src/build/home.js"],input=json.dumps({"root":".","build":BUILD,"pages":pages,"desc":_desc}),capture_output=True,text=True)
+if _home.returncode or "</html>" not in _home.stdout:
+  sys.stderr.write(_home.stderr)
+  sys.exit("build stopped: the homepage could not be drawn, so nothing was changed. Fix the render code (the error is above) and rebuild.")
+open("index.html","w").write(_home.stdout)
 
 # widget setup page (code embedded from widget.js so it never drifts)
 import html as _h
@@ -83,23 +83,9 @@ open("developers.html","w").write(open("developers.tpl.html").read().replace("__
 urls=[("https://clubhousetonight.com/",lm,"daily")]+[(f"https://clubhousetonight.com/{p}",lm,"daily") for p in pages]+[("https://clubhousetonight.com/holiday-schedule",lm,"daily"),("https://clubhousetonight.com/about","",""),("https://clubhousetonight.com/widget","",""),("https://clubhousetonight.com/developers","","")]+[(f"https://clubhousetonight.com/extras/{x}","","") for x in ["","watch/","watch/christmas/","trips/","episodes/rhobh/season-1/","iconic/"]+[f"watch/{f['key']}/" for f in json.load(open("data/extras/franchises.json"))["franchises"]]]
 body="".join(f"<url><loc>{u}</loc>"+(f"<lastmod>{l}</lastmod>" if l else "")+(f"<changefreq>{c}</changefreq>" if c else "")+"</url>" for u,l,c in urls)
 open("sitemap.xml","w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n')
-# service worker: per-build cache of every page so taps between pages are instant (see sw.tpl.js)
+# service worker: per-build cache of every page, plus the shared CSS and JS, so taps between pages are instant (see src/sw/sw.js)
 sw_pages=["/"]+[f"/{p}" for p in pages]+["/holiday-schedule","/about","/widget","/developers"]
-open("sw.js","w").write(open("sw.tpl.js").read().replace("__BUILD__",BUILD).replace("__PAGES__",json.dumps(sw_pages)))
+sw_shared=[f"/assets/{f}?v={BUILD}" for f in sorted(os.listdir("assets"))]
+open("sw.js","w").write(open("src/sw/sw.js").read().replace("__BUILD__",BUILD).replace("__PAGES__",json.dumps(sw_pages)).replace("__SHARED__",json.dumps(sw_shared)))
+open("version.txt","w").write(BUILD)
 print("built index.html + sitemap.xml", lm)
-import prerender, shutil
-if prerender.chrome() is None:
-  # No Chrome here: publish the plain page (it still renders with JavaScript) rather than block the daily update.
-  # No Chrome here: reuse the last good pre-render (a day old at most) so search engines and no-JS readers never get an empty
-  # schedule. The page still re-renders fresh data with JavaScript as usual.
-  got=prerender.reuse_last(CAND)
-  if not got:
-    os.remove(CAND)
-    sys.exit("build stopped: Chrome isn't installed here and there's no saved pre-render, so the page would ship with an empty schedule. Build on a machine with Chrome.")
-  print("WARNING: Chrome not found; reused the saved pre-render"+(" (it matches this data)" if got=="fresh" else " from an earlier build: the baked HTML is out of date until a build with Chrome runs (the page still shows fresh data with JavaScript)"))
-  os.replace(CAND,"index.html"); open("version.txt","w").write(BUILD)
-elif prerender.run(CAND):
-  os.replace(CAND,"index.html"); open("version.txt","w").write(BUILD)
-else:
-  os.remove(CAND)
-  sys.exit("build stopped: Chrome is installed but the pre-render came back incomplete, so index.html was left unchanged. Fix the page script (it is probably throwing an error) and rebuild.")

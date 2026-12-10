@@ -1,0 +1,121 @@
+/* Clubhouse Tonight v2: the homepage's own script. The build puts it in /assets/home.js right after the render code
+   (src/render/schedule.js), and the page loads the shared script (/assets/site.js) first.
+   The built page already shows tonight and the 7 nights on Bravo, so this file redraws only when it has to (PLAN 4.4):
+     - the page was opened with /?view=peacock, or the Peacock view was picked last time
+     - the TV day rolled over at 6:00 AM ET since the build, or something just went on the air
+     - the Bravo / Peacock switch or "Past 7 days" was tapped
+   It also keeps the countdowns ticking, drops premieres and events once their day has passed, remembers which
+   folds were open, says when the page is offline or out of date, and copies the calendar link. */
+(function () {
+  "use strict";
+  var d = document, R = window.CTRender, box = d.getElementById("ct-data"), $ = function (id) { return d.getElementById(id); };
+  if (!R || !box) return;
+  var C = JSON.parse(box.textContent), S = R.schedule(C.D, C.pages), track = window.ctTrack || function () { };
+  var view = "bravo", past = false, drawn = { day: C.day, view: "bravo", past: false, sig: C.sig };   // drawn: what the page shows right now
+  try { var q = new URLSearchParams(location.search).get("view"); view = q === "peacock" || q === "bravo" ? q : localStorage.getItem("ctView") === "peacock" ? "peacock" : "bravo"; } catch (e) { }
+  var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  /* a view transition where the browser has them; the change always happens, even if a transition stalls */
+  var vt = function (f) {
+    if (!d.startViewTransition || reduce) return f();
+    var done = false, run = function () { if (!done) { done = true; f(); } };
+    try { d.startViewTransition(run); } catch (e) { run(); }
+    setTimeout(run, 350);
+  };
+
+  /* premieres and events leave the page once their day has passed; a countdown shows what is left */
+  function tidy(day) {
+    d.querySelectorAll("[data-until]").forEach(function (el) { el.hidden = el.getAttribute("data-until") < day; });
+    var none = $("noprem"), ev = $("s-events");
+    if (none) none.hidden = !!d.querySelector("#prem .prem:not([hidden])");
+    if (ev) ev.hidden = !ev.querySelector(".ep:not([hidden])");
+  }
+  function tick() {
+    var now = Date.now();
+    d.querySelectorAll(".count").forEach(function (el) {
+      var t = R.count(el.getAttribute("data-date"), el.getAttribute("data-time"), now);
+      el.innerHTML = R.countHtml(t); el.classList.toggle("c2", t.length === 2);
+    });
+  }
+  /* stale or offline: say so, with the date of the copy on screen */
+  function stale() {
+    var off = navigator.onLine === false, old = R.diff(C.D.UPDATED, R.today(Date.now())) > 2, el = $("stale");
+    el.textContent = off ? "Offline · saved " + R.md(C.D.UPDATED) : old ? "Refresh overdue" : ""; el.hidden = !(off || old);
+  }
+
+  function draw(keep) {
+    var now = Date.now(), day = R.today(now), pk7 = view === "peacock", w = R.words(view, past), days = $("days");
+    var open = keep ? [].map.call(days.querySelectorAll('[aria-expanded="true"]'), function (b) { return b.getAttribute("aria-controls"); }) : null;
+    days.innerHTML = S.days(now, view, past);
+    if (open) days.querySelectorAll("[aria-controls]").forEach(function (b) { b.setAttribute("aria-expanded", String(open.indexOf(b.getAttribute("aria-controls")) >= 0)); });
+    if (day !== drawn.day || view !== drawn.view) $("lu").innerHTML = S.lineup(now, view);
+    $("wkH").textContent = w.h1; $("lede").textContent = w.lede; $("luT").textContent = w.lineup; $("week").setAttribute("aria-label", w.label);
+    $("today").textContent = R.dmd(day);
+    d.body.classList.toggle("pkview", pk7); days.classList.toggle("nopk", pk7);
+    d.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === view)); });
+    $("pastB").lastChild.textContent = past ? "Back to tonight" : "Past 7 days";
+    drawn = { day: day, view: view, past: past, sig: S.sig(now) };
+    window.ctToday = day;
+    tidy(day); stale();
+  }
+  /* keep an open tab current: redraw when the TV day changes, or when "On now" changes in the Bravo view */
+  function freshen() {
+    var now = Date.now();
+    if (R.today(now) !== drawn.day) return draw(false);
+    if (view !== "bravo" || past || S.sig(now) === drawn.sig) return;
+    var f = d.activeElement, key = f && f.closest && f.closest("#days") ? (f.getAttribute("aria-controls") || f.getAttribute("href")) : null;
+    draw(true);
+    if (key) { var el = [].filter.call(d.querySelectorAll("#days [aria-controls],#days a[href]"), function (x) { return (x.getAttribute("aria-controls") || x.getAttribute("href")) === key; })[0]; if (el) el.focus({ preventScroll: true }); }
+  }
+  /* right at the next 6:00 AM, not up to a few minutes late */
+  function atSix() {
+    var n = R.ny(Date.now()), next = R.etMs(n.h < 6 ? n.d : R.addDays(n.d, 1), "06:00");
+    setTimeout(function () { freshen(); atSix(); }, Math.max(1000, next - Date.now() + 1500));
+  }
+
+  window.ctToday = C.day;
+  if (view !== "bravo" || R.today(Date.now()) !== C.day || S.sig(Date.now()) !== C.sig) draw(false); else { tidy(C.day); stale(); }
+  tick(); setInterval(tick, 60000);
+  atSix(); setInterval(freshen, 3 * 60000);
+  d.addEventListener("visibilitychange", function () { if (d.visibilityState === "visible") freshen(); });
+  addEventListener("pageshow", function (e) { if (e.persisted) freshen(); });
+  addEventListener("offline", stale); addEventListener("online", stale);
+
+  d.querySelectorAll(".seg button").forEach(function (b) {
+    b.addEventListener("click", function () {
+      var v = b.getAttribute("data-v");
+      if (view === v) return;
+      view = v; try { localStorage.setItem("ctView", view); } catch (e) { }
+      vt(function () { draw(false); });
+      track(b.getAttribute("data-track"), { to: view });
+    });
+  });
+  $("pastB").addEventListener("click", function () {
+    past = !past;
+    vt(function () {
+      draw(false);
+      /* on: start at the oldest past night. off ("Back to tonight"): bring Tonight back into view */
+      var to = d.querySelector(past ? "#days .day" : "#days .day.now");
+      if (to && (past || to.getBoundingClientRect().top < 0)) to.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: past ? "nearest" : "start" });
+    });
+    track(this.getAttribute("data-track"), { on: past, view: view });
+  });
+
+  /* folds stay open between visits */
+  var openIds = []; try { openIds = JSON.parse(localStorage.getItem("bravoOpen") || "[]"); } catch (e) { }
+  d.querySelectorAll("details.fold").forEach(function (f) {
+    if (openIds.indexOf(f.id) >= 0) f.open = true;
+    f.addEventListener("toggle", function () { try { localStorage.setItem("bravoOpen", JSON.stringify([].map.call(d.querySelectorAll("details.fold[open]"), function (x) { return x.id; }))); } catch (e) { } });
+  });
+
+  /* the calendar card's "Copy link": a failed copy shows the link to select instead (DESIGN 4.9) */
+  var cb = $("calCopy"), st = $("calSt"), timer = 0;
+  cb.addEventListener("click", function () {
+    var u = "https://clubhousetonight.com/calendar.ics";
+    var done = function (ok) {
+      clearTimeout(timer);
+      if (ok) { cb.textContent = "Link copied ✓"; st.textContent = "Calendar link copied."; timer = setTimeout(function () { cb.textContent = "Copy link"; st.textContent = ""; }, 2500); }
+      else { cb.textContent = "Copy link"; st.innerHTML = 'Couldn\'t copy. Select the link and copy it:<input class="inp" readonly aria-label="Calendar link" value="' + u + '">'; var i = st.querySelector("input"); i.addEventListener("focus", function () { i.select(); }); i.focus(); }
+    };
+    try { navigator.clipboard.writeText(u).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+  });
+})();

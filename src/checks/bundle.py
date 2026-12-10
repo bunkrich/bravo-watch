@@ -1,6 +1,6 @@
 """The bundle rules, V01 to V20 (PLAN 5.2).
 
-Every public output must describe the same week from the same data: the homepage (pre-rendered for search engines),
+Every public output must describe the same week from the same data: the homepage (rendered by the build, PLAN 4.4),
 schedule.json, tonight.txt, the show pages and the archive. v1 kept these rules inside validate.py. They are the same
 rules here, in the same order, with the same messages, each tagged with its ID so it can be tested by itself
 (tests/test_bundle.py breaks one thing per rule and proves the rule fires).
@@ -12,7 +12,8 @@ check(stage, root) -> (problems, finished)
     finished   False when v1 stopped at that point (a missing homepage, an unreadable schedule.json, no days), because
                nothing after it can be judged. validate.py then stops too, exactly as v1 did.
 
-One rule is stricter than v1's: V01 (see the note on it below). Every other rule is unchanged.
+Two rules differ from v1's: V01 is stricter (see the note on it below), and V04 counts the homepage with the shared
+CSS and JS it links, now that they are separate files (D-13). Every other rule is unchanged.
 No rule may be dropped, loosened or skipped to get a build through (PLAN 2.1.8). A change to a rule is listed in the PR.
 """
 import datetime as dt
@@ -24,8 +25,10 @@ import subprocess
 
 from src.data import loader
 
+from . import output
+
 SECTIONS = ["upd", "days", "lu", "prem", "stack", "covered"]   # the homepage parts that are baked into the HTML
-HOME_BUDGET = {"index.html": 42_000}   # bytes after gzip; raise only on purpose (Brent raised it from 36,000 on Dec 7, 2026)
+HOME_BUDGET = {"index.html": 42_000}   # bytes after gzip, the page with its shared CSS and JS; raise only on purpose (Brent raised it from 36,000 on Dec 7, 2026)
 PAGE_BUDGET = 12_000                   # every other page in the site's root
 IDS = ["V%02d" % i for i in range(1, 21)]
 
@@ -45,7 +48,7 @@ def check(stage, root):
     rd = lambda name: _read(stage, name)
     c = loader.data(stage)   # the one loader (PLAN 4.2); v1 read data.js here through showpages.load()
 
-    # 1. homepage: every pre-rendered section filled, build id matches version.txt
+    # 1. homepage: every build-rendered section filled, build id matches version.txt
     try:
         idx = rd("index.html")
         for i in SECTIONS:
@@ -63,10 +66,13 @@ def check(stage, root):
         return p, False
 
     # 1b. size budget (Brent wants it fast, not bloated): compressed size of what a phone downloads
+    # v2 (Phase 2): the homepage's styles and scripts moved out of the page into shared files, so the count is the
+    # HTML plus every stylesheet and script of the site's own that it links (D-13). The budget is the same number.
     for f, cap in HOME_BUDGET.items():
-        gz = _gz(rd(f))
+        gz, parts = output.home_weight(stage)
         if gz > cap:
-            add("V04", f"{f} is {gz:,} bytes compressed, over its {cap:,} budget: trim something before adding more")
+            more = " with the CSS and JS it links (" + ", ".join(f"{x} {n:,}" for x, n in parts[1:]) + ")" if parts[1:] else ""
+            add("V04", f"{f} is {gz:,} bytes compressed{more}, over its {cap:,} budget: trim something before adding more")
     for f in os.listdir(stage):
         if f.endswith(".html") and not f.startswith(".") and not f.endswith(".tpl.html") and f not in HOME_BUDGET and f not in ("widget.html", "template.html"):
             gz = _gz(rd(f))

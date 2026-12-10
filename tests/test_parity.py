@@ -4,13 +4,18 @@ Each test starts from two real builds that match (main and this working tree, th
 breaks one thing in v2's output, and requires parity to name it. The messages are also written to .parity/proof-parity.md
 so they can be pasted into a PR.
 
-Needs git, node and a headless Chrome, like the parity script itself. Takes about 20 seconds.
+Phase 2 moved the homepage from "identical" to "facts": main's page and v2's no longer share a byte of markup, so they
+are compared fact by fact, tag by tag in the <head>, and view by view in a browser. HomepageFacts shows each of those
+comparisons failing on purpose. (The readers themselves are tested in tests/test_facts.py.)
+
+Needs git, node and a headless Chrome, like the parity script itself. Takes about 40 seconds.
 Run: python3 -m unittest discover tests        (or: python3 -m unittest tests/test_parity.py -v)
 """
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import time
@@ -30,31 +35,52 @@ def setUpModule():
         raise unittest.SkipTest("no headless Chrome here; the parity script itself fails loudly in that case (see NoBrowser)")
 
 
-class Proofs(unittest.TestCase):
+PROOF_HOME = []
+BUILT = {}   # the two builds every proof starts from: made once, shared by Proofs and HomepageFacts
+
+
+def two_builds():
+    if not BUILT:
+        BUILT["tmp"] = tempfile.mkdtemp(prefix="ct-parity-test-")
+        BUILT["rules"] = parity.load_manifest()
+        BUILT["main"], BUILT["v2"], BUILT["meta"] = parity.prepare("origin/main", False, BUILT["tmp"])
+        case = {"name": "day-dec08 @ 3:00 PM ET", "now": NOW, "data": DAY}
+        BUILT["base"] = parity.run_case(case, BUILT["main"], BUILT["v2"], BUILT["rules"])
+    return BUILT
+
+
+def tearDownModule():
+    if BUILT:
+        shutil.rmtree(BUILT["tmp"], ignore_errors=True)
+    if len(PROOF) < 12 or len(PROOF_HOME) < 8:
+        return   # only write the table from a full run
+    os.makedirs(parity.OUT, exist_ok=True)
+    with open(os.path.join(parity.OUT, "proof-parity.md"), "w", encoding="utf-8") as f:
+        f.write("| What was broken on purpose | What parity said |\n|---|---|\n")
+        for what, said in PROOF + PROOF_HOME:
+            f.write(f"| {what} | {said.replace('|', '¦')} |\n")
+
+
+class Two(unittest.TestCase):
+    """Two real builds that match, and the ways to break v2's side of them."""
+    LOG = None
+
     @classmethod
     def setUpClass(cls):
-        cls.tmp = tempfile.mkdtemp(prefix="ct-parity-test-")
-        cls.rules = parity.load_manifest()
-        cls.main, cls.v2, cls.meta = parity.prepare("origin/main", False, cls.tmp)
-        cls.case = {"name": "day-dec08 @ 3:00 PM ET", "now": NOW, "data": DAY}
-        cls.base = parity.run_case(cls.case, cls.main, cls.v2, cls.rules)
-
-    @classmethod
-    def tearDownClass(cls):
-        shutil.rmtree(cls.tmp, ignore_errors=True)
-        os.makedirs(parity.OUT, exist_ok=True)
-        with open(os.path.join(parity.OUT, "proof-parity.md"), "w", encoding="utf-8") as f:
-            f.write("| What was broken on purpose | What parity said |\n|---|---|\n")
-            for what, said in PROOF:
-                f.write(f"| {what} | {said.replace('|', '¦')} |\n")
+        b = two_builds()
+        cls.tmp, cls.rules, cls.main, cls.v2, cls.base = b["tmp"], b["rules"], b["main"], b["v2"], b["base"]
 
     def problems(self):
-        rows, probs = parity.compare(self.main, self.v2, self.rules)
+        rows, probs = parity.compare(self.main, self.v2, self.rules, parity.facts.READERS)
         for _, more in parity.both_sides_checks(self.main, self.v2):
             probs += more
         return probs
 
-    def tamper(self, path, change):
+    def views(self):
+        """The homepage drawn in a browser on both sides, in each view (PLAN 6.3)."""
+        return parity.check_views(self.main, self.v2, NOW)
+
+    def tamper(self, path, change, views=False):
         """Change one v2 output file, collect what parity says, then put the file back."""
         full = os.path.join(self.v2, path)
         before = parity.read(full).decode("utf-8")
@@ -62,21 +88,27 @@ class Proofs(unittest.TestCase):
         self.assertNotEqual(before, after, f"the tamper did not change {path}")
         parity.write_text(full, after)
         try:
-            return self.problems()
+            return self.views() if views else self.problems()
         finally:
             parity.write_text(full, before)
 
     def said(self, what, probs, pattern):
         hit = [p for p in probs if re.search(pattern, p)]
         self.assertTrue(hit, f"parity did not report it. It said: {probs}")
-        PROOF.append((what, hit[0][:330]))
+        self.LOG.append((what, hit[0][:330]))
+
+
+class Proofs(Two):
+    LOG = PROOF
 
     def test_0_the_two_builds_match_to_begin_with(self):
         self.assertEqual(self.base["problems"], [])
         self.assertEqual(self.problems(), [])
         self.assertGreater(len(self.base["rows"]), 150)
-        for side in ("main", "v2"):
-            self.assertEqual(self.base["frozen"][side]["chrome"], 1, "the frozen clock must reach v1's pre-render exactly once")
+        self.assertEqual(self.base["frozen"]["main"]["chrome"], 1, "the frozen clock must reach v1's pre-render exactly once")
+        self.assertEqual(self.base["frozen"]["v2"]["chrome"], 0, "v2's build draws its homepage in Node: it starts no browser (D-02)")
+        self.assertEqual(self.views(), [])
+        self.assertIn(("homepage views drawn in a browser: Bravo, Peacock, each with Past 7 days (PLAN 6.3)", []), self.base["checks"])
 
     def test_1_a_changed_air_time_fails(self):
         probs = self.tamper("rhony.html", lambda s: s.replace("8:00 PM", "9:00 PM", 1))
@@ -125,9 +157,25 @@ class Proofs(unittest.TestCase):
         self.said("A page (wwhl.html) deleted from v2", probs, r"^wwhl\.html: v2 is missing it")
         self.said("(the same change, seen by the old-address check)", probs, r"N12 /wwhl: main serves this address")
 
-    def test_7_more_than_the_build_id_changing_in_sw_js_fails(self):
-        probs = self.tamper("sw.js", lambda s: s.replace('"/about"', '"/about-us"', 1))
-        self.said("sw.js may differ only in the build ID: one cached address changed", probs, r"^sw\.js: differs in more than the build ID")
+    def test_7_a_service_worker_that_breaks_the_handover_fails(self):
+        """sw.js differs from main's by design (PLAN 7), so it is held to the handover cases against the worker main
+        built in this same run, not to main's bytes."""
+        probs = self.tamper("sw.js", lambda s: s.replace("throw err;", "", 1))
+        self.said("v2's built sw.js no longer fails its install when a shared file cannot be saved", probs,
+                  r"^sw\.js: service worker handover: install when a shared CSS or JS file is unreachable.*the install went through")
+        probs = self.tamper("sw.js", lambda s: s.replace('await Promise.all(keys.filter(k=>k.startsWith("ct-")&&k!==CACHE).map(k=>caches.delete(k)));', "", 1))
+        self.said("v2's built sw.js no longer deletes main's cache when it takes over", probs,
+                  r"^sw\.js: service worker handover: activate with a v1-style cache present.*v1's cache is still there")
+
+    def test_7b_version_txt_holds_the_build_id_and_nothing_else(self):
+        probs = self.tamper("version.txt", lambda s: s.strip() + "\nTEST FIXTURE\n")
+        self.said("version.txt is the build ID and nothing else: a second line was added", probs, r"^version\.txt: a side has no readable build ID")
+
+    def test_7c_the_manifest_may_change_its_two_colours_and_nothing_else(self):
+        probs = self.tamper("site.webmanifest", lambda s: s.replace('"Clubhouse Tonight"', '"TEST FIXTURE"', 1))
+        self.said("site.webmanifest may differ only in its two colours: the app's name was changed", probs, r"^site\.webmanifest: differs in more than its two colours")
+        probs = self.tamper("site.webmanifest", lambda s: re.sub(r'("theme_color"\s*:\s*)"#[0-9a-f]{6}"', r'\1"violet"', s, count=1))
+        self.said("(a colour that is not a colour)", probs, r"^site\.webmanifest: theme_color is not a #rrggbb colour")
 
     def test_8_a_line_of_mains_netlify_toml_dropped_fails(self):
         probs = self.tamper("netlify.toml", lambda s: s.replace('  from = "/build.py"\n', "", 1))
@@ -167,6 +215,136 @@ class Proofs(unittest.TestCase):
                   parity.check_recorded_ids(stale, self.main), r"calendar-uids\.txt no longer matches the calendar main makes .*recorded but no longer made: rhop-s11e80@")
         os.remove(os.path.join(stale, "calendar-uids.txt"))
         self.said("(a fixture day with no recorded list at all)", parity.check_recorded_ids(stale, self.main), r"calendar-uids\.txt is missing")
+
+
+class HomepageFacts(Two):
+    """The homepage is class "facts" (Phase 2). Each test breaks one thing on v2's side only."""
+    LOG = PROOF_HOME
+
+    @classmethod
+    def setUpClass(cls):
+        super().setUpClass()
+        cls.page = parity.read(os.path.join(cls.v2, "index.html")).decode("utf-8")
+
+    def test_1_a_changed_air_time_on_the_homepage(self):
+        probs = self.tamper("index.html", lambda s: re.sub(r'(data-fact="time">)8:00', r"\g<1>9:00", s, count=1))
+        self.said("Homepage: one air time, 8:00 PM became 9:00 PM in v2's built page", probs,
+                  r"^index\.html: facts differ: only main says week\[1\]/day\[2026-12-08\]/ep\[1\]/time = '8:00 PM'; only v2 says .*/time = '9:00 PM'")
+
+    def test_2_a_changed_source_tag_on_the_homepage(self):
+        self.assertIn('data-fact="status">Listing<', self.page)
+        probs = self.tamper("index.html", lambda s: s.replace('data-fact="status">Listing<', 'data-fact="status">✓ Confirmed<', 1))
+        self.said('Homepage: one source tag, "Listing" became "Confirmed"', probs, r"^index\.html: facts differ: only main says .*/status = 'Listing'; only v2 says .*/status = 'Confirmed'")
+
+    def test_3_a_row_missing_from_the_homepage(self):
+        def drop(s):
+            a = s.index('<div class="row"')
+            return s[:a] + s[s.index('<div class="row"', a + 1):]
+        probs = self.tamper("index.html", drop)
+        self.said("Homepage: tonight's first row removed from v2's built page", probs, r"^index\.html: facts differ: only main says week\[1\]/day\[2026-12-08\]/ep\[")
+
+    def test_4_a_fact_that_lost_its_tag(self):
+        """v2's reader only sees tagged facts, so text without a tag must be reported, never ignored."""
+        probs = self.tamper("index.html", lambda s: s.replace(' data-fact="syn">', ">", 1))
+        self.said("Homepage: one episode summary lost its data-fact tag", probs, r"^index\.html: facts differ: .*v2 shows .* with no data-fact tag, so nothing compares it with main")
+
+    def test_5_a_changed_peacock_link(self):
+        probs = self.tamper("index.html", lambda s: s.replace('href="https://www.peacocktv.com/', 'href="https://www.example.com/', 1))
+        self.said("Homepage: one Peacock link points somewhere else", probs, r"^index\.html: facts differ: .*@ = 'https://www\.(?:peacocktv|example)\.com/")
+
+    def test_6_a_head_tag_that_differs(self):
+        probs = self.tamper("index.html", lambda s: s.replace("og.jpg?v=3", "og.jpg?v=4", 1))
+        self.said("Homepage: the share image's address changed in <head>", probs, r"^index\.html: facts differ: head: <meta og:image> differs: main \['https://clubhousetonight\.com/og\.jpg\?v=3'\], v2 \['https://clubhousetonight\.com/og\.jpg\?v=4'\]")
+        probs = self.tamper("index.html", lambda s: re.sub(r"<title>[^<]*</title>", "<title>TEST FIXTURE</title>", s, count=1))
+        self.said("Homepage: the page title changed", probs, r"^index\.html: facts differ: head: <title> differs")
+        probs = self.tamper("index.html", lambda s: s.replace('<meta name="msvalidate.01"', '<meta name="x-msvalidate.01"', 1))
+        self.said("Homepage: Bing's ownership tag removed", probs, r"head: main has <meta msvalidate\.01> .* and v2 has none")
+
+    def test_7_what_the_browser_draws_differs(self):
+        """The built HTML is untouched here: only the script the browser runs is changed, so only the drawn views can see it."""
+        probs = self.tamper("assets/home.js", lambda s: s.replace('parts(t).join(" ")', 'parts(t).join(".")', 1), views=True)
+        self.said("Homepage in a browser: v2's script draws times as 8:00.PM (the built HTML is right)", probs,
+                  r"^homepage, the Peacock view \(/\?view=peacock\): only v2 says .*\d+:\d\d\.[AP]M")
+        self.said("(the same change, seen as the page's script drawing something its built HTML does not say)", probs,
+                  r"^v2's built page against the same page after its script ran: only the page with JavaScript on says")
+        for state in ("the Bravo view", "the Bravo view with Past 7 days", "the Peacock view with Past 7 days"):
+            self.assertTrue([p for p in probs if p.startswith(f"homepage, {state}:")], f"{state} was not compared")
+
+    def test_8_the_built_html_says_less_than_the_script_draws(self):
+        """The JavaScript-off case (N17): a row missing from the HTML, which the script puts back as soon as it runs."""
+        def drop(s):
+            a = s.index('<div class="row"')
+            return s[:a] + s[s.index('<div class="row"', a + 1):]
+        probs = self.tamper("index.html", drop, views=True)
+        self.said("Homepage with JavaScript off: a row is missing from the built HTML that the script draws", probs,
+                  r"^v2's built page against the same page after its script ran: only the page with JavaScript on says week\[1\]/day\[2026-12-08\]/ep\[")
+
+
+class PagesListed(unittest.TestCase):
+    """The report says which pages v2 builds itself and lists the rest as not yet migrated."""
+    ROWS = [("index.html", "facts", "ok"), ("rhony.html", "identical", "ok"), ("extras/index.html", "identical", "ok"),
+            ("about.html", "identical", "ok"), ("v2-design/home.html", "new", "ok"), ("widget.tpl.html", "identical", "ok"),
+            ("src/pages/home.html", "new", "ok"), ("schedule.json", "identical", "ok"), ("sw.js", "by-design", "ok")]
+
+    def test_the_homepage_is_v2s_and_every_other_page_is_listed_as_not_yet_migrated(self):
+        done, waiting, other = parity.page_status(self.ROWS)
+        self.assertEqual(done, [("index.html", "facts")])
+        self.assertEqual(waiting, ["rhony.html", "extras/index.html", "about.html"])
+        self.assertEqual(other, [])
+
+    def test_mockups_templates_sources_and_feeds_are_not_pages(self):
+        done, waiting, other = parity.page_status(self.ROWS)
+        listed = [p for p, _ in done] + waiting + [p for p, _ in other]
+        for path in ("v2-design/home.html", "widget.tpl.html", "src/pages/home.html", "schedule.json", "sw.js"):
+            self.assertNotIn(path, listed)
+
+    def test_a_page_that_is_neither_is_named_not_hidden(self):
+        _, _, other = parity.page_status(self.ROWS + [("new-page.html", "new", "ok")])
+        self.assertEqual(other, [("new-page.html", "new")])
+
+    def test_the_report_says_it_in_words(self):
+        text = "\n".join(parity.pages_section(self.ROWS))
+        self.assertIn("**Built by v2's own code (1):** `index.html` (compared as facts).", text)
+        self.assertIn("**Not yet migrated (3):** still made by v1's code on v2, and compared with main byte for byte. `rhony.html`, `extras/index.html`, `about.html`.", text)
+
+
+class ShallowCheckout(unittest.TestCase):
+    """A cloud session's checkout is shallow. git then ignores `clone --shared` and copies only what the local
+    branches reach, so a main that no local branch has merged yet was missing from parity's throwaway copy and the
+    run stopped with "reference is not a tree" (it happened on Dec 9, 2026, an hour after main got a new commit)."""
+
+    def git(self, where, *args):
+        r = subprocess.run(["git", "-c", "user.name=test", "-c", "user.email=test@example.invalid", "-c", "commit.gpgsign=false", *args],
+                           cwd=where, capture_output=True, text=True)
+        self.assertEqual(r.returncode, 0, " ".join(args) + ": " + r.stderr)
+        return r.stdout.strip()
+
+    def test_a_main_that_no_local_branch_has_merged_can_still_be_copied(self):
+        tmp = tempfile.mkdtemp(prefix="ct-shallow-")
+        self.addCleanup(shutil.rmtree, tmp, ignore_errors=True)
+        origin, here, copy = (os.path.join(tmp, n) for n in ("origin", "here", "copy"))
+        os.mkdir(origin)
+        self.git(origin, "init", "-q", "-b", "main")
+        for n in ("one", "two"):
+            parity.write_text(os.path.join(origin, "page.txt"), n)
+            self.git(origin, "add", "page.txt")
+            self.git(origin, "commit", "-q", "-m", n)
+        self.git(tmp, "clone", "-q", "--depth", "1", "file://" + origin, here)        # a shallow checkout
+        self.assertEqual(self.git(here, "rev-parse", "--is-shallow-repository"), "true")
+        self.git(here, "checkout", "-q", "-b", "work")
+        self.git(here, "branch", "-q", "-D", "main")
+        parity.write_text(os.path.join(origin, "page.txt"), "three")                  # main moves on ...
+        self.git(origin, "commit", "-q", "-am", "three")
+        self.git(here, "fetch", "-q", "origin", "main")                               # ... and is fetched, but not merged
+        newest = self.git(here, "rev-parse", "origin/main")
+        self.assertNotEqual(newest, self.git(here, "rev-parse", "HEAD"))
+        real = parity.REPO
+        parity.REPO = here
+        try:
+            self.assertEqual(parity.clone("origin/main", copy), newest)
+        finally:
+            parity.REPO = real
+        self.assertEqual(parity.read(os.path.join(copy, "page.txt")).decode(), "three")
 
 
 class NoBrowser(unittest.TestCase):
@@ -248,12 +426,31 @@ class Manifest(unittest.TestCase):
         for r in parity.load_manifest():
             self.assertIn(r["class"], parity.CLASSES)
             if r["class"] == "by-design":
-                self.assertTrue(r["decision"] and r["check"] in ("build-id", "additions-only", "source"))
+                self.assertTrue(r["decision"] and r["check"] in ("build-id", "additions-only", "source", "sw-handover", "manifest-colours"))
+            if r["class"] == "facts":
+                self.assertIn(r["reader"], parity.facts.READERS, "a facts file needs a reader that exists")
+
+    def test_facts_never_go_in_by_design(self):
+        """PLAN 6.2: a page or feed a visitor reads is identical or facts. by-design is for files whose difference is
+        the point (the build ID, the worker, the manifest's colours) or that the public cannot open."""
+        import fnmatch
+        public_kinds = ("*.html", "*.json", "*.ics", "*.txt", "*.xml", "*.md")
+        allowed = {"version.txt", "CLAUDE.md", "DESIGN.md"}
+        for r in parity.load_manifest():
+            if r["class"] == "by-design":
+                for pat in r["match"]:
+                    if any(fnmatch.fnmatch(pat, k) for k in public_kinds) and "/" not in pat:
+                        self.assertIn(pat, allowed, f"{pat} is by-design: a page or feed must be compared, not waved through")
 
     def test_first_match_wins_and_nothing_is_a_catch_all(self):
         rules = parity.load_manifest()
-        self.assertEqual(parity.classify("index.html", rules)["class"], "identical")
-        self.assertEqual(parity.classify("index.html", rules).get("mask"), "build-id")
+        self.assertEqual(parity.classify("index.html", rules)["class"], "facts")
+        self.assertEqual(parity.classify("index.html", rules)["reader"], "homepage")
+        self.assertEqual(parity.classify("rhony.html", rules)["class"], "identical")
+        for retired in ("template.html", "prerender.py", "prerendered.json", "sw.tpl.js"):
+            self.assertEqual(parity.classify(retired, rules)["class"], "retired")
+        self.assertEqual(parity.classify("sw.js", rules)["check"], "sw-handover")
+        self.assertEqual(parity.classify("assets/site.css", rules)["class"], "new")
         self.assertEqual(parity.classify("tests/parity/run.py", rules)["class"], "new")
         self.assertEqual(parity.classify("tests/test_reconcile.py", rules)["class"], "identical")
         self.assertEqual(parity.classify("version.txt", rules)["class"], "by-design")

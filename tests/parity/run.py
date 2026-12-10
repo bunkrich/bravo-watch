@@ -33,6 +33,9 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
+sys.path.insert(0, HERE)
+import draw as drawing  # noqa: E402  (the homepage, drawn in headless Chrome at the frozen moment)
+import facts  # noqa: E402  (what the homepage states, read off main's markup and off v2's)
 FREEZE = os.path.join(HERE, "freeze")
 MANIFEST = os.path.join(HERE, "manifest.json")
 FIXTURES = os.path.join(REPO, "tests", "fixtures")
@@ -164,6 +167,14 @@ def clone(ref, dest):
     """A throwaway clone of this repo at ref (shares the object store, so it is quick and has real git history)."""
     sha = sh(["git", "rev-parse", "--verify", ref + "^{commit}"], cwd=REPO).stdout.strip()
     sh(["git", "clone", "-q", "--shared", "--no-checkout", REPO, dest])
+    # git ignores --shared when this checkout is shallow (a cloud session's is) and copies only what the local
+    # branches reach. A main that no local branch has merged yet would then be missing, and the checkout below would
+    # stop with "reference is not a tree". So the object store is shared by hand when git did not share it.
+    alternates = os.path.join(dest, ".git", "objects", "info", "alternates")
+    if not os.path.exists(alternates):
+        objects = sh(["git", "rev-parse", "--path-format=absolute", "--git-path", "objects"], cwd=REPO).stdout.strip()
+        os.makedirs(os.path.dirname(alternates), exist_ok=True)
+        write_text(alternates, objects + "\n")
     sh(["git", "checkout", "-q", "--detach", sha], cwd=dest)
     return sha
 
@@ -171,6 +182,7 @@ def clone(ref, dest):
 def overlay_working_tree(dest):
     """Carry this working tree's uncommitted work into the v2 copy: edited, new and deleted files."""
     out = sh(["git", "ls-files", "-z", "-m", "-o", "-d", "--exclude-standard"], cwd=REPO).stdout
+    out += sh(["git", "diff", "-z", "--name-only", "HEAD"], cwd=REPO).stdout   # staged work too (a file removed with git rm)
     changed = sorted({p for p in out.split("\0") if p})
     for p in changed:
         src, dst = os.path.join(REPO, p), os.path.join(dest, p)
@@ -244,6 +256,59 @@ def stopped_text(b):
 
 
 # -------------------------------------------------------------------------------------------------------- comparing
+def sw_handover(main_sw, v2_sw):
+    """sw.js differs by design (PLAN 7). What must hold instead: v2's worker passes every handover case of section 7.3
+    against the worker main really built, in both directions (cutover and rollback). Returns the cases that failed."""
+    script = os.path.join(REPO, "src", "checks", "sw_rules.js")
+    r = subprocess.run(["node", script, v2_sw, main_sw], capture_output=True, text=True)
+    if r.returncode:
+        return ["the handover cases could not be run: " + (r.stderr or r.stdout).strip()[-300:]]
+    got = json.loads(r.stdout)
+    if len(got) < 7:
+        return [f"only {len(got)} handover cases ran; PLAN 7.3 lists seven"]
+    return [f"service worker handover: {name}: {x['why']}" for name, x in got.items() if not x["ok"]]
+
+
+def manifest_colours(a, b):
+    """site.webmanifest: v2 changes the two colours to its own page background (PLAN 2.7.7) and nothing else."""
+    try:
+        ja, jb = json.loads(a), json.loads(b)
+    except ValueError as ex:
+        return f"not readable as JSON ({ex})"
+    keys = ("background_color", "theme_color")
+    if {k: v for k, v in ja.items() if k not in keys} != {k: v for k, v in jb.items() if k not in keys}:
+        return "differs in more than its two colours"
+    for k in keys:
+        if not re.match(r"^#[0-9a-f]{6}$", str(jb.get(k, ""))):
+            return f"{k} is not a #rrggbb colour"
+    return None
+
+
+STATE_NAMES = {"peacock": "the Peacock view (/?view=peacock)", "bravo": "the Bravo view", "bravo-past": "the Bravo view with Past 7 days",
+               "peacock-past": "the Peacock view with Past 7 days"}
+
+
+def check_views(main_dir, v2_dir, now, path=None):
+    """Both homepages drawn in headless Chrome at the frozen moment, compared view by view (PLAN 6.1, 6.3, 6.4).
+    Also: what v2's script draws for the Bravo view is what its build wrote into the HTML, so a visitor with
+    JavaScript off reads the same facts as one with it on (N17)."""
+    try:
+        A = drawing.draw(main_dir, now, path)
+        B = drawing.draw(v2_dir, now, path)
+    except drawing.DrawError as ex:
+        return [f"homepage views: NOT RUN. {ex}. Parity fails rather than skip them (R-07)"]
+    out = []
+    for st in drawing.STATES:
+        if st not in A or st not in B:
+            out.append(f"homepage, {STATE_NAMES[st]}: NOT DRAWN on {'main' if st not in A else 'v2'}")
+            continue
+        out += [f"homepage, {STATE_NAMES[st]}: {x}" for x in facts.compare_pages(A[st], B[st])]
+    built = facts.v2(read(os.path.join(v2_dir, "index.html")).decode("utf-8", "replace"))
+    out += [f"v2's built page against the same page after its script ran: {x}"
+            for x in facts.differences(built, facts.v2(B.get("bravo", "")), "the built HTML", "the page with JavaScript on")]
+    return out
+
+
 def compare(main_dir, v2_dir, rules, facts_readers=None):
     """Every file either side holds, judged by its class. Returns (rows, problems)."""
     facts_readers = facts_readers or {}
@@ -304,6 +369,10 @@ def compare(main_dir, v2_dir, rules, facts_readers=None):
                         if tag in ("delete", "replace") for x in la[i1:i2]]
                 if gone:
                     bad = f"v2 may only add lines to it, but {len(gone)} of main's lines are gone or changed, first: {gone[0].strip()[:90]!r}"
+            elif k == "sw-handover":
+                bad = "; ".join(sw_handover(A[p], B[p])) or None
+            elif k == "manifest-colours":
+                bad = manifest_colours(a, b)
             elif k != "source":
                 bad = f"the manifest names a check ({k!r}) that parity does not know"
         rows.append((p, c, "FAIL" if bad else "ok"))
@@ -360,6 +429,7 @@ def check_recorded_ids(fx_dir, main_dir):
 V1_COPIES = [   # (main's file, v2's frozen copy of it, where v2 keeps those rules, how to refresh the copy)
     ("check.js", "tests/js/v1_check.js", "src/checks/data_rules.js"),
     ("validate.py", "tests/v1_validate.py", "src/checks/bundle.py"),
+    ("sw.tpl.js", "src/checks/v1_sw.js", "src/sw/sw.js"),   # v1's worker: the build's handover check (N13) runs v2's worker against it
 ]
 
 
@@ -499,9 +569,10 @@ def run_case(case, main_dir, v2_dir, rules, path=None, keep_out=None):
         if b["frozen"]["python"] < 1 or b["frozen"]["node"] < 1:
             res["problems"].append(f"{b['label']}: the frozen clock was not loaded (python {b['frozen']['python']}, node {b['frozen']['node']})")
     res["problems"] += clock_coverage(main_dir, "main") + clock_coverage(v2_dir, "v2")
-    rows, problems = compare(main_dir, v2_dir, rules)
+    rows, problems = compare(main_dir, v2_dir, rules, facts.READERS)
     res["rows"], res["problems"] = rows, res["problems"] + problems
     checks = both_sides_checks(main_dir, v2_dir)
+    checks.append(("homepage views drawn in a browser: Bravo, Peacock, each with Past 7 days (PLAN 6.3)", check_views(main_dir, v2_dir, case["now"], path)))
     if case.get("data"):
         checks.append(("recorded calendar IDs still match main (N10)", check_recorded_ids(case["data"], main_dir)))
     for name, probs in checks:
@@ -525,6 +596,39 @@ def summary_table(rows):
     return "\n".join(lines)
 
 
+def page_status(rows):
+    """The site's pages, by who builds them on v2: (built by v2's own code, not yet migrated, anything else).
+    A page is an HTML file the public can open; the mockups are not site pages. Which pages v2 builds is the list the
+    build's own checks use (MIGRATED in src/checks/output.py), so this cannot drift from what N06 and N22 hold."""
+    if REPO not in sys.path:
+        sys.path.insert(0, REPO)
+    from src.checks import netlify_rules, output  # noqa: E402
+    cfg = netlify_rules.load(REPO)
+    done, waiting, other = [], [], []
+    for path, cls, _ in rows:
+        if not path.endswith(".html") or path.startswith(output.MOCKUPS) or not netlify_rules.is_public(cfg, path):
+            continue
+        if path in output.MIGRATED:
+            done.append((path, cls))
+        elif cls == "identical":
+            waiting.append(path)
+        else:
+            other.append((path, cls))
+    return done, waiting, other
+
+
+def pages_section(rows):
+    """The report's list of pages: which ones v2 builds, and which are not yet migrated."""
+    done, waiting, other = page_status(rows)
+    L = ["## Pages on v2", "",
+         f"- **Built by v2's own code ({len(done)}):** " + (", ".join(f"`{p}` (compared as {c})" for p, c in done) or "none yet") + ".",
+         f"- **Not yet migrated ({len(waiting)}):** still made by v1's code on v2, and compared with main byte for byte. "
+         + (", ".join(f"`{p}`" for p in waiting) or "none") + "."]
+    if other:
+        L.append(f"- **Neither ({len(other)}):** " + ", ".join(f"`{p}` ({c})" for p, c in other) + ".")
+    return L
+
+
 def write_report(meta, results):
     os.makedirs(OUT, exist_ok=True)
     bad = sum(len(r["problems"]) for r in results)
@@ -542,6 +646,9 @@ def write_report(meta, results):
     L += ["", "| Case | Frozen at | Files | Result |", "|---|---|---|---|"]
     for r in results:
         L.append(f"| {r['name']} | {r['now']} | {len(r['rows']) or 'n/a'} | {'✅ same' if not r['problems'] else '❌ ' + str(len(r['problems'])) + ' problem(s)'} |")
+    first = next((r for r in results if r["rows"]), None)
+    if first:
+        L += [""] + pages_section(first["rows"])
     for r in results:
         L += ["", f"## {r['name']}", "", f"Frozen at `{r['now']}`."]
         if r.get("frozen"):
@@ -634,6 +741,9 @@ def main(argv=None):
         print(f"main {meta['main_sha'][:7]} vs v2 {meta['v2_sha'][:7]}" + (f" + {meta['dirty']} uncommitted file(s)" if meta["dirty"] else ""))
         if results[0]["rows"]:
             print(summary_table(results[0]["rows"]))
+            done, waiting, _ = page_status(results[0]["rows"])
+            print(f"\npages built by v2: {len(done)} ({', '.join(p for p, _ in done) or 'none yet'}) · "
+                  f"not yet migrated, still v1's code and byte-identical to main: {len(waiting)} (listed in the report)")
         for r in results:
             for p in r["problems"]:
                 print(f"FAIL [{r['name']}] {p}")

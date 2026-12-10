@@ -1,7 +1,12 @@
 """The build gates (B1 to B5) and the archive gates (H1 to H7), each shown failing on purpose (PLAN 5.3, Phase 1).
 
-v2 keeps these exactly as v1 has them: Phase 1 does not change build.py's staging or history.py. What was missing is
-a test for each one, so a later phase cannot weaken a gate without a test going red.
+v2 keeps B1 to B3 and the H gates exactly as v1 has them: build.py's staging and history.py are unchanged. What was
+missing is a test for each one, so a later phase cannot weaken a gate without a test going red.
+
+B4 and B5 existed only because v1 drew the homepage in headless Chrome. Phase 2 retired that (D-02): the build draws
+the page itself, in Node. PLAN 5.3 replaces the two gates instead of dropping them, and the replacements are here:
+  B4  a render that fails, or leaves a section empty, stops the build and changes nothing
+  B5  the build needs no browser, and there is no saved copy of an older page for it to fall back on
 
 B gates: real builds, in a throwaway copy of this working tree holding the Dec 8 fixture day, with the clock frozen.
          After every stopped build the copy must be byte for byte what it was (B1: a failed build changes nothing).
@@ -49,7 +54,7 @@ class BuildGates(unittest.TestCase):
         parity.apply_fixture(DAY, cls.copy)
         parity.commit_copy(cls.copy)
         cls.sha = parity.sh(["git", "rev-parse", "HEAD"], cwd=cls.copy).stdout.strip()
-        # a PATH with node, git and python3 but no browser (B5), and one whose "Chrome" renders nothing (B4)
+        # a PATH with node, git and python3 but no browser (B5), and one whose "Chrome" renders nothing (v1's B4 case)
         cls.no_chrome = os.path.join(cls.tmp, "bin-no-chrome")
         cls.bad_chrome = os.path.join(cls.tmp, "bin-bad-chrome")
         for d in (cls.no_chrome, cls.bad_chrome):
@@ -105,9 +110,23 @@ class BuildGates(unittest.TestCase):
         self.edit("src/checks/day_one.py", lambda s: s + "# TEST FIXTURE\n")
         self.assertNotEqual(self.build_id(), styled, "a change to a v2 check did not change the build ID")
         # a file that only moves keeps its bytes, so the ID has to count names too
+        write(os.path.join(self.copy, "src", "ui", "note.txt"), "TEST FIXTURE: a source file the build does not read by name\n")
         before = self.build_id()
-        os.replace(os.path.join(self.copy, "src", "ui", "site.js"), os.path.join(self.copy, "src", "ui", "shared.js"))
+        os.replace(os.path.join(self.copy, "src", "ui", "note.txt"), os.path.join(self.copy, "src", "ui", "moved.txt"))
         self.assertNotEqual(self.build_id(), before, "renaming a v2 source file did not change the build ID")
+
+    def test_B6_the_build_id_covers_everything_the_homepage_is_made_from(self):
+        """Phase 2: the template, the render code, the page script and the worker's source each change the ID, so a
+        fix to any of them reaches a visitor who has the old build saved (the ID names the cache and the ?v= on the CSS and JS)."""
+        seen = [self.build_id()]
+        for name in ("src/pages/home.html", "src/render/schedule.js", "src/ui/home.js", "src/sw/sw.js", "src/build/home.js"):
+            self.edit(name, lambda s: s + ("<!-- TEST FIXTURE -->\n" if name.endswith(".html") else "/* TEST FIXTURE */\n"))
+            bid = self.build_id()
+            self.assertNotIn(bid, seen, f"a change to {name} did not change the build ID")
+            seen.append(bid)
+        home = read(os.path.join(self.copy, "index.html"))
+        for f in sorted(os.listdir(os.path.join(self.copy, "assets"))):
+            self.assertIn(f'/assets/{f}?v={seen[-1]}"', home, "the page asks for its shared files by this build's ID")
 
     def test_B6_leftover_python_caches_do_not_change_the_build_id(self):
         first = self.build_id()
@@ -177,27 +196,74 @@ class BuildGates(unittest.TestCase):
         PROOF.append(("B3", "tonight's check date was removed. With Bravo's grid the build stamps it first and passes; with the grid file gone",
                       f"checked.json has no check date for {FACT}: re-check it against its source ..."))
 
-    def test_B4_an_incomplete_pre_render_stops_the_build(self):
-        out = self.stopped(path=self.bad_chrome)
-        self.assertIn("prerender skipped: no output from Chrome", out)
-        self.assertIn("build stopped: Chrome is installed but the pre-render came back incomplete, so index.html was left unchanged. "
-                      "Fix the page script (it is probably throwing an error) and rebuild.", out)
-        PROOF.append(("B4", "the browser rendered nothing", "build stopped: Chrome is installed but the pre-render came back incomplete, so index.html was left unchanged."))
+    def test_B4_a_render_error_stops_the_build_and_changes_nothing(self):
+        """B4 was: the Chrome pre-render came back incomplete. The build now draws the page itself, so the gate is that
+        a render which throws stops the build before anything is published."""
+        self.edit("src/render/schedule.js", lambda s: s.replace("  function schedule(D, pages) {", '  function schedule(D, pages) {\n    throw new Error("TEST FIXTURE: the render code is broken");', 1))
+        out = self.stopped()
+        self.assertIn("TEST FIXTURE: the render code is broken", out)
+        self.assertIn("build stopped: the homepage could not be drawn, so nothing was changed. Fix the render code (the error is above) and rebuild.", out)
+        self.assertIn("build stopped: nothing was changed (see the errors above)", out)
+        PROOF.append(("B4", "the render code throws an error", "build stopped: the homepage could not be drawn, so nothing was changed. Fix the render code (the error is above) and rebuild."))
 
-    def test_B5_no_chrome_and_no_saved_pre_render_stops_the_build(self):
-        os.remove(os.path.join(self.copy, "prerendered.json"))
-        out = self.stopped(path=self.no_chrome)
-        self.assertIn("build stopped: Chrome isn't installed here and there's no saved pre-render, so the page would ship with an empty schedule. "
-                      "Build on a machine with Chrome.", out)
-        PROOF.append(("B5", "no browser on the machine and prerendered.json deleted",
-                      "build stopped: Chrome isn't installed here and there's no saved pre-render, so the page would ship with an empty schedule."))
+    def test_B4_a_template_slot_nobody_fills_stops_the_build(self):
+        self.edit("src/pages/home.html", lambda s: s.replace("</main>", "{{nobody}}</main>", 1))
+        out = self.stopped()
+        self.assertIn("the template has a {{nobody}} slot the page did not fill", out)
+        self.assertIn("build stopped: the homepage could not be drawn", out)
 
-    def test_B5_no_chrome_with_a_saved_pre_render_still_builds_with_only_python_and_node(self):
+    def test_B4_a_section_that_comes_out_empty_stops_the_build(self):
+        """The other half of the old gate: the page was drawn, but a section is empty. V01 holds that now (PLAN 5.3),
+        and N17 says what it means for a reader with JavaScript off."""
+        self.edit("src/pages/home.html", lambda s: s.replace("{{days}}", "", 1))
+        out = self.stopped()
+        self.assertIn("build stopped: the new build doesn't hang together, so nothing was changed:", out)
+        self.assertIn('- index.html: pre-rendered section "days" is empty', out)
+        self.assertIn("- N17 index.html: with JavaScript off the week holds 0 night(s), not 7", out)
+        PROOF.append(("B4", "the template's 7-day slot was removed, so that section comes out empty",
+                      'build stopped: the new build doesn\'t hang together, so nothing was changed: index.html: pre-rendered section "days" is empty'))
+
+    def test_B4_a_browser_that_renders_nothing_no_longer_matters(self):
+        """v1's own B4 case, kept as the control: with a "Chrome" on PATH that prints an empty page, v1 stopped. v2 never
+        calls a browser, so the build passes and the page is the same one."""
+        good = parity.run_build(self.copy, NOW, "v2")
+        self.assertTrue(good["ok"], good["out"][-800:])
+        page = read(os.path.join(self.copy, "index.html"))
+        parity.reset_copy(self.copy, self.sha)
+        b = parity.run_build(self.copy, NOW, "v2", path=self.bad_chrome)
+        self.assertTrue(b["ok"], b["out"][-800:])
+        self.assertEqual(read(os.path.join(self.copy, "index.html")), page)
+        self.assertEqual(b["frozen"]["chrome"], 0, "the build started a browser")
+
+    def test_B5_the_build_needs_no_browser_only_python_and_node(self):
+        """B5 was: no Chrome and no saved pre-render stops the build. Now a machine with only Python and Node builds the
+        whole site, and builds the same homepage as a machine that has a browser."""
+        with_browser = parity.run_build(self.copy, NOW, "v2")
+        self.assertTrue(with_browser["ok"], with_browser["out"][-800:])
+        page = read(os.path.join(self.copy, "index.html"))
+        parity.reset_copy(self.copy, self.sha)
         b = parity.run_build(self.copy, NOW, "v2", path=self.no_chrome)
         self.assertTrue(b["ok"], b["out"][-800:])
-        self.assertIn("WARNING: Chrome not found; reused the saved pre-render", b["out"])
         self.assertIn("published the checked build", b["out"])
+        self.assertNotIn("Chrome", b["out"])
         self.assertEqual(b["frozen"]["chrome"], 0)
+        self.assertEqual(read(os.path.join(self.copy, "index.html")), page, "the homepage differs without a browser on the machine")
+        for section in ("upd", "days", "lu", "prem", "stack", "covered"):
+            self.assertRegex(page, r'<(\w+)\b[^>]*\bid="%s"[^>]*>\s*(?!</\1>)\S' % section)
+        PROOF.append(("B5", "no browser on the machine (only python3, node and git on PATH)", "published the checked build (the same homepage, byte for byte, as with a browser)"))
+
+    def test_B5_there_is_no_saved_page_to_fall_back_on(self):
+        """v1 could reuse yesterday's baked HTML when Chrome was missing ("the baked HTML is out of date until a build
+        with Chrome runs"). That path is gone: the page that is already there is never reused."""
+        for gone in ("prerender.py", "prerendered.json", "template.html", "sw.tpl.js"):
+            self.assertFalse(os.path.exists(os.path.join(self.copy, gone)), gone + " was retired in Phase 2 (D-02)")
+        build = read(os.path.join(self.copy, "build.py"))
+        self.assertNotIn("import prerender", build)
+        self.assertNotIn("prerendered.json", build)
+        write(os.path.join(self.copy, "index.html"), "<!doctype html><title>TEST FIXTURE: a stale page from an older build</title>")
+        b = parity.run_build(self.copy, NOW, "v2", path=self.no_chrome)
+        self.assertTrue(b["ok"], b["out"][-800:])
+        self.assertNotIn("TEST FIXTURE", read(os.path.join(self.copy, "index.html")))
 
 
 PROOF = []   # (gate, what was broken, what the build said), for the table in the pull request
