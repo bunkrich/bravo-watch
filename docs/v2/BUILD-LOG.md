@@ -516,7 +516,7 @@ None. He asked to start ("can we do that now?") and later to continue after a us
 
 ## Phase 2: homepage and 7 nights (Dec 9 to 10, 2026)
 
-- **Branch / PR:** `v2-phase-2` into `v2`, one PR.
+- **Branch / PR:** `v2-phase-2` into `v2`, one PR: [#85](https://github.com/bunkrich/clubhouse-tonight/pull/85), opened as a draft at 2:18 AM ET on Dec 10.
 - **What started it:** Brent's Phase 2 message (six numbered steps). He hit his usage limit twice during the work and said "continue" each time. No other instruction was given.
 - **First step: `main` into `v2`.** The merge at the start found nothing new. `main` then moved while the phase was being built, so it was merged again under the merge rule: PRs #77 and #78 by another session in the afternoon, and PRs #79 to #82 by this one at about 9:30 PM ET (the entries above). A third change landed after that and is **not** in `v2` yet: see "Not tested, or not done".
 
@@ -549,6 +549,8 @@ In the plan's order (Phase 2 scope):
 - **Looked at:** 42 screenshots at 430, 1180 and 1920 px in light and dark: `/`, `/?view=peacock`, `/?view=bravo`, Past 7 days, an open row, an open fold and JavaScript off. No script error, no failed request, no request to another site and no sideways scroll in any of them. Desktop Chromium only.
 - **Lighthouse (mobile, the CI check's own tool and settings, 3 runs on the homepage, on this machine):** performance 100, accessibility **98**, best practices 100, SEO 100 in all three runs. Largest paint 1.0 to 1.2 s, layout shift 0, 35,111 bytes sent, no third-party request. The plan asks for 95, 100 and 100: accessibility misses by one audit (next section).
 - **`python3 build.py` on the real clock** passed at 9:40 PM ET on Dec 9 with the code in this PR. The built files in the PR are from that run.
+- **GitHub's own checks on the PR as opened** (`a956592`), all three green: `tests` (580 tests, OK), `v2 checks` (580 tests, then parity: zero differences in 12 cases, with Chrome 158 on the runner) and `lighthouse` (its budgets hold on the 7 pages it measures; the log prints no scores, so the numbers above are this machine's).
+- **Netlify's record of the PR's deploy:** ready; 10 new files uploaded (1 page, 9 assets), 51 redirect rules and 17 header rules read, no secret found in 453 files. A local `python3 public_folder.py` gave 94 public files and left 209 private ones out: `assets/` is in, `src/`, `tests/`, `docs/` and `build.py` are not, and every address the homepage links exists.
 
 ### Found on the way
 
@@ -564,10 +566,10 @@ In the plan's order (Phase 2 scope):
 ### Not tested, or not done
 
 - **Accessibility is 98, not the plan's 100.** One audit fails, `heading-order`: the day names ("Tonight", "Tomorrow") are `<h3>` straight under the page's `<h1>`, and the items inside a fold are `<h4>` under an `<h2>`. The fix is small (day names become `<h2>`, fold items `<h3>`, same look), but it changes `src/render/`, and every change under `src/` needs a build. The real-clock build cannot pass until the morning refresh (next item), so the fix was not made in the PR as first opened. It is the first thing after that refresh.
-- **`python3 build.py` on the real clock stops right now, on `main` and on this branch alike.** The PR was opened at about 2:00 AM ET on Dec 10. After midnight v1's freshness rule wants today's rows re-checked, and the daily refresh has not run yet. The build passes at every frozen moment parity builds.
+- **`python3 build.py` on the real clock stops right now, on `main` and on this branch alike.** The PR was opened at 2:18 AM ET on Dec 10. After midnight v1's freshness rule wants today's rows re-checked, and the daily refresh has not run yet. The build passes at every frozen moment parity builds.
 - **`main` is one commit ahead of `v2`:** [#83](https://github.com/bunkrich/clubhouse-tonight/pull/83), one row in `logs/cost-log.csv`. It was merged into a local copy of `v2`, all 412 tests and the Extras checks passed there, but the real-clock build stopped for the reason above, so it was not pushed. Parity is not affected: it puts `main`'s data and logs into both sides. The merge after the morning refresh takes it.
 - **No real iPhone, no Safari, no Firefox.** Everything was drawn in desktop Chromium. The phone check in the plan (open the three addresses, switch light and dark, open rows, compare tonight with the live site) is Brent's.
-- **The deploy preview had not been opened when this was written.** It is the first `v2` preview served from `_public/`. What to check there is in the PR: the three addresses, `/assets/site.css`, and that `/src/pages/home.html` answers 404.
+- **The deploy preview's pages were not opened by Claude.** This session's network settings do not allow the preview's host, and that was not worked around. Netlify's deploy record and a local copy of the public folder were checked instead (above). It is the first `v2` preview served from `_public/`. What to check there is in the PR: the three addresses, `/assets/site.css`, and that `/src/pages/home.html` answers 404.
 - **The service worker ran against a stand-in, not a browser.** The 13 cases use a small copy of the browser's cache and fetch APIs in Node. A real phone moving from v1's worker to v2's happens only at cutover.
 - **The events reached a stand-in, not Umami.** Analytics load on the live hostname only, so the real dashboard cannot show a v2 event before cutover.
 - **Extras pages are not saved by the service worker yet.** PLAN 7.2.6 lists them. They still load `/extras/ui/*`, which the worker does not save, so they wait for Phase 4. Listed for Brent.
