@@ -644,3 +644,75 @@ Each one is in the PR for Brent to overrule.
   4. The text-heavy pages read hard on a phone (his note; a task in Notion, for a later phase).
 - **Still not tested.** Brent did not look at the preview a second time before approving, so the top bar's fix and the safe-area rules have not been seen on a real iPhone.
 - **Next:** Phase 3A (feeds, show pages, WWHL and the holiday schedule), in a fresh session. It starts by merging `main` into `v2` under the merge rule.
+
+---
+
+## Phase 3A: show pages, WWHL and the holiday schedule (Dec 10, 2026)
+
+- **Branch / PR:** `v2-phase-3a` into `v2`, one PR: [#89](https://github.com/bunkrich/clubhouse-tonight/pull/89), opened ready for review.
+- **What started it:** Brent's Phase 3A message (six numbered steps). No other instruction was given. His open Phase 2 feedback stayed parked, as he asked.
+- **First step: `main` into `v2`.** Nothing to merge. `main` was still at `1322b88`, which `v2` already held, so nothing was pushed to `v2`. `python3 build.py` on `v2` passed; 606 tests passed (1 skipped); parity was zero differences in 12 cases before any change.
+
+### What was built
+
+- **Ten pages are v2's now:** the eight show pages in today's data, `/wwhl` and `/holiday-schedule`. With the homepage that is 11; 25 pages are still v1's.
+- **`showpages.py` and `holiday.py` write no HTML.** Every rule that works out a fact is v1's, unchanged. Each page becomes a model (plain data), and the new `src/build/shows.js` draws it from `src/pages/show.html` (show pages and `/wwhl`) or `src/pages/holiday.html`. `build.py` runs that step and stops if it fails.
+- **The `schedule.json` builder inside `showpages.py` is the same lines as before** (checked with a diff of that block). `history.py`, `calfeed.py`, `weekly.py` and `aifiles.py` were not opened.
+- **The look** (`src/ui/show.css`, built into `assets/site.css`) follows DESIGN.md 4.7: tile, short name and full name; one answer line; a next-up card lit in the show's two colours; lists on a date rail; drawers for long lists; Quick Answers folded; light and dark by device.
+- **The rollover** (`src/ui/show.js`, built to `assets/show.js`, 699 bytes after gzip) is v1's rules on the new markup: "On now" while an episode airs, the next card once it has aired, "Latest episode · aired" when none is left, and a list never repeats the card.
+- **Events.** The links to other shows send `show_page_nav {from, to}`; a Peacock button sends `peacock {show, area: "show_page"}`. Both are what v1's pages sent.
+- **Rules.** N05 now checks the `TVSeries`, `WebPage` and `FAQPage` JSON-LD against what the page shows. N06, N07, N08, N13, N17 and N22 hold all the new pages. `output.migrated()` is the list of pages v2 builds (`MIGRATED` plus the show pages in `showpages.json`). No rule was loosened.
+- **Parity.** Every root page that is not on the "still v1's" list is compared as facts. A v1 reader says `main`'s show pages in v2's vocabulary; the hidden cards and the rollover data are compared too. Every show page and `/wwhl` is also drawn in Chrome on both sides at four moments (the build's moment, 6 h 15 min later, 30 hours later, 60 days later).
+- **The before and after lists** the plan asks for: `docs/v2/PHASE-3A-FEEDS.md`, written by the parity run.
+- **A new fixture day, `day-dec08-between`:** three ended shows added to the archive, so the permanent "between seasons" pages exist on both sides and are compared. No such page exists in today's data.
+
+### Checks that were run
+
+- **`python3 build.py`** passes on the real clock.
+- **Tests:** 671 pass, 1 skipped (606 before). New: `tests/test_shows.py` (50 tests) and 15 in `tests/test_parity.py`.
+- **Parity against `main` at `1322b88`: zero differences in 13 cases** (the 12 from Phase 2 plus the new fixture day). In today's case: 336 files, 187 identical, 11 compared as facts, 14 by-design, 120 new, 4 retired. In the new fixture day's case 14 pages are compared as facts.
+- **Feeds.** In every case `calendar.ics` has the same event IDs in the same order on both sides (40 today), and `schedule.json`, `history.json`, `tonight.txt`, `llms.txt`, `weekly*.md`, `sitemap.xml` and `showpages.json` are byte-identical.
+- **Each rule failing on purpose:** 30 breaks of the built pages, each caught by its rule with the expected words (`.parity/proof-show-pages.md`). 13 breaks of v2's side, each caught by parity: a changed air time, a changed guest tag, a lost tag, a dropped row, a changed Peacock link, changed JSON-LD, a changed title, a card that rolls an hour late, a second card on show, a changed holiday time, a script that says "Airing", a script that does nothing, and a page the manifest would compare the wrong way.
+- **In headless Chrome:** the two show-page events with their details, and the rollover on `/rhony` and `/wwhl` at four moments.
+- **Sizes after gzip:** the largest new page is `/rhoslc` at 5,606 bytes (budget 12,000). The two shared files are 9,995 of 12,000 (9,170 before). The homepage is 32,190 of 42,000 (31,365 before).
+- **Lighthouse (mobile, 3 runs each, on this machine):** 100 / 100 / 100 / 100 on `/rhoslc`, `/wwhl`, `/holiday-schedule` and the homepage. Layout shift 0. No third-party request.
+- **Looked at** 430, 1180 and 1920 px in light and dark: `/rhoslc`, `/wwhl` and `/holiday-schedule` (18 screenshots in the git-ignored `.screenshots/`). No sideways scroll and no console error. The three between-seasons pages were looked at on a phone-size window only.
+
+### Found on the way
+
+- **No between-seasons page existed anywhere in the test data.** The first full parity pass therefore proved nothing about that path. The new fixture day closes it; the pages matched `main` on the first run.
+- **A divider line sat under a list's heading** when the list's first row was hidden (the row the card repeats). Fixed in `show.css`.
+- **Lighthouse flagged the Peacock buttons' screen-reader labels** ("Watch S7 E13 on Peacock" under the words "Watch on Peacock"). The score was still 100. The label now starts with the visible words, as on the homepage.
+- **11 older tests described Phase 2's state** (for example "the homepage is the one page v2 builds"). Each was updated to Phase 3A's state at the same strictness or tighter. None was skipped or deleted.
+- **Two notes in the plan are out of date, and nothing was built on either:** PLAN 2.3.1 predates the `_public/` folder (PR #82), and the footer-credit wording in DESIGN 4.10 predates `main`'s PR #84. The pages follow `main`.
+
+### Not tested, or not done
+
+- **The deploy preview.** This session cannot reach the preview host. Every look was at the same files served locally.
+- **A real phone, and Safari.** Chrome's phone-size window only.
+- **No keyboard or screen-reader pass by hand.**
+- **`/holiday-schedule` was not drawn in a browser by parity.** It has no script of its own, so its built HTML is the whole page; that HTML is compared as facts.
+- **The plan's file list names `src/pages/wwhl*`.** There is no such file: `/wwhl` uses `src/pages/show.html`.
+
+### Decisions made by Brent in this session
+
+None.
+
+### Claude's calls, not decisions
+
+1. **Facts stay in Python, the markup moves to Node.** The plan says "page HTML removed; builder kept"; this is how that was read.
+2. **One template for the show pages and `/wwhl`.** Show-page CSS goes in the shared stylesheet; the rollover is a small script of its own, loaded only by pages that have a card.
+3. **No "✓ Confirmed" pills and no trailer link on show pages.** The approved mockup shows both; v1's pages have neither, so adding them would be a new fact. Things that are not confirmed are still tagged.
+4. **v2 keeps `main`'s sentences** where the mockup's sample copy differed.
+5. **The updated date is the homepage's pill at the top** ("✓ Updated Dec 10"). v1 had a sentence in the footer with the weekday and the year.
+6. **`/holiday-schedule` has no approved mockup.** It was built from the same parts, in the holiday colours, two columns on wide screens.
+7. **Row titles are `h3` under an `h2`,** so no heading level is skipped.
+8. **These pages also report the shared events** (`nav`, `outbound`, `source`, `engaged`, and `show_link` on the holiday rows). The 19 names are unchanged.
+9. **Source links name the publisher,** as on the homepage (D-23).
+10. **A Peacock button's screen-reader label changed its word order** (above).
+
+### Next
+
+- Brent looks at the preview on his phone and says whether he approves PR #89. Claude merges it only then.
+- For him: the holiday page's look (call 6), the updated date (call 5), the pills and trailer (call 3), and which pages his "text-heavy" note meant.
+- Phase 3B (about, me, widget, developers, 404 and the beta page) after that, in a fresh session.

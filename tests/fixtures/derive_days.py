@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Makes the two edited fixture days from the real one (PLAN 6.5). Run it again to see exactly what was edited:
+"""Makes the three edited fixture days from the real one (PLAN 6.5). Run it again to see exactly what was edited:
 
     python3 tests/fixtures/derive_days.py
 
@@ -52,4 +52,23 @@ open(os.path.join(FX, "day-dec08-cases", "data.js"), "w", encoding="utf-8").writ
 ch = json.load(open(os.path.join(base, "checked.json")))
 ch["decisions"].update(DECISIONS)
 open(os.path.join(FX, "day-dec08-cases", "checked.json"), "w").write(json.dumps(ch, indent=1, ensure_ascii=False) + "\n")
+
+# ---- day-dec08-between: three shows whose seasons have ended, so their pages are in the "between seasons" state
+# (showpages.py keeps a show's page for good once it exists). The live site has had no such page since the checks existed.
+import sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(FX)))
+import history  # noqa: E402  (its dump() writes the archive the way the build does)
+h = json.load(open(os.path.join(base, "history.json"), encoding="utf-8"))
+h["episodes"] += [
+    # a season that has wrapped, with a next season in RADAR ("RHORI S2") and one episode with a Peacock link
+    ["2026-05-31", "21:00", "RHORI", "S1 E8 \u00b7 TEST FIXTURE Part One", "ok", T + "an earlier episode of a season that has ended.", None,
+     "https://www.peacocktv.com/watch-online/tv/the-real-housewives-of-rhode-island/test-fixture"],
+    ["2026-06-07", "21:00", "RHORI", "S1 E9 \u00b7 TEST FIXTURE Finale", "ok", T + "the last episode of a season that has ended.", None, ""],
+    # a season that has wrapped, with nothing known about another
+    ["2026-11-16", "21:00", "Still Flipping Out", "S1 E8 \u00b7 TEST FIXTURE Finale", "ok", "", None, ""],
+    # an archive row with no season code at all
+    ["2026-08-26", "21:00", "Next Gen NYC", "TEST FIXTURE Reunion", "ok", "", None, ""],
+]
+h["episodes"].sort(key=lambda r: (r[0], r[1] or "", r[2]))
+open(os.path.join(FX, "day-dec08-between", "history.json"), "w", encoding="utf-8").write(history.dump(h))
 print("derived")

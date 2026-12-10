@@ -9,11 +9,12 @@ Nothing here is ever published: `/tests/*` is blocked in `netlify.toml`.
 | `day-dec08/` | Dec 8, 2026, exactly as the live site had it. Real data, nothing edited. |
 | `day-dec08-late/` | `day-dec08` with five check dates moved one day, so the build runs between midnight and 6:00 AM. |
 | `day-dec08-cases/` | `day-dec08` with test rows added: a quiet night, a `SKIPS` row, a `chk` tag, an early Peacock drop, a `"streaming"` row, a TBA time and a WWHL off week. |
+| `day-dec08-between/` | `day-dec08` with three ended shows added to the episode archive, so each has a permanent "between seasons" page: one with a next season reported, one with nothing known, one whose rows carry no season (Phase 3A). |
 
 Each `day-*` folder has a `parity.json` that says where the data came from, what was edited by hand (`synthetic`),
 what it covers, and the frozen moments parity builds it at. A folder with a `base` holds only the files it changes.
 
-The two edited days are made by `derive_days.py`. Run it to rebuild them; it stops if an edit no longer matches the real file.
+The three edited days are made by `derive_days.py`. Run it to rebuild them; it stops if an edit no longer matches the real file.
 
 A fixture never holds a log. The logs are append-only, so a parity copy always keeps `main`'s.
 
