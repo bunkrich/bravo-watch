@@ -119,14 +119,17 @@ class BuildGates(unittest.TestCase):
         """Phase 2: the template, the render code, the page script and the worker's source each change the ID, so a
         fix to any of them reaches a visitor who has the old build saved (the ID names the cache and the ?v= on the CSS and JS)."""
         seen = [self.build_id()]
-        for name in ("src/pages/home.html", "src/render/schedule.js", "src/ui/home.js", "src/sw/sw.js", "src/build/home.js"):
+        for name in ("src/pages/home.html", "src/render/schedule.js", "src/ui/home.js", "src/sw/sw.js", "src/build/home.js",
+                     "src/pages/show.html", "src/pages/holiday.html", "src/ui/show.js", "src/build/shows.js"):   # Phase 3A: the show pages' sources
             self.edit(name, lambda s: s + ("<!-- TEST FIXTURE -->\n" if name.endswith(".html") else "/* TEST FIXTURE */\n"))
             bid = self.build_id()
             self.assertNotIn(bid, seen, f"a change to {name} did not change the build ID")
             seen.append(bid)
-        home = read(os.path.join(self.copy, "index.html"))
+        home, show = read(os.path.join(self.copy, "index.html")), read(os.path.join(self.copy, "wwhl.html"))
         for f in sorted(os.listdir(os.path.join(self.copy, "assets"))):
-            self.assertIn(f'/assets/{f}?v={seen[-1]}"', home, "the page asks for its shared files by this build's ID")
+            page = show if f == "show.js" else home   # show.js is the show pages' own script; the homepage never loads it
+            self.assertIn(f'/assets/{f}?v={seen[-1]}"', page, "the page asks for its shared files by this build's ID")
+        self.assertIn(f'/assets/site.css?v={seen[-1]}"', show, "a show page asks for the shared stylesheet by this build's ID")
 
     def test_B6_leftover_python_caches_do_not_change_the_build_id(self):
         first = self.build_id()

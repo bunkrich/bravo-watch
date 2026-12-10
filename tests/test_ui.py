@@ -139,7 +139,7 @@ def top_level(css):
     return out
 
 
-SCRIPTS = ("site.js", "home.js")
+SCRIPTS = ("site.js", "home.js", "show.js")
 STORAGE = {"localStorage": {"umami.disabled", "ctView", "bravoOpen"},   # the owner's opt-out, the view you chose, the sections you opened
            "sessionStorage": {"ctReloadFor", "ctSwFor"}}                # "already reloaded for this build", so a reload never loops
 
@@ -152,7 +152,7 @@ class WellFormed(unittest.TestCase):
             self.assertGreater(css.count("{"), 3)
 
     def test_the_scripts_parse(self):
-        for name in SCRIPTS + ("../render/schedule.js", "../sw/sw.js", "../build/home.js", "../build/page.js", "../build/assets.js"):
+        for name in SCRIPTS + ("../render/schedule.js", "../sw/sw.js", "../build/home.js", "../build/shows.js", "../build/page.js", "../build/assets.js"):
             r = subprocess.run(["node", "--check", os.path.join(UI, name)], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
 
@@ -186,7 +186,7 @@ class WellFormed(unittest.TestCase):
             self.assertEqual(re.sub(r"\s+", "", rules[-1]), "@media(prefers-reduced-transparency:reduce)", os.path.basename(f))
         order = subprocess.run(["node", "-e", 'console.log(JSON.stringify(require(process.argv[1]).CSS))', os.path.join(ROOT, "src", "build", "assets.js")],
                                capture_output=True, text=True, check=True)
-        self.assertEqual(json.loads(order.stdout), ["ui/tokens.css", "ui/base.css", "ui/kit.css", "ui/schedule.css", "ui/motion.css"])
+        self.assertEqual(json.loads(order.stdout), ["ui/tokens.css", "ui/base.css", "ui/kit.css", "ui/schedule.css", "ui/show.css", "ui/motion.css"])
 
 
 class Built(unittest.TestCase):
@@ -220,14 +220,14 @@ class Built(unittest.TestCase):
                     continue
                 out.append(l)
             return "\n".join(out) + "\n"
-        for name, sources in (("site.js", ["ui/site.js"]), ("home.js", ["render/schedule.js", "ui/home.js"])):
+        for name, sources in (("site.js", ["ui/site.js"]), ("home.js", ["render/schedule.js", "ui/home.js"]), ("show.js", ["ui/show.js"])):
             want = "".join(stripped(read(os.path.join(ROOT, "src", f))) for f in sources)
             self.assertEqual(self.fresh[name], want, name)
-            self.assertGreater(len(want), 2000)
+            self.assertGreater(len(want), 1200)
 
     def test_the_stylesheet_keeps_every_rule(self):
         """Comments and spacing go; every rule and every value stays, in the same order."""
-        src = "".join(read(os.path.join(ROOT, "src", f)) + "\n" for f in ("ui/tokens.css", "ui/base.css", "ui/kit.css", "ui/schedule.css", "ui/motion.css"))
+        src = "".join(read(os.path.join(ROOT, "src", f)) + "\n" for f in ("ui/tokens.css", "ui/base.css", "ui/kit.css", "ui/schedule.css", "ui/show.css", "ui/motion.css"))
         bare = lambda css: re.sub(r"\s+", "", re.sub(r"/\*.*?\*/", "", css, flags=re.S)).replace(";}", "}")
         self.assertEqual(bare(self.fresh["site.css"]), bare(src))
         self.assertEqual(len(top_level(self.fresh["site.css"])), len(top_level(src)))
@@ -235,7 +235,8 @@ class Built(unittest.TestCase):
 
 
 class WhoUsesThem(unittest.TestCase):
-    """Phase 2: the homepage is the first page on the shared files. Pages v1 still builds do not load them."""
+    """Phase 2: the homepage is the first page on the shared files. Phase 3A: the show pages, /wwhl and
+    /holiday-schedule join it. Pages v1 still builds do not load them."""
 
     def test_only_pages_v2_builds_load_the_shared_files(self):
         cfg = nr.load(ROOT)
@@ -243,7 +244,7 @@ class WhoUsesThem(unittest.TestCase):
             if path.endswith((".html", ".js", ".css")) and not path.startswith(("v2-design/", "assets/")):
                 text = read(os.path.join(ROOT, path))
                 self.assertNotIn("src/ui", text, path)
-                if path not in output.MIGRATED and path != "sw.js":
+                if path not in output.migrated(ROOT) and path != "sw.js":
                     self.assertNotIn("/assets/", text, f"{path} is still built by v1 and must not depend on v2's files")
 
     def test_the_homepage_loads_each_of_them_once_with_the_build_id(self):

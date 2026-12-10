@@ -2,7 +2,8 @@
 An empty list means the rule holds. validate.py runs them inside every build; the parity script runs the two that
 need both sides. Each rule has a test with the same ID that breaks one thing and proves the rule fires.
 
-Rules that switch on in later phases (N05 to N08, N13, N15, N17, N22) are not here yet.
+Phase 2 switched on N05 to N08, N13, N17 and N22 for the homepage; Phase 3A extends them to the show pages, /wwhl and
+/holiday-schedule (migrated() lists the pages v2 builds). N15 is not here yet.
 N10 (calendar IDs match v1's) needs v1 at hand: the parity script compares the two builds, and tests/test_output_rules.py
 compares v2's calendar with the ID lists recorded from v1 for each fixture day. Inside a build this file checks only that
 no ID is listed twice.
@@ -804,7 +805,24 @@ def contrast(base):
 # ================================================================================================================
 # Phase 2: the checks that hold a page v2's own build makes
 # ================================================================================================================
-MIGRATED = ["index.html"]   # the pages v2 builds. Each phase adds its pages; at cutover it is every page (PLAN 5.4, R-11)
+MIGRATED = ["index.html", "wwhl.html", "holiday-schedule.html"]   # the pages v2 builds whatever the data says. Each phase adds its pages; at cutover it is every page (PLAN 5.4, R-11)
+SHOW_KINDS = {"wwhl.html": "wwhl", "holiday-schedule.html": "holiday"}
+
+
+def migrated(base):
+    """Every page v2's own code built in this folder: MIGRATED plus the show pages, whose set follows data.js
+    (showpages.json is the build's own list of them; Phase 3A)."""
+    out = list(MIGRATED)
+    try:
+        out += [p + ".html" for p in json.loads(_read(base, "showpages.json")) if isinstance(p, str) and p + ".html" not in out]
+    except (OSError, ValueError):
+        pass
+    return out
+
+
+def show_pages(base):
+    """The migrated pages a show's schedule lives on, as [(file, kind)]: kind is "show", "wwhl" or "holiday"."""
+    return [(f, SHOW_KINDS.get(f, "show")) for f in migrated(base) if f != "index.html"]
 SITE_NAME = "Clubhouse Tonight"
 OG_IMAGE = SITE + "/og.jpg?v=3"
 BING = "7765178C1DBE782AD28A32F0FE0C4DCD"
@@ -847,14 +865,84 @@ def _own_scripts(base, root):
 LD = "application/ld+json"
 
 
+def _show_ld(f, kind, root, blocks, fed):
+    """N05 on a show page, /wwhl or /holiday-schedule (Phase 3A): the TVSeries, WebPage and FAQPage blocks against the page."""
+    p = []
+    facts = page_facts.tagged(root, hidden=True)
+    first = lambda path: next((v for k, v in facts if k == path), None)
+    same = lambda v: page_facts.say("x/text", v or "")
+    by = lambda t: [b for b in blocks if isinstance(b, dict) and b.get("@type") == t]
+    canon = _canonical(root)
+    title = same(" ".join(_inner(t) for t in _els(root, "title")))
+    web = by("WebPage")
+    if len(web) != 1:
+        p.append(f"N05 {f}: the page must carry one WebPage JSON-LD block, found {len(web)}")
+    else:
+        ld = web[0]
+        if [ld.get("url")] != canon:
+            p.append(f"N05 {f}: the WebPage JSON-LD says the page is at {ld.get('url')!r}, its canonical says {canon[0] if canon else 'nothing'!r}")
+        if same(ld.get("name")) != title:
+            p.append(f"N05 {f}: the WebPage JSON-LD names the page {ld.get('name')!r}, its <title> says {title!r}")
+        try:
+            day = dt.date.fromisoformat(str(ld.get("dateModified")))
+        except ValueError:
+            day = None
+            p.append(f"N05 {f}: the WebPage JSON-LD's dateModified {ld.get('dateModified')!r} is not a date")
+        if day:
+            if fed != day.isoformat():
+                p.append(f"N05 {f}: the JSON-LD says the page changed on {day.isoformat()}, schedule.json says it was updated {fed}")
+            said, shown = "%s %d" % (day.strftime("%b"), day.day), first("updated")
+            if not shown or not re.search(r"\b%s\b" % re.escape(said), shown):
+                p.append(f"N05 {f}: the JSON-LD says the page changed on {said}, the page itself says {shown or 'nothing'!r}")
+    series = by("TVSeries")
+    if kind == "holiday":
+        if series:
+            p.append(f"N05 {f}: the holiday schedule is not one show's page, but it carries a TVSeries JSON-LD block")
+    elif len(series) != 1:
+        p.append(f"N05 {f}: a show's page must carry one TVSeries JSON-LD block, found {len(series)}")
+    else:
+        ld, name = series[0], first("full") or first("h1")
+        if [ld.get("url")] != canon:
+            p.append(f"N05 {f}: the TVSeries JSON-LD says the show's page is at {ld.get('url')!r}, the canonical says {canon[0] if canon else 'nothing'!r}")
+        if same(ld.get("name")) != name:
+            p.append(f"N05 {f}: the TVSeries JSON-LD names the show {ld.get('name')!r}, the page's heading says {name!r}")
+        cast = first("cast[1]/text") or ""
+        for a in ld.get("actor") or []:
+            if same(a.get("name")) not in cast:
+                p.append(f"N05 {f}: the TVSeries JSON-LD lists {a.get('name')!r} in the cast, and the page's cast line does not name them")
+        m = re.match(r"^Season (\d+) Cast$", first("cast[1]/h2") or "")
+        if m and ld.get("numberOfSeasons") != int(m.group(1)):
+            p.append(f"N05 {f}: the TVSeries JSON-LD says {ld.get('numberOfSeasons')} seasons, the page shows the Season {m.group(1)} cast")
+    shown = [(v, next((a for k, a in facts if k == path[:-1] + "a"), "")) for path, v in facts if re.match(r"^answers\[1\]/qa\[\d+\]/q$", path)]
+    faq = by("FAQPage")
+    said = [(same(q.get("name")), same((q.get("acceptedAnswer") or {}).get("text"))) for b in faq for q in b.get("mainEntity") or []]
+    if len(faq) > 1:
+        p.append(f"N05 {f}: the page carries {len(faq)} FAQPage JSON-LD blocks; a search engine reads one")
+    for q, a in said:
+        if (q, a) not in shown:
+            p.append(f"N05 {f}: the FAQPage JSON-LD answers {q!r} with {a[:70]!r}, and the page's Quick Answers do not say that")
+    for q, a in shown:
+        if (q, a) not in said:
+            p.append(f"N05 {f}: Quick Answers asks {q!r} and the FAQPage JSON-LD does not carry that question with that answer")
+    return p
+
+
 def json_ld(base):
     """N05: a page's JSON-LD must say what the page says. Every block on every page must at least parse; a search
     engine drops one that does not. On the homepage the WebSite block is held to the page: its address is the
-    canonical, its name is the site name the share tags give, and dateModified is the day the page says it was updated."""
+    canonical, its name is the site name the share tags give, and dateModified is the day the page says it was updated.
+    On a show page, /wwhl and /holiday-schedule (Phase 3A): the WebPage block is the page (address, title, the day it
+    was updated), the TVSeries block is the show the heading names, with the cast the page lists, and the FAQPage block
+    is the page's Quick Answers, question for question."""
     p = []
+    shows = dict(show_pages(base))
+    try:
+        fed = json.loads(_read(base, "schedule.json")).get("updated")
+    except (OSError, ValueError):
+        fed = None
     for f in pages(base):
         text = _read(base, f)
-        if LD not in text and f not in MIGRATED:
+        if LD not in text and f not in MIGRATED and f not in shows:
             continue
         root = dom.parse(text)
         blocks = []
@@ -864,6 +952,8 @@ def json_ld(base):
                     blocks.append(json.loads(_inner(n)))
                 except ValueError as ex:
                     p.append(f"N05 {f}: a JSON-LD block is not valid JSON ({ex}), so search engines drop it")
+        if f in shows:
+            p += _show_ld(f, shows[f], root, blocks, fed)
         if f != "index.html" or f not in MIGRATED:
             continue
         sites = [b for b in blocks if isinstance(b, dict) and b.get("@type") == "WebSite"]
@@ -883,10 +973,6 @@ def json_ld(base):
         except ValueError:
             p.append(f"N05 {f}: the JSON-LD's dateModified {ld.get('dateModified')!r} is not a date")
             continue
-        try:
-            fed = json.loads(_read(base, "schedule.json")).get("updated")
-        except (OSError, ValueError):
-            fed = None
         if fed != day.isoformat():
             p.append(f"N05 {f}: the JSON-LD says the page changed on {day.isoformat()}, schedule.json says it was updated {fed}")
         shown = [v for path, v in page_facts.tagged(root) if path == "updated"]
@@ -898,11 +984,11 @@ def json_ld(base):
 
 # ---------------------------------------------------------------------------------------------- N06 share tags
 def share_tags(base, only=None):
-    """N06: a page v2 builds carries its canonical address, the share image at og.jpg?v=3, the site name and a
+    """N06: a page v2 builds (the homepage; since Phase 3A the show pages, /wwhl and /holiday-schedule) carries its canonical address, the share image at og.jpg?v=3, the site name and a
     twitter:card; the homepage also carries Bing's ownership tag. Pages v1 still builds are skipped until they move
     (about, widget and developers lack og:site_name today, and Extras lacks three of the four; PLAN 5.4)."""
     p = []
-    for f in (only if only is not None else MIGRATED):
+    for f in (only if only is not None else migrated(base)):
         if not os.path.isfile(os.path.join(base, f)):
             p.append(f"N06 {f}: the page is missing")
             continue
@@ -961,14 +1047,14 @@ def analytics(base):
             p.append(f"N07 me.html: /me no longer sets {OPT_OUT}, so it cannot turn the owner's own visits off")
     else:
         p.append("N07 me.html: the /me page is missing")
-    for f in MIGRATED:
-        if f != "index.html" or not os.path.isfile(os.path.join(base, f)):
+    for f in migrated(base):
+        if not os.path.isfile(os.path.join(base, f)):
             continue
         ran = "\n".join(_own_scripts(base, dom.parse(_read(base, f))))
         for host, name in ((CF_HOST, "Cloudflare Web Analytics"), (UMAMI_SCRIPT, "Umami")):
             if host not in ran:
-                p.append(f"N07 {f}: the homepage's scripts no longer load {name}")
-        if not re.search(r"""localStorage\.setItem\(\s*["']%s["']""" % re.escape(OPT_OUT), ran):
+                p.append(f"N07 {f}: the {'homepage' if f == 'index.html' else 'page'}'s scripts no longer load {name}")
+        if f == "index.html" and not re.search(r"""localStorage\.setItem\(\s*["']%s["']""" % re.escape(OPT_OUT), ran):
             p.append(f"N07 {f}: /?me no longer sets {OPT_OUT} on the homepage")
     return p
 
@@ -977,6 +1063,7 @@ def analytics(base):
 HOME_EVENTS = ["calendar_add", "nav", "trailer", "source", "show_page", "peacock", "show_link", "outbound", "row_open",
                "section_open", "seen", "engaged", "past_toggle", "view_switch"]
 EVENTS = HOME_EVENTS + ["show_page_nav", "widget_copy", "feed_click", "contact_sent", "tiktok_click"]   # PLAN 2.7.10: the 19 names
+SHOW_EVENTS = ["show_page_nav", "peacock"]   # what v1's show pages reported
 _TRACK = re.compile(r"""data-track\s*=\s*\\?["']([^"'\\]*)""")
 
 
@@ -997,6 +1084,23 @@ def events(base):
         for name in HOME_EVENTS:
             if name not in named and not re.search(r"""(?:["']%s["']|\b%s\s*:\s*function)""" % (name, name), ran):
                 p.append(f"N08 index.html: the event {name} is not wired up: no element names it and no script reports it")
+    # A show's page, /wwhl and /holiday-schedule (Phase 3A): the links to the other shows report show_page_nav, and a
+    # Peacock button reports peacock, as v1's show pages did. tests/test_shows.py proves both fire, with v1's details.
+    for f, _ in show_pages(base):
+        if not os.path.isfile(os.path.join(base, f)):
+            continue
+        page = _read(base, f)
+        root = dom.parse(page)
+        ran = "\n".join(_own_scripts(base, root))
+        for name in SHOW_EVENTS:
+            if not re.search(r"""(?:["']%s["']|\b%s\s*:\s*function)""" % (name, name), ran):
+                p.append(f"N08 {f}: no script the page runs reports the event {name}")
+        for a in [n for n in root.walk(False) if n.tag == "a" and "chip" in n.classes]:
+            if a.get("data-track") != "show_page_nav":
+                p.append(f"N08 {f}: the link to {a.get('href')} among the other shows no longer reports show_page_nav")
+        for a in [n for n in root.walk(False) if n.tag == "a" and "pk" in n.classes]:
+            if a.get("data-track") != "peacock":
+                p.append(f"N08 {f}: the Peacock button to {a.get('href')} no longer reports the event peacock")
     return p
 
 
@@ -1016,17 +1120,17 @@ def sw_handover(base):
     if got is None:
         return ["N13 sw.js: the handover cases could not be run: " + " ".join((r.stderr or r.stdout).split())[-300:]]
     p = [f"N13 sw.js: {name}: {res.get('why')}" for name, res in got.items() if not res.get("ok")]
-    if os.path.isfile(os.path.join(base, "index.html")):
-        m = re.search(r"const SHARED=(\[.*?\]);", _read(base, "sw.js"))
-        try:
-            saved = set(json.loads(m.group(1))) if m else set()
-        except ValueError:
-            saved = set()
-        page = _read(base, "index.html")
-        loaded = [u for u in re.findall(r"""(?:href|src)\s*=\s*["'](/assets/[^"']+)""", page)]
-        for u in loaded:
+    m = re.search(r"const SHARED=(\[.*?\]);", _read(base, "sw.js"))
+    try:
+        saved = set(json.loads(m.group(1))) if m else set()
+    except ValueError:
+        saved = set()
+    for f in migrated(base):   # the homepage, and since Phase 3A every page v2 builds
+        if not os.path.isfile(os.path.join(base, f)):
+            continue
+        for u in re.findall(r"""(?:href|src)\s*=\s*["'](/assets/[^"']+)""", _read(base, f)):
             if u not in saved:
-                p.append(f"N13 sw.js: the homepage loads {u}, which the worker does not save at install, so an offline visit would open without it (PLAN 7.2)")
+                p.append(f"N13 sw.js: {'the homepage' if f == 'index.html' else f} loads {u}, which the worker does not save at install, so an offline visit would open without it (PLAN 7.2)")
     return p
 
 
@@ -1046,19 +1150,53 @@ WEEKDAY = re.compile(r"^(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat) ")
 NOSCRIPT_OPENS = re.compile(r"\.panel\s*\{[^}]*display\s*:\s*block")
 
 
+def show_js_off(base):
+    """N17 on a show page and /wwhl (Phase 3A): the built HTML answers the page's question before any script runs. It
+    carries the heading and the answer line, shows its first next-up card and only that one, and no list repeats that
+    card (DESIGN 4.7). The cards waiting their turn need the roll script, so a page that has them must load it."""
+    p = []
+    for f, kind in show_pages(base):
+        if kind == "holiday" or not os.path.isfile(os.path.join(base, f)):
+            continue
+        root = dom.parse(_read(base, f))
+        said = dict(page_facts.tagged(root))
+        for field, what in (("h1", "the show's name"), ("answer", "the answer line")):
+            if not said.get(field):
+                p.append(f"N17 {f}: with JavaScript off the page does not state {what}")
+        every = [n for n in root.walk(False) if n.tag not in dom.UNSEEN]
+        cards = [n for n in every if n.get("data-facts") == "next"]
+        shown = [c for c in cards if not c.hidden]
+        if cards and (len(shown) != 1 or shown[0] is not cards[0]):
+            p.append(f"N17 {f}: with JavaScript off the page must show its first next-up card and only that one; it shows {len(shown)} of {len(cards)}")
+        for c in shown:
+            for r in every:
+                if r is not c and c.get("data-key") and r.get("data-key") == c.get("data-key") and r.get("data-facts") != "next" and not r.hidden:
+                    p.append(f"N17 {f}: a list repeats the next-up card ({c.get('data-key')}); the row must start hidden (DESIGN 4.7)")
+        waiting = [c for c in cards if c.get("data-end")]
+        loads = [n.get("src") or "" for n in _els(root, "script")]
+        if waiting and not any(u.split("?")[0] == "/assets/show.js" for u in loads):
+            p.append(f"N17 {f}: the page has next-up cards that roll forward but does not load /assets/show.js, so it would show an aired episode as next all day")
+        for c in waiting:
+            for name in ("data-key", "data-start", "data-end", "data-ans"):
+                if not c.get(name):
+                    p.append(f"N17 {f}: a next-up card lacks {name}, which the roll script reads")
+    return p
+
+
 def js_off(base):
     """N17: the homepage's built HTML holds the schedule before any script runs: seven nights in a row, and on each
     night the same shows, times and titles schedule.json lists for Bravo. A <noscript> style opens every row's
     details, which a tap would otherwise open. (That the built page states every fact the browser draws is compared
     fact by fact in the parity script, PLAN 6.3.)"""
     f = "index.html"
+    more = show_js_off(base)
     if f not in MIGRATED or not os.path.isfile(os.path.join(base, f)):
-        return []
+        return more
     text = _read(base, f)
     try:
         feed = {d["date"]: d for d in json.loads(_read(base, "schedule.json")).get("days", [])}
     except (OSError, ValueError, KeyError, TypeError):
-        return [f"N17 {f}: schedule.json could not be read, so the built page's schedule has nothing to be held to"]
+        return more + [f"N17 {f}: schedule.json could not be read, so the built page's schedule has nothing to be held to"]
     root = dom.parse(text)
     rows, days = {}, []
     for path, value in page_facts.tagged(root):
@@ -1092,18 +1230,28 @@ def js_off(base):
     styles = "".join(_inner(st) for ns in _els(root, "noscript") for st in ns.walk(False) if st.tag == "style")
     if not NOSCRIPT_OPENS.search(styles):
         p.append(f"N17 {f}: the <noscript> style that opens each row's details is gone, so with JavaScript off they could not be read")
-    return sorted(set(p), key=p.index)
+    return sorted(set(p), key=p.index) + more
 
 
 # ------------------------------------------------------------------------------------------- N22 data-nosnippet
 def nosnippet(base):
     """N22: the footer of a page v2 builds keeps data-nosnippet, so its links never become the page's search snippet.
-    (The show pages' nav joins this rule when they move, Phase 3A.)"""
+    Since Phase 3A the same holds for the row of links to the other shows on a show page, /wwhl and /holiday-schedule."""
     p = []
-    for f in MIGRATED:
+    shows = dict(show_pages(base))
+    for f in migrated(base):
         if not os.path.isfile(os.path.join(base, f)):
             continue
-        feet = _els(dom.parse(_read(base, f)), "footer")
+        root = dom.parse(_read(base, f))
+        if f in shows:
+            for a in [n for n in root.walk(False) if n.tag == "a" and "chip" in n.classes]:
+                up = a
+                while up is not None and "data-nosnippet" not in up.attrs:
+                    up = up.parent
+                if up is None:
+                    p.append(f"N22 {f}: the links to the other shows lost data-nosnippet, so a search engine may quote them as the page's summary")
+                    break
+        feet = _els(root, "footer")
         if not feet:
             p.append(f"N22 {f}: the page has no <footer>")
         for n in feet:

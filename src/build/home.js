@@ -45,12 +45,7 @@ function render(o) {
   D.AFTERSHOWS = all.AFTERSHOWS.map(a => ({ show: a.show, on: a.on, time: a.time, pk: a.pk, url: a.url, pkurl: a.pkurl, st: a.st }));
 
   const S = R.schedule(all, o.pages), day = R.today(now), w = R.words("bravo", false);
-  /* A Source link names whose page it is (D-23): the name in front of the colon in the Sources list for that site
-     ("Bravo: Winter 2026 schedule" gives Bravo), else the site's own address. */
-  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
-  const names = {};
-  all.SOURCES.forEach(s => { const h = host(s[1]), i = s[0].indexOf(":"); if (h && i > 0 && !names[h]) names[h] = s[0].slice(0, i).trim(); });
-  const srcA = (u, cls) => { const who = names[host(u)] || host(u); return `<a${cls ? ` class="${cls}"` : ""} href="${esc(u)}" data-fact="src" data-track="source">Source${who ? ": " + esc(who) : ""}</a>`; };
+  const srcA = page.sourceLink(all.SOURCES);   // names whose page it is (D-23)
   const src = u => u ? `<div class="acts">${srcA(u, "txt")}</div>` : "";
   const fold = (id, icon, title, sub, inner) => `<details class="fold card" id="${id}" data-track="section_open"><summary><span class="fi">${IC[icon]}</span><span><b>${title}</b><span>${esc(sub)}</span></span>${CHEV}</summary><div class="in">${inner}</div></details>`;
   const item = (kind, title, st, body, links, attrs) => `<div class="ep" data-facts="${kind}"${attrs || ""}><h3><span data-fact="title">${esc(title)}</span> ${pill(st)}</h3>${body}${links || ""}</div>`;

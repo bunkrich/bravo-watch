@@ -213,6 +213,96 @@ def draw(base, now, path=None, start="/?view=peacock", taps=TAPS, budget=6000, h
     return out
 
 
+# ---------------------------------------------------------------------------------- several pages at one moment
+# The show pages (Phase 3A). Each is built once a day and its own script rolls the next-up card forward as episodes
+# air, so what it shows depends on the moment it is opened. draw_pages opens every named page at one frozen moment in a
+# single Chrome: a holder page with one same-site frame per page, each served with the frozen clock as the first thing
+# it runs. Nothing is written into the build folder, and no code on either side is edited.
+HOLDER = r"""<!DOCTYPE html><html><head><meta charset="utf-8"><title>pages</title></head><body>
+__FRAMES__
+<script>
+(function(){
+  var d=document,out={},fr=[].slice.call(d.querySelectorAll("iframe")),left=fr.length;
+  function done(){
+    fr.forEach(function(f){try{out[f.name]=f.contentDocument.body.outerHTML}catch(e){out.error=(out.error||"")+f.name+": "+String(e)+"; "}});
+    var pre=d.createElement("pre");pre.id="ct-parity";pre.textContent=JSON.stringify(out);d.body.appendChild(pre);
+  }
+  fr.forEach(function(f){
+    var ok=function(){if(f.__seen)return;f.__seen=1;if(--left===0)setTimeout(done,400)};
+    f.addEventListener("load",ok);
+    try{if(f.contentDocument&&f.contentDocument.readyState==="complete"&&f.contentWindow.location.href!=="about:blank")ok()}catch(e){}
+  });
+  if(!fr.length)done();
+})();
+</script></body></html>"""
+
+
+def draw_pages(base, now, pages, path=None, budget=8000):
+    """Each named page of the build in base (["rhoslc", "wwhl", ...]), as a browser shows it at now. Returns
+    {page: body html}. Raises DrawError if it could not. Time is Chrome's virtual clock, as in draw()."""
+    chrome = browser(path)
+    if chrome is None:
+        raise DrawError("no headless Chrome was found (looked for " + ", ".join(CHROMES) + ")")
+    ms, root = millis(now), os.path.realpath(base)
+    frames = "\n".join('<iframe name="%s" src="/%s" width="430" height="900"></iframe>' % (html.escape(p), html.escape(p)) for p in pages)
+    holder = HOLDER.replace("__FRAMES__", frames).encode("utf-8")
+    wanted = set(pages)
+
+    class Handler(http.server.BaseHTTPRequestHandler):
+        def log_message(self, *a):
+            pass
+
+        def do_GET(self):
+            path_ = self.path.split("?", 1)[0].split("#", 1)[0]
+            name = path_.lstrip("/")
+            if path_ == "/__pages":
+                body, kind = holder, TYPES[".html"]
+            elif name in wanted and os.path.isfile(os.path.join(root, name + ".html")):
+                with open(os.path.join(root, name + ".html"), encoding="utf-8") as f:
+                    body, kind = frozen_page(f.read(), ms, "").encode("utf-8"), TYPES[".html"]
+            else:
+                full = os.path.realpath(os.path.join(root, name))
+                if not full.startswith(root + os.sep) or not os.path.isfile(full):
+                    self.send_response(404)
+                    self.send_header("Content-Length", "0")
+                    self.end_headers()
+                    return
+                with open(full, "rb") as f:
+                    body = f.read()
+                kind = TYPES.get(os.path.splitext(full)[1], "application/octet-stream")
+            self.send_response(200)
+            self.send_header("Content-Type", kind)
+            self.send_header("Content-Length", str(len(body)))
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            self.wfile.write(body)
+
+    srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    profile = tempfile.mkdtemp(prefix="ct-draw-")
+    try:
+        r = subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
+                            "--disable-component-update", "--disable-background-networking", "--disable-sync", "--disable-extensions",
+                            *LOCAL_ONLY, f"--user-data-dir={profile}", f"--virtual-time-budget={budget}", "--dump-dom",
+                            f"http://127.0.0.1:{srv.server_address[1]}/__pages"], capture_output=True, text=True, timeout=180)
+    except subprocess.TimeoutExpired:
+        raise DrawError("headless Chrome did not finish drawing the pages in 180 seconds")
+    finally:
+        srv.shutdown()
+        srv.server_close()
+        shutil.rmtree(profile, ignore_errors=True)
+    m = re.search(r'<pre id="ct-parity">(.*?)</pre>', r.stdout, re.S)
+    if not m:
+        raise DrawError("the pages never finished loading, so nothing was drawn. Chrome said: " + (r.stderr or r.stdout).strip()[-300:])
+    out = json.loads(html.unescape(m.group(1)))
+    if out.get("error"):
+        raise DrawError("a page could not be read back after it was drawn: " + out["error"])
+    missing = [p for p in pages if not out.get(p)]
+    if missing:
+        raise DrawError("these pages were not drawn: " + ", ".join(missing))
+    return out
+
+
 if __name__ == "__main__":
     import sys
     got = draw(sys.argv[1], sys.argv[2])

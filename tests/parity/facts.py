@@ -1,4 +1,5 @@
-"""What the homepage tells a visitor, read off the HTML as a flat list of facts (PLAN 6.3).
+"""What a page tells a visitor, read off the HTML as a flat list of facts (PLAN 6.3): the homepage (Phase 2) and,
+since Phase 3A, every show page, /wwhl and /holiday-schedule (v1_show, v1_holiday, compare_show_pages, further down).
 
 Two readers, one vocabulary:
 
@@ -277,16 +278,16 @@ def v1(html):
 
 
 # ---------------------------------------------------------------------------------------------------------- audits
-def _words(node, skip):
+def _words(node, skip, hidden=False):
     for k in node.kids:
         if isinstance(k, str):
             t = " ".join(k.split())
             if t:
                 yield t, node
-        elif k.tag in dom.UNSEEN or k.hidden or skip(k):
+        elif k.tag in dom.UNSEEN or (k.hidden and not hidden) or skip(k):
             continue
         else:
-            yield from _words(k, skip)
+            yield from _words(k, skip, hidden)
 
 
 # Words that are labels on v1's page, not facts: headings, buttons, and the fixed lines v1 wrote into every row.
@@ -296,8 +297,9 @@ V1_LABELS = {"·", "WWHL", "Watch What Happens Live", "Watch What Happens Live �
 V1_LABEL_RX = re.compile(r"^On Peacock the morning after .+$")
 
 
-def unread(html, facts_list=None):
-    """Words v1's <main> shows that the v1 reader did not read and that are not a known label."""
+def unread(html, facts_list=None, parts=None, labels=None, hidden=False):
+    """Words v1's <main> shows that the v1 reader did not read and that are not a known label.
+    parts and labels default to the homepage's; a show page passes its own, and hidden=True to look under hidden parts too."""
     root = html if isinstance(html, dom.Node) else dom.parse(html)
     got = facts_list if facts_list is not None else v1(root)
     blob = "\n".join(" ".join(x.split()) for x in got.read)
@@ -305,8 +307,8 @@ def unread(html, facts_list=None):
     if main is None:
         return ["v1's page has no <main>"]
     out = []
-    for t, node in _words(main, V1_LABEL_PARTS):
-        if t in V1_LABELS or V1_LABEL_RX.match(t) or t in blob:
+    for t, node in _words(main, parts or V1_LABEL_PARTS, hidden):
+        if (t in labels if labels is not None else t in V1_LABELS or V1_LABEL_RX.match(t)) or t in blob:
             continue
         out.append(f"main shows {t[:80]!r} (in <{node.tag} class=\"{' '.join(node.classes)}\">) and no reader reads it")
     return out
@@ -332,24 +334,25 @@ V2_LABELS = {"·", "When", "Where", "Next", "WWHL", "late night", "online", "Onl
 V2_LABEL_RX = re.compile(r"^On Peacock the morning after .+$")
 
 
-def untagged(html):
-    """Words v2's <main> shows outside any tagged fact that are not a known label."""
+def untagged(html, labels=None, hidden=False):
+    """Words v2's <main> shows outside any tagged fact that are not a known label.
+    labels defaults to the homepage's; a show page passes its own, and hidden=True to look under hidden parts too."""
     root = html if isinstance(html, dom.Node) else dom.parse(html)
     main = root.one("main")
     if main is None:
         return ["v2's page has no <main>"]
     out = []
-    for t, node in _words(main, _v2_label):
-        if t in V2_LABELS or V2_LABEL_RX.match(t):
+    for t, node in _words(main, _v2_label, hidden):
+        if t in labels if labels is not None else t in V2_LABELS or V2_LABEL_RX.match(t):
             continue
         out.append(f"v2 shows {t[:80]!r} (in <{node.tag} class=\"{' '.join(node.classes)}\">) with no data-fact tag, so nothing compares it with main")
     return out
 
 
-def links(html):
-    """Every address the page links to (not the jumps inside the page), as a set."""
+def links(html, hidden=False):
+    """Every address the page links to (not the jumps inside the page), as a set. hidden=True counts links under hidden parts too."""
     root = html if isinstance(html, dom.Node) else dom.parse(html)
-    return {a.get("href") for a in root.all("a[href]") if a.get("href") and not a.get("href").startswith("#")}
+    return {a.get("href") for a in root.walk(not hidden) if a.tag == "a" and a.get("href") and not a.get("href").startswith("#")}
 
 
 V2_ONLY_LINKS = {"/": "v2's bar and footer link home; v1's brand link jumped to the top of the same page"}
@@ -439,10 +442,337 @@ def homepage(path, main_bytes, v2_bytes):
     return compare_pages(a, b) + head_differences(a, b)
 
 
-READERS = {"homepage": homepage}
+# ============================================================================================================
+# Phase 3A: the show pages, /wwhl and /holiday-schedule
+# ============================================================================================================
+# v1's pages (showpages.py and holiday.py on main) are plain HTML with a few class names. The readers below say what
+# they show in the vocabulary v2's pages are tagged with (src/build/shows.js). What is evened out, and nothing else:
+#   - a list's date: v1 "Wed, Dec 16" beside the time, v2 a rail with "Wed" over "Dec 16". Both are said "Wed Dec 16"
+#   - an episode Bravo has not timed: v1 "TBA", v2 "Time TBA"
+#   - a Peacock button: v1 drew "▶ " as text, v2 draws an icon. v1's "▶ Already on Peacock" is v2's "Already on
+#     Peacock" beside a "Watch on Peacock" button (the homepage's wording, page_facts.SAME)
+#   - WWHL guests on the next-up card: v1 "Guests: A & B" with a "Listing" tag, v2 "A & B" with a "Guests: Listing" pill
+#   - the updated date: v1's footer says "Updated Thu, Dec 10, 2026.", v2's pill says "Updated Dec 10" (as the homepage's does)
+# Hidden parts are read too: a show page carries the cards it will roll on to later in the day (rolling() below).
+_NOTE = re.compile(r"^(?:Already streaming on Peacock\.|On Peacock .+ at 6:00 AM ET\.)$")
+_is_tag = lambda n: "tag" in n.classes
+
+
+def _every(node, compound):
+    """Elements under node that match, hidden ones included."""
+    return [n for n in node.walk(False) if n.matches(compound)]
+
+
+def _key(node, kind, counts):
+    """A record's key, worked out as page_facts.tagged works it out: its data-key, else its place among the unkeyed."""
+    k = node.get("data-key")
+    if not k:
+        counts[kind] = counts.get(kind, 0) + 1
+        k = str(counts[kind])
+    return f"{kind}[{k}]"
+
+
+def _v1_page(html):
+    root = html if isinstance(html, dom.Node) else dom.parse(html)
+    out = _Facts()
+    read = out.read = _Read()
+
+    def add(path, value):
+        read.append(value or "")
+        v = say(path, value) if value is not None else ""
+        if v:
+            out.append((path, v))
+
+    def link(path, a, words=True):
+        if a is not None:
+            if words:
+                add(path, a.text)
+            else:
+                read.append(a.text)
+            if a.get("href"):
+                out.append((path + "@", a.get("href")))
+
+    def pk(r, a):
+        if a is None:
+            return
+        read.append(a.text)
+        words = re.sub(r"^▶ ", "", a.text)
+        if words == "Already on Peacock":
+            out.append((r + "/already", words))
+            words = "Watch on Peacock"
+        out.append((r + "/pk", say(r + "/pk", words)))
+        out.append((r + "/pk@", a.get("href")))
+
+    def top(main):
+        """The page top both kinds share: the heading, the answer line and the lines under it, and the updated date."""
+        h1 = main.one(".hero h1")
+        add("h1", h1.text_of(skip=lambda n: "fnm" in n.classes))
+        fnm = h1.one(".fnm")
+        add("full", fnm.text if fnm else "")
+        lead = main.one("p.lead")
+        ans = lead.one("#ans")
+        add("answer", ans.text if ans else lead.text_of(skip=lambda n: "slot" in n.classes))
+        for sl in lead.all(".slot"):
+            a = sl.one("a")
+            if a is not None or sl.text.startswith("No new episode"):
+                add("skip", sl.text_of(skip=lambda n: n.tag == "a"))
+                link("hol", a)
+            else:
+                add("slot", sl.text)
+        foot = root.one("footer")
+        m = re.search(r"Updated \w{3}, (\w{3} \d{1,2}), \d{4}\.", foot.text if foot else "")
+        if m:
+            out.append(("updated", "Updated " + m.group(1)))
+
+    def answers_and_nav(main):
+        faq = main.one("section.faq")
+        if faq is not None:
+            add("answers[1]/h2", faq.one("h2").text)
+            for i, d in enumerate(faq.all("details"), 1):
+                add(f"answers[1]/qa[{i}]/q", d.one("summary").text)
+                add(f"answers[1]/qa[{i}]/a", d.one("p").text)
+        for a in main.all(".shows a"):
+            link("more[1]/show", a)
+
+    return root, out, add, link, pk, top, answers_and_nav
+
+
+def v1_show(html, hidden=True):
+    """A show page or the WWHL page on main, in v2's vocabulary. hidden=False reads only what is on show (a drawn page)."""
+    root, out, add, link, pk, top, answers_and_nav = _v1_page(html)
+    read = out.read
+    main = root.one("main")
+    every = _every if hidden else (lambda node, compound: node.all(compound))
+    wwhl = root.one("body").get("data-show") == "WWHL"
+    top(main)
+
+    counts = {}
+    for card in every(main, "section.card.next"):
+        r = _key(card, "next", counts)
+        add(r + "/label", card.one(".k").text)
+        w = card.one(".when")
+        add(r + "/when", w.text if w else "")
+        ttl = card.one(".ttl")
+        read.append(ttl.text)
+        title = ttl.text_of(skip=_is_tag)
+        tag = ttl.one(".tag")
+        out.append((r + "/title", re.sub(r"^Guests: ", "", title) if wwhl else title))
+        if tag is not None:
+            add(r + "/status", ("Guests: " if wwhl else "") + tag.text)
+            read.append(tag.text)
+        for p in card.children("p"):
+            add(r + ("/meta" if wwhl else "/note" if _NOTE.match(p.text) else "/syn"), p.text)
+        pk(r, card.one("a.pk"))
+
+    def rows(sec, r0):
+        n = {}
+        for li in every(sec, "li"):
+            r = r0 + "/" + _key(li, "ep", n)
+            dtn = li.one(".dt")
+            read.append(dtn.text_of(skip=lambda x: x.tag == "span"))
+            out.append((r + "/date", dtn.text_of(skip=lambda x: x.tag == "span").replace(",", "", 1)))
+            clock = dtn.one("span")
+            if clock is not None and clock.text:
+                read.append(clock.text)
+                out.append((r + "/time", say(r + "/time", "Time TBA" if clock.text == "TBA" else clock.text)))
+            ep = li.one(".ep")
+            b = ep.one("b")
+            read.append(b.text)
+            add(r + "/title", b.text_of(skip=_is_tag))
+            tag = b.one(".tag")
+            add(r + "/status", tag.text if tag else "")
+            syn = ep.one(".syn")
+            add(r + ("/meta" if wwhl else "/syn"), syn.text if syn else "")
+            pk(r, ep.one("a.pk"))
+        more = sec.one(".drawer summary")
+        add(r0 + "/more", more.text if more else "")
+        gap = sec.one("p.gap")
+        if gap is not None:
+            read.append(gap.text)
+            out.append((r0 + "/gap", re.sub(r"\s*\.$", "", gap.text_of(skip=lambda x: x.tag == "a"))))
+            link(r0 + "/gaplink", gap.one("a"))
+
+    n = {}
+    for sec in main.all("section.card"):
+        if {"next", "faq", "foot"} & set(sec.classes):
+            continue
+        h2 = sec.one("h2")
+        if h2 is None:
+            add("none", sec.text)
+            continue
+        head = h2.text
+        kind = ("prem" if head.startswith("Premiere: ") else "radar" if head == "Next Season" else "coming" if head == "Coming Up"
+                else "nights" if head == "WWHL Nights & Guests" else "earlier" if head == "Earlier WWHL Guests" else "off" if head == "Weeks Off"
+                else "extras" if head == "After Show & Reunion" else "cast" if re.match(r"^Season \d+ Cast$", head)
+                else "season" if re.match(r"^(?:Season \d+ (?:So Far|Episodes)|Recent Episodes)$", head) else None)
+        if kind is None:
+            out.append(("unknown section", head))    # a section this reader does not know: v2 has no such fact, so the comparison fails
+            continue
+        n[kind] = n.get(kind, 0) + 1
+        r = f"{kind}[{n[kind]}]"
+        add(r + "/h2", head)
+        ps = sec.children("p")
+        if kind in ("coming", "season", "nights", "earlier"):
+            rows(sec, r)
+        elif kind == "prem":
+            b = ps[0].one("b")
+            read.append(ps[0].text)
+            add(r + "/date", b.text)
+            out.append((r + "/when", re.sub(r"^· ?", "", ps[0].text_of(skip=lambda x: x.tag == "b"))))
+            if not out[-1][1]:
+                out.pop()
+            for j, li in enumerate(sec.all("ul.eps li"), 1):
+                add(f"{r}/item[{j}]/k", li.one(".dt").text)
+                add(f"{r}/item[{j}]/v", li.one(".ep b").text)
+        elif kind == "radar":
+            read.append(ps[0].text)
+            add(r + "/title", ps[0].one("b").text)
+            out.append((r + "/text", re.sub(r"^: ", "", ps[0].text_of(skip=lambda x: x.tag == "b" or _is_tag(x)))))
+            tag = ps[0].one(".tag")
+            add(r + "/status", tag.text if tag else "")
+            link(r + "/src", sec.one(".src a"))
+        elif kind == "cast":
+            add(r + "/text", ps[0].text)
+            link(r + "/src", sec.one(".src a"), words=False)
+        elif kind == "extras":
+            i = 0
+            for p in ps:
+                b = p.one("b")
+                if b is not None:
+                    i += 1
+                    read.append(p.text)
+                    add(f"{r}/item[{i}]/title", b.text)
+                    out.append((f"{r}/item[{i}]/text", re.sub(r"^: ", "", p.text_of(skip=lambda x: x.tag == "b"))))
+                else:
+                    add(f"{r}/item[{i}]/note", p.text)
+        elif kind == "off":
+            for p in ps:
+                add(r + "/text", p.text)
+    answers_and_nav(main)
+    return out
+
+
+def v1_holiday(html):
+    """/holiday-schedule on main, in v2's vocabulary."""
+    root, out, add, link, pk, top, answers_and_nav = _v1_page(html)
+    read = out.read
+    main = root.one("main")
+    top(main)
+    waits = 0
+    for sec in main.children("section"):
+        if "day" in sec.classes:
+            r = f"day[{sec.get('id')}]"
+            h2 = sec.one("h2")
+            add(r + "/date", h2.text_of(skip=lambda x: "hol" in x.classes))
+            hol = h2.one(".hol")
+            add(r + "/hol", hol.text if hol else "")
+            i = 0
+            for li in sec.all("ul.hl li"):
+                hs, hw = li.one(".hs"), li.one(".hw")
+                if hs is None:
+                    add(r + "/none", hw.text)
+                    continue
+                i += 1
+                link(f"{r}/line[{i}]/show", hs.one("a"))
+                read.append(hw.text)
+                add(f"{r}/line[{i}]/what", hw.text_of(skip=_is_tag))
+                tag = hw.one(".tag")
+                add(f"{r}/line[{i}]/status", tag.text if tag else "")
+        elif "wait" in sec.classes:
+            waits += 1
+            r = f"wait[{waits}]"
+            span = sec.one("h2 .mut")
+            read.append(span.text)
+            out.append((r + "/span", re.sub(r"^· ", "", span.text)))
+            for li in sec.all("ul.wl li"):
+                rr = f"{r}/night[{li.get('id')}]"
+                add(rr + "/date", li.one("b").text)
+                hol = li.one(".hol")
+                add(rr + "/hol", hol.text if hol else "")
+                add(rr + "/what", li.one(".hw").text)
+        elif sec.one("ul.ly") is not None:
+            add("last[1]/h2", sec.one("h2").text)
+            for j, li in enumerate(sec.all("ul.ly li"), 1):
+                read.append(li.text)
+                out.append((f"last[1]/ly[{j}]/text", li.text_of(skip=lambda x: x.tag == "a")))
+                link(f"last[1]/ly[{j}]/src", li.one("a"))
+            add("last[1]/note", sec.one("p.src").text)
+        elif not {"faq", "foot"} & set(sec.classes):
+            out.append(("unknown section", sec.text[:60]))
+    answers_and_nav(main)
+    return out
+
+
+def rolling(html):
+    """What the roll script will act on later in the day (v1's inline script; src/ui/show.js on v2), read the same way
+    off either side, because both keep it in the same attributes: every card and list row with a data-key, its start
+    and end, the answer line it brings with it, and whether it starts hidden. Plus which lists go when they empty."""
+    root = html if isinstance(html, dom.Node) else dom.parse(html)
+    out = []
+    for n in root.walk(False):
+        if n.get("data-key") is None and n.get("data-end") is None:
+            continue
+        base = f"roll/{'card' if n.get('data-ans') is not None or n.get('data-start') is not None else 'row'}[{n.get('data-key')}]"
+        for name in ("start", "end"):
+            if n.get("data-" + name):
+                out.append((f"{base}/{name}", n.get("data-" + name)))
+        if n.get("data-ans"):
+            out.append((base + "/ans", say("roll/answer", dom.parse(n.get("data-ans")).text)))
+        out.append((base + "/hidden", "yes" if n.hidden else "no"))
+    for n in root.walk(False):
+        if "roll" in n.classes:
+            sec = n if n.tag == "section" else n.inside("section")
+            h2 = sec.one("h2") if sec is not None else None
+            out.append(("roll/list", h2.text if h2 is not None else "?"))
+    return out
+
+
+# Words that are labels on a v1 show page, not facts (everything else in <main> must be read by the reader above).
+V1_SHOW_PARTS = lambda k: "badge" in k.classes or "cta" in k.classes
+V1_SHOW_LABELS = {"·", ":", ".", "From", "Bravo's official cast announcement", "More Bravo Schedules", "Show Schedules", "Not listed yet", "Usual:", "Guests:"}
+# Words that are labels on a v2 show page.
+V2_SHOW_LABELS = {"·", ":", ".", "From", "← Tonight's schedule", "Tonight's full Bravo lineup", "Not listed yet"}
+V2_SHOW_LINKS = {
+    "/": "v2's bar and footer link home, and so does the line above the show's name; v1 linked home from its bar and its lineup button",
+}
+
+
+def compare_show_pages(main_html, v2_html, holiday=False, hidden=True, least=6):
+    """Everything that differs between main's show page (or /wwhl, or /holiday-schedule) and v2's. Empty = the same facts.
+    hidden=True (a built page) also compares the cards waiting their turn and what the roll script will do with them;
+    hidden=False (a page a browser has drawn) compares what is on show."""
+    A, B = dom.parse(main_html), dom.parse(v2_html)
+    try:
+        fa = v1_holiday(A) if holiday else v1_show(A, hidden)
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError) as e:
+        return [f"main's page could not be read ({type(e).__name__}: {e}): a part the v1 reader expects is missing, so nothing was compared"]
+    fb = v2(B, hidden)
+    if len(fa) < least or len(fb) < least:
+        return [f"too few facts were read to compare anything (main {len(fa)}, v2 {len(fb)}): a reader has lost the page"]
+    out = differences(fa, fb)
+    if hidden and not holiday:
+        out += differences(rolling(A), rolling(B))
+    out += unread(A, fa, V1_SHOW_PARTS, V1_SHOW_LABELS, hidden)
+    out += untagged(B, V2_SHOW_LABELS, hidden)
+    am, bm = A.one("main"), B.one("main")
+    la, lb = links(am, hidden), links(bm, hidden)
+    out += [f"main's page links to {u} and v2's does not" for u in sorted(la - lb)]
+    out += [f"v2's page links to {u} and main's does not (a link v2 adds must be listed in V2_SHOW_LINKS with its reason)" for u in sorted(lb - la - set(V2_SHOW_LINKS))]
+    out += [f"main links to {u} somewhere on the page and v2 links to it nowhere" for u in sorted(links(A, True) - links(B, True))]
+    return out
+
+
+def showpage(path, main_bytes, v2_bytes):
+    """The manifest's "showpage" reader: a show page, /wwhl or /holiday-schedule as main built it against v2's, fact for
+    fact (the cards waiting their turn included), and the two pages' <head> tag for tag."""
+    a, b = main_bytes.decode("utf-8", "replace"), v2_bytes.decode("utf-8", "replace")
+    return compare_show_pages(a, b, holiday=path == "holiday-schedule.html") + head_differences(a, b)
+
+
+READERS = {"homepage": homepage, "showpage": showpage}
 
 
 if __name__ == "__main__":
     text = open(sys.argv[2], encoding="utf-8").read()
-    for p, v in (v2 if sys.argv[1] == "v2" else v1)(text):
+    for p, v in {"v2": v2, "v1": v1, "v1show": v1_show, "v1holiday": v1_holiday, "v2show": lambda t: v2(t, True)}[sys.argv[1]](text):
         print(f"{p} = {v}")

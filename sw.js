@@ -5,10 +5,10 @@
    The shared CSS and JS are saved with the pages and they are required: if one can't be saved the install
    fails, the worker that was already there stays in charge, and no page is shown with another build's styles.
    Never saved: /extras/data/*.json, version.txt, the feeds and analytics. They stay live from the network. */
-const BUILD="1bfe158eb0ce";
+const BUILD="d66c2636490c";
 const CACHE="ct-"+BUILD;
 const PAGES=["/", "/rhoslc", "/small-town-trouble-texas", "/southern-charm", "/rhop", "/below-deck", "/rhony", "/wife-swap-rh-edition", "/rhonj", "/wwhl", "/holiday-schedule", "/about", "/widget", "/developers"];           /* clean URLs of every page, e.g. "/", "/rhony". Saved best-effort */
-const SHARED=["/assets/home.js?v=1bfe158eb0ce", "/assets/site.css?v=1bfe158eb0ce", "/assets/site.js?v=1bfe158eb0ce"];         /* the shared CSS and JS, with this build's ?v= in the address. Required */
+const SHARED=["/assets/home.js?v=d66c2636490c", "/assets/show.js?v=d66c2636490c", "/assets/site.css?v=d66c2636490c", "/assets/site.js?v=d66c2636490c"];         /* the shared CSS and JS, with this build's ?v= in the address. Required */
 const ASSETS=["/icon.svg","/apple-touch-icon.png","/site.webmanifest"];
 const OFFLINE=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Offline · Clubhouse Tonight</title>
 <style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f0ff;color:#1a1033;font:16px/1.5 system-ui,-apple-system,sans-serif;padding:24px}main{max-width:420px}h1{font-size:24px;margin:0 0 8px}p{color:#574c78;margin:0 0 18px}a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:rgba(74,40,150,.08);border:1px solid rgba(52,28,110,.22);color:#1a1033;font-weight:700;text-decoration:none}

@@ -13,8 +13,8 @@
 const fs = require("fs"), path = require("path");
 
 const SRC = path.join(__dirname, "..");
-const CSS = ["ui/tokens.css", "ui/base.css", "ui/kit.css", "ui/schedule.css", "ui/motion.css"];
-const JS = { "site.js": ["ui/site.js"], "home.js": ["render/schedule.js", "ui/home.js"] };
+const CSS = ["ui/tokens.css", "ui/base.css", "ui/kit.css", "ui/schedule.css", "ui/show.css", "ui/motion.css"];
+const JS = { "site.js": ["ui/site.js"], "home.js": ["render/schedule.js", "ui/home.js"], "show.js": ["ui/show.js"] };
 
 /** A stylesheet without its comments and the white space no rule needs. */
 function css(text) {
