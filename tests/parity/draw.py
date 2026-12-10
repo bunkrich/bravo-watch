@@ -53,7 +53,8 @@ TAPS = r"""
 """
 
 # A page test's steps (tests/test_events.py, tests/test_home.py): run each step, wait, then read a note back.
-# plan is JavaScript: [[name, function to do, optional function whose answer is kept as the step's note], ...]
+# plan is JavaScript: [[name, function to do, optional function whose answer is kept as the step's note,
+#                       optional function that answers true once the step has settled (asked for up to 5 seconds)], ...]
 # before is JavaScript that runs first, ahead of the page's own (deferred) scripts: a stand-in, a stored choice.
 # Links are stopped from leaving the page, after the page's own code has seen the tap.
 STEPS = r"""
@@ -64,21 +65,32 @@ STEPS = r"""
   function q(s){var el=d.querySelector(s);if(!el)throw new Error("nothing matches "+s);return el}
   function tap(s){q(s).click()}
   var plan=__PLAN__;
+  function settled(then,tries){
+    var p=plan[i-1],ok=true;try{ok=!p[3]||p[3]()}catch(e){}
+    if(ok||tries>=100)then();else setTimeout(function(){settled(then,tries+1)},50);
+  }
   function next(){
     if(i>0){var p=plan[i-1],note="";try{note=p[2]?String(p[2]()):""}catch(e){out.error=(out.error||"")+p[0]+": "+String(e)+"; "}steps.push({name:p[0],events:got.splice(0),note:note})}
-    if(i<plan.length){try{plan[i][1]()}catch(e){out.error=(out.error||"")+plan[i][0]+": "+String(e)+"; "}i++;setTimeout(next,__WAIT__);return}
+    if(i<plan.length){try{plan[i][1]()}catch(e){out.error=(out.error||"")+plan[i][0]+": "+String(e)+"; "}i++;setTimeout(function(){settled(next,0)},__WAIT__);return}
     var pre=d.createElement("pre");pre.id="ct-parity";pre.textContent=JSON.stringify(out);d.body.appendChild(pre);
+    try{fetch("/__done")}catch(e){}
   }
   addEventListener("error",function(e){out.error=(out.error||"")+"page error: "+e.message+"; "});
-  addEventListener("load",function(){setTimeout(next,500)});
+  __START__
 })();
 """
+START = {False: 'addEventListener("load",function(){setTimeout(next,500)});',
+         # in real time the page is kept "still loading" until the steps are done (see draw), so they start earlier:
+         # once the page's own scripts have run
+         True: 'd.addEventListener("DOMContentLoaded",function(){setTimeout(next,300)});'}
 
 
-def steps(plan, before="", wait=500):
+def steps(plan, before="", wait=500, real=False):
     """The script for a list of steps. Half a second between steps by default: a change of view is drawn inside a
-    view transition, which headless Chrome finishes on the page's own 350 ms fallback."""
-    return STEPS.replace("__BEFORE__", before).replace("__PLAN__", plan).replace("__WAIT__", str(int(wait)))
+    view transition, which headless Chrome finishes on the page's own 350 ms fallback.
+    real=True is for draw(..., real=<seconds>): the steps start once the page's scripts have run, not at "load"."""
+    return (STEPS.replace("__BEFORE__", before).replace("__PLAN__", plan).replace("__WAIT__", str(int(wait)))
+            .replace("__START__", START[bool(real)]))
 
 
 def notes(got):
@@ -103,24 +115,27 @@ def millis(now):
     return int(dt.datetime.fromisoformat(now.replace("Z", "+00:00")).timestamp() * 1000)
 
 
-def frozen_page(page, ms, taps=TAPS):
-    """The homepage with the frozen clock as the first thing it runs and the taps as the last."""
+def frozen_page(page, ms, taps=TAPS, hold=False):
+    """The homepage with the frozen clock as the first thing it runs and the taps as the last.
+    hold adds one picture the local server answers only when the taps are done, so the page stays "still loading"."""
     with open(os.path.join(HERE, "freeze", "clock.js"), encoding="utf-8") as f:
         clock = f.read()
     # no service worker in a drawing: it would start saving pages in the background while the taps run
     head = "<script>" + clock + "\nfreezeClock(window, %d);try{delete Navigator.prototype.serviceWorker}catch(e){}</script>" % ms
     m = re.search(r"<head\b[^>]*>", page, re.I)
     page = page[:m.end()] + head + page[m.end():] if m else head + page
-    tail = "<script>" + taps + "</script>"
+    tail = "<script>" + taps + "</script>" + ('<img src="/__hold" alt="" width="1" height="1" hidden>' if hold else "")
     n = page.lower().rfind("</body>")
     return page[:n] + tail + page[n:] if n >= 0 else page + tail
 
 
-def serve(base, ms, taps=TAPS):
-    """A local server for one build folder. Returns (server, port). The homepage is served frozen; the rest as it is."""
+def serve(base, ms, taps=TAPS, hold=0):
+    """A local server for one build folder. Returns (server, port). The homepage is served frozen; the rest as it is.
+    hold (seconds): /__hold is answered when the page asks for /__done, or after that long at the latest."""
     with open(os.path.join(base, "index.html"), encoding="utf-8") as f:
-        home = frozen_page(f.read(), ms, taps).encode("utf-8")
+        home = frozen_page(f.read(), ms, taps, bool(hold)).encode("utf-8")
     root = os.path.realpath(base)
+    done = threading.Event()
 
     class Handler(http.server.BaseHTTPRequestHandler):
         def log_message(self, *a):
@@ -130,6 +145,9 @@ def serve(base, ms, taps=TAPS):
             path = self.path.split("?", 1)[0].split("#", 1)[0]
             if path in ("/", "/index.html"):
                 body, kind = home, TYPES[".html"]
+            elif path in ("/__done", "/__hold"):
+                done.set() if path == "/__done" else done.wait(hold)
+                body, kind = b"", "text/plain"
             else:
                 full = os.path.realpath(os.path.join(root, path.lstrip("/")))
                 if not os.path.isfile(full) and os.path.isfile(full + ".html"):
@@ -160,18 +178,25 @@ def serve(base, ms, taps=TAPS):
 LOCAL_ONLY = ("--host-resolver-rules=MAP * 127.0.0.1", "--no-proxy-server")
 
 
-def draw(base, now, path=None, start="/?view=peacock", taps=TAPS, budget=6000, host="127.0.0.1", flags=()):
+def draw(base, now, path=None, start="/?view=peacock", taps=TAPS, budget=6000, host="127.0.0.1", flags=(), real=0):
     """The homepage of the build in base, drawn at now. Returns {state: body html}. Raises DrawError if it could not.
-    host is the name the page believes it is served from; whatever it is, the page is served from this machine."""
+    host is the name the page believes it is served from; whatever it is, the page is served from this machine.
+
+    Time. By default Chrome fast-forwards the page's timers (--virtual-time-budget, in milliseconds): quick, and the
+    same every run, but Chrome draws no frame on that clock, so anything that waits for a drawn frame (a section
+    coming on screen, for one) may never happen. real=<seconds> runs the page on the real clock instead: the page is
+    kept "still loading" by one picture this server holds back until the taps ask for /__done (or the seconds run
+    out), and Chrome writes the page down when loading ends. Use it with steps(..., real=True)."""
     chrome = browser(path)
     if chrome is None:
         raise DrawError("no headless Chrome was found (looked for " + ", ".join(CHROMES) + ")")
-    srv, port = serve(base, millis(now), taps)
+    srv, port = serve(base, millis(now), taps, real)
+    clock = [] if real else [f"--virtual-time-budget={budget}"]
     profile = tempfile.mkdtemp(prefix="ct-draw-")
     try:
         r = subprocess.run([chrome, "--headless=new", "--no-sandbox", "--disable-gpu", "--hide-scrollbars", "--no-first-run",
                             "--disable-component-update", "--disable-background-networking", "--disable-sync", "--disable-extensions",
-                            *LOCAL_ONLY, *flags, f"--user-data-dir={profile}", f"--virtual-time-budget={budget}", "--dump-dom", f"http://{host}:{port}{start}"],
+                            *LOCAL_ONLY, *flags, f"--user-data-dir={profile}", *clock, "--dump-dom", f"http://{host}:{port}{start}"],
                            capture_output=True, text=True, timeout=120)
     except subprocess.TimeoutExpired:
         raise DrawError("headless Chrome did not finish drawing the page in 120 seconds")

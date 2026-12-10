@@ -9,6 +9,9 @@ How it stays honest, and private:
 - Umami itself is never loaded. A stand-in `umami.track` collects the calls, and Chrome is told every host name lives
   on this machine (draw.LOCAL_ONLY), so nothing a test does can reach the real analytics
 - links are stopped from leaving the page, after the page's own code has seen the tap
+- the visits that count events run on the real clock (draw(..., real=...)), not Chrome's fast-forwarded one: a
+  section is "seen" when it is drawn on screen, and Chrome draws no frame on a fast-forwarded clock. On that clock
+  the five "seen" events arrived in about three runs out of four; on the real clock, every time
 
 Also held here: events wait for Umami and are not lost, /?me turns the owner's visits off, and the two analytics
 scripts are added on the live hostname only, with the exact IDs (the browser half of N07).
@@ -35,40 +38,42 @@ PROOF = []
 
 # A stand-in for Umami: it runs before the page's own (deferred) scripts and keeps what it is handed.
 UMAMI = 'window.umami={track:function(n,p){got.push([n,p===undefined?null:p])}};'
-# the page goes to the background, `later` milliseconds after it opened
+# the page goes to the background, `later` milliseconds after it opened; and what a step waits for before it is read
 HIDE = """function hide(later){
     var t=Date.now();Date.now=function(){return t+later};
     Object.defineProperty(d,"visibilityState",{configurable:true,get:function(){return "hidden"}});
     d.dispatchEvent(new Event("visibilitychange"));
-  }"""
+  }
+  function sent(){return got.length>=1}
+  function firstNight(){return q("#days .day").getAttribute("data-date")}"""
 
-# [step, what is tapped, a note read afterwards]. One of every kind of thing the homepage tracks, and the taps that
-# must send nothing.
+# [step, what is tapped, a note read afterwards, what the step waits for]. One of every kind of thing the homepage
+# tracks, and the taps that must send nothing (those wait their 400 ms and are then read).
 PLAN = r"""[
-  ["load", function(){}],
-  ["calendar: Google", function(){tap('[data-track="calendar_add"][data-app="google"]')}],
-  ["calendar: Apple", function(){tap('[data-track="calendar_add"][data-app="apple"]')}],
-  ["bar link to a section", function(){tap('a[href="#coming"][data-track="nav"]')}],
-  ["the Clubhouse mark", function(){tap('a.brand')}],
-  ["a premiere's trailer", function(){tap('[data-track="trailer"]')}],
-  ["a Source link in a fold", function(){tap('#s-radar [data-track="source"]')}],
-  ["All episodes", function(){tap('#days a[href="/rhony"][data-track="show_page"]')}],
-  ["a Peacock button", function(){tap('#days [data-track="peacock"]')}],
-  ["a show's name under Coming up", function(){tap('#coming [data-track="show_link"]')}],
-  ["an untagged link to another site", function(){tap('#days a[data-fact="online"]')}],
-  ["an untagged link on this site", function(){tap('footer a[href="/about"]')}],
+  ["load", function(){}, null, function(){return got.length>=5}],
+  ["calendar: Google", function(){tap('[data-track="calendar_add"][data-app="google"]')}, null, sent],
+  ["calendar: Apple", function(){tap('[data-track="calendar_add"][data-app="apple"]')}, null, sent],
+  ["bar link to a section", function(){tap('a[href="#coming"][data-track="nav"]')}, null, sent],
+  ["the Clubhouse mark", function(){tap('a.brand')}, null, sent],
+  ["a premiere's trailer", function(){tap('[data-track="trailer"]')}, null, sent],
+  ["a Source link in a fold", function(){tap('#s-radar [data-track="source"]')}, null, sent],
+  ["All episodes", function(){tap('#days a[href="/rhony"][data-track="show_page"]')}, null, sent],
+  ["a Peacock button", function(){tap('#days [data-track="peacock"]')}, null, sent],
+  ["a show's name under Coming up", function(){tap('#coming [data-track="show_link"]')}, null, sent],
+  ["an untagged link to another site", function(){tap('#days a[data-fact="online"]')}, null, sent],
+  ["an untagged link on this site", function(){tap('footer a[href="/about"]')}, null, sent],
   ["the skip link", function(){tap('a.skip')}],
-  ["a row: open", function(){tap('#days [data-track="row_open"]')}, function(){return q('#days [data-track="row_open"]').getAttribute("aria-expanded")}],
+  ["a row: open", function(){tap('#days [data-track="row_open"]')}, function(){return q('#days [data-track="row_open"]').getAttribute("aria-expanded")}, sent],
   ["the same row: close", function(){tap('#days [data-track="row_open"]')}, function(){return q('#days [data-track="row_open"]').getAttribute("aria-expanded")}],
-  ["a row on another night", function(){tap('#days [data-date="2026-12-09"] [data-track="row_open"]')}],
-  ["a fold: open", function(){tap('#s-radar summary')}, function(){return q('#s-radar').open}],
-  ["the same fold: close", function(){tap('#s-radar summary')}, function(){return q('#s-radar').open}],
-  ["Past 7 days: on", function(){tap('#pastB')}, function(){return q('#days .day').getAttribute("data-date")}],
-  ["Past 7 days: off", function(){tap('#pastB')}, function(){return q('#days .day').getAttribute("data-date")}],
-  ["the Peacock view", function(){tap('.seg [data-v="peacock"]')}, function(){return d.body.classList.contains("pkview")}],
+  ["a row on another night", function(){tap('#days [data-date="2026-12-09"] [data-track="row_open"]')}, null, sent],
+  ["a fold: open", function(){tap('#s-radar summary')}, function(){return q('#s-radar').open}, sent],
+  ["the same fold: close", function(){tap('#s-radar summary')}, function(){return q('#s-radar').open}, function(){return !q('#s-radar').open}],
+  ["Past 7 days: on", function(){tap('#pastB')}, firstNight, function(){return sent()&&firstNight()==="2026-12-01"}],
+  ["Past 7 days: off", function(){tap('#pastB')}, firstNight, function(){return sent()&&firstNight()==="2026-12-08"}],
+  ["the Peacock view", function(){tap('.seg [data-v="peacock"]')}, function(){return d.body.classList.contains("pkview")}, function(){return sent()&&d.body.classList.contains("pkview")}],
   ["the Peacock view again", function(){tap('.seg [data-v="peacock"]')}],
-  ["a row after the week was redrawn", function(){tap('#days [data-track="row_open"][aria-expanded="false"]')}],
-  ["the page is hidden after 45 seconds", function(){hide(45000)}],
+  ["a row after the week was redrawn", function(){tap('#days [data-track="row_open"][aria-expanded="false"]')}, null, sent],
+  ["the page is hidden after 45 seconds", function(){hide(45000)}, null, sent],
   ["hidden again", function(){d.dispatchEvent(new Event("visibilitychange"))}]
 ]"""
 
@@ -91,8 +96,11 @@ document.body.appendChild(p);</script>"""
 HAVE_CHROME = draw.browser() is not None
 
 
+REAL = 30          # seconds a real-clock visit may take before it is given up
+
+
 def taps(plan=PLAN, umami=UMAMI):
-    return draw.steps(plan, before=umami + "\n  " + HIDE)
+    return draw.steps(plan, before=umami + "\n  " + HIDE, wait=400, real=True)
 
 
 def setUpModule():
@@ -115,7 +123,7 @@ class EveryEvent(unittest.TestCase):
 
     @classmethod
     def setUpClass(cls):
-        got = draw.draw(FOLDER, NOW, start="/", taps=taps(), budget=20000, flags=TALL)
+        got = draw.draw(FOLDER, NOW, start="/", taps=taps(), flags=TALL, real=REAL)
         cls.steps = {s["name"]: s for s in got["steps"]}
         cls.order = [s["name"] for s in got["steps"]]
         for s in got["steps"]:
@@ -223,25 +231,25 @@ class EveryEvent(unittest.TestCase):
 class Waiting(unittest.TestCase):
     def test_taps_made_before_umami_has_loaded_are_kept_and_sent_in_order(self):
         plan = r"""[
-          ["before Umami", function(){tap('#days [data-track="row_open"]');tap('#pastB')}],
+          ["before Umami", function(){tap('#days [data-track="row_open"]');tap('#pastB')}, null, function(){return firstNight()==="2026-12-01"}],
           ["Umami arrives", function(){window.umami={track:function(n,p){got.push([n,p])}}}],
-          ["the next tap", function(){tap('.seg [data-v="peacock"]')}]
+          ["the next tap", function(){tap('.seg [data-v="peacock"]')}, null, sent]
         ]"""
-        got = draw.draw(FOLDER, NOW, start="/", taps=taps(plan, umami=""), budget=6000, flags=TALL)
+        got = draw.draw(FOLDER, NOW, start="/", taps=taps(plan, umami=""), flags=TALL, real=REAL)
         steps = {s["name"]: [n for n, _ in s["events"]] for s in got["steps"]}
         self.assertEqual(steps["before Umami"], [])
         self.assertEqual(steps["Umami arrives"], [])
         sent = steps["the next tap"]
         self.assertEqual(sent[-1], "view_switch")
         self.assertEqual([n for n in sent if n != "seen"], ["row_open", "past_toggle", "view_switch"])
-        self.assertIn("seen", sent, "what was seen while waiting is sent too")
+        self.assertEqual(sent.count("seen"), 5, "what was seen while waiting is sent too, once per section")
 
     def test_a_broken_umami_never_breaks_the_page(self):
         plan = r"""[
-          ["a tap", function(){tap('.seg [data-v="peacock"]')}, function(){return d.body.classList.contains("pkview")}]
+          ["a tap", function(){tap('.seg [data-v="peacock"]')}, function(){return d.body.classList.contains("pkview")}, function(){return d.body.classList.contains("pkview")}]
         ]"""
         got = draw.draw(FOLDER, NOW, start="/", taps=taps(plan, umami='window.umami={track:function(){throw new Error("umami is down")}};'),
-                        budget=5000, flags=TALL)
+                        flags=TALL, real=REAL)
         self.assertEqual(got["steps"][0]["note"], "true", "the view still changed")
 
 

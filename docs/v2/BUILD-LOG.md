@@ -513,3 +513,93 @@ None. He asked to start ("can we do that now?") and later to continue after a us
   - **N03 tightened (D-22 item 3).** The 404 rules are now the second lock; the first is that private files are never published. So N03 also fails the build when `netlify.toml` stops publishing `_public/` with `python3 public_folder.py`, or when that script is missing. Three new tests: each of those shown failing on purpose, `main`'s script run on this repo (everything it would publish is on N03's public list; `Build.PY` and `SRC/Notes.md` stay out), and a local `_public/` folder is not read as part of the site.
   - **Proof on the merged `v2`.** `python3 build.py` passes on the real clock. 412 tests pass, 1 skipped (386 before, plus `main`'s 23 and the 3 above). Parity: zero differences in 12 cases and 295 files against `main` `9576c02`. The Extras checks pass.
   - **Not checked.** No deploy preview exists for this merge, so `v2` has not been seen served from `_public/` yet. The Phase 2 PR's preview is the first one that will be: its shared CSS and JS live in `assets/`, which no rule covers, so they are published.
+
+## Phase 2: homepage and 7 nights (Dec 9 to 10, 2026)
+
+- **Branch / PR:** `v2-phase-2` into `v2`, one PR.
+- **What started it:** Brent's Phase 2 message (six numbered steps). He hit his usage limit twice during the work and said "continue" each time. No other instruction was given.
+- **First step: `main` into `v2`.** The merge at the start found nothing new. `main` then moved while the phase was being built, so it was merged again under the merge rule: PRs #77 and #78 by another session in the afternoon, and PRs #79 to #82 by this one at about 9:30 PM ET (the entries above). A third change landed after that and is **not** in `v2` yet: see "Not tested, or not done".
+
+### What was built
+
+In the plan's order (Phase 2 scope):
+
+1. **The shared render code and the homepage template.** `src/render/schedule.js` draws Tonight, the 7 nights, the Peacock view, Past 7 days and the weekly lineup. It reads no clock, no page and no storage: the moment is handed to it. The build runs it in Node (`src/build/home.js`, with `src/pages/home.html` and `src/build/page.js`), and the browser loads the same file to redraw. Every section v1's homepage has is on the page: the week, the calendar card, Coming Up, On the radar, Reunions, Events, What changed, After shows, Recent premieres, the weekly lineup, What's covered, Sources and Clubhouse Extras.
+2. **The shared CSS and JS** are built into `/assets/` by `src/build/assets.js`: `site.css` (tokens, base, kit, schedule, motion), `site.js` (every v2 page) and `home.js` (the render code plus the homepage's own script). Pages ask for them with `?v=<build>`. What ships is the tested source minus whole-line comments and indentation; nothing is rewritten.
+3. **Page behaviour** (`src/ui/site.js`, `src/ui/home.js`): `/?view=peacock`, `/?view=bravo`, `/?me`, `/?v=<build>`, `/version.txt` polling, the 6:00 AM ET rollover (on opening, in a tab left open, and by a timer set for the next 6:00 AM), "On now", countdowns, folds that stay open, the offline and "Refresh overdue" notes, the calendar link's copy button, and v1's speculation rule unchanged.
+4. **Analytics.** Cloudflare Web Analytics and Umami, with the exact IDs and one `data-domains` value, added by script on `clubhousetonight.com` and `www.clubhousetonight.com` only, and never for the owner (`/?me`, `/me`). Every tracked element says its event with `data-track`. The homepage sends 14 of the plan's 19 events.
+5. **The head.** Canonical, og and twitter tags, the Bing meta and the JSON-LD are the same as `main`'s, tag for tag. Three things differ on purpose: the stylesheet link, `color-scheme` (now `light dark`) and `theme-color` (one per theme, each the page's own background). `site.webmanifest` takes the dark page colour (`#07041a`). The footer carries `data-nosnippet`.
+6. **The v2 service worker** (`src/sw/sw.js`, built into `/sw.js`): the build's pages and the shared CSS and JS are saved at install, a shared file that fails stops the install, old caches are deleted on activate, `ct-build` is posted only when an older cache existed, `?v=` visits go to the network, and the cache name keeps v1's `ct-` prefix so v1's worker still clears it after a rollback.
+7. **Retired on `v2` (D-02):** `prerender.py`, `prerendered.json`, `template.html` and `sw.tpl.js`. The build needs Python and Node only. With no saved page to fall back on, a render error, an unfilled template slot or an empty section stops the build and nothing is published. A frozen copy of `main`'s worker (`src/checks/v1_sw.js`) stays for the handover check.
+8. **New checks, inside every build** (`src/checks/output.py`): N05 (JSON-LD parses and agrees with the page and the feed), N06 (canonical, og, twitter and Bing tags), N07 (the exact analytics IDs, one domains value, the opt-out), N08 (every `data-track` is a known event and each homepage event is wired), N13 (the service worker's handover cases, run in Node against a stand-in for the browser's cache), N17 (with JavaScript off the built page holds the 7 nights and every row `schedule.json` has) and N22 (`data-nosnippet`). N06 and N22 hold the pages v2 builds (`MIGRATED`, today `index.html`), as the plan says. V04 and N01 now count the homepage with the CSS and JS it links. N01 also holds the two files every page loads to 12,000 bytes together (D-22 item 2).
+9. **Parity compares the homepage as facts.** v2 tags every fact it shows (`data-facts` records, `data-fact` fields); `main`'s page is read off its own markup into the same list (`tests/parity/facts.py`, the only place that knows v1's layout). The comparison runs on the built page and on four views drawn in headless Chrome at the frozen moment (Bravo, Peacock, each with Past 7 days), on both sides. Two audits close the gaps: words `main` shows that no reader read, and words v2 shows outside any tag. The `<head>` is compared tag for tag. The report now lists which pages v2 builds and which are not yet migrated.
+
+### Checks that were run
+
+- **Tests:** 580 pass, 1 skipped (412 on `v2` before this phase). New files: `tests/test_events.py` (25), `tests/test_home.py` (33), `tests/test_facts.py` (38), `tests/test_sw.py` (10).
+- **Parity:** zero differences in 12 cases against `main` at `9fa5345`. 319 files: 192 identical, 1 compared as facts (`index.html`), 13 different by design (each with a named check), 109 new on `v2`, 4 retired. Every feed is still byte-identical. The four drawn views match in every case that builds.
+- **Pages not yet migrated:** 35 pages are still made by v1's code on `v2` and are byte-identical to `main`. The parity report lists them by name.
+- **Each new rule failing on purpose:** N05, N06 (7 ways), N07 (6), N08 (2), N17 (3), N22, and N13 through 11 broken workers (old caches kept, the message posted wrongly or never, a failed shared file skipped, a half-filled cache left behind, every visit saved, a `?v=` visit answered from the saved copy, the `ct-` prefix lost, an offline page that ignores the theme). The tables are in `.parity/proof-new-rules.md` and `.parity/proof-sw.md`.
+- **Parity failing on purpose on the homepage:** a changed air time, a changed source tag, a dropped row, a fact with no tag, a changed Peacock link, a changed head tag, a difference only the browser-drawn view shows, and a built page that disagrees with what the browser draws. Each is named by the script.
+- **The 14 homepage events, in a real browser.** The Dec 8 fixture page is opened in headless Chrome, one of each kind of thing is tapped, and what the page hands to a stand-in `umami.track` is read back: `calendar_add`, `nav`, `trailer`, `source`, `show_page`, `peacock`, `show_link`, `outbound`, `row_open`, `section_open`, `seen`, `engaged`, `past_toggle` and `view_switch`, each with its details. Closing a row or a fold, the skip link, and tapping the view already shown send nothing. Taps made before Umami loads are kept and sent in order. The only keys ever sent are 13 plain ones (show, night, area and the like). The table is in `.parity/proof-events.md`.
+- **Analytics by hostname, in a real browser:** both scripts are added with the exact IDs on the two live hostnames, and none on a preview name, the old hostname, a look-alike name, or for a visitor who opted out. `/?me` sets the opt-out and goes to `/me` without counting anything. Chrome is told every host name lives on the test machine and no proxy is used, so no test can reach the real analytics.
+- **Views, the newer-build reload and the rollover, in a real browser:** `/?view=` in both directions and against a remembered choice; a newer `/version.txt` reloads the page once and never loops; the same build, a 404 page or a malformed ID changes nothing; with storage blocked the page never reloads by itself; `?v=` comes off the address and the view and the place stay. Opened at 5:59 AM the page still shows last night; at 6:00 AM the week starts on the new day; a tab left open rolls over without a reload; the timer is set for 15 hours and 1.5 seconds from 3:00 PM.
+- **Page weight (after gzip):** `index.html` 13,662 + `site.css` 6,478 + `site.js` 2,608 + `home.js` 8,313 = **31,061 of 42,000** (D-16). The two shared files are 9,086 of their 12,000.
+- **JavaScript off:** the page shows 7 nights and all 12 of that day's rows with every panel open, at all three widths (counted in Chromium with scripts disabled), and N17 holds it against `schedule.json` on every build.
+- **Looked at:** 42 screenshots at 430, 1180 and 1920 px in light and dark: `/`, `/?view=peacock`, `/?view=bravo`, Past 7 days, an open row, an open fold and JavaScript off. No script error, no failed request, no request to another site and no sideways scroll in any of them. Desktop Chromium only.
+- **Lighthouse (mobile, the CI check's own tool and settings, 3 runs on the homepage, on this machine):** performance 100, accessibility **98**, best practices 100, SEO 100 in all three runs. Largest paint 1.0 to 1.2 s, layout shift 0, 35,111 bytes sent, no third-party request. The plan asks for 95, 100 and 100: accessibility misses by one audit (next section).
+- **`python3 build.py` on the real clock** passed at 9:40 PM ET on Dec 9 with the code in this PR. The built files in the PR are from that run.
+
+### Found on the way
+
+- **A helper of mine hid the analytics addresses from N18.** `site.js` first loaded the two scripts through a small `load(url)` function, so the check that proves the page loads only from this site and those two hosts no longer saw them. That is a check weakened by the shape of the code. The addresses are written out again where they are used, and two tests now prove N18 reads both and catches a third host.
+- **`main`'s reader crashed on a page it could not read** instead of failing plainly. It now reports "main's page could not be read … nothing was compared".
+- **Parity could not run in a shallow checkout when `main` had a commit no local branch had merged** ("reference is not a tree"). git ignores `clone --shared` for a shallow source. The script now shares the object store by hand, and a test rebuilds the situation with a small repo. GitHub's runner was not affected.
+- **The "seen" event did not always arrive in the first version of the event test.** Chrome's fast-forwarded test clock draws no frame, and a section is "seen" only when it is drawn on screen: the five events arrived in about three runs out of four, on an idle machine too. One full run of the suite failed on it. The visits that count events now run on the real clock (a small addition to `tests/parity/draw.py`, standard library only): 12 of 12 there, and both browser test files passed three times in a row with every CPU core kept busy. The other browser tests stay on the fast clock; they read timers and taps, not drawn frames.
+- **Headless Chrome finishes a view transition on the page's own 350 ms fallback** on the fast clock, so those tests wait half a second between taps. A real browser finishes it on the next frame.
+- **A Netlify preview's own name cannot be used in the hostname test:** Chrome opens `.app` names over https only. A stand-in name is used.
+- **The 1920 px Coming Up cards share one height**, so a short premiere card sits in a tall box beside a long one. That is the approved mockup's own grid rule, unchanged. Listed for Brent.
+- **The stitched full-page screenshots show a soft edge at one screen's height.** It is the glow behind the page, which is fixed to the screen; a real screen never shows it.
+
+### Not tested, or not done
+
+- **Accessibility is 98, not the plan's 100.** One audit fails, `heading-order`: the day names ("Tonight", "Tomorrow") are `<h3>` straight under the page's `<h1>`, and the items inside a fold are `<h4>` under an `<h2>`. The fix is small (day names become `<h2>`, fold items `<h3>`, same look), but it changes `src/render/`, and every change under `src/` needs a build. The real-clock build cannot pass until the morning refresh (next item), so the fix was not made in the PR as first opened. It is the first thing after that refresh.
+- **`python3 build.py` on the real clock stops right now, on `main` and on this branch alike.** The PR was opened at about 2:00 AM ET on Dec 10. After midnight v1's freshness rule wants today's rows re-checked, and the daily refresh has not run yet. The build passes at every frozen moment parity builds.
+- **`main` is one commit ahead of `v2`:** [#83](https://github.com/bunkrich/clubhouse-tonight/pull/83), one row in `logs/cost-log.csv`. It was merged into a local copy of `v2`, all 412 tests and the Extras checks passed there, but the real-clock build stopped for the reason above, so it was not pushed. Parity is not affected: it puts `main`'s data and logs into both sides. The merge after the morning refresh takes it.
+- **No real iPhone, no Safari, no Firefox.** Everything was drawn in desktop Chromium. The phone check in the plan (open the three addresses, switch light and dark, open rows, compare tonight with the live site) is Brent's.
+- **The deploy preview had not been opened when this was written.** It is the first `v2` preview served from `_public/`. What to check there is in the PR: the three addresses, `/assets/site.css`, and that `/src/pages/home.html` answers 404.
+- **The service worker ran against a stand-in, not a browser.** The 13 cases use a small copy of the browser's cache and fetch APIs in Node. A real phone moving from v1's worker to v2's happens only at cutover.
+- **The events reached a stand-in, not Umami.** Analytics load on the live hostname only, so the real dashboard cannot show a v2 event before cutover.
+- **Extras pages are not saved by the service worker yet.** PLAN 7.2.6 lists them. They still load `/extras/ui/*`, which the worker does not save, so they wait for Phase 4. Listed for Brent.
+- **N06 and N22 hold `index.html` only.** v1-built pages still have the gaps the plan names (`about`, `developers` and `widget` lack `og:site_name`; Extras pages lack some tags). Each is fixed when its page migrates.
+- **No keyboard or screen-reader pass by hand.** Lighthouse's accessibility score is the only measure so far.
+- **Reduced motion** is held by a test on the CSS (the two "reduce" rules come last). No screenshot was taken with it on.
+- **`README.md` and `DESIGN.md` were not changed.** The README describes the live site, which `main` owns until cutover. `CLAUDE.md` gained a note on how `v2` builds the homepage.
+- **`tests/test_public_folder.py` (a `main`-owned test) has one list changed on `v2`:** it named `template.html` as a private file that must exist. `v2`'s copy names the homepage's template at its new place. Every test in it is unchanged.
+
+### Decisions made by Brent in this session
+
+None. Everything follows the approved plan, D-02, D-13, D-16 and D-22.
+
+### Claude's calls, not decisions
+
+Each one is in the PR for Brent to overrule.
+
+1. **The shared CSS and JS budget is 12,000 bytes** for `site.css` and `site.js` together (now 9,086). D-22 item 2 said to set it in Phase 2; the number is Claude's.
+2. **`site.webmanifest` uses `#07041a`**, the dark page background, for both colours.
+3. **"Past 7 days" is carried over from v1.** The mockups do not show it.
+4. **Two v1 behaviours the mockups do not show were not carried over:** the wider column for the last-opened day at 1440 px and up, and the bar that hides on scroll on phones.
+5. **The quiet-night extras in the mockup were not built,** and a few mockup details were left out because v1's page does not state those facts. Nothing v1 states was dropped: parity holds that.
+6. **Kept from v1:** "Clubhouse Extras" as a third fold under About, and the footer's extra links and TVmaze line.
+7. **Wording.** v2 says "Airs on Bravo" until an episode has aired (v1 always said "Aired"), "Nothing new" for a quiet night (v1: "Nothing new tonight" or "today"), "Guests not announced yet" (v1: "Guests TBA"), "On Peacock now" (v1: "Streaming now") and "Watch on Peacock" (v1 had three wordings). Each pair is listed in `SAME` in `src/checks/page_facts.py`; parity treats them as the same fact and nothing else.
+8. **In the Peacock view, today's rows are open** once they are on Peacock.
+9. **A WWHL row's `show` detail in an event is "WWHL".**
+10. **Extras pages wait for Phase 4 in the service worker** (above).
+11. **The Coming Up cards at 1920 px** were left as the mockup has them (above).
+12. **The PR was opened as a draft while the real-clock build stops** (above), with the last passing run stated, as Phase 1's was. It is marked ready once the heading fix is built on the real clock.
+
+### Next
+
+- After the Dec 10 refresh lands on `main`: merge it (and #83) into `v2` under the merge rule, merge `v2` into this branch, make the heading fix, rebuild on the real clock, run every test, parity and Lighthouse again, push, and mark the PR ready.
+- Brent opens the preview's `/`, `/?view=peacock` and `/?view=bravo` on his phone, in light and dark, and compares tonight with the live site. Claude merges the PR only when he says he approves it.
+- Phase 3A (feeds, show pages, WWHL and the holiday schedule) starts after that, in a fresh session.
