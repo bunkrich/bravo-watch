@@ -261,6 +261,36 @@ class N03PrivateFiles(Base):
             said = output.private_files_blocked(self.site, ROOT)
             self.assertIn("N03 tests/test_bundle.py: it is not on the public list, but /tests/test_bundle.py is not blocked by a 404 rule in netlify.toml", said)
 
+    def test_the_site_must_be_served_from_the_folder_that_leaves_private_files_out(self):
+        """D-22 item 3, the capital-letter gap. A 404 rule matches by exact letter case, so the rules are only a second
+        lock: the first is that the private files are never published (main's public_folder.py, PR #82)."""
+        self.assertEqual(output.published_folder(self.site), [])
+        with self.changed("netlify.toml", lambda s: s.replace('publish = "_public"', 'publish = "."')):
+            said = output.private_files_blocked(self.site)
+            self.says("N03", "netlify.toml was set to publish the repo's own folder again, as it did before Dec 9", said,
+                      re.compile(r'^N03 netlify\.toml: \[build\] publish must be "_public", not "\."'), row="N03 capital letters")
+            self.assertEqual(len(said), 1)
+        with self.changed("netlify.toml", lambda s: s.replace('command = "python3 public_folder.py"', 'command = ""')):
+            self.assertRegex(output.published_folder(self.site)[0], r'^N03 netlify\.toml: \[build\] command must be "python3 public_folder\.py", not ""')
+        with self.changed("public_folder.py", None):
+            self.assertEqual(output.published_folder(self.site), ["N03 public_folder.py is missing: it makes _public/, the only folder Netlify may serve"])
+
+    def test_the_published_folder_holds_only_files_that_are_public_by_design(self):
+        """The real script, run on this repo: what it would publish is on the public list, and a private file written
+        with capital letters stays out (the address that got through on the live site was /Build.py)."""
+        import public_folder as pf
+        froms = pf.blocks(read(os.path.join(ROOT, "netlify.toml")))
+        would = pf.public_files(self.site, froms)
+        self.assertIn("index.html", would)
+        self.assertEqual([f for f in would if not output.public_by_design(f)], [])
+        with self.changed("Build.PY", lambda s: "# TEST FIXTURE\n"), self.changed("SRC/Notes.md", lambda s: "TEST FIXTURE\n"):
+            would = pf.public_files(self.site, froms)
+            self.assertEqual([f for f in would if f.lower() in ("build.py", "src/notes.md")], [])
+
+    def test_a_local_copy_of_the_published_folder_is_not_checked_twice(self):
+        with self.changed("_public/index.html", lambda s: "<!doctype html><title>TEST FIXTURE</title>"):
+            self.assertNotIn("_public/index.html", output.site_files(self.site))
+
     def test_dotfiles_and_netlify_toml_are_never_served(self):
         for name in (".gitignore", "netlify.toml", ".github/workflows/x.yml"):
             self.assertTrue(nr.never_served(name))

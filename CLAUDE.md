@@ -15,6 +15,7 @@ The README explains the design and the build in full. This file holds the rules 
 - Build: `python3 build.py`. It needs node; Chrome is optional and runs the pre-render. The build runs in a staged copy and only publishes if `check.js` and `validate.py` pass, so a failed build changes nothing. Fix the cause and don't work around the checks.
 - Preview: `python3 -m http.server`, then open http://localhost:8000.
 - `history.json` is the episode archive. Never trim it.
+- **Netlify serves `_public/`, not the repo root.** `public_folder.py` makes that folder on every deploy: a copy of the repo without the private files. A file is private when a 404 rule in `netlify.toml` covers it, so a new source, script, log or doc needs a rule there (a folder rule `"/dir/*"` covers everything inside it). `tests/test_public_folder.py` fails if a new kind of file would be published. Built files are still committed; never commit `_public/`.
 - **Clubhouse Extras** (`/extras/`) has its own data in `data/extras/` (schemas in `data/extras/schema/`). Edit the data, then run `python3 extras/make.py` (`--check` in CI) and `python3 scripts/extras/validate.py`. Never hand-edit the built Extras pages. `extras/BUILD-NOTE.md` logs each Extras PR.
 
 ## Shipping changes
@@ -50,6 +51,7 @@ Before any v2 work, read `docs/v2/PLAN.md` (the plan and its hard rules), `docs/
 - Bravo's own schedule is the top source. Tag anything else (TV listing, press report, sources disagree). Summarize episodes in our own words and link official sources.
 - Keep the honest run log going (`logs/ops-log.csv`, `logs/source-ledger.csv`). It doubles as portfolio evidence. `logs/README.md` explains every log and column. The logs are append-only: never edit or reorder a row (`logcheck.py` fails the build if one changed).
 - Every PR runs the **Lighthouse** check (`.github/workflows/lighthouse.yml`, budgets in `lighthouserc.json`): performance ≥ 90, accessibility and SEO ≥ 95, ≤ 250 KB per page, zero third-party requests. Make the page leaner rather than loosening a budget; only Brent can OK a budget change.
+- Every PR also runs **every test** in `tests/` (`.github/workflows/tests.yml`). Run them first yourself: `python3 -m unittest discover tests`. Fix the cause of a failure; don't skip or delete a test to get green.
 - **Failure alarms (Healthchecks.io):** pushing a new row to `logs/ops-log.csv` or `logs/deep-dive-log.csv` triggers `heartbeat.yml`. The decision is made by `.github/heartbeat.py` (tested in `tests/test_heartbeat.py`): the alarm fires when the newest row is `failed`, when `manual_help_needed` is `yes`, or when `UPDATED` in `data.js` isn't today; `partial` never fires it. The prefetch pings at the end of every run. A routine that never pushes = no ping = Brent gets alerted. So the log row must always be pushed, even on a failed run.
 - **Discord (Brent HQ Alerts):** forms go to `#forms` (`netlify/functions/submission-created.js`), Healthchecks to `#health`, every routine run to `#run-logs` and failed or needs-Brent runs to `#alerts` (`.github/scripts/discord_notify.py`). Webhook URLs live only in Netlify and GitHub secrets, never in the repo, Notion or chat.
 

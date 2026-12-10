@@ -5,7 +5,18 @@ One row per run: the daily refresh, the weekly deep dive, and each build session
 platform and copied, never estimated. They are API list prices, not Brent's bill. A record that can't be read
 gets a row with the number cells blank and a note saying why.
 
-Each run records the run before it (a run can't measure itself while it is still going):
+SCHEDULED RUNS MEASURE THEMSELVES (Dec 9, 2026; Brent: "yes please do it"). Scheduled runs don't have the
+claude-code-remote list_events tool, so the "record the run before" path below wrote a blank row every morning. Now the
+daily and weekly routines run, as their last step before committing:
+
+  python3 costlog.py self --kind daily        (or weekly)
+
+It reads this session's own transcript (~/.claude/projects/*/<CLAUDE_CODE_SESSION_ID>.jsonl, plus any helper-agent
+transcripts beside it), adds up every API call's measured token usage (each call counted once), and prices it at API
+list prices (PRICES below). The work after this step (logcheck, commit, push, summary) is not in the row; the note says so.
+If the transcript can't be read, it appends a blank row with the reason, as before.
+
+Build sessions (and any run whose record can be read with the tools) can still record a run after the fact:
 
   1. python3 costlog.py previous daily        (or weekly, or build)
        -> names the earlier run(s) that have no row yet, found through the Claude-Session link in their commits.
@@ -37,6 +48,16 @@ SUBJECT = {"daily": r"^Daily refresh\b", "weekly": r"^Weekly deep dive\b"}
 LOOK_BACK_DAYS = {"daily": 7, "weekly": 21, "build": 14}
 LINK = "https://claude.ai/code/"
 SHEET_TASK = {"daily": "clubhouse-daily", "weekly": "clubhouse-weekly", "build": "clubhouse-build"}
+# API list prices, US dollars per million tokens: (input, cache write 5 min, cache write 1 hour, cache read, output).
+# The Opus 5.5 row reproduces the platform's own measured totals already in logs/cost-log.csv to the cent (Dec 7 rows);
+# the others match the table Brent's other scheduled tasks use. A model not listed here gets a blank cost and a note.
+PRICES = {
+    "claude-opus-5-5": (4.0, 5.0, 8.0, 0.2, 20.0),
+    "claude-opus-5": (5.0, 6.25, 10.0, 0.5, 25.0),
+    "claude-sonnet-5-5": (2.0, 2.5, 4.0, 0.1, 10.0),
+    "claude-sonnet-5": (2.0, 2.5, 4.0, 0.2, 10.0),
+    "claude-haiku-5-5": (0.1, 0.125, 0.2, 0.01, 0.5),
+}
 
 
 class Unreadable(Exception):
@@ -334,6 +355,101 @@ def merged_events(texts):
     return {"data": data, "has_more": all(bool(p.get("has_more")) for p in pages)}
 
 
+# ---- a run measuring itself from its own transcript ------------------------------------------------------------
+
+def own_transcripts(sid, base=None):
+    """This session's transcript files: the main one plus helper-agent transcripts kept beside it."""
+    base = base or os.path.join(os.environ.get("CLAUDE_CONFIG_DIR") or os.path.expanduser("~/.claude"), "projects")
+    if not sid:
+        return []
+    files = glob.glob(os.path.join(base, "*", sid + ".jsonl"))
+    files += glob.glob(os.path.join(base, "*", sid, "**", "*.jsonl"), recursive=True)
+    return sorted(set(files))
+
+
+def _model_key(model):
+    m = re.sub(r"\[.*?\]$", "", model or "")
+    m = re.sub(r"-\d{8}$", "", m)
+    return m if m.startswith("claude-") else "claude-" + m
+
+
+def row_from_transcripts(paths, kind, date, session, note=""):
+    """A row for the run that is still going, from its own transcript(s). Each API call is counted once (a call's
+    content blocks share one message id). Raises Unreadable when nothing measurable is found."""
+    calls, stamps = {}, []
+    for path in paths:
+        try:
+            with open(path, encoding="utf-8", errors="replace") as f:
+                for line in f:
+                    try:
+                        d = json.loads(line)
+                    except ValueError:
+                        continue
+                    if d.get("timestamp"):
+                        stamps.append(d["timestamp"])
+                    m = d.get("message")
+                    if d.get("type") != "assistant" or not isinstance(m, dict):
+                        continue
+                    u = m.get("usage") or {}
+                    if not (u.get("output_tokens") or u.get("input_tokens") or u.get("cache_read_input_tokens")):
+                        continue
+                    calls[(path, m.get("id") or len(calls))] = (_model_key(m.get("model")), u)
+        except OSError:
+            continue
+    if not calls:
+        raise Unreadable("no API usage found in this session's transcript")
+    tot = {"new": 0, "reread": 0, "written": 0, "out": 0, "cost": 0.0}
+    per_model, unpriced = {}, set()
+    for model, u in calls.values():
+        new = int(u.get("input_tokens") or 0); read = int(u.get("cache_read_input_tokens") or 0)
+        out = int(u.get("output_tokens") or 0)
+        cc = u.get("cache_creation") or {}
+        if cc:
+            w5, w1 = int(cc.get("ephemeral_5m_input_tokens") or 0), int(cc.get("ephemeral_1h_input_tokens") or 0)
+        else:
+            w5, w1 = int(u.get("cache_creation_input_tokens") or 0), 0
+        tot["new"] += new; tot["reread"] += read; tot["written"] += w5 + w1; tot["out"] += out
+        p = PRICES.get(model)
+        if not p:
+            unpriced.add(model)
+            continue
+        per_model[model] = per_model.get(model, 0.0) + (new * p[0] + w5 * p[1] + w1 * p[2] + read * p[3] + out * p[4]) / 1e6
+    tot["cost"] = sum(per_model.values())
+    by_model = sorted(((c, m) for m, c in per_model.items()), reverse=True)
+    notes = [note] if note else []
+    notes.append("measured by the run itself from its own transcript at the cost step; the commit and push after it are not included")
+    if len(paths) > 1:
+        notes.append(f"includes {len(paths) - 1} helper transcript{'s' if len(paths) > 2 else ''}")
+    stamps.sort()
+    try:
+        t0 = dt.datetime.fromisoformat(stamps[0].replace("Z", "+00:00"))
+        t1 = dt.datetime.fromisoformat(stamps[-1].replace("Z", "+00:00"))
+        minutes = f"{(t1 - t0).total_seconds() / 60:.1f}"
+    except (IndexError, ValueError):
+        t0, minutes = None, ""
+    model = by_model[0][1] if by_model else sorted(unpriced)[0]
+    row = _row(date, kind, minutes, model, str(len(calls)), tot, by_model, session, "")
+    if unpriced:
+        row["cost_usd_list"], row["cost_by_model"] = "", ""
+        notes.append("no list price for " + ", ".join(sorted(unpriced)) + ", so no cost")
+    row["note"] = "; ".join(notes)
+    if t0 is not None:
+        try:
+            from zoneinfo import ZoneInfo
+            row["_started"] = t0.astimezone(ZoneInfo("America/New_York")).strftime("%H:%M")
+        except Exception:
+            pass
+    return row
+
+
+def today_ny():
+    try:
+        from zoneinfo import ZoneInfo
+        return dt.datetime.now(ZoneInfo("America/New_York")).date().isoformat()
+    except Exception:
+        return dt.date.today().isoformat()
+
+
 # ---- which earlier runs still need a row ------------------------------------------------------------------------
 
 def _git(*args):
@@ -387,6 +503,12 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("previous", help="list earlier runs that have no row yet")
     p.add_argument("kind", choices=KINDS)
+    me = sub.add_parser("self", help="measure THIS run from its own transcript and append its row (scheduled runs)")
+    me.add_argument("--kind", required=True, choices=("daily", "weekly"))
+    me.add_argument("--date", default=None, help="the run's day (New York), YYYY-MM-DD; default today")
+    me.add_argument("--note", default="", help="extra note for the row")
+    me.add_argument("--log", default=LOG, help=argparse.SUPPRESS)
+    me.add_argument("--transcripts", default=None, help=argparse.SUPPRESS)  # tests: a projects folder to read instead
     a = sub.add_parser("add", help="append one measured row")
     a.add_argument("--kind", required=True, choices=KINDS)
     a.add_argument("--date", required=True, help="the day the run happened (New York), YYYY-MM-DD")
@@ -409,6 +531,34 @@ def main(argv=None):
             print(f"Record this {args.kind} run: {date}  {sess}  (commit {commit}: {subj[:60]})")
             print(f"  1. call {tool} with session_id \"{sess}\"")
             print(f"  2. python3 costlog.py add --kind {args.kind} --date {date} --session {sess}")
+        return 0
+
+    if args.cmd == "self":
+        date = args.date or today_ny()
+        if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date):
+            ap.error("--date must be YYYY-MM-DD")
+        raw = os.environ.get("CLAUDE_CODE_REMOTE_SESSION_ID", "")
+        try:
+            session = norm_session(raw)
+        except ValueError:
+            print("This session's id (CLAUDE_CODE_REMOTE_SESSION_ID) isn't set, so the row can't be linked to the run; nothing added.", file=sys.stderr)
+            return 2
+        if session in logged_sessions(args.log):
+            print(f"already logged: {session} has a row in the cost log; nothing added")
+            return 0
+        paths = own_transcripts(os.environ.get("CLAUDE_CODE_SESSION_ID", ""), args.transcripts)
+        try:
+            if not paths:
+                raise Unreadable("this session's transcript was not found")
+            row = row_from_transcripts(paths, args.kind, date, session, args.note)
+        except Unreadable as ex:
+            row = blank_row(date, args.kind, session, str(ex))
+            print(f"Could not measure this run ({ex}); appending a blank row with that reason. Add a fail-log row (source cost_log).", file=sys.stderr)
+        append(row, args.log)
+        out = io.StringIO()
+        csv.writer(out, lineterminator="\n").writerow([row[h] for h in HEADER])
+        print("added to logs/cost-log.csv: " + out.getvalue().strip())
+        print("cost sheet row: " + json.dumps(sheet_row(row), ensure_ascii=False))
         return 0
 
     if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", args.date):

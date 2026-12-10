@@ -1,6 +1,10 @@
+# Netlify serves _public/, not the repo root. public_folder.py makes it on every deploy: a copy of the repo without
+# the private files (every file a 404 rule below covers, in any letter case). build.py still makes the site and the
+# built files are still committed; this step only copies. Why: Netlify finds /Build.py as build.py, but matches the
+# rules below exactly, so capital letters got past them (Dec 9, 2026). A file that isn't published can't be served.
 [build]
-  publish = "."
-  command = ""
+  publish = "_public"
+  command = "python3 public_folder.py"
 
 [[headers]]
   for = "/*"
@@ -46,7 +50,8 @@
   status = 301
   force = true
 
-# Keep source/build files private
+# Keep source/build files private. These rules decide what public_folder.py leaves out of the published folder,
+# so a new private file needs a rule here (a folder rule "/dir/*" covers everything inside it).
 # Morning prefetch snapshots and the workflow that makes them are for the daily refresh, not the public site
 [[redirects]]
   from = "/prefetch/*"
@@ -340,6 +345,18 @@
 # Lighthouse CI budgets (PR speed check) stay private
 [[redirects]]
   from = "/lighthouserc.json"
+  to = "/404.html"
+  status = 404
+  force = true
+
+# The script that makes the published folder, and the lock file npm may write next to package.json during a deploy
+[[redirects]]
+  from = "/public_folder.py"
+  to = "/404.html"
+  status = 404
+  force = true
+[[redirects]]
+  from = "/package-lock.json"
   to = "/404.html"
   status = 404
   force = true

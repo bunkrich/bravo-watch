@@ -469,3 +469,80 @@ class ThisRepo(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SelfMeasure(unittest.TestCase):
+    """`costlog.py self`: a scheduled run measures itself from its own transcript (Dec 9, 2026)."""
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.proj = os.path.join(self.tmp, "projects", "-home-user-clubhouse-tonight")
+        os.makedirs(self.proj)
+        self.log = os.path.join(self.tmp, "cost-log.csv")
+        self.sid = "11111111-2222-3333-4444-555555555555"
+
+    def tearDown(self):
+        shutil.rmtree(self.tmp)
+
+    def write(self, name, lines):
+        path = os.path.join(self.proj, name)
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w") as f:
+            for l in lines:
+                f.write(json.dumps(l) + "\n")
+        return path
+
+    @staticmethod
+    def call(mid, at, model="claude-opus-5-5", new=10, read=1000000, w5=0, w1=100000, out=5000):
+        u = {"input_tokens": new, "cache_read_input_tokens": read, "cache_creation_input_tokens": w5 + w1,
+             "output_tokens": out, "cache_creation": {"ephemeral_5m_input_tokens": w5, "ephemeral_1h_input_tokens": w1}}
+        return {"type": "assistant", "timestamp": at, "message": {"id": mid, "model": model, "usage": u}}
+
+    def run_self(self, *extra, sid=None):
+        env = dict(os.environ, CLAUDE_CODE_SESSION_ID=sid or self.sid, CLAUDE_CODE_REMOTE_SESSION_ID="cse_01SELFaaaaBBBB")
+        return subprocess.run([sys.executable, os.path.join(ROOT, "costlog.py"), "self", "--kind", "daily", "--date", "2026-12-10",
+                               "--log", self.log, "--transcripts", os.path.join(self.tmp, "projects"), *extra],
+                              capture_output=True, text=True, env=env)
+
+    def rows(self):
+        with open(self.log, newline="") as f:
+            return list(csv.DictReader(f))
+
+    def test_prices_match_the_platform(self):
+        # The Dec 7 Opus build row (measured by the platform): 6970 new, 36500521 read, 328943 written (1 h), 49343 out = $10.9464
+        p = self.write(self.sid + ".jsonl", [self.call("m1", "2026-12-10T11:13:00Z", new=6970, read=36500521, w1=328943, out=49343)])
+        row = costlog.row_from_transcripts([p], "daily", "2026-12-10", "session_01X")
+        self.assertEqual(row["cost_usd_list"], "10.9464")
+
+    def test_each_call_counted_once_and_helpers_included(self):
+        a = self.call("m1", "2026-12-10T11:13:00Z")
+        self.write(self.sid + ".jsonl", [{"type": "user", "timestamp": "2026-12-10T11:12:30Z"}, a, a, self.call("m2", "2026-12-10T11:20:00Z")])
+        self.write(os.path.join(self.sid, "subagents", "agent-1.jsonl"), [self.call("m3", "2026-12-10T11:15:00Z", model="claude-haiku-5-5")])
+        r = self.run_self()
+        self.assertEqual(r.returncode, 0, r.stderr)
+        row = self.rows()[-1]
+        self.assertEqual(row["steps"], "3")
+        self.assertEqual(row["tokens_reread"], "3000000")
+        self.assertEqual(row["minutes"], "7.5")
+        self.assertEqual(row["session"], "https://claude.ai/code/session_01SELFaaaaBBBB")
+        self.assertIn("claude-haiku-5-5=", row["cost_by_model"])
+        self.assertIn("1 helper transcript", row["note"])
+        self.assertIn('"06:12"', r.stdout)  # cost sheet row starts at 6:12 AM New York
+
+    def test_missing_transcript_gives_blank_row(self):
+        r = self.run_self(sid="no-such-session")
+        self.assertEqual(r.returncode, 0)
+        row = self.rows()[-1]
+        self.assertEqual(row["cost_usd_list"], "")
+        self.assertIn("not measured: this session's transcript was not found", row["note"])
+
+    def test_unpriced_model_has_no_cost(self):
+        p = self.write(self.sid + ".jsonl", [self.call("m1", "2026-12-10T11:13:00Z", model="claude-mystery-9")])
+        row = costlog.row_from_transcripts([p], "daily", "2026-12-10", "session_01X")
+        self.assertEqual(row["cost_usd_list"], "")
+        self.assertIn("no list price for claude-mystery-9", row["note"])
+
+    def test_second_call_adds_nothing(self):
+        self.write(self.sid + ".jsonl", [self.call("m1", "2026-12-10T11:13:00Z")])
+        self.run_self(); self.run_self()
+        self.assertEqual(len(self.rows()), 1)

@@ -22,7 +22,8 @@ from . import netlify_rules as nr
 
 # Folders and files that are never part of the published site (git-ignored, or build leftovers).
 NOT_SITE = {".git", "node_modules", "__pycache__", ".netlify", ".screenshots", ".parity", ".pytest_cache",
-            ".lighthouseci", ".lighthouseci-reports", ".prerender.html", ".index.build.html"}
+            ".lighthouseci", ".lighthouseci-reports", ".prerender.html", ".index.build.html",
+            "_public"}   # _public/ is the folder Netlify serves: public_folder.py makes it on every deploy, from these files
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 
@@ -332,12 +333,33 @@ def _tracked(root):
     return site_files(root)
 
 
+PUBLISH = {"publish": "_public", "command": "python3 public_folder.py"}   # main's fix for the capital-letter gap (PR #82)
+
+
+def published_folder(base, cfg=None):
+    """N03, tightened Dec 9, 2026 (D-22 item 3): the 404 rules alone do not keep a file private. Netlify matches a rule
+    by exact letter case and then finds the file in any case, so /Build.py opened build.py on the live site. main's fix
+    is to publish _public/, a copy that public_folder.py makes without the files a rule covers (in any letter case).
+    The rules below are only as good as that step, so the step itself is checked: it must be the deploy's command and
+    its folder the one published, and the script must be in the build."""
+    build = (cfg if cfg is not None else nr.load(base)).get("build") or {}
+    p = []
+    for key, want in PUBLISH.items():
+        if build.get(key) != want:
+            p.append(f'N03 netlify.toml: [build] {key} must be "{want}", not {json.dumps(build.get(key))}: the site is served from _public/, '
+                     "which leaves the private files out. Served from the repo's own folder, /Build.py opens build.py (a 404 rule matches by exact letter case)")
+    if not os.path.isfile(os.path.join(base, "public_folder.py")):
+        p.append("N03 public_folder.py is missing: it makes _public/, the only folder Netlify may serve")
+    return p
+
+
 def private_files_blocked(base, root=None):
-    """N03: every file that is not on the public list is blocked at every address it could be opened at.
+    """N03: every file that is not on the public list is blocked at every address it could be opened at, and the site
+    is served from the folder that leaves those files out (published_folder, above).
     base is the build; root (the repo) adds the folders a staged build leaves out (tests/, prefetch/, .github/)."""
     cfg = nr.load(base)
     files = set(site_files(base)) | (set(_tracked(root)) if root else set())
-    p = []
+    p = published_folder(base, cfg)
     for f in sorted(files):
         if nr.never_served(f) or public_by_design(f):
             continue
