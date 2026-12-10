@@ -1,0 +1,106 @@
+# Self-Healing CT (added Dec 10, 2026; Brent approved the proof of concept).
+# The incident-responder routine (docs/routines/incident.md) runs in a cloud sandbox that can push branches but can't reach
+# Discord or (reliably) the GitHub API. So it only pushes a branch named incident/<fingerprint> with its note in
+# .github/incidents/<fingerprint>.md (plus a fix, if it found one). This workflow does the rest:
+#   1. opens a DRAFT pull request for the branch (or comments on the open one when the routine pushes again)
+#   2. starts the Tests and Lighthouse workflows on it (a PR opened by GitHub Actions doesn't start pull_request workflows on its own)
+#   3. posts the incident to Discord: #run-logs, and #alerts (every incident needs Brent's approval)
+# Nothing here merges anything. Brent reviews and merges from his phone.
+# When the PR is merged or closed, the cleanup job deletes the branch so the same failure can open a new incident later.
+# Needs: Settings > Actions > General > Workflow permissions > "Allow GitHub Actions to create and approve pull requests".
+# If that's off, the PR step fails and the Discord card links a ready-made "open a PR" page instead.
+# Secrets DISCORD_RUNLOGS_WEBHOOK, DISCORD_ALERTS_WEBHOOK; unset = skipped.
+name: Incident PR
+
+on:
+  push:
+    branches: ["incident/**"]
+  # When Brent merges or closes an incident PR, delete its branch. The open branch is what blocks a repeat trigger
+  # (dedupe), so a closed incident must free it: if the same failure comes back later, it becomes a new incident.
+  pull_request:
+    types: [closed]
+
+permissions:
+  contents: write  # only used to delete a closed incident/* branch
+  pull-requests: write
+  actions: write
+
+concurrency:
+  group: incident-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  pr:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Read the incident note
+        id: note
+        run: |
+          fp="${GITHUB_REF_NAME#incident/}"
+          note=".github/incidents/$fp.md"
+          python3 .github/scripts/incident_note.py --file "$note" --jsonl "$RUNNER_TEMP/incident.jsonl"
+          {
+            echo "fp=$fp"
+            echo "note=$note"
+            echo "title=$(python3 .github/scripts/incident_note.py --file "$note" --get title | tr -d '\r\n' | cut -c1-120)"
+            echo "severity=$(python3 .github/scripts/incident_note.py --file "$note" --get severity_label)"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Open or update the draft PR
+        id: pr
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ steps.note.outputs.title }}
+          SEVERITY: ${{ steps.note.outputs.severity }}
+          NOTE: ${{ steps.note.outputs.note }}
+        run: |
+          body="$NOTE"
+          if [ ! -f "$body" ]; then
+            body="$RUNNER_TEMP/missing-note.md"
+            printf 'The incident routine pushed this branch without a note at `%s`. Check the branch.\n' "$NOTE" > "$body"
+          fi
+          url=$(gh pr list --head "$GITHUB_REF_NAME" --state open --json url -q '.[0].url')
+          if [ -n "$url" ]; then
+            gh pr comment "$url" --body "🔁 The incident routine pushed again ($(git rev-parse --short HEAD)). Note updated in \`$NOTE\`."
+          else
+            url=$(gh pr create --draft --base main --head "$GITHUB_REF_NAME" \
+              --title "🚑 $SEVERITY · $TITLE" --body-file "$body")
+          fi
+          echo "url=$url" >> "$GITHUB_OUTPUT"
+          for wf in tests.yml lighthouse.yml; do
+            gh workflow run "$wf" --ref "$GITHUB_REF_NAME" || echo "::warning::could not start $wf"
+          done
+
+      - name: Post to Discord
+        if: always()
+        env:
+          DISCORD_RUNLOGS_WEBHOOK: ${{ secrets.DISCORD_RUNLOGS_WEBHOOK }}
+          DISCORD_ALERTS_WEBHOOK: ${{ secrets.DISCORD_ALERTS_WEBHOOK }}
+          PR_URL: ${{ steps.pr.outputs.url }}
+          FP: ${{ steps.note.outputs.fp }}
+        run: |
+          link="${PR_URL:-$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$GITHUB_REF_NAME?expand=1}"
+          status=$(python3 -c "import json;print(json.loads(open('$RUNNER_TEMP/incident.jsonl').readline())['card_status'])" 2>/dev/null || echo partial)
+          python3 .github/scripts/discord_notify.py --site "Clubhouse Tonight" --job "Incident · {title}" \
+            --status "$status" --from-jsonl "$RUNNER_TEMP/incident.jsonl" --summary "{summary}" \
+            --field "Severity={severity_label}" --field "Fix proposed={fix}" --field "Seen={times_seen}×" \
+            --field "Needs Brent={needs_brent}" --field "PR=$link" --field "Fingerprint=$FP" \
+            --attention-if needs_brent || true
+
+  cleanup:
+    if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'incident/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Delete the incident branch
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          gh api -X DELETE "repos/$GITHUB_REPOSITORY/git/refs/heads/$BRANCH" \
+            && echo "deleted $BRANCH" || echo "$BRANCH already gone"
