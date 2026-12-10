@@ -77,6 +77,5 @@ h2.sec+:not(.sub),.sub+*{margin-top:14px}
 .foot nav{display:flex;flex-wrap:wrap;gap:0 18px;margin-bottom:8px}
 .foot nav a{min-height:44px;min-width:44px;display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
 .foot p{max-width:86ch;margin-top:8px}
-.foot b{color:var(--mute)}
 /* Peacock facts with no link to go with them: plain words, never a button (DESIGN 4.2) */
 .nolink{font-size:14px;font-weight:600;color:var(--mute)}

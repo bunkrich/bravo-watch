@@ -18,11 +18,11 @@ const LINKS = [
   ["For developers", "/developers"], ["Privacy", "/about#privacy"],
 ];
 
-/** The footer. data-nosnippet keeps it out of search snippets (check N22). o: {wide} */
+/** The footer. data-nosnippet keeps it out of search snippets (check N22). o: {wide}
+    No personal name, "vibe coded" or AI-tool credit here: who made the site and how is on /about (main's PR 84, the BUNKRICH Stack rule). */
 function footer(o) {
   return `<footer class="foot" data-nosnippet><div class="wrap${o && o.wide ? " wide" : ""}"><nav aria-label="Site links">${LINKS.map(f => `<a href="${f[1]}">${f[0]}</a>`).join("")}</nav>` +
-    `<p>Fan-made. All times Eastern. Updated every morning. Not affiliated with Bravo, NBCUniversal or Peacock; show names and trademarks belong to their owners. Episode details are summarized in our own words, with links to official sources. Bravo's own schedule comes first; anything not confirmed by Bravo is tagged. Listings are cross-checked with data from <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA).</p>` +
-    `<p><b>Designed and built by <a href="/about">Brent Unkrich</a> · Vibe coded with Claude</b> · <a href="https://github.com/bunkrich/clubhouse-tonight">How it's made</a></p></div></footer>`;
+    `<p>Fan-made. All times Eastern. Updated every morning. Not affiliated with Bravo, NBCUniversal or Peacock; show names and trademarks belong to their owners. Episode details are summarized in our own words, with links to official sources. Bravo's own schedule comes first; anything not confirmed by Bravo is tagged. Listings are cross-checked with data from <a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA).</p></div></footer>`;
 }
 
 /** Fill a template's {{slots}}. A slot the template names but the page did not supply stops the build. */

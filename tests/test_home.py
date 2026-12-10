@@ -173,6 +173,16 @@ class TheBuiltPage(unittest.TestCase):
         self.assertNotIn("color:", plain)
         self.assertRegex(PAGE, r'<article class="prem card" style="--c1:#[0-9a-f]{6};--c2:#[0-9a-f]{6}"')
 
+    def test_the_footer_credits_sources_not_people(self):
+        """Brent's attribution rule (CLAUDE.md, main's PR 84): no personal name, "vibe coded" or AI-tool credit in the homepage footer.
+        Who made the site is on /about. The source credit and the "not affiliated" line stay."""
+        foot = re.search(r"<footer.*?</footer>", PAGE, re.S).group(0)
+        for word in ("Brent", "Unkrich", "ibe coded", "Claude", "Designed and built"):
+            self.assertNotIn(word, foot)
+        self.assertIn("Not affiliated with Bravo, NBCUniversal or Peacock", foot)
+        self.assertIn('<a href="https://www.tvmaze.com">TVmaze</a> (CC BY-SA)', foot)
+        self.assertIn('<a href="/about">About</a>', foot)
+
     def test_no_pictures_and_no_fonts_from_anywhere(self):
         """PLAN 2.7: no logos or cast photos, and nothing loaded from another site."""
         self.assertNotRegex(PAGE, r"<img\b")
