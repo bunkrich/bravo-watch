@@ -762,7 +762,7 @@ None.
 
 - **`/me` first drew broken** (its card laid out sideways, 28 px of sideways scroll at 430 px). Its script set the class `on`, which the shared stylesheet uses for something else. The state is now a `data-counted` attribute.
 - **Parity's first drawing of the beta page compared only the "browser will not copy" path.** Headless Chrome refuses the clipboard, on both sides, so a reworded "copied" message went unseen. The drawing now uses a stand-in clipboard and compares both paths.
-- **16 older tests described Phase 3A's state** (for example "about.html is still v1's"). Each was updated to Phase 3B's state at the same strictness or tighter. None was skipped or deleted.
+- **13 older tests described Phase 3A's state** (for example "about.html is still v1's"). Each was updated to Phase 3B's state at the same strictness or tighter. None was skipped or deleted.
 - **I had first added the mockup's status-tag key to `/about`.** v1 has no such thing, so it was taken out before any check ran.
 - **Headless Chrome tried one background connection of its own** (a Google update host) during the browser tests. This session's network refused it. The tests already pass Chrome the flags that turn that off; nothing from the site was involved.
 - **The container restarted once mid-run.** No work was lost; the full test run and parity were run again from the start afterwards.
@@ -775,7 +775,7 @@ None.
 - **No keyboard or screen-reader pass by hand.**
 - **Lighthouse on the 404 page.** Lighthouse will not score a page that answers 404.
 - **Lighthouse was one run per page here,** not three. The PR's own Lighthouse check covers `/widget`.
-- **The 1180 and 1920 px screenshots were spot-checked,** nine of the 32, not every one. Every 430 px page was looked at in one theme or the other.
+- **The 1180 and 1920 px screenshots were spot-checked,** eight of the 32, not every one. At 430 px every page was looked at in one theme or the other, except the sent state of `/about`.
 
 ### Decisions made by Brent in this session
 
