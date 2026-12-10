@@ -1,31 +1,14 @@
 {
  "date_et": "2026-12-09",
- "finished_et": "2026-12-09T18:45:15-05:00",
- "outcome": "ok",
+ "finished_et": "2026-12-09T19:25:10-05:00",
+ "outcome": "partial",
  "bravo_grid": {
-  "ok": true,
-  "rows": 362,
-  "premieres": 28,
-  "tabs": [
-   "2026-12-09",
-   "2026-12-10",
-   "2026-12-11",
-   "2026-12-12",
-   "2026-12-13",
-   "2026-12-14",
-   "2026-12-15",
-   "2026-12-16",
-   "2026-12-17",
-   "2026-12-18",
-   "2026-12-19",
-   "2026-12-20",
-   "2026-12-21",
-   "2026-12-22",
-   "2026-12-23",
-   "2026-12-24"
-  ],
-  "file": "prefetch/bravo-grid.json",
-  "note": null
+  "ok": false,
+  "rows": 0,
+  "premieres": 0,
+  "tabs": [],
+  "file": null,
+  "note": "not read this morning; bravo-grid.json (if any) is from an earlier run, check its read_at"
  },
  "tvmaze": {
   "state": "ok",
@@ -34,7 +17,9 @@
   "wwhl_rows": 2,
   "file": "prefetch/tvmaze-bravo.json"
  },
- "errors": [],
+ "errors": [
+  "bravo_grid: could not read Bravo schedule: page.waitForSelector: Timeout 20000ms exceeded."
+ ],
  "how_to_use": "Freshness goes by bravo-grid.json's read_at, not date_et. Read within the last 36 hours: it is Bravo's own schedule (cite https://www.bravotv.com/schedule); rows with premiere=true are new episodes; re-confirm tonight's rows on Bravo's live schedule page when it can be read (the live page wins). Older than 36 hours: cross-check only. The daily refresh starts a fresh run itself (workflow_dispatch) before reading this. tvmaze-bravo.json is a TV listing for cross-checks and WWHL guest hints only, under the same 36-hour rule; Bravo wins when they disagree. diff.json (reconcile.py) lists every place data.js differs from this grid: apply each item or record why not.",
  "diff": {
   "ok": true,
