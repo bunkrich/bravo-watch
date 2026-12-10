@@ -29,9 +29,10 @@
       "match": [
         "tests/parity/**", "tests/js/**", "tests/fixtures/README.md", "tests/fixtures/derive_days.py", "tests/fixtures/record_uids.py", "tests/fixtures/day-*/**",
         "tests/v1_validate.py", "tests/test_parity.py", "tests/test_data_rules.py", "tests/test_bundle.py", "tests/test_gates.py",
-        "tests/test_output_rules.py", "tests/test_loader.py", "tests/test_ui.py", "tests/test_v2_workflow.py"
+        "tests/test_output_rules.py", "tests/test_loader.py", "tests/test_ui.py", "tests/test_v2_workflow.py",
+        "tests/test_sw.py", "tests/test_home.py", "tests/test_events.py", "tests/test_facts.py"
       ],
-      "why": "v2's own tests, the parity script and its fixture days (Phase 1)"
+      "why": "v2's own tests, the parity script and its fixture days (Phase 1), and the homepage, service worker, event and facts tests (Phase 2)"
     },
     {
       "class": "new",
@@ -40,16 +41,40 @@
     },
     {
       "class": "by-design",
-      "match": ["version.txt", "sw.js"],
+      "match": ["version.txt"],
       "decision": "PLAN 6.2 and Phase 1 item 8",
       "check": "build-id",
-      "why": "They carry the build ID, which is a hash of the build's own source files, and v2's sources differ from main's. Everything else in them must match"
+      "why": "It is the build ID, which is a hash of the build's own source files, and v2's sources differ from main's. Nothing else may differ"
     },
     {
-      "class": "identical",
+      "class": "by-design",
+      "match": ["sw.js"],
+      "decision": "PLAN section 7 (Phase 2)",
+      "check": "sw-handover",
+      "why": "v2's service worker also saves the shared CSS and JS, and requires them. It is not compared byte for byte: it must pass every handover case of PLAN 7.3 against the worker main built that day, in both directions (cutover and rollback)"
+    },
+    {
+      "class": "facts",
       "match": ["index.html"],
-      "mask": "build-id",
-      "why": "The homepage, still built by v1's generator. It prints the build ID in one place, so each side's own ID is masked before the bytes are compared"
+      "reader": "homepage",
+      "why": "The homepage, migrated in Phase 2: built in Node from src/, restyled. Its facts must equal main's (tests/parity/facts.py). The Peacock view and Past 7 days are drawn in a browser on both sides and compared the same way"
+    },
+    {
+      "class": "by-design",
+      "match": ["site.webmanifest"],
+      "decision": "PLAN 2.7.7 and Phase 2 scope (site.webmanifest colours)",
+      "check": "manifest-colours",
+      "why": "The two colours become v2's page background. Nothing else in it may differ"
+    },
+    {
+      "class": "retired",
+      "match": ["template.html", "prerender.py", "prerendered.json"],
+      "why": "D-02: the homepage is rendered in Node by the code the browser loads, so the Chrome pre-render, its saved copy and v1's page template are gone on v2 (Phase 2)"
+    },
+    {
+      "class": "retired",
+      "match": ["sw.tpl.js"],
+      "why": "v1's service worker source. v2's is src/sw/sw.js (PLAN section 7); a frozen copy of main's stays in src/checks/v1_sw.js for the handover check"
     },
     {
       "class": "by-design",
@@ -78,6 +103,13 @@
       "decision": "PLAN 5.1 (the data rules move into src/checks/data_rules.js, called by check.js)",
       "check": "source",
       "why": "Main's owner-source test copies check.js by itself into a temp folder. On v2 it copies the rule module too (two guarded lines). The tests in it are unchanged"
+    },
+    {
+      "class": "by-design",
+      "match": ["tests/test_public_folder.py"],
+      "decision": "D-02 (template.html is retired on v2, Phase 2)",
+      "check": "source",
+      "why": "Main's test of the published folder names template.html among the private files that must exist. v2 retired that file, so v2's copy names the homepage's template at its new place (src/pages/home.html), with the render code and the service worker's source. That list is the only change; every test in it is unchanged"
     },
     {
       "class": "by-design",

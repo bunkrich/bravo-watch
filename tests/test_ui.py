@@ -1,12 +1,14 @@
-"""The shared design files under src/ui/ (Phase 1, scope item 5): the approved tokens, a base stylesheet and a small script.
+"""The shared design files under src/ui/ and what the build makes of them in /assets/ (Phase 1 item 5, Phase 2).
 
 What these tests hold:
 - every colour written in DESIGN.md's token table is the value in src/ui/tokens.css, in light and in dark
 - the tokens are the approved Phase D mockups' tokens, unchanged (while the mockups still exist)
-- no page uses the files yet, and nobody can open them on the site
-- the stylesheets and the script are well formed
+- the stylesheets and the scripts are well formed, and the scripts ask only for what the site allows
+- /assets/ is exactly what src/build/assets.js makes from the sources, and nobody can open the sources on the site
+- only pages v2 builds load /assets/ (the homepage, from Phase 2)
 """
 import glob
+import json
 import os
 import re
 import subprocess
@@ -102,8 +104,17 @@ class Tokens(unittest.TestCase):
     def test_every_token_a_stylesheet_uses_is_defined(self):
         known = set(self.light) | {"c1", "c2", "mx", "my", "barH"}   # the last five are set per component or by the script
         for f in glob.glob(os.path.join(UI, "*.css")):
-            used = set(re.findall(r"var\(--([\w-]+)", read(f)))
-            self.assertFalse(used - known, f"{os.path.basename(f)} uses a token that tokens.css does not define")
+            css = read(f)
+            own = set(re.findall(r"@property\s+--([\w-]+)", css))   # a property the stylesheet registers itself (the Peacock button's --spin)
+            used = set(re.findall(r"var\(--([\w-]+)", css))
+            self.assertFalse(used - known - own, f"{os.path.basename(f)} uses a token that tokens.css does not define")
+
+    def test_the_properties_a_script_sets_are_the_ones_the_styles_expect(self):
+        set_by_script = set(re.findall(r'style\.setProperty\("--([\w-]+)"', read(os.path.join(UI, "site.js")) + read(os.path.join(UI, "home.js"))))
+        self.assertEqual(set_by_script, {"barH", "mx", "my"})
+        css = "".join(read(f) for f in glob.glob(os.path.join(UI, "*.css")))
+        for name in set_by_script:
+            self.assertIn(f"var(--{name}", css, f"--{name} is set by the script and used by no style")
 
     def test_dark_changes_only_tokens_light_has(self):
         css = re.sub(r"/\*.*?\*/", "", read(os.path.join(UI, "tokens.css")), flags=re.S)
@@ -112,50 +123,148 @@ class Tokens(unittest.TestCase):
             self.assertIn(name, self.light)
 
 
+def top_level(css):
+    """A stylesheet's top-level rules, as the text before each one's first brace."""
+    css = re.sub(r"/\*.*?\*/", "", css, flags=re.S)
+    out, depth, start = [], 0, 0
+    for i, ch in enumerate(css):
+        if ch == "{":
+            if depth == 0:
+                out.append(css[start:i].strip())
+            depth += 1
+        elif ch == "}":
+            depth -= 1
+            if depth == 0:
+                start = i + 1
+    return out
+
+
+SCRIPTS = ("site.js", "home.js")
+STORAGE = {"localStorage": {"umami.disabled", "ctView", "bravoOpen"},   # the owner's opt-out, the view you chose, the sections you opened
+           "sessionStorage": {"ctReloadFor", "ctSwFor"}}                # "already reloaded for this build", so a reload never loops
+
+
 class WellFormed(unittest.TestCase):
     def test_braces_balance_in_each_stylesheet(self):
-        for f in glob.glob(os.path.join(UI, "*.css")):
+        for f in glob.glob(os.path.join(UI, "*.css")) + [os.path.join(ROOT, "assets", "site.css")]:
             css = re.sub(r"/\*.*?\*/", "", read(f), flags=re.S)
             self.assertEqual(css.count("{"), css.count("}"), os.path.basename(f))
             self.assertGreater(css.count("{"), 3)
 
-    def test_the_script_parses_and_talks_to_nobody(self):
-        js = os.path.join(UI, "site.js")
-        r = subprocess.run(["node", "--check", js], capture_output=True, text=True)
-        self.assertEqual(r.returncode, 0, r.stderr)
-        code = read(js)
-        for banned in ("fetch(", "XMLHttpRequest", "document.cookie", "localStorage", "import(", "eval("):
-            self.assertNotIn(banned, code)
+    def test_the_scripts_parse(self):
+        for name in SCRIPTS + ("../render/schedule.js", "../sw/sw.js", "../build/home.js", "../build/page.js", "../build/assets.js"):
+            r = subprocess.run(["node", "--check", os.path.join(UI, name)], capture_output=True, text=True)
+            self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_the_scripts_ask_only_for_what_the_site_allows(self):
+        """Phase 1's script talked to nobody. Phase 2's may: read /version.txt (is there a newer build?), register
+        /sw.js, load the two analytics scripts on the live hostname, and remember five small things on the device.
+        Anything beyond that list fails here, so a new request or a new stored value is a decision, not a side effect."""
+        for name in SCRIPTS:
+            code = read(os.path.join(UI, name))
+            for banned in ("XMLHttpRequest", "document.cookie", "import(", "eval(", "sendBeacon", "WebSocket", "indexedDB", "new Function"):
+                self.assertNotIn(banned, code, name)
+            self.assertEqual(set(re.findall(r"\bfetch\(\s*([^,)]+)", code)), {'"/version.txt"'} if name == "site.js" else set(), name)
+            for store, allowed in STORAGE.items():
+                keys = set(re.findall(r"\b%s\.\w+\(\s*\"([^\"]+)\"" % store, code))
+                self.assertLessEqual(keys, allowed, f"{name} keeps something new in {store}")
+                self.assertEqual(len(re.findall(r"\b%s\." % store, code)), len(re.findall(r"\b%s\.\w+\(\s*\"" % store, code)), f"{name}: a {store} key that is not written out")
+        render = read(os.path.join(ROOT, "src", "render", "schedule.js"))
+        for banned in ("fetch(", "localStorage", "sessionStorage", "document.", "window.", "Date.now", "new Date()"):
+            self.assertNotIn(banned, render, "the shared render code runs in the build too: it reads no clock, no page and no storage")
 
     def test_a_broken_script_would_be_caught(self):
         r = subprocess.run(["node", "--check", "-"], input=read(os.path.join(UI, "site.js")).replace("})();", "}();", 1) + "\n(", capture_output=True, text=True)
         self.assertNotEqual(r.returncode, 0)
 
     def test_the_two_reduce_rules_come_last(self):
-        css = re.sub(r"/\*.*?\*/", "", read(os.path.join(UI, "base.css")), flags=re.S).strip().splitlines()
-        css = [line for line in css if line.strip()]
-        self.assertTrue(css[-2].startswith("@media (prefers-reduced-motion:reduce)"))
-        self.assertTrue(css[-1].startswith("@media (prefers-reduced-transparency:reduce)"))
+        """Motion and glass are switched off by the last two rules a browser reads, so nothing after them can switch
+        them back on. They live in motion.css, which is the last file in the built stylesheet."""
+        for f in (os.path.join(UI, "motion.css"), os.path.join(ROOT, "assets", "site.css")):
+            rules = top_level(read(f))
+            self.assertEqual(re.sub(r"\s+", "", rules[-2]), "@media(prefers-reduced-motion:reduce)", os.path.basename(f))
+            self.assertEqual(re.sub(r"\s+", "", rules[-1]), "@media(prefers-reduced-transparency:reduce)", os.path.basename(f))
+        order = subprocess.run(["node", "-e", 'console.log(JSON.stringify(require(process.argv[1]).CSS))', os.path.join(ROOT, "src", "build", "assets.js")],
+                               capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(order.stdout), ["ui/tokens.css", "ui/base.css", "ui/kit.css", "ui/schedule.css", "ui/motion.css"])
 
 
-class NotUsedYet(unittest.TestCase):
-    """Phase 1 changes nothing a visitor sees: no page loads these files, and the site does not serve them."""
+class Built(unittest.TestCase):
+    """/assets/ is build output: what src/build/assets.js makes from the sources, and nothing else."""
 
-    def test_no_public_page_or_script_mentions_them(self):
+    @classmethod
+    def setUpClass(cls):
+        r = subprocess.run(["node", "-e", 'console.log(JSON.stringify(require(process.argv[1]).build()))', os.path.join(ROOT, "src", "build", "assets.js")],
+                           capture_output=True, text=True, check=True)
+        cls.fresh = json.loads(r.stdout)
+
+    def test_the_committed_files_are_what_the_sources_build(self):
+        self.assertEqual(sorted(os.listdir(os.path.join(ROOT, "assets"))), sorted(self.fresh), "a file in assets/ that the build does not make, or one it makes that is missing")
+        for name, text in self.fresh.items():
+            self.assertEqual(read(os.path.join(ROOT, "assets", name)), text, f"assets/{name} was edited by hand or is out of date: run python3 build.py")
+
+    def test_what_ships_is_the_tested_code_without_its_comments(self):
+        """The build drops blank lines, indentation and comments that fill whole lines, and rewrites nothing else.
+        Worked out again here in Python, line by line, and compared with what Node wrote."""
+        def stripped(text):
+            out, block = [], False
+            for raw in text.split("\n"):
+                l = raw.strip()
+                if block:
+                    block = not l.endswith("*/")
+                    continue
+                if not l or l.startswith("//"):
+                    continue
+                if l.startswith("/*"):
+                    block = not l.endswith("*/")
+                    continue
+                out.append(l)
+            return "\n".join(out) + "\n"
+        for name, sources in (("site.js", ["ui/site.js"]), ("home.js", ["render/schedule.js", "ui/home.js"])):
+            want = "".join(stripped(read(os.path.join(ROOT, "src", f))) for f in sources)
+            self.assertEqual(self.fresh[name], want, name)
+            self.assertGreater(len(want), 2000)
+
+    def test_the_stylesheet_keeps_every_rule(self):
+        """Comments and spacing go; every rule and every value stays, in the same order."""
+        src = "".join(read(os.path.join(ROOT, "src", f)) + "\n" for f in ("ui/tokens.css", "ui/base.css", "ui/kit.css", "ui/schedule.css", "ui/motion.css"))
+        bare = lambda css: re.sub(r"\s+", "", re.sub(r"/\*.*?\*/", "", css, flags=re.S)).replace(";}", "}")
+        self.assertEqual(bare(self.fresh["site.css"]), bare(src))
+        self.assertEqual(len(top_level(self.fresh["site.css"])), len(top_level(src)))
+        self.assertNotIn("/*", self.fresh["site.css"])
+
+
+class WhoUsesThem(unittest.TestCase):
+    """Phase 2: the homepage is the first page on the shared files. Pages v1 still builds do not load them."""
+
+    def test_only_pages_v2_builds_load_the_shared_files(self):
         cfg = nr.load(ROOT)
         for path in output.public_files(ROOT, cfg):
-            if path.endswith((".html", ".js", ".css")) and not path.startswith("v2-design/"):
+            if path.endswith((".html", ".js", ".css")) and not path.startswith(("v2-design/", "assets/")):
                 text = read(os.path.join(ROOT, path))
                 self.assertNotIn("src/ui", text, path)
-                self.assertNotIn("/assets/", text, path)
+                if path not in output.MIGRATED and path != "sw.js":
+                    self.assertNotIn("/assets/", text, f"{path} is still built by v1 and must not depend on v2's files")
 
-    def test_the_site_does_not_serve_them(self):
+    def test_the_homepage_loads_each_of_them_once_with_the_build_id(self):
+        home, build = read(os.path.join(ROOT, "index.html")), read(os.path.join(ROOT, "version.txt")).strip()
+        self.assertEqual(re.findall(r'(?:href|src)="(/assets/[^"]+)"', home),
+                         [f"/assets/site.css?v={build}", f"/assets/site.js?v={build}", f"/assets/home.js?v={build}"])
+        self.assertNotIn("<style>", home.split("<noscript>")[0], "the page's styles live in the shared stylesheet, not in the page")
+        self.assertEqual(len(re.findall(r"<script\b(?![^>]*\bsrc=)(?![^>]*type=\"(?:application/ld\+json|application/json|speculationrules)\")", home)), 0,
+                         "the homepage runs no inline script: its code is in the two shared files")
+
+    def test_the_site_does_not_serve_the_sources(self):
         cfg = nr.load(ROOT)
-        for name in sorted(os.listdir(UI)):
-            self.assertTrue(nr.blocked(cfg, f"/src/ui/{name}"), f"/src/ui/{name} must answer 404")
+        for folder in ("ui", "render", "pages", "build", "sw", "checks", "data"):
+            for name in sorted(os.listdir(os.path.join(ROOT, "src", folder))):
+                self.assertTrue(nr.blocked(cfg, f"/src/{folder}/{name}"), f"/src/{folder}/{name} must answer 404")
 
-    def test_nothing_was_built_into_a_public_folder(self):
-        self.assertFalse(os.path.exists(os.path.join(ROOT, "assets")), "assets/ is where Phase 2 puts the built CSS and JS; Phase 1 builds none")
+    def test_the_built_files_are_public(self):
+        cfg = nr.load(ROOT)
+        for name in os.listdir(os.path.join(ROOT, "assets")):
+            self.assertTrue(nr.is_public(cfg, "assets/" + name))
+            self.assertTrue(output.public_by_design("assets/" + name))
 
 
 if __name__ == "__main__":

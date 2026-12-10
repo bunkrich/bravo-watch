@@ -1,0 +1,295 @@
+(function (root, make) {
+if (typeof module === "object" && module.exports) module.exports = make();
+else root.CTRender = make();
+})(typeof self !== "undefined" ? self : this, function () {
+"use strict";
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DOWL = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const dt = s => new Date(s + "T12:00:00Z");
+const addDays = (s, n) => { const d = dt(s); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };
+const dow = s => DOW[dt(s).getUTCDay()], dowl = s => DOWL[dt(s).getUTCDay()];
+const md = s => MON[dt(s).getUTCMonth()] + " " + dt(s).getUTCDate();           // Dec 9
+const dmd = s => dow(s) + ", " + md(s);                                         // Wed, Dec 9
+const mdy = s => md(s) + ", " + dt(s).getUTCFullYear();                         // Dec 9, 2026
+const diff = (a, b) => Math.round((dt(b) - dt(a)) / 864e5);
+const parts = t => { let [h, m] = t.split(":").map(Number); const p = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return [h + ":" + String(m).padStart(2, "0"), p]; };
+const t12 = t => t ? parts(t).join(" ") : "time TBA";                           // 9:00 PM
+const NY = new Intl.DateTimeFormat("en-CA", { timeZone: "America/New_York", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const ny = ms => { const f = NY.formatToParts(new Date(ms)), g = t => f.find(x => x.type === t).value; return { d: g("year") + "-" + g("month") + "-" + g("day"), h: +g("hour") % 24, m: +g("minute") }; };
+const etMs = (d, t) => {
+const [y, mo, da] = d.split("-").map(Number), [h, mi] = (t || "00:00").split(":").map(Number), want = Date.UTC(y, mo - 1, da, h, mi);
+let g = want + 5 * 36e5;
+for (let k = 0; k < 2; k++) { const n = ny(g), [a, b, c] = n.d.split("-").map(Number); g += want - Date.UTC(a, b - 1, c, n.h, n.m); }
+return g;
+};
+const tvDay = n => n.h < 6 ? addDays(n.d, -1) : n.d;
+const today = now => tvDay(ny(now));
+const isLive = (d, now) => now >= etMs(d, "06:00");                             // has that morning's 6:00 AM Peacock drop happened?
+const CHEV = '<svg class="chev" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7.5l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const PLAY = '<svg width="10" height="10" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg>';
+const ic = d => '<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
+const ICO = { play: ic('<path d="M7.5 4.5v15l12-7.5z"/>'), list: ic('<path d="M8.5 6h12M8.5 12h12M8.5 18h12M3.6 6h.01M3.6 12h.01M3.6 18h.01"/>'), clock: ic('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>') };
+const ST = { ok: "Confirmed", li: "Listing", rep: "Reported", chk: "Unconfirmed" };
+const unsure = k => k === "li" || k === "rep" || k === "chk";
+const pill = (k, pre) => ST[k] ? `<span class="st${k === "ok" ? " ok" : k === "chk" ? " chk" : ""}" data-fact="status">${k === "ok" ? "✓ " : ""}${pre || ""}${ST[k]}</span>` : "";
+const qpill = (k, pre) => unsure(k) ? pill(k, pre) : "";
+const okPill = k => unsure(k) ? "" : pill(k);
+const count = (date, time, now) => {
+const unit = (v, s, p) => [v, v === 1 ? s : p];
+if (!time) { const dd = Math.max(0, diff(ny(now).d, date)), wk = Math.floor(dd / 7); return (wk ? [unit(wk, "week", "weeks"), unit(dd % 7, "day", "days")] : [unit(dd, "day", "days")]).concat([["TBA", "time"]]); }
+const m = Math.max(0, Math.round((etMs(date, time) - now) / 6e4)), dd = Math.floor(m / 1440), wk = Math.floor(dd / 7), hr = Math.floor(m % 1440 / 60), mi = m % 60;
+return wk ? [unit(wk, "week", "weeks"), unit(dd % 7, "day", "days"), unit(hr, "hr", "hrs")] : dd ? [unit(dd, "day", "days"), unit(hr, "hr", "hrs"), unit(mi, "min", "min")] : [unit(hr, "hr", "hrs"), unit(mi, "min", "min"), ["ET", t12(time)]];
+};
+const countHtml = t => t.map(x => `<div><b>${x[0]}</b><span>${x[1]}</span></div>`).join("");
+const words = (view, past) => {
+const pk7 = view === "peacock";
+return {
+h1: (past ? "Two Weeks" : pk7 ? "Next 7 Days" : "Next 7 Nights") + " on " + (pk7 ? "Peacock" : "Bravo"),
+lede: pk7 ? "Every new Bravo episode lands on Peacock the next morning at 6:00 AM ET. Here is what you can watch, and when." : "Every new Bravo episode, WWHL guest and Peacock drop. Updated daily.",
+lineup: pk7 ? "Weekly Peacock Drops" : "Current Weekly Lineup",
+label: pk7 ? "The next 7 days on Peacock" : "The next 7 nights on Bravo",
+};
+};
+function schedule(D, pages) {
+const P = new Set(pages || []), E = D.EPISODES, W = D.WWHL;
+const sh = n => D.SHOWS[n] || [n.replace(/[^A-Z]/g, "").slice(0, 3) || n.slice(0, 2).toUpperCase(), "#7b6be0", "#3f2f9c", "tv", ""];
+const fn = n => (D.FULL && D.FULL[n]) || n;
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+const hasPage = s => P.has(slug(s));                 // only shows that have their own page get linked
+const vars = n => { const s = sh(n); return `--c1:${s[1]};--c2:${s[2]}`; };
+const badge = (n, own) => { const c = sh(n)[0]; return `<span class="badge${c.length > 3 ? " b4" : ""}"${own ? ` style="${vars(n)}"` : ""} aria-hidden="true">${esc(c)}</span>`; };
+const full = n => fn(n) !== n ? `<p class="full" data-fact="full">${esc(fn(n))}</p>` : "";
+const showLink = n => hasPage(n) ? `<a class="txt" href="/${slug(n)}" data-fact="page" data-track="show_page">${ICO.list}All episodes</a>` : "";
+const guestsLink = `<a class="txt" href="/wwhl" data-fact="page" data-track="show_page">${ICO.list}All guests</a>`;
+const acts = h => h ? `<div class="acts">${h}</div>` : "";
+const facts = h => h ? `<p class="facts">${h}</p>` : "";
+const peacockUrl = (show, ep) => ep || sh(show)[4] || "";
+const dropOf = e => e[6] && e[6] !== "streaming" ? e[6] : addDays(e[0], 1);
+const pkLive = (u, name, plain) => u ? `<a class="pk live" href="${esc(u)}" data-fact="pk" data-track="peacock" aria-label="Watch on Peacock: ${esc(name)}">${PLAY}Watch on Peacock</a>` : plain ? `<span class="nolink" data-fact="pk">On Peacock now</span>` : "";
+const pkSoon = (u, when, plain) => u ? `<a class="pk" href="${esc(u)}" data-fact="pk" data-track="peacock">${ICO.play}Peacock · ${esc(when)}</a>` : plain ? `<span class="nolink" data-fact="pk">Peacock · ${esc(when)}</span>` : "";
+const pk = (d, show, early, ep, name, now) => {
+const u = peacockUrl(show, ep);
+if (early === "streaming") return pkLive(u, name, 1);
+const drop = early || addDays(d, 1);
+return isLive(drop, now) ? pkLive(u, name, 1) : pkSoon(u, (early ? "early · " : "") + dow(drop) + " 6 AM", 1);
+};
+const pkStatus = (live, u, drop, name) => live ? pkLive(u, name) : pkSoon(u, dow(drop) + " 6 AM");
+let rid = 0;
+const tm = (t, small, live) => `<span data-fact="time">${t ? parts(t)[0] + `<span class="ap"> ${parts(t)[1]}</span>` : "TBA"}</span>${small ? `<small>${small}</small>` : ""}${live ? '<small class="on" data-fact="onnow">On now</small>' : ""}`;
+const row = o => {
+const id = "p" + (++rid);
+return `<div class="row" style="${vars(o.show)}" data-facts="${o.kind}"><button type="button" aria-expanded="false" aria-controls="${id}" data-track="row_open">` +
+(o.tm == null ? "" : `<span class="tm">${o.tm}</span>`) + badge(o.show) +
+`<span class="what"><b data-fact="show">${o.title}</b><span class="s"${o.sub2 ? ` data-fact="${o.sub2}"` : ""}>${o.sub}</span>${o.pill || ""}</span>${CHEV}</button>` +
+`<div class="panel" id="${id}">${o.panel}</div></div>`;
+};
+const runtime = e => +e[8] || (/90 min/i.test(e[3]) ? 90 : /two.hour|2 hours/i.test(e[3]) ? 120 : 60);
+const airing = (d, t, mins, now) => { if (!t) return false; const st = etMs(d, t); return now >= st && now < st + mins * 6e4; };
+const onNow = (e, now) => airing(e[0], e[1], runtime(e), now);
+const code = e => e[2] + " " + e[3].split(" · ")[0];
+const syn = e => e[5] ? `<p data-fact="syn">${esc(e[5])}</p>` : "";
+const epRow = (e, now) => row({
+kind: "ep", show: e[2], tm: tm(e[1], "", onNow(e, now)), title: esc(e[2]), sub: esc(e[3]), sub2: "desc", pill: qpill(e[4]),
+panel: full(e[2]) + syn(e) +
+facts(`<span data-fact="at">${dmd(e[0])} · ${e[1] ? t12(e[1]) + " ET" : "time TBA"}</span>${e[6] === "streaming" ? '<span data-fact="already">Already on Peacock</span>' : ""}${okPill(e[4])}`) +
+acts(pk(e[0], e[2], e[6], e[7], code(e), now) + showLink(e[2])),
+});
+const wwFor = (d, now) => {
+const a = (W.airings || {})[d], g = (W.guests || {})[d], off = (W.off || []).find(o => d >= o[0] && d <= o[1]);
+if (!a && off) { const wd = dt(d).getUTCDay(); return wd === 5 || wd === 6 ? null : { off: 1, ds: off[2].split(" · ")[0], st: off[3] }; }
+if (!a && !g) return null;
+const at = a ? a[1] : "", ad = at.slice(0, 10), t = at.slice(11), late = !!at && ad > d;
+return {
+nm: g ? g[0] : "", t, late, live: !!at && airing(ad, t, +(a && a[3]) || 30, now),
+when: late ? `Late ${dow(d)} · airs ${dow(ad)} ${t12(t)} ET` : "",   // a primetime airing already shows its time; only after-midnight nights need the line
+st: g ? g[1] : a ? a[2] : null,
+gq: g && unsure(g[1]) ? [g[1], "Guests: "] : a && unsure(a[2]) ? [a[2], ""] : null,
+};
+};
+const wwName = esc(fn("WWHL") !== "WWHL" ? fn("WWHL") : "Watch What Happens Live with Andy Cohen");
+const guests = w => w.nm ? esc(w.nm) : "Guests not announced yet";
+const wwRow = (w, d, now) => w.off
+? `<p class="k" data-facts="off"><b>WWHL</b> · <span data-fact="text">${esc(w.ds)}</span> ${pill(w.st)}</p>`
+: row({
+kind: "ww", show: "WWHL", tm: w.t ? tm(w.t, w.late ? "late night" : "", w.live) : "", title: "WWHL", sub: guests(w), sub2: "guests", pill: w.gq ? qpill(w.gq[0], w.gq[1]) : "",
+panel: `<p class="full">${wwName}</p>` + (w.when ? `<p data-fact="when">${esc(w.when)}</p>` : "") +
+facts((w.when ? "" : `<span data-fact="at">${dmd(d)}${w.t ? " · " + t12(w.t) + " ET" : ""}</span>`) + (w.st && !w.gq ? pill(w.st) : "")) +
+acts(pk(d, "WWHL", "", "", "WWHL, " + dmd(d), now) + guestsLink),
+});
+const asFor = (d, eps, now) => D.AFTERSHOWS.filter(a => a.on && a.time && eps.some(e => e[2] === a.show)).map(a => ({
+t: a.time, html: row({
+kind: "as", show: a.show, tm: tm(a.time, "online"), title: esc(a.show) + " After Show", sub: "Online only · BravoTV.com + YouTube", pill: qpill(a.st),
+panel: facts(okPill(a.st)) + acts((a.pk && a.pkurl ? pk(d, a.show, null, a.pkurl, a.show + " After Show", now) : "") + `<a class="txt" href="${esc(a.url)}" data-fact="online">Watch online</a>`),
+}),
+}));
+const pkRow = (e, now) => {
+const drop = dropOf(e), live = isLive(drop, now), aired = !e[1] || now >= etMs(e[0], e[1]);
+return row({
+kind: "ep", show: e[2], title: esc(e[2]), sub: esc(e[3]), sub2: "desc", pill: qpill(e[4]),
+panel: full(e[2]) + syn(e) +
+facts(`<span data-fact="aired">${e[6] ? "Early drop · airs on Bravo" : aired ? "Aired on Bravo" : "Airs on Bravo"} ${dow(e[0])} ${t12(e[1])}${e[1] ? " ET" : ""}</span>`) +
+acts(pkStatus(live, peacockUrl(e[2], e[7]), drop, code(e)) + showLink(e[2])),
+});
+};
+const wwPkRow = (w, d, now) => {
+const live = isLive(d, now);
+return row({
+kind: "ww", show: "WWHL", title: "WWHL", sub: guests(w), sub2: "guests", pill: w.gq ? qpill(w.gq[0], w.gq[1]) : "",
+panel: `<p class="full">${wwName}</p>` + facts(w.st && !w.gq ? pill(w.st) : "") + acts(pkStatus(live, W.peacock, d, "WWHL, " + dmd(addDays(d, -1))) + guestsLink),
+});
+};
+const asPkRows = (d, now) => D.AFTERSHOWS.filter(a => a.on && a.pk && E.some(e => e[2] === a.show && e[0] === addDays(d, -1))).map(a => {
+const live = isLive(d, now);
+return row({
+kind: "as", show: a.show, title: esc(a.show) + " After Show", sub: "On Peacock the morning after " + esc(a.show), pill: qpill(a.st),
+panel: facts(`<span data-fact="aired">Online ${dow(addDays(d, -1))} ${t12(a.time)}${a.time ? " ET" : ""}</span>${okPill(a.st)}`) +
+acts(a.pkurl ? pkStatus(live, a.pkurl, d, a.show + " After Show") : `<a class="txt" href="${esc(a.url)}" data-fact="online">Where to watch</a>`),
+});
+});
+const days = (now, view, past) => {
+rid = 0;
+const t0 = today(now), pk7 = view === "peacock", first = E.map(e => e[0]).sort()[0] || t0, byTime = (a, b) => a[1].localeCompare(b[1]);
+let out = "";
+for (let i = past ? -7 : 0; i < 7; i++) {
+const d = addDays(t0, i);
+const lbl = i === 0 ? (pk7 ? "Today" : "Tonight") : i === 1 ? "Tomorrow" : i === -1 ? (pk7 ? "Yesterday" : "Last night") : dowl(d);
+const none = night => night < first ? "Not tracked yet" : night <= D.LISTED_THROUGH ? "Nothing new" + (i ? "" : pk7 ? " today" : " tonight") : "Not listed yet";
+let body, q = "", tag = "";
+if (pk7) {
+const eps = E.filter(e => e[6] !== "streaming" && dropOf(e) === d).sort(byTime), w = wwFor(addDays(d, -1), now);
+const rows = eps.map(e => pkRow(e, now)).concat(asPkRows(d, now));
+if (w && !w.off) rows.push(wwPkRow(w, d, now));
+body = rows.join("");
+if (rows.length && isLive(d, now)) tag = "On Peacock now";
+if (!rows.length) q = none(addDays(d, -1));
+} else {
+const eps = E.filter(e => e[0] === d).sort(byTime), w = wwFor(d, now);
+body = (eps.length ? eps.map(e => ({ t: e[1], html: epRow(e, now) })).concat(asFor(d, eps, now)).sort((x, y) => x.t.localeCompare(y.t)).map(x => x.html).join("") : "") + (w ? wwRow(w, d, now) : "");
+if (!eps.length && (!w || w.off)) q = none(d);
+}
+out += `<article class="day card${i ? "" : " now"}${i < 0 ? " past" : ""}${body ? "" : " none"}" data-date="${d}" data-facts="day"><header><h2><span class="dn" data-fact="label">${lbl}</span>` +
+(q ? `<span class="quiet" data-fact="quiet">${q}</span>` : "") + (tag ? `<span class="live-tag" data-fact="quiet">${tag}</span>` : "") +
+`</h2><span class="date" data-fact="date">${i ? md(d) : dmd(d)}${pk7 ? (body ? " · 6:00 AM ET" : "") : i ? "" : " · times ET"}</span></header>${body}</article>`;
+}
+return out;
+};
+const sig = now => E.filter(e => onNow(e, now)).map(e => e[0] + e[2]).join() + "|" + Object.keys(W.airings || {}).filter(k => { const w = wwFor(k, now); return w && w.live; }).join();
+const lineup = (now, view) => {
+const pk7 = view === "peacock", wd = dt(today(now)).getUTCDay(), G = D.GRID;
+const already = s => { const r = E.filter(e => e[2] === s); return r.length > 0 && r.every(e => e[6] === "streaming"); };
+const rows = pk7 ? G.map((g, i) => [g[0], G[(i + 6) % 7][1].filter(s => !/After Show/.test(s[2]) && !already(s[1])).map(s => ["06:00", s[1], s[2], ""])]) : G;
+const slot = s => {
+const after = /After Show/.test(s[2]), u = sh(s[1])[4], f = esc(fn(s[1])), nm = `${f} <small data-fact="season">${esc(s[2])}</small>`;
+return `<div class="lu-it" data-facts="slot">${pk7 ? "" : `<span class="tm" data-fact="time">${t12(s[0])}</span>`}` +
+(hasPage(s[1]) ? `<a class="nm" href="/${slug(s[1])}" data-fact="name" data-track="show_link">${nm}</a>` : `<span class="nm" data-fact="name">${nm}</span>`) +
+(s[3] ? `<span class="nt" data-fact="note">${esc(s[3])}</span>` : "") +
+(u && !after ? `<a class="pk pko lpk" href="${esc(u)}" data-fact="pk" data-track="peacock" aria-label="Watch ${f} on Peacock">${PLAY}Peacock</a>` : "") + "</div>";
+};
+return `<div class="lu card">${rows.map((g, i) => `<div class="lu-day${i === wd ? " today" : ""}" data-facts="lu" data-key="${g[0]}"><b${i === wd ? ' data-fact="today"' : ""}>${g[0]}</b><div>${g[1].length ? g[1].map(slot).join("") : '<p class="lu-none" data-fact="none">No new originals</p>'}</div></div>`).join("")}</div>` +
+`<p class="note" data-fact="note">${pk7 ? "New episodes hit Peacock at 6:00 AM the morning after they air. WWHL lands the next morning too." : "WWHL airs Sunday to Thursday nights, but Bravo moves its time night to night (some nights after midnight), so check each night above."}</p>`;
+};
+return { days, lineup, sig, wwFor, onNow, sh, fn, slug, hasPage, vars, badge };
+}
+return { schedule, esc, dt, addDays, dow, dowl, md, dmd, mdy, diff, parts, t12, ny, etMs, tvDay, today, isLive, pill, ST, unsure, count, countHtml, words, CHEV, PLAY, ICO, ic };
+});
+(function () {
+"use strict";
+var d = document, R = window.CTRender, box = d.getElementById("ct-data"), $ = function (id) { return d.getElementById(id); };
+if (!R || !box) return;
+var C = JSON.parse(box.textContent), S = R.schedule(C.D, C.pages), track = window.ctTrack || function () { };
+var view = "bravo", past = false, drawn = { day: C.day, view: "bravo", past: false, sig: C.sig };   // drawn: what the page shows right now
+try { var q = new URLSearchParams(location.search).get("view"); view = q === "peacock" || q === "bravo" ? q : localStorage.getItem("ctView") === "peacock" ? "peacock" : "bravo"; } catch (e) { }
+var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+var vt = function (f) {
+if (!d.startViewTransition || reduce) return f();
+var done = false, run = function () { if (!done) { done = true; f(); } };
+try { d.startViewTransition(run); } catch (e) { run(); }
+setTimeout(run, 350);
+};
+function tidy(day) {
+d.querySelectorAll("[data-until]").forEach(function (el) { el.hidden = el.getAttribute("data-until") < day; });
+var none = $("noprem"), ev = $("s-events");
+if (none) none.hidden = !!d.querySelector("#prem .prem:not([hidden])");
+if (ev) ev.hidden = !ev.querySelector(".ep:not([hidden])");
+}
+function tick() {
+var now = Date.now();
+d.querySelectorAll(".count").forEach(function (el) {
+var t = R.count(el.getAttribute("data-date"), el.getAttribute("data-time"), now);
+el.innerHTML = R.countHtml(t); el.classList.toggle("c2", t.length === 2);
+});
+}
+function stale() {
+var off = navigator.onLine === false, old = R.diff(C.D.UPDATED, R.today(Date.now())) > 2, el = $("stale");
+el.textContent = off ? "Offline · saved " + R.md(C.D.UPDATED) : old ? "Refresh overdue" : ""; el.hidden = !(off || old);
+}
+function draw(keep) {
+var now = Date.now(), day = R.today(now), pk7 = view === "peacock", w = R.words(view, past), days = $("days");
+var open = keep ? [].map.call(days.querySelectorAll('[aria-expanded="true"]'), function (b) { return b.getAttribute("aria-controls"); }) : null;
+days.innerHTML = S.days(now, view, past);
+if (open) days.querySelectorAll("[aria-controls]").forEach(function (b) { b.setAttribute("aria-expanded", String(open.indexOf(b.getAttribute("aria-controls")) >= 0)); });
+if (day !== drawn.day || view !== drawn.view) $("lu").innerHTML = S.lineup(now, view);
+$("wkH").textContent = w.h1; $("lede").textContent = w.lede; $("luT").textContent = w.lineup; $("week").setAttribute("aria-label", w.label);
+$("today").textContent = R.dmd(day);
+d.body.classList.toggle("pkview", pk7); days.classList.toggle("nopk", pk7);
+d.querySelectorAll(".seg button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-v") === view)); });
+$("pastB").lastChild.textContent = past ? "Back to tonight" : "Past 7 days";
+drawn = { day: day, view: view, past: past, sig: S.sig(now) };
+window.ctToday = day;
+tidy(day); stale();
+}
+function freshen() {
+var now = Date.now();
+if (R.today(now) !== drawn.day) return draw(false);
+if (view !== "bravo" || past || S.sig(now) === drawn.sig) return;
+var f = d.activeElement, key = f && f.closest && f.closest("#days") ? (f.getAttribute("aria-controls") || f.getAttribute("href")) : null;
+draw(true);
+if (key) { var el = [].filter.call(d.querySelectorAll("#days [aria-controls],#days a[href]"), function (x) { return (x.getAttribute("aria-controls") || x.getAttribute("href")) === key; })[0]; if (el) el.focus({ preventScroll: true }); }
+}
+function atSix() {
+var n = R.ny(Date.now()), next = R.etMs(n.h < 6 ? n.d : R.addDays(n.d, 1), "06:00");
+setTimeout(function () { freshen(); atSix(); }, Math.max(1000, next - Date.now() + 1500));
+}
+window.ctToday = C.day;
+if (view !== "bravo" || R.today(Date.now()) !== C.day || S.sig(Date.now()) !== C.sig) draw(false); else { tidy(C.day); stale(); }
+tick(); setInterval(tick, 60000);
+atSix(); setInterval(freshen, 3 * 60000);
+d.addEventListener("visibilitychange", function () { if (d.visibilityState === "visible") freshen(); });
+addEventListener("pageshow", function (e) { if (e.persisted) freshen(); });
+addEventListener("offline", stale); addEventListener("online", stale);
+d.querySelectorAll(".seg button").forEach(function (b) {
+b.addEventListener("click", function () {
+var v = b.getAttribute("data-v");
+if (view === v) return;
+view = v; try { localStorage.setItem("ctView", view); } catch (e) { }
+vt(function () { draw(false); });
+track(b.getAttribute("data-track"), { to: view });
+});
+});
+$("pastB").addEventListener("click", function () {
+past = !past;
+vt(function () {
+draw(false);
+var to = d.querySelector(past ? "#days .day" : "#days .day.now");
+if (to && (past || to.getBoundingClientRect().top < 0)) to.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: past ? "nearest" : "start" });
+});
+track(this.getAttribute("data-track"), { on: past, view: view });
+});
+var openIds = []; try { openIds = JSON.parse(localStorage.getItem("bravoOpen") || "[]"); } catch (e) { }
+d.querySelectorAll("details.fold").forEach(function (f) {
+if (openIds.indexOf(f.id) >= 0) f.open = true;
+f.addEventListener("toggle", function () { try { localStorage.setItem("bravoOpen", JSON.stringify([].map.call(d.querySelectorAll("details.fold[open]"), function (x) { return x.id; }))); } catch (e) { } });
+});
+var cb = $("calCopy"), st = $("calSt"), timer = 0;
+cb.addEventListener("click", function () {
+var u = "https://clubhousetonight.com/calendar.ics";
+var done = function (ok) {
+clearTimeout(timer);
+if (ok) { cb.textContent = "Link copied ✓"; st.textContent = "Calendar link copied."; timer = setTimeout(function () { cb.textContent = "Copy link"; st.textContent = ""; }, 2500); }
+else { cb.textContent = "Copy link"; st.innerHTML = 'Couldn\'t copy. Select the link and copy it:<input class="inp" readonly aria-label="Calendar link" value="' + u + '">'; var i = st.querySelector("input"); i.addEventListener("focus", function () { i.select(); }); i.focus(); }
+};
+try { navigator.clipboard.writeText(u).then(function () { done(true); }, function () { done(false); }); } catch (e) { done(false); }
+});
+})();

@@ -18,7 +18,9 @@ import re
 import subprocess
 
 from . import day_one
+from . import dom
 from . import netlify_rules as nr
+from . import page_facts
 
 # Folders and files that are never part of the published site (git-ignored, or build leftovers).
 NOT_SITE = {".git", "node_modules", "__pycache__", ".netlify", ".screenshots", ".parity", ".pytest_cache",
@@ -233,30 +235,46 @@ DATA_BUDGET = {"extras/data/world.json": 56_000, "extras/data/trips.json": 16_00
 SHARED = re.compile(r"""<link\b(?=[^>]*\brel\s*=\s*["']?stylesheet)[^>]*\bhref\s*=\s*["']?(/[^"'\s>?#]+)|<script\b[^>]*\bsrc\s*=\s*["']?(/[^"'\s>?#]+)""", re.I)
 
 
+SHARED_FILES = ["assets/site.css", "assets/site.js"]   # the two files every v2 page loads
+SHARED_BUDGET = 12_000  # those two together. Set in Phase 2 (D-22 item 2), when they measured 6,478 + 2,633 = 9,111 bytes
+
+
+def home_weight(base):
+    """What a phone downloads to show the homepage: (total, [(file, bytes)]) after gzip, the HTML first, then each
+    stylesheet and script of the site's own that the page links. V04 and N01 both use this one count (D-13)."""
+    raw = _bytes(base, "index.html")
+    parts = [("index.html", _gz(raw))]
+    for m in SHARED.finditer(raw.decode("utf-8", "replace")):
+        ref = (m.group(1) or m.group(2)).lstrip("/")
+        if not ref.startswith("/") and os.path.isfile(os.path.join(base, ref)) and ref not in [x for x, _ in parts]:
+            parts.append((ref, _gz(_bytes(base, ref))))
+    return sum(n for _, n in parts), parts
+
+
 def sizes(base):
-    """N01: any page in any folder over its size budget, or an Extras data file over its own.
-    Returns findings: (rule, file, measured, limit, message)."""
+    """N01: any page in any folder over its size budget, an Extras data file over its own, or the shared CSS and JS
+    over theirs. Returns findings: (rule, file, measured, limit, message)."""
     out = []
     for f in pages(base):
-        raw = _bytes(base, f)
-        gz = _gz(raw)
         if f == "index.html":
-            parts = []
-            for m in SHARED.finditer(raw.decode("utf-8", "replace")):
-                ref = (m.group(1) or m.group(2)).lstrip("/")
-                if not ref.startswith("/") and os.path.isfile(os.path.join(base, ref)) and ref not in [x for x, _ in parts]:
-                    parts.append((ref, _gz(_bytes(base, ref))))
-            total = gz + sum(n for _, n in parts)
+            total, parts = home_weight(base)
             if total > HOME_BUDGET:
-                more = " with its shared files (" + ", ".join(f"{x} {n:,}" for x, n in parts) + ")" if parts else ""
+                more = " with its shared files (" + ", ".join(f"{x} {n:,}" for x, n in parts[1:]) + ")" if parts[1:] else ""
                 out.append(("N01", f, total, HOME_BUDGET, f"N01 index.html: the homepage is {total:,} bytes compressed{more}, over its {HOME_BUDGET:,} budget"))
-        elif gz > PAGE_BUDGET:
+            continue
+        gz = _gz(_bytes(base, f))
+        if gz > PAGE_BUDGET:
             out.append(("N01", f, gz, PAGE_BUDGET, f"N01 {f}: {gz:,} bytes compressed, over the {PAGE_BUDGET:,} page budget"))
     for f, cap in DATA_BUDGET.items():
         if os.path.isfile(os.path.join(base, f)):
             gz = _gz(_bytes(base, f))
             if gz > cap:
                 out.append(("N01", f, gz, cap, f"N01 {f}: {gz:,} bytes compressed, over its {cap:,} budget"))
+    shared = [(f, _gz(_bytes(base, f))) for f in SHARED_FILES if os.path.isfile(os.path.join(base, f))]
+    total = sum(n for _, n in shared)
+    if total > SHARED_BUDGET:
+        out.append(("N01", "assets/", total, SHARED_BUDGET, "N01 assets/: the CSS and JS every page loads (" + ", ".join(f"{x} {n:,}" for x, n in shared)
+                    + f") are {total:,} bytes compressed together, over their {SHARED_BUDGET:,} budget"))
     return out
 
 
@@ -724,6 +742,10 @@ def contrast_pairs(light, dark, shows, hol_light=None, hol_dark=None, more_glows
     if shows:
         add("other", "Christmas pick: second-line text over the show's colour wash (lowest show)", AA_TEXT,
             lambda x: min(x.low(x.t["mute"], x.tint(c1, .13), x.xmas) for _, c1, _ in shows))
+    if shows:                                  # a countdown cell is the track colour on a premiere card; in dark its number wears the show's colour (D-23)
+        cell = lambda x: (lambda b: _over(_rgba(x.t["track"]), x.on_card(b)))
+        add("other", "Countdown number on a premiere card (large text; in dark, the lowest show colour)", AA_LARGE,
+            lambda x: min(x.low(c1, cell(x)) for _, c1, _ in shows) if x is B else x.low(x.t["ink"], cell(x)))
     if hol_light:
         add("other", "Christmas page: Iconic chip, red", AA_TEXT,
             lambda x: x.low(x.hol["accent"], lambda b: _over(_rgba(x.hol["accent"])[:3] + [.08], x.on_card(b)), x.xmas))
@@ -779,6 +801,317 @@ def contrast(base):
     return p
 
 
+# ================================================================================================================
+# Phase 2: the checks that hold a page v2's own build makes
+# ================================================================================================================
+MIGRATED = ["index.html"]   # the pages v2 builds. Each phase adds its pages; at cutover it is every page (PLAN 5.4, R-11)
+SITE_NAME = "Clubhouse Tonight"
+OG_IMAGE = SITE + "/og.jpg?v=3"
+BING = "7765178C1DBE782AD28A32F0FE0C4DCD"
+
+
+def _els(root, tag):
+    """Every <tag> in the document, the head included (dom's own search only looks at what a reader sees)."""
+    return [n for n in root.walk(False) if n.tag == tag]
+
+
+def _inner(node):
+    return "".join(k for k in node.kids if isinstance(k, str))
+
+
+def _meta(root, key):
+    """The content of every <meta name=key> or <meta property=key>."""
+    return [n.get("content", "") for n in _els(root, "meta") if key in (n.get("name"), n.get("property"))]
+
+
+def _canonical(root):
+    return [n.get("href", "") for n in _els(root, "link") if (n.get("rel") or "").lower() == "canonical"]
+
+
+def _own_scripts(base, root):
+    """The text of every script a page runs: its inline scripts and the site's own files it links."""
+    out = []
+    for n in _els(root, "script"):
+        src = n.get("src")
+        if src is None:
+            if (n.get("type") or "").strip().lower() in JS_TYPES:
+                out.append(_inner(n))
+        elif src.startswith("/") and not src.startswith("//"):
+            ref = src.split("?", 1)[0].split("#", 1)[0].lstrip("/")
+            if os.path.isfile(os.path.join(base, ref)):
+                out.append(_read(base, ref))
+    return out
+
+
+# ------------------------------------------------------------------------------- N05 JSON-LD matches the page
+LD = "application/ld+json"
+
+
+def json_ld(base):
+    """N05: a page's JSON-LD must say what the page says. Every block on every page must at least parse; a search
+    engine drops one that does not. On the homepage the WebSite block is held to the page: its address is the
+    canonical, its name is the site name the share tags give, and dateModified is the day the page says it was updated."""
+    p = []
+    for f in pages(base):
+        text = _read(base, f)
+        if LD not in text and f not in MIGRATED:
+            continue
+        root = dom.parse(text)
+        blocks = []
+        for n in _els(root, "script"):
+            if (n.get("type") or "").strip().lower() == LD:
+                try:
+                    blocks.append(json.loads(_inner(n)))
+                except ValueError as ex:
+                    p.append(f"N05 {f}: a JSON-LD block is not valid JSON ({ex}), so search engines drop it")
+        if f != "index.html" or f not in MIGRATED:
+            continue
+        sites = [b for b in blocks if isinstance(b, dict) and b.get("@type") == "WebSite"]
+        if len(sites) != 1:
+            p.append(f"N05 {f}: the homepage must carry one WebSite JSON-LD block, found {len(sites)}")
+            continue
+        ld, canon, names = sites[0], _canonical(root), _meta(root, "og:site_name")
+        if [ld.get("url")] != canon:
+            p.append(f"N05 {f}: the JSON-LD says the site is at {ld.get('url')!r}, the page's canonical says {canon[0] if canon else 'nothing'!r}")
+        if [ld.get("name")] != names:
+            p.append(f"N05 {f}: the JSON-LD names the site {ld.get('name')!r}, the share tags say {names[0] if names else 'nothing'!r}")
+        pub = ld.get("publisher") or {}
+        if pub and pub.get("url") != ld.get("url"):
+            p.append(f"N05 {f}: the JSON-LD's publisher address {pub.get('url')!r} is not the site's {ld.get('url')!r}")
+        try:
+            day = dt.date.fromisoformat(str(ld.get("dateModified")))
+        except ValueError:
+            p.append(f"N05 {f}: the JSON-LD's dateModified {ld.get('dateModified')!r} is not a date")
+            continue
+        try:
+            fed = json.loads(_read(base, "schedule.json")).get("updated")
+        except (OSError, ValueError):
+            fed = None
+        if fed != day.isoformat():
+            p.append(f"N05 {f}: the JSON-LD says the page changed on {day.isoformat()}, schedule.json says it was updated {fed}")
+        shown = [v for path, v in page_facts.tagged(root) if path == "updated"]
+        said = "%s %d" % (day.strftime("%b"), day.day)
+        if not shown or not re.search(r"\b%s\b" % re.escape(said), shown[0]):
+            p.append(f"N05 {f}: the JSON-LD says the page changed on {said}, the page itself says {shown[0] if shown else 'nothing'!r}")
+    return p
+
+
+# ---------------------------------------------------------------------------------------------- N06 share tags
+def share_tags(base, only=None):
+    """N06: a page v2 builds carries its canonical address, the share image at og.jpg?v=3, the site name and a
+    twitter:card; the homepage also carries Bing's ownership tag. Pages v1 still builds are skipped until they move
+    (about, widget and developers lack og:site_name today, and Extras lacks three of the four; PLAN 5.4)."""
+    p = []
+    for f in (only if only is not None else MIGRATED):
+        if not os.path.isfile(os.path.join(base, f)):
+            p.append(f"N06 {f}: the page is missing")
+            continue
+        root = dom.parse(_read(base, f))
+        want = SITE + nr.addresses(f)[0]
+        canon = _canonical(root)
+        if canon != [want]:
+            p.append(f"N06 {f}: the canonical address must be {want} (once), found {canon or 'none'}")
+        for key, need in (("og:image", OG_IMAGE), ("og:site_name", SITE_NAME), ("og:url", want)):
+            got = _meta(root, key)
+            if got != [need]:
+                p.append(f"N06 {f}: {key} must be {need!r} (once), found {got or 'none'}")
+        if not [c for c in _meta(root, "twitter:card") if c]:
+            p.append(f"N06 {f}: the page has no twitter:card tag, so a shared link shows no picture")
+        if f == "index.html" and _meta(root, "msvalidate.01") != [BING]:
+            p.append(f"N06 {f}: Bing's ownership tag (msvalidate.01) must be {BING}, found {_meta(root, 'msvalidate.01') or 'none'}")
+    return p
+
+
+# ------------------------------------------------------------------------------------------------ N07 analytics
+CF_TOKEN = "e327c2f1f9b24f13bec12fed2dfbdeb0"
+UMAMI_ID = "cfb9dce1-a6ac-41b5-8f97-0c982d277fe9"
+DOMAINS = "clubhousetonight.com,www.clubhousetonight.com"
+OLD_HOST = "bravo.bunkrich.com"     # the address before Dec 2026; counting it would report visits to a site that is gone
+OPT_OUT = "umami.disabled"
+CF_HOST, UMAMI_SCRIPT = "static.cloudflareinsights.com", "cloud.umami.is/script.js"
+_CF = re.compile(r"""token\\?["']?\s*[:=]\s*\\?["']([^"'\\]*)""", re.I)                       # {"token":"x"}, token:"x", CF_TOKEN = "x"
+_UM = re.compile(r"""(?:website-?id|UMAMI_ID)["']?\s*[:=]\s*["']([^"']*)""", re.I)             # data-website-id="x", websiteId="x", UMAMI_ID = "x"
+_DM = re.compile(r"""(?:data-domains|dataset\.domains|\bDOMAINS|(?<![\w.-])domains)\s*[:=]\s*["']([^"']*)""")   # the same three ways
+
+
+def analytics(base):
+    """N07: every file that loads the two analytics scripts uses the one Cloudflare token, the one Umami ID and the
+    one data-domains value, and reads the owner's opt-out first. /me sets the opt-out, and so does /?me on the homepage."""
+    p = []
+    files = [f for f in public_files(base) if f.endswith((".html", ".js")) and not f.startswith(MOCKUPS)]
+    for f in files:
+        text = _read(base, f)
+        if OLD_HOST in text:
+            p.append(f"N07 {f}: it still names {OLD_HOST}, the site's old address")
+        cf, um = CF_HOST in text, UMAMI_SCRIPT in text
+        if not (cf or um):
+            continue
+        for label, rx, want, on in (("Cloudflare token", _CF, CF_TOKEN, cf), ("Umami website ID", _UM, UMAMI_ID, um), ("data-domains value", _DM, DOMAINS, um)):
+            got = sorted(set(rx.findall(text)))
+            if on and not got:
+                p.append(f"N07 {f}: it loads the analytics script but its {label} could not be found")
+            for g in got:
+                if g != want:
+                    p.append(f"N07 {f}: the {label} is {g!r}, and the only one allowed is {want!r}")
+        if OPT_OUT not in text:
+            p.append(f"N07 {f}: it loads analytics without reading {OPT_OUT} first, so /me would no longer keep the owner's own visits out")
+    if os.path.isfile(os.path.join(base, "me.html")):
+        me = _read(base, "me.html")
+        if OPT_OUT not in me or "localStorage.setItem(" not in me:
+            p.append(f"N07 me.html: /me no longer sets {OPT_OUT}, so it cannot turn the owner's own visits off")
+    else:
+        p.append("N07 me.html: the /me page is missing")
+    for f in MIGRATED:
+        if f != "index.html" or not os.path.isfile(os.path.join(base, f)):
+            continue
+        ran = "\n".join(_own_scripts(base, dom.parse(_read(base, f))))
+        for host, name in ((CF_HOST, "Cloudflare Web Analytics"), (UMAMI_SCRIPT, "Umami")):
+            if host not in ran:
+                p.append(f"N07 {f}: the homepage's scripts no longer load {name}")
+        if not re.search(r"""localStorage\.setItem\(\s*["']%s["']""" % re.escape(OPT_OUT), ran):
+            p.append(f"N07 {f}: /?me no longer sets {OPT_OUT} on the homepage")
+    return p
+
+
+# --------------------------------------------------------------------------------------------------- N08 events
+HOME_EVENTS = ["calendar_add", "nav", "trailer", "source", "show_page", "peacock", "show_link", "outbound", "row_open",
+               "section_open", "seen", "engaged", "past_toggle", "view_switch"]
+EVENTS = HOME_EVENTS + ["show_page_nav", "widget_copy", "feed_click", "contact_sent", "tiktok_click"]   # PLAN 2.7.10: the 19 names
+_TRACK = re.compile(r"""data-track\s*=\s*\\?["']([^"'\\]*)""")
+
+
+def events(base):
+    """N08, the part every build can run: an element may only name one of the 19 events, and each of the homepage's 14
+    is wired into the page or the scripts it runs. That each one really fires, with its details, is proved in a
+    browser against a stand-in umami.track (tests/test_events.py)."""
+    p = []
+    for f in public_files(base):
+        if f.startswith(MOCKUPS) or not f.endswith((".html", ".js")):
+            continue
+        for name in sorted(set(_TRACK.findall(_read(base, f))) - set(EVENTS)):
+            p.append(f"N08 {f}: data-track=\"{name}\" is not one of the site's {len(EVENTS)} event names, so that tap would be counted under a name nobody reads")
+    if "index.html" in MIGRATED and os.path.isfile(os.path.join(base, "index.html")):
+        page = _read(base, "index.html")
+        ran = "\n".join(_own_scripts(base, dom.parse(page)))
+        named = set(_TRACK.findall(page)) | set(_TRACK.findall(ran))
+        for name in HOME_EVENTS:
+            if name not in named and not re.search(r"""(?:["']%s["']|\b%s\s*:\s*function)""" % (name, name), ran):
+                p.append(f"N08 index.html: the event {name} is not wired up: no element names it and no script reports it")
+    return p
+
+
+# ------------------------------------------------------------------------------- N13 the service worker's handover
+def sw_handover(base):
+    """N13: the worker the build wrote passes every handover case (PLAN 7.3) against main's worker, and saves at
+    install every shared file the homepage loads. The cases run in Node against a stand-in for the browser's cache
+    and fetch APIs (sw_rules.js); tests/test_sw.py shows each one failing on purpose."""
+    built = os.path.join(base, "sw.js")
+    if not os.path.isfile(built):
+        return ["N13 sw.js: the build wrote no service worker"]
+    try:
+        r = subprocess.run(["node", os.path.join(HERE, "sw_rules.js"), built, os.path.join(HERE, "v1_sw.js")], capture_output=True, text=True, timeout=120)
+        got = json.loads(r.stdout) if r.returncode == 0 else None
+    except (OSError, ValueError, subprocess.TimeoutExpired) as ex:
+        return [f"N13 sw.js: the handover cases could not be run ({ex})"]
+    if got is None:
+        return ["N13 sw.js: the handover cases could not be run: " + " ".join((r.stderr or r.stdout).split())[-300:]]
+    p = [f"N13 sw.js: {name}: {res.get('why')}" for name, res in got.items() if not res.get("ok")]
+    if os.path.isfile(os.path.join(base, "index.html")):
+        m = re.search(r"const SHARED=(\[.*?\]);", _read(base, "sw.js"))
+        try:
+            saved = set(json.loads(m.group(1))) if m else set()
+        except ValueError:
+            saved = set()
+        page = _read(base, "index.html")
+        loaded = [u for u in re.findall(r"""(?:href|src)\s*=\s*["'](/assets/[^"']+)""", page)]
+        for u in loaded:
+            if u not in saved:
+                p.append(f"N13 sw.js: the homepage loads {u}, which the worker does not save at install, so an offline visit would open without it (PLAN 7.2)")
+    return p
+
+
+def sw_headers(toml_text):
+    """N13, PLAN 7.3's last row: /sw.js itself must never come from a browser's cache."""
+    try:
+        cfg = nr.tomllib.loads(toml_text) if nr.tomllib else nr.mini_toml(toml_text)
+    except ValueError as ex:
+        return [f"N13 netlify.toml could not be read ({ex})"]
+    if "no-cache" not in nr.headers_for(cfg, "/sw.js").get("cache-control", ""):
+        return ["N13 netlify.toml: /sw.js must be served with Cache-Control no-cache, or a browser could keep an old worker (PLAN 7.2)"]
+    return []
+
+
+# ------------------------------------------------------------------------------ N17 the schedule with JavaScript off
+WEEKDAY = re.compile(r"^(?:Sun|Mon|Tue|Wed|Thu|Fri|Sat) ")
+NOSCRIPT_OPENS = re.compile(r"\.panel\s*\{[^}]*display\s*:\s*block")
+
+
+def js_off(base):
+    """N17: the homepage's built HTML holds the schedule before any script runs: seven nights in a row, and on each
+    night the same shows, times and titles schedule.json lists for Bravo. A <noscript> style opens every row's
+    details, which a tap would otherwise open. (That the built page states every fact the browser draws is compared
+    fact by fact in the parity script, PLAN 6.3.)"""
+    f = "index.html"
+    if f not in MIGRATED or not os.path.isfile(os.path.join(base, f)):
+        return []
+    text = _read(base, f)
+    try:
+        feed = {d["date"]: d for d in json.loads(_read(base, "schedule.json")).get("days", [])}
+    except (OSError, ValueError, KeyError, TypeError):
+        return [f"N17 {f}: schedule.json could not be read, so the built page's schedule has nothing to be held to"]
+    root = dom.parse(text)
+    rows, days = {}, []
+    for path, value in page_facts.tagged(root):
+        m = re.match(r"^week\[1\]/day\[(\d{4}-\d\d-\d\d)\](?:/(ep|ww)\[(\d+)\]/(time|show|desc|guests))?", path)
+        if not m:
+            continue
+        if m.group(1) not in days:
+            days.append(m.group(1))
+        if m.group(2) and not path.endswith("@"):
+            rows.setdefault((m.group(1), m.group(2), m.group(3)), {})[m.group(4)] = value
+    p = []
+    if len(days) != 7:
+        p.append(f"N17 {f}: with JavaScript off the week holds {len(days)} night(s), not 7")
+    elif [dt.date.fromisoformat(d) for d in days] != [dt.date.fromisoformat(days[0]) + dt.timedelta(days=i) for i in range(7)]:
+        p.append(f"N17 {f}: the built week is not seven nights in a row: {', '.join(days)}")
+    for d in days:
+        if d not in feed:
+            p.append(f"N17 {f}: the built page shows {d}, a night schedule.json does not have")
+            continue
+        same = lambda field, v: page_facts.say("x/" + field, v)
+        want = sorted(("WWHL", WEEKDAY.sub("", x.get("time", "")), same("guests", x.get("title", ""))) if x.get("show") == "WWHL"
+                      else (x.get("show", ""), x.get("time", ""), x.get("title", "")) for x in feed[d].get("bravo", []))
+        have = sorted(("WWHL", r.get("time", ""), same("guests", r.get("guests", ""))) if kind == "ww" else (r.get("show", ""), r.get("time", ""), r.get("desc", ""))
+                      for (day, kind, _), r in rows.items() if day == d)
+        for x in want:
+            if want.count(x) > have.count(x):
+                p.append(f"N17 {f}: with JavaScript off, {d} lacks {' · '.join(x)}, which schedule.json lists")
+        for x in have:
+            if have.count(x) > want.count(x):
+                p.append(f"N17 {f}: with JavaScript off, {d} shows {' · '.join(x)}, which schedule.json does not list")
+    styles = "".join(_inner(st) for ns in _els(root, "noscript") for st in ns.walk(False) if st.tag == "style")
+    if not NOSCRIPT_OPENS.search(styles):
+        p.append(f"N17 {f}: the <noscript> style that opens each row's details is gone, so with JavaScript off they could not be read")
+    return sorted(set(p), key=p.index)
+
+
+# ------------------------------------------------------------------------------------------- N22 data-nosnippet
+def nosnippet(base):
+    """N22: the footer of a page v2 builds keeps data-nosnippet, so its links never become the page's search snippet.
+    (The show pages' nav joins this rule when they move, Phase 3A.)"""
+    p = []
+    for f in MIGRATED:
+        if not os.path.isfile(os.path.join(base, f)):
+            continue
+        feet = _els(dom.parse(_read(base, f)), "footer")
+        if not feet:
+            p.append(f"N22 {f}: the page has no <footer>")
+        for n in feet:
+            if "data-nosnippet" not in n.attrs:
+                p.append(f"N22 {f}: the footer lost data-nosnippet, so a search engine may quote its links as the page's summary")
+    return p
+
+
 def run(build, root=None):
     """Every output rule on one build. Empty list = safe to publish."""
     try:
@@ -787,6 +1120,7 @@ def run(build, root=None):
         live = False   # N14 reports the unreadable marker
     p = apply_day_one(sizes(build) + titles(build), live)
     for rule in (lambda: private_files_blocked(build, root), js_syntax, feed_formats, calendar_ids, sitemap, v1_addresses_kept,
-                 stage_guard, noindex, own_hosts_only, no_cookies, contrast):
+                 stage_guard, noindex, own_hosts_only, no_cookies, contrast,
+                 json_ld, share_tags, analytics, events, sw_handover, lambda: sw_headers(_read(build, "netlify.toml")), js_off, nosnippet):
         p += rule() if rule.__name__ == "<lambda>" else rule(build)
     return p

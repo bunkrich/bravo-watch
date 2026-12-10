@@ -1,19 +1,41 @@
-/* Clubhouse Tonight service worker: makes moving between pages instant, like an app.
-   build.py fills in BUILD and PAGES and writes sw.js. Every build gets its own cache, so a cached page
-   always matches one published build (never a mix). When a new build deploys, sw.js changes, the
-   browser installs the new worker in the background, and open pages reload once onto the new build. */
-const BUILD="63dc67cce04c";
+/* Clubhouse Tonight service worker (v2): makes moving between pages instant, like an app.
+   build.py fills in BUILD, PAGES and SHARED and writes /sw.js. The rules are in docs/v2/PLAN.md, section 7,
+   and tests/test_sw.py runs every one of them (check N13).
+   Every build gets its own cache, named ct-<build>, so a saved page always matches one published build.
+   The shared CSS and JS are saved with the pages and they are required: if one can't be saved the install
+   fails, the worker that was already there stays in charge, and no page is shown with another build's styles.
+   Never saved: /extras/data/*.json, version.txt, the feeds and analytics. They stay live from the network. */
+const BUILD="1bfe158eb0ce";
 const CACHE="ct-"+BUILD;
-const PAGES=["/", "/rhoslc", "/small-town-trouble-texas", "/southern-charm", "/rhop", "/below-deck", "/rhony", "/wife-swap-rh-edition", "/rhonj", "/wwhl", "/holiday-schedule", "/about", "/widget", "/developers"];           /* clean URLs of every page, e.g. "/", "/rhony" */
+const PAGES=["/", "/rhoslc", "/small-town-trouble-texas", "/southern-charm", "/rhop", "/below-deck", "/rhony", "/wife-swap-rh-edition", "/rhonj", "/wwhl", "/holiday-schedule", "/about", "/widget", "/developers"];           /* clean URLs of every page, e.g. "/", "/rhony". Saved best-effort */
+const SHARED=["/assets/home.js?v=1bfe158eb0ce", "/assets/site.css?v=1bfe158eb0ce", "/assets/site.js?v=1bfe158eb0ce"];         /* the shared CSS and JS, with this build's ?v= in the address. Required */
 const ASSETS=["/icon.svg","/apple-touch-icon.png","/site.webmanifest"];
-const OFFLINE=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark"><title>Offline · Clubhouse Tonight</title>
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07041a;color:#f7f3ff;font:16px/1.5 system-ui,-apple-system,sans-serif;padding:24px}main{max-width:420px}h1{font-size:24px;margin:0 0 8px}p{color:#b9aed6;margin:0 0 18px}a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);color:#f7f3ff;font-weight:700;text-decoration:none}</style></head>
+const OFFLINE=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Offline · Clubhouse Tonight</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#f4f0ff;color:#1a1033;font:16px/1.5 system-ui,-apple-system,sans-serif;padding:24px}main{max-width:420px}h1{font-size:24px;margin:0 0 8px}p{color:#574c78;margin:0 0 18px}a{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:99px;background:rgba(74,40,150,.08);border:1px solid rgba(52,28,110,.22);color:#1a1033;font-weight:700;text-decoration:none}
+@media (prefers-color-scheme:dark){body{background:#07041a;color:#f7f3ff}p{color:#beb4da}a{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.2);color:#f7f3ff}}</style></head>
 <body><main><h1>You're offline</h1><p>This page isn't saved on this device yet. The schedule you last opened is.</p><a href="/">Open the saved schedule</a></main></body></html>`;
+const offline=()=>new Response(OFFLINE,{status:503,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+/* only this build's cache is ever read, so a page never gets another build's copy of anything */
+const saved=key=>caches.open(CACHE).then(c=>c.match(key));
 
 self.addEventListener("install",e=>{
-  e.waitUntil(caches.open(CACHE).then(c=>Promise.all(PAGES.concat(ASSETS).map(u=>
-    fetch(u,{cache:"reload"}).then(r=>{if(r.ok&&!r.redirected)return c.put(u,r)}).catch(()=>{})
-  ))).then(()=>self.skipWaiting()));
+  e.waitUntil((async()=>{
+    const c=await caches.open(CACHE);
+    try{
+      await Promise.all(SHARED.map(async u=>{
+        const r=await fetch(u,{cache:"reload"});
+        if(!r.ok||r.redirected)throw new Error("shared file not saved: "+u);
+        await c.put(u,r);
+      }));
+    }catch(err){
+      await caches.delete(CACHE);                                 /* leave no half-filled cache behind */
+      throw err;                                                  /* the install fails; the old worker stays */
+    }
+    await Promise.all(PAGES.concat(ASSETS).map(u=>
+      fetch(u,{cache:"reload"}).then(r=>{if(r.ok&&!r.redirected)return c.put(u,r)}).catch(()=>{})
+    ));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener("activate",e=>{
@@ -34,25 +56,26 @@ self.addEventListener("fetch",e=>{
 
   if(req.mode==="navigate"){
     /* ?v=<build> is the page's own "a newer build is live" reload: always go to the network for it */
-    if(url.searchParams.has("v")){e.respondWith(fetch(req).catch(()=>caches.match(url.pathname)));return}
+    if(url.searchParams.has("v")){e.respondWith(fetch(req).catch(()=>saved(url.pathname).then(r=>r||offline())));return}
     e.respondWith((async()=>{
-      const c=await caches.open(CACHE);
-      const hit=await c.match(url.pathname);
+      const hit=await saved(url.pathname);
       if(hit)return hit;                                          /* instant: this build's copy */
       try{
         const r=await fetch(req);
-        if(r.ok&&!r.redirected&&PAGES.includes(url.pathname))c.put(url.pathname,r.clone());
+        /* only the site's own pages are kept. Extras pages, /extras/data/*.json, version.txt and the feeds are not in PAGES */
+        if(r.ok&&!r.redirected&&PAGES.includes(url.pathname))(await caches.open(CACHE)).put(url.pathname,r.clone());
         return r;
       }catch(err){
         /* offline and this page isn't saved: say so plainly (never show the homepage under another page's address) */
-        return new Response(OFFLINE,{status:503,headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+        return offline();
       }
     })());
     return;
   }
 
-  if(ASSETS.includes(url.pathname)){
-    e.respondWith(caches.match(url.pathname).then(r=>r||fetch(req)));
-  }
-  /* everything else (version.txt, schedule.json, calendar.ics…) stays live from the network */
+  /* the shared CSS and JS: this build's saved copy, matched by the whole address (the ?v= is part of it) */
+  const full=url.pathname+url.search;
+  if(SHARED.includes(full)){e.respondWith(saved(full).then(r=>r||fetch(req)));return}
+  if(ASSETS.includes(url.pathname)){e.respondWith(saved(url.pathname).then(r=>r||fetch(req)))}
+  /* everything else (version.txt, schedule.json, calendar.ics, /extras/data/*.json…) stays live from the network */
 });

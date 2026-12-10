@@ -1,4 +1,4 @@
-"""The output rules new in v2 (N01 to N20), each shown failing on purpose (PLAN 5.4, Phase 1).
+"""The output rules new in v2 (N01 to N22), each shown failing on purpose (PLAN 5.4, Phases 1 and 2).
 
 The starting point is a copy of this repo's own built files, which pass every rule. Each test breaks ONE thing and
 requires the rule to say so. Files a test invents are named TEST FIXTURE or use example.com, and never leave the
@@ -27,6 +27,8 @@ import record_uids as uids  # noqa: E402  (also brings in the parity helpers)
 SKIP = {".git", "node_modules", "__pycache__", ".netlify", "prefetch", ".github", "tests", ".parity", ".screenshots"}
 PROOF = {}
 IN_PHASE_1 = ["N01", "N02", "N03", "N04", "N09", "N10", "N11", "N12", "N14", "N16", "N18", "N19", "N20"]
+IN_PHASE_2 = ["N05", "N06", "N07", "N08", "N17", "N22"]   # N13's proofs are in tests/test_sw.py, N08's browser proof in tests/test_events.py
+PROVEN = sorted(IN_PHASE_1 + IN_PHASE_2)
 
 
 def read(path):
@@ -38,6 +40,11 @@ def write(path, text):
     os.makedirs(os.path.dirname(path), exist_ok=True)
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
+
+
+def gz(path):
+    with open(path, "rb") as f:
+        return len(gzip.compress(f.read(), 9))
 
 
 def filler(n):
@@ -60,11 +67,11 @@ def without_header(toml, path, key):
 
 
 def tearDownModule():
-    if [r for r in IN_PHASE_1 if not [k for k in PROOF if k.split()[0] == r]]:
+    if [r for r in PROVEN if not [k for k in PROOF if k.split()[0] == r]]:
         return   # only write the table from a full, passing run
     os.makedirs(os.path.join(ROOT, ".parity"), exist_ok=True)
     cell = lambda x: str(x).replace("|", "¦")
-    rows = [f"| {k} | {cell(PROOF[k][0])} | `{cell(PROOF[k][1])}` |" for r in IN_PHASE_1 for k in sorted(PROOF) if k.split()[0] == r]
+    rows = [f"| {k} | {cell(PROOF[k][0])} | `{cell(PROOF[k][1])}` |" for r in PROVEN for k in sorted(PROOF) if k.split()[0] == r]
     with open(os.path.join(ROOT, ".parity", "proof-new-rules.md"), "w", encoding="utf-8") as f:
         f.write("# New v2 rules, each failing on purpose\n\n| Rule | What was broken on purpose | What the check said |\n|---|---|---|\n" + "\n".join(rows) + "\n")
 
@@ -125,6 +132,14 @@ class Starting(Base):
                    "v1_addresses_kept", "stage_guard", "noindex", "own_hosts_only", "no_cookies", "contrast"):
             self.assertRegex(src.split("def run(build, root=None):")[1], r"\b%s\b" % fn, f"{fn} is not called by run()")
 
+    def test_every_phase_2_rule_is_in_the_run(self):
+        src = read(os.path.join(ROOT, "src", "checks", "output.py"))
+        for fn in ("json_ld", "share_tags", "analytics", "events", "sw_handover", "sw_headers", "js_off", "nosnippet"):
+            self.assertRegex(src.split("def run(build, root=None):")[1], r"\b%s\b" % fn, f"{fn} is not called by run()")
+
+    def test_the_homepage_is_the_one_page_v2_builds_so_far(self):
+        self.assertEqual(output.MIGRATED, ["index.html"])
+
     def test_validate_py_runs_them_inside_the_build(self):
         self.assertIn("output.run(stage, root)", read(os.path.join(ROOT, "validate.py")))
 
@@ -146,16 +161,31 @@ class N01Sizes(Base):
                 self.assertRegex(found[0][4], r"^N01 %s: \d\d,\d{3} bytes compressed, over the 12,000 page budget$" % re.escape(name))
 
     def test_the_homepage_counts_its_shared_css_and_js(self):
-        home = len(gzip.compress(read(self.p("index.html")).encode("utf-8"), 9))
-        self.assertLess(home, 42_000)
-        link = lambda s: s.replace("</head>", '<link rel="stylesheet" href="/assets/site.css"><script src="/assets/site.js" defer></script></head>', 1)
-        with self.changed("index.html", link), self.changed("assets/site.css", lambda s: "/* " + filler(14_000) + " */"), \
-                self.changed("assets/site.js", lambda s: "/* " + filler(2_000) + " */"):
+        total, parts = output.home_weight(self.site)
+        self.assertEqual([x for x, _ in parts], ["index.html", "assets/site.css", "assets/site.js", "assets/home.js"], "the page and every file of its own it links, once each")
+        self.assertEqual(total, sum(gz(self.p(x)) for x, _ in parts))
+        self.assertLess(total, 42_000)
+        with self.changed("assets/home.js", lambda s: s + "/* " + filler(30_000) + " */"):
             found = [f for f in output.sizes(self.site) if f[1] == "index.html"]
             self.assertEqual(len(found), 1, "the page alone fits; with its shared files it must not")
             self.assertRegex(found[0][4], r"^N01 index\.html: the homepage is \d\d,\d{3} bytes compressed with its shared files "
-                                          r"\(assets/site\.css [\d,]+, assets/site\.js [\d,]+\), over its 42,000 budget$")
+                                          r"\(assets/site\.css [\d,]+, assets/site\.js [\d,]+, assets/home\.js [\d,]+\), over its 42,000 budget$")
             self.assertGreater(found[0][2], 42_000)
+            self.says("N01", "the homepage's own script grew until the page, with its shared CSS and JS, passed 42,000 bytes", [found[0][4]],
+                      re.compile(r"^N01 index\.html: the homepage is "), row="N01 homepage total")
+
+    def test_the_shared_css_and_js_have_a_budget_of_their_own(self):
+        """D-22 item 2: set in Phase 2, when a real page uses them. site.css and site.js are on every v2 page."""
+        self.assertEqual(output.SHARED_FILES, ["assets/site.css", "assets/site.js"])
+        now = sum(gz(self.p(f)) for f in output.SHARED_FILES)
+        self.assertLessEqual(now, output.SHARED_BUDGET)
+        self.assertEqual([f for f in output.sizes(self.site) if f[1] == "assets/"], [])
+        with self.changed("assets/site.css", lambda s: s + "/* " + filler(8_000) + " */"):
+            found = [f for f in output.sizes(self.site) if f[1] == "assets/"]
+            self.assertEqual(len(found), 1)
+            self.says("N01", "the shared stylesheet grew by about 4,000 bytes", output.apply_day_one(output.sizes(self.site)),
+                      re.compile(r"^N01 assets/: the CSS and JS every page loads \(assets/site\.css [\d,]+, assets/site\.js [\d,]+\) are 1\d,\d{3} bytes compressed together, over their 12,000 budget$"),
+                      row="N01 shared CSS and JS")
 
     def test_an_extras_data_file_over_its_budget(self):
         def pad(s):
@@ -238,10 +268,23 @@ class N03PrivateFiles(Base):
             self.says("N03", "a new script was added to the site's root with no 404 rule", output.private_files_blocked(self.site),
                       "N03 secrets.py: it is not on the public list, but /secrets.py is not blocked by a 404 rule in netlify.toml")
 
-    def test_the_gap_v1_has_today_a_template_open_at_its_short_address(self):
-        with self.changed("netlify.toml", lambda s: without_rule(s, "/template")):
-            self.assertEqual(output.private_files_blocked(self.site),
-                             ["N03 template.html: it is not on the public list, but /template is not blocked by a 404 rule in netlify.toml"])
+    def test_the_gap_v1_had_a_template_open_at_its_short_address(self):
+        """Until Dec 9, 2026 the build templates were blocked at /x.html but open at /x. template.html is retired on
+        v2 (D-02), so the two templates that are still here show the rule: each needs both of its addresses blocked."""
+        self.assertFalse(os.path.exists(self.p("template.html")))
+        for name in ("widget.tpl", "developers.tpl"):
+            with self.subTest(template=name), self.changed("netlify.toml", lambda s: without_rule(s, "/" + name)):
+                self.assertEqual(output.private_files_blocked(self.site),
+                                 [f"N03 {name}.html: it is not on the public list, but /{name} is not blocked by a 404 rule in netlify.toml"])
+
+    def test_a_template_that_comes_back_is_still_blocked(self):
+        """main keeps template.html until cutover, so its two rules stay in netlify.toml: a copy that reappears here
+        (a bad merge) is private at both addresses."""
+        with self.changed("template.html", lambda s: "<!doctype html><title>TEST FIXTURE</title>"):
+            self.assertEqual(output.private_files_blocked(self.site), [])
+            with self.changed("netlify.toml", lambda s: without_rule(s, "/template")):
+                self.assertEqual(output.private_files_blocked(self.site),
+                                 ["N03 template.html: it is not on the public list, but /template is not blocked by a 404 rule in netlify.toml"])
 
     def test_v2s_sources_need_their_rule(self):
         with self.changed("netlify.toml", lambda s: without_rule(s, "/src/*")):
@@ -597,11 +640,29 @@ class N18OwnHostsOnly(Base):
             self.assertEqual(output.own_hosts_only(self.site), [])
 
     def test_the_two_analytics_hosts_and_the_sites_own_address_are_allowed(self):
-        home = read(self.p("index.html"))
-        self.assertIn("https://static.cloudflareinsights.com/beacon.min.js", home)
-        self.assertIn("https://cloud.umami.is/script.js", home)
+        """The homepage loads analytics from its shared script (v2). The rule must be able to read both addresses
+        there, or a third one written the same way would pass unseen."""
+        shared = read(self.p("assets/site.js"))
+        seen = output.loads(shared)
+        self.assertIn("https://static.cloudflareinsights.com/beacon.min.js", seen)
+        self.assertIn("https://cloud.umami.is/script.js", seen)
         self.assertEqual(output.own_hosts_only(self.site), [])
         self.assertEqual(output.ANALYTICS_HOSTS, {"static.cloudflareinsights.com", "cloud.umami.is"})
+
+    def test_a_third_host_in_the_shared_script_is_caught(self):
+        swap = lambda s: s.replace('s.src = "https://cloud.umami.is/script.js"', 's.src = "https://tracker.example.com/t.js"', 1)
+        with self.changed("assets/site.js", swap):
+            self.assertIn("N18 assets/site.js: loads https://tracker.example.com/t.js from tracker.example.com; pages may load only from this site and the two analytics hosts",
+                          output.own_hosts_only(self.site))
+
+    def test_the_shared_scripts_make_no_request_the_rule_cannot_read(self):
+        """Every request the two scripts can make, by any route the rule knows, goes to this site or the two hosts;
+        and neither script builds an address the rule could not read (a script's .src set from a variable)."""
+        for name in ("assets/site.js", "assets/home.js"):
+            js = read(self.p(name))
+            hosts = {m.group(1) for m in map(output.HOSTED.match, output.loads(js)) if m}
+            self.assertLessEqual(hosts, output.ANALYTICS_HOSTS, f"{name} loads from {hosts}")
+            self.assertEqual(re.findall(r"\.src\s*=(?!\s*[\"'`])[^;]+", js), [], f"{name} sets a .src the rule cannot read")
 
 
 class N19Cookies(Base):
@@ -669,6 +730,17 @@ class N20Contrast(Base):
                       "N20 contrast: the NY show tile's dark letters on #8a1030 are 1.97 to 1 (WCAG AA needs 4.5)", row="N20 show badges")
             # a show's colour also lights its own page, so the same change dims text there, and the check says that too
             self.assertIn("N20 contrast: Fine print on the page is 4.37 to 1 in light (WCAG AA needs 4.5)", said)
+            # and in dark the show's countdown number wears that colour (D-23), so the check says that as well
+            self.assertTrue(any(re.match(r"N20 contrast: Countdown number on a premiere card .* is [0-2]\.\d\d to 1 in dark \(WCAG AA needs 3\)$", m)
+                                for m in said), said)
+            self.assertFalse(any("Countdown number" in m and " in light " in m for m in said), said)   # light keeps plain numbers
+
+    def test_the_countdown_number_is_measured_in_both_themes(self):
+        light, dark, hol_l, hol_d = output.tokens(self.site)
+        rows = [r for r in output.contrast_pairs(light, dark, output.show_colours(self.site), hol_l, hol_d) if r["what"].startswith("Countdown number")]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["need"], 3.0)
+        self.assertGreaterEqual(min(rows[0]["light"], rows[0]["dark"]), 3.0, rows[0])
 
     def test_a_peacock_button_with_pale_letters(self):
         with self.changed(self.T, self.token("on-gold", "#a07a00")):
@@ -746,6 +818,9 @@ class N20Contrast(Base):
         self.assertEqual(len(banner), 1, "the one row the tokens cannot answer yet (its two colours live in the Extras stylesheet)")
         rows = [x for x in theirs["rows"] if x not in banner]
         mine = output.contrast_pairs(light, dark, [tuple(x) for x in shows], hol_l, hol_d, more_glows=["#00a7a0"])
+        later = [x for x in mine if x["what"].startswith("Countdown number")]
+        self.assertEqual(len(later), 1, "the one pair added after the mockups (D-23, Dec 10): their script does not have it")
+        mine = [x for x in mine if x not in later]
         self.assertEqual(len(mine), len(rows))
         for a, b in zip(mine, rows):
             self.assertEqual(a["need"], b["need"], a["what"])
@@ -755,6 +830,259 @@ class N20Contrast(Base):
         self.assertEqual([t["code"] for t in tiles], [t["code"] for t in theirs["tiles"]])
         for a, b in zip(tiles, theirs["tiles"]):
             self.assertAlmostEqual(a["ratio"], b["r"], places=9, msg=a["code"])
+
+
+# ================================================================================================= Phase 2's rules
+class Home(Base):
+    """Helpers for the rules that hold the homepage v2 builds."""
+
+    def home(self, change):
+        return self.changed("index.html", change)
+
+    @property
+    def updated(self):
+        return json.loads(read(self.p("schedule.json")))["updated"]
+
+    def swap(self, old, new, count=1):
+        def change(s):
+            self.assertGreaterEqual(s.count(old), 1, f"the built page does not hold {old!r}")
+            return s.replace(old, new, count)
+        return change
+
+
+class N05JsonLd(Home):
+    def test_the_json_ld_gives_another_date_than_the_page(self):
+        with self.home(self.swap('"dateModified":"%s"' % self.updated, '"dateModified":"2026-01-01"')):
+            said = output.json_ld(self.site)
+            self.says("N05", "the homepage's JSON-LD was given a different date than the page shows", said,
+                      f"N05 index.html: the JSON-LD says the page changed on 2026-01-01, schedule.json says it was updated {self.updated}")
+            self.assertRegex(said[1], r"^N05 index\.html: the JSON-LD says the page changed on Jan 1, the page itself says '(?:✓ )?Updated \w{3} \d+'$")
+            self.assertEqual(len(said), 2)
+
+    def test_the_page_says_another_day_than_its_json_ld(self):
+        with self.home(lambda s: re.sub(r'(id="upd"[^>]*>)[^<]*', r"\1Updated Jan 1", s, count=1)):
+            self.assertRegex(output.json_ld(self.site)[0], r"^N05 index\.html: the JSON-LD says the page changed on \w{3} \d+, the page itself says 'Updated Jan 1'$")
+
+    def test_the_address_and_the_name_must_match_the_page(self):
+        with self.home(self.swap('"@type":"WebSite","name":"Clubhouse Tonight"', '"@type":"WebSite","name":"TEST FIXTURE"')):
+            self.assertEqual(output.json_ld(self.site), ["N05 index.html: the JSON-LD names the site 'TEST FIXTURE', the share tags say 'Clubhouse Tonight'"])
+        with self.home(self.swap('"alternateName":"ClubhouseTonight","url":"https://clubhousetonight.com/"', '"alternateName":"ClubhouseTonight","url":"https://example.com/"')):
+            self.assertEqual(output.json_ld(self.site), [
+                "N05 index.html: the JSON-LD says the site is at 'https://example.com/', the page's canonical says 'https://clubhousetonight.com/'",
+                "N05 index.html: the JSON-LD's publisher address 'https://clubhousetonight.com/' is not the site's 'https://example.com/'"])
+
+    def test_the_homepage_must_carry_the_block(self):
+        with self.home(self.swap('"@type":"WebSite"', '"@type":"Thing"')):
+            self.assertEqual(output.json_ld(self.site), ["N05 index.html: the homepage must carry one WebSite JSON-LD block, found 0"])
+
+    def test_a_block_that_is_not_json_on_any_page(self):
+        """Every page, whoever builds it: a JSON-LD block that does not parse is dropped by search engines."""
+        name = next(f for f in sorted(output.pages(self.site)) if f != "index.html" and output.LD in read(self.p(f)))
+        with self.changed(name, lambda s: re.sub(r'(<script type="application/ld\+json">)\s*\{', r"\1{ TEST FIXTURE ", s, count=1)):
+            said = output.json_ld(self.site)
+            self.assertEqual(len(said), 1)
+            self.assertRegex(said[0], r"^N05 %s: a JSON-LD block is not valid JSON \(.+\), so search engines drop it$" % re.escape(name))
+
+
+class N06ShareTags(Home):
+    def test_each_tag_the_homepage_must_carry(self):
+        cases = [
+            ("the canonical tag was removed", self.swap('<link rel="canonical" href="https://clubhousetonight.com/">', ""),
+             "N06 index.html: the canonical address must be https://clubhousetonight.com/ (once), found none"),
+            ("the canonical points at another address", self.swap('<link rel="canonical" href="https://clubhousetonight.com/">', '<link rel="canonical" href="https://clubhousetonight.com/about">'),
+             "N06 index.html: the canonical address must be https://clubhousetonight.com/ (once), found ['https://clubhousetonight.com/about']"),
+            ("the share image lost its ?v=3", self.swap("og.jpg?v=3", "og.jpg"),
+             "N06 index.html: og:image must be 'https://clubhousetonight.com/og.jpg?v=3' (once), found ['https://clubhousetonight.com/og.jpg']"),
+            ("og:site_name was removed", self.swap('<meta property="og:site_name" content="Clubhouse Tonight">', ""),
+             "N06 index.html: og:site_name must be 'Clubhouse Tonight' (once), found none"),
+            ("og:url names another page", self.swap('<meta property="og:url" content="https://clubhousetonight.com/">', '<meta property="og:url" content="https://clubhousetonight.com/wwhl">'),
+             "N06 index.html: og:url must be 'https://clubhousetonight.com/' (once), found ['https://clubhousetonight.com/wwhl']"),
+            ("twitter:card was removed", self.swap('<meta name="twitter:card" content="summary_large_image">', ""),
+             "N06 index.html: the page has no twitter:card tag, so a shared link shows no picture"),
+            ("Bing's ownership tag was changed", self.swap(output.BING, "0" * 32),
+             "N06 index.html: Bing's ownership tag (msvalidate.01) must be 7765178C1DBE782AD28A32F0FE0C4DCD, found ['00000000000000000000000000000000']"),
+        ]
+        for i, (what, change, want) in enumerate(cases):
+            with self.subTest(what=what), self.home(change):
+                said = output.share_tags(self.site)
+                self.assertEqual(said, [want])
+                self.says("N06", what, said, want, row=f"N06 {chr(97 + i)}")
+
+    def test_a_tag_written_twice(self):
+        with self.home(self.swap('<link rel="canonical" href="https://clubhousetonight.com/">', '<link rel="canonical" href="https://clubhousetonight.com/"><link rel="canonical" href="https://clubhousetonight.com/">')):
+            self.assertEqual(output.share_tags(self.site), ["N06 index.html: the canonical address must be https://clubhousetonight.com/ (once), "
+                                                            "found ['https://clubhousetonight.com/', 'https://clubhousetonight.com/']"])
+
+    def test_pages_v1_still_builds_are_skipped_and_what_they_lack_is_written_down(self):
+        """PLAN 5.4: N06 holds migrated pages only until cutover. This is what the others lack today, so the gap is
+        known and a phase that migrates a page cannot leave it behind: the page joins MIGRATED and must pass."""
+        self.assertEqual(output.share_tags(self.site), [])
+        rest = [f for f in output.pages(self.site) if f not in output.MIGRATED and not output._noindex(read(self.p(f)))]
+        lacking = {}
+        for m in output.share_tags(self.site, only=rest):
+            name, what = re.match(r"^N06 (\S+): (?:the page has no )?(og:\w+|twitter:card|the canonical address)", m).groups()
+            lacking.setdefault(what, set()).add(name)
+        self.assertEqual(lacking.get("the canonical address", set()), set(), "every indexed page has its canonical address today")
+        self.assertEqual({f for f in lacking.get("og:site_name", set()) if not f.startswith("extras/")}, {"about.html", "developers.html", "widget.html"})
+        self.assertTrue(all(f.startswith("extras/") for f in lacking.get("twitter:card", set()) | lacking.get("og:image", set())), lacking)
+
+
+class N07Analytics(Home):
+    def one(self, name, change, want, what=None, row=None):
+        with self.changed(name, change):
+            said = output.analytics(self.site)
+            self.assertEqual(said, [want] if isinstance(want, str) else want)
+            if what:
+                self.says("N07", what, said, said[0], row=row)
+
+    def test_the_cloudflare_token(self):
+        self.one("assets/site.js", self.swap(output.CF_TOKEN, "0" * 32),
+                 "N07 assets/site.js: the Cloudflare token is '00000000000000000000000000000000', and the only one allowed is 'e327c2f1f9b24f13bec12fed2dfbdeb0'",
+                 "the Cloudflare token in the shared script was changed", "N07 a token")
+
+    def test_the_umami_id_on_a_page_v1_still_builds(self):
+        self.one("about.html", self.swap(output.UMAMI_ID, "00000000-0000-0000-0000-000000000000"),
+                 "N07 about.html: the Umami website ID is '00000000-0000-0000-0000-000000000000', and the only one allowed is 'cfb9dce1-a6ac-41b5-8f97-0c982d277fe9'",
+                 "the Umami ID on the About page was changed", "N07 b id")
+
+    def test_the_one_data_domains_value(self):
+        self.one("assets/site.js", self.swap('DOMAINS = "clubhousetonight.com,www.clubhousetonight.com"', 'DOMAINS = "clubhousetonight.com"'),
+                 "N07 assets/site.js: the data-domains value is 'clubhousetonight.com', and the only one allowed is 'clubhousetonight.com,www.clubhousetonight.com'",
+                 "data-domains in the shared script lost the www address", "N07 c domains")
+        self.one("assets/site.js", self.swap('DOMAINS = "clubhousetonight.com,www.clubhousetonight.com"', 'DOMAINS = "bravo.bunkrich.com,clubhousetonight.com"'),
+                 ["N07 assets/site.js: it still names bravo.bunkrich.com, the site's old address",
+                  "N07 assets/site.js: the data-domains value is 'bravo.bunkrich.com,clubhousetonight.com', and the only one allowed is 'clubhousetonight.com,www.clubhousetonight.com'"])
+
+    def test_a_value_the_check_can_no_longer_find_is_a_failure_not_a_pass(self):
+        self.one("assets/site.js", lambda s: s.replace("UMAMI_ID", "SITE_KEY"),
+                 "N07 assets/site.js: it loads the analytics script but its Umami website ID could not be found")
+
+    def test_the_owners_opt_out(self):
+        self.one("about.html", lambda s: s.replace("umami.disabled", "umami.off"),
+                 "N07 about.html: it loads analytics without reading umami.disabled first, so /me would no longer keep the owner's own visits out",
+                 "the About page stopped reading the owner's opt-out", "N07 d opt-out")
+        self.one("me.html", lambda s: s.replace("umami.disabled", "umami.off"),
+                 "N07 me.html: /me no longer sets umami.disabled, so it cannot turn the owner's own visits off",
+                 "/me stopped setting umami.disabled", "N07 e me")
+        self.one("assets/site.js", self.swap('localStorage.setItem("umami.disabled", "1"); ', ""),
+                 "N07 index.html: /?me no longer sets umami.disabled on the homepage")
+
+    def test_the_homepage_must_still_load_both(self):
+        self.one("assets/site.js", lambda s: re.sub(r'\n[^\n]*s\.src = "https://cloud\.umami\.is/script\.js"[^\n]*', "", s, count=1),
+                 "N07 index.html: the homepage's scripts no longer load Umami",
+                 "the line that loads Umami was removed from the shared script", "N07 f loads")
+
+    def test_the_three_values_are_the_ones_v1s_pages_use(self):
+        """The allowed values are not invented here: they are what every page main builds sends today. (Bing's tag is
+        held the same way by the parity script, which compares the homepage's <head> with main's tag for tag.)"""
+        v1_built = [f for f in output.pages(self.site) if f not in output.MIGRATED and output.UMAMI_SCRIPT in read(self.p(f))]
+        self.assertGreater(len(v1_built), 10)
+        for name in v1_built:
+            page = read(self.p(name))
+            for value in (output.CF_TOKEN, output.UMAMI_ID, output.DOMAINS):
+                self.assertIn(value, page, name)
+
+
+class N08Events(Home):
+    def test_the_19_names_are_the_plans(self):
+        line = next(x for x in read(os.path.join(ROOT, "docs", "v2", "PLAN.md")).splitlines() if "The 19 events:" in x)
+        names = re.findall(r"`([a-z_]+)`", line.split("The 19 events:")[1])
+        self.assertEqual(names, output.EVENTS)
+        self.assertEqual(len(output.EVENTS), 19)
+        self.assertEqual(output.HOME_EVENTS, output.EVENTS[:14])
+
+    def test_an_element_names_an_event_that_does_not_exist(self):
+        with self.home(self.swap('data-track="peacock"', 'data-track="peacok"')):
+            said = output.events(self.site)
+            self.says("N08", "one Peacock button's data-track was misspelled", said,
+                      'N08 index.html: data-track="peacok" is not one of the site\'s 19 event names, so that tap would be counted under a name nobody reads')
+            self.assertEqual(len(said), 1)
+        with self.changed("assets/home.js", self.swap('data-track="row_open"', 'data-track="row_opened"')):
+            self.assertIn('N08 assets/home.js: data-track="row_opened" is not one of the site\'s 19 event names, so that tap would be counted under a name nobody reads',
+                          output.events(self.site))
+
+    def test_an_event_nothing_reports_any_more(self):
+        with self.changed("assets/site.js", self.swap('track("engaged"', 'track("engagd"')):
+            self.says("N08", "the shared script reports 'engagd' instead of 'engaged'", output.events(self.site),
+                      "N08 index.html: the event engaged is not wired up: no element names it and no script reports it", row="N08 unwired")
+        with self.home(lambda s: s.replace('data-track="view_switch"', "")):
+            self.assertEqual(output.events(self.site), ["N08 index.html: the event view_switch is not wired up: no element names it and no script reports it"])
+
+    def test_every_homepage_event_is_wired_today(self):
+        self.assertEqual(output.events(self.site), [])
+
+
+class N17JavaScriptOff(Home):
+    def row(self, s):
+        """The first episode row of the built page, whole."""
+        a = s.index('<div class="row"')
+        b = s.index('<div class="row"', a + 1)
+        return s[a:b]
+
+    def test_a_row_missing_from_the_built_page(self):
+        with self.home(lambda s: s.replace(self.row(s), "", 1)):
+            said = output.js_off(self.site)
+            self.says("N17", "tonight's first row was taken out of the built HTML", said,
+                      re.compile(r"^N17 index\.html: with JavaScript off, \d{4}-\d\d-\d\d lacks .+ · \d+:\d\d [AP]M · .+, which schedule\.json lists$"))
+            self.assertEqual(len(said), 1)
+
+    def test_a_time_that_differs_from_the_feed(self):
+        with self.home(lambda s: re.sub(r'(data-fact="time">)\d+:\d\d', r"\g<1>4:44", s, count=1)):
+            said = output.js_off(self.site)
+            self.assertEqual(len(said), 2)
+            self.assertRegex(said[0], r"lacks .+, which schedule\.json lists$")
+            self.assertRegex(said[1], r"^N17 index\.html: with JavaScript off, \d{4}-\d\d-\d\d shows .+ · 4:44 [AP]M · .+, which schedule\.json does not list$")
+
+    def test_a_show_only_the_feed_has(self):
+        def add(s):
+            d = json.loads(s)
+            d["days"][1]["bravo"].append({"show": "TEST FIXTURE Show", "time": "11:00 PM", "title": "S1 E1 · Not real"})
+            return json.dumps(d)
+        with self.changed("schedule.json", add):
+            self.assertRegex(output.js_off(self.site)[0], r"lacks TEST FIXTURE Show · 11:00 PM · S1 E1 · Not real, which schedule\.json lists$")
+
+    def test_a_night_missing(self):
+        def drop_last(s):
+            a = s.rindex('<article class="day')
+            return s[:a] + s[s.index("</article>", a) + len("</article>"):]
+        with self.home(drop_last):
+            self.says("N17", "the seventh night was taken out of the built HTML", output.js_off(self.site),
+                      "N17 index.html: with JavaScript off the week holds 6 night(s), not 7", row="N17 nights")
+
+    def test_nights_out_of_order(self):
+        def swap_dates(s):
+            dates = re.findall(r'<article class="day[^"]*" data-date="(\d{4}-\d\d-\d\d)"', s)
+            return s.replace(f'data-date="{dates[5]}"', 'data-date="TMP"', 1).replace(f'data-date="{dates[6]}"', f'data-date="{dates[5]}"', 1).replace('data-date="TMP"', f'data-date="{dates[6]}"', 1)
+        with self.home(swap_dates):
+            self.assertRegex(output.js_off(self.site)[0], r"^N17 index\.html: the built week is not seven nights in a row: ")
+
+    def test_the_noscript_style_that_opens_the_details(self):
+        with self.home(self.swap(".panel{display:block}", "")):
+            self.says("N17", "the <noscript> style was removed", output.js_off(self.site),
+                      "N17 index.html: the <noscript> style that opens each row's details is gone, so with JavaScript off they could not be read", row="N17 noscript")
+
+    def test_the_schedule_is_in_the_html_before_any_script_runs(self):
+        """The acceptance line itself: with every <script> taken out of the page, the rule still finds the whole week."""
+        with self.home(lambda s: re.sub(r"<script\b[^>]*>.*?</script>", "", s, flags=re.S)):
+            self.assertNotIn("<script", read(self.p("index.html")))
+            self.assertEqual(output.js_off(self.site), [])
+
+
+class N22NoSnippet(Home):
+    def test_the_footer_loses_data_nosnippet(self):
+        with self.home(self.swap('<footer class="foot" data-nosnippet>', '<footer class="foot">')):
+            self.says("N22", "data-nosnippet was taken off the homepage's footer", output.nosnippet(self.site),
+                      "N22 index.html: the footer lost data-nosnippet, so a search engine may quote its links as the page's summary")
+
+    def test_a_page_with_no_footer(self):
+        with self.home(lambda s: re.sub(r"<footer\b.*?</footer>", "", s, flags=re.S)):
+            self.assertEqual(output.nosnippet(self.site), ["N22 index.html: the page has no <footer>"])
+
+    def test_the_show_pages_v1_still_builds_keep_theirs(self):
+        """Not this rule's job until Phase 3A (those pages are byte for byte main's, which parity holds), but written
+        down so the move cannot lose them: every show page has two data-nosnippet blocks today."""
+        for name in json.loads(read(self.p("showpages.json"))):
+            self.assertGreaterEqual(read(self.p(name + ".html")).count("data-nosnippet"), 2, name)
 
 
 class NetlifyRules(unittest.TestCase):

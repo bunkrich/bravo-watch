@@ -5,7 +5,8 @@ breaks ONE thing in that copy and then requires:
   1. the rule under test fires, with exactly the message v1 printed for it;
   2. no other rule fires, unless the test says so;
   3. v1's validate.py (tests/v1_validate.py, a frozen copy of main's file from Dec 8, 2026) says the same thing about
-     the same broken build, run as a separate process. The one place v2 is stricter on purpose (V01) says so.
+     the same broken build, run as a separate process. The two places v2 differs on purpose say so: V01 is stricter,
+     and V04 counts the homepage with the shared CSS and JS it links (they were inside the page in v1).
      v2's gate may add lines after v1's, from the rules that are new in v2 (N01 to N22, tests/test_output_rules.py).
 
 It also writes .parity/proof-bundle-rules.md, the table that goes in the pull request.
@@ -53,6 +54,18 @@ def read(path):
 def write(path, text):
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
+
+
+def emptied(page, ident):
+    """The page with everything inside the element id=ident taken out (its own tags stay)."""
+    m = re.search(r'<(\w+)\b[^>]*\bid="%s"[^>]*>' % re.escape(ident), page)
+    assert m, f'no element with id="{ident}"'
+    tag, depth, at = m.group(1), 1, m.end()
+    for t in re.finditer(r"<(/?)%s\b[^>]*>" % tag, page[m.end():]):
+        depth += -1 if t.group(1) else 1
+        if depth == 0:
+            return page[:at] + page[m.end() + t.start():]
+    raise AssertionError(f'id="{ident}" is never closed')
 
 
 def filler(n):
@@ -164,15 +177,21 @@ class Bundle(unittest.TestCase):
 
     def test_V01_a_homepage_section_left_unfilled(self):
         """v2 is stricter here on purpose: v1's pattern could not see an empty section, only a missing one."""
-        empty = lambda s: re.sub(r'(<(\w+)\b[^>]*\bid="days"[^>]*>).*?(</\2>\s*<div class=)', r"\1\3", s, count=1, flags=re.S)
-        with self.changed("index.html", empty):
+        with self.changed("index.html", lambda s: emptied(s, "days")):
             self.assertRegex(read(self.path("index.html")), r'id="days"[^>]*></div>')
-            self.assertEqual(self.v1(), [], "v1 lets an unfilled section through (its build stops earlier instead, gates B4 and B5)")
-            self.expect("V01", "the 7-day section was left unfilled (the pre-render did not run)", 'index.html: pre-rendered section "days" is empty', same_as_v1=False)
-            PROOF["V01"] = ("the 7-day section was left unfilled (the pre-render did not run)", 'index.html: pre-rendered section "days" is empty  (v1 let this through; v2 is stricter here on purpose)')
+            self.assertEqual(self.v1(), [], "v1 lets an unfilled section through (its build stopped earlier instead, gates B4 and B5)")
+            # N17 speaks up too, after V01: the same page has no schedule with JavaScript off
+            self.expect("V01", "the 7-day section was left unfilled (the build's render returned nothing)", 'index.html: pre-rendered section "days" is empty', same_as_v1=False)
+            PROOF["V01"] = ("the 7-day section was left unfilled (the build's render returned nothing)", 'index.html: pre-rendered section "days" is empty  (v1 let this through; v2 is stricter here on purpose)')
 
-    def test_V01_the_unfilled_template_fails_all_six_sections(self):
-        with self.changed("index.html", lambda s: read(os.path.join(ROOT, "template.html"))):
+    def test_V01_a_page_with_nothing_rendered_fails_all_six_sections(self):
+        """What B4 and B5 used to stop before the checks ran: a homepage whose sections were never filled (PLAN 5.3).
+        There is no pre-render any more, so this rule is the one that holds it."""
+        def nothing(page):
+            for i in rules.SECTIONS:
+                page = emptied(page, i)
+            return page
+        with self.changed("index.html", nothing):
             found, _ = rules.check(self.stage, self.root)
             self.assertEqual([m for r, m in found if r == "V01"], [f'index.html: pre-rendered section "{i}" is empty' for i in rules.SECTIONS])
 
@@ -190,9 +209,31 @@ class Bundle(unittest.TestCase):
             self.expect("V03", "version.txt is missing", f"missing output: {self.path('version.txt')}")
 
     def test_V04_homepage_over_budget(self):
-        with self.changed("index.html", lambda s: s.replace("</body>", filler(30_000) + "</body>", 1)):
-            self.expect("V04", "the homepage grew past 42,000 bytes compressed",
-                        re.compile(r"^index\.html is \d\d,\d{3} bytes compressed, over its 42,000 budget: trim something before adding more$"))
+        """v2 counts the page with the CSS and JS it links (D-13). In v1 they sat inside the page, so v1's count held
+        them too: the rule is the same, the files moved. v1's frozen copy reads the HTML alone, so its number is smaller."""
+        with self.changed("index.html", lambda s: s.replace("</body>", filler(64_000) + "</body>", 1)):
+            found, _ = rules.check(self.stage, self.root)
+            self.assertEqual([r for r, _ in found], ["V04"], found)
+            mine = found[0][1]
+            self.assertRegex(mine, r"^index\.html is \d\d,\d{3} bytes compressed with the CSS and JS it links \(assets/site\.css [\d,]+, assets/site\.js [\d,]+, "
+                                   r"assets/home\.js [\d,]+\), over its 42,000 budget: trim something before adding more$")
+            old = self.v1()
+            self.assertEqual(len(old), 1, old)
+            self.assertRegex(old[0], r"^index\.html is \d\d,\d{3} bytes compressed, over its 42,000 budget: trim something before adding more$")
+            size = lambda m: int(re.search(r"is ([\d,]+) bytes", m).group(1).replace(",", ""))
+            self.assertGreater(size(mine), size(old[0]) + 15_000, "v2's count holds the shared CSS and JS, v1's does not")
+            said = validate.bundle(self.stage, self.root)
+            self.assertEqual(said[0], mine)
+            self.assertTrue(all(re.match(r"^N\d\d ", m) for m in said[1:]), said)
+            SEEN.add("V04")
+            PROOF.setdefault("V04", ("the homepage grew past 42,000 bytes compressed, counted with its shared CSS and JS", mine))
+
+    def test_V04_counts_the_shared_css_and_js(self):
+        """The case v1's rule cannot see: the page itself did not grow, a stylesheet it links did."""
+        with self.changed("assets/site.css", lambda s: s + "/* " + filler(30_000) + " */"):
+            self.assertEqual(self.v1(), [], "v1's rule read the HTML alone, and its styles were inside the HTML")
+            self.expect("V04", "the shared stylesheet grew until the homepage's total passed 42,000 bytes",
+                        re.compile(r"^index\.html is \d\d,\d{3} bytes compressed with the CSS and JS it links \(assets/site\.css \d\d,\d{3}, "), same_as_v1=False)
 
     def test_V05_another_page_over_budget(self):
         with self.changed("about.html", lambda s: s.replace("</body>", filler(40_000) + "</body>", 1)):

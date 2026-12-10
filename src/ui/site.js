@@ -1,21 +1,121 @@
-/* Clubhouse Tonight v2: the small script every page shares. No libraries, no cookies, no network requests.
-   From the approved Phase D mockups, without their demo-only hooks. DESIGN.md sections 4.5 and 6.
-   Phase 1: no page loads this file yet. Page behaviour (the Peacock switch, My Shows, the countdown) arrives
-   with the page that first uses it, from Phase 2 on. */
+/* Clubhouse Tonight v2: the small script every v2 page shares. No libraries, no cookies. DESIGN.md sections 4, 6 and 9.
+   What it does, in order:
+     1. rows open and close; the bar's real height feeds every jump (--barH); a mouse lights a card's edge
+     2. tap tracking: cookie-free, no personal data. An element says which event it is with data-track="<name>";
+        this file fills in the details and hands them to Umami. /?me turns the owner's own visits off.
+     3. a newer build: /version.txt is read every few minutes and the page reloads once onto it (/?v=<build>)
+     4. the service worker (/sw.js) is registered, and its "ct-build" message reloads the page once
+   The only requests it makes: /version.txt and /sw.js on this site, and the two analytics scripts on the live hostname. */
 (function () {
-  var d = document, root = d.documentElement;
-  // rows: tap anywhere on the row to open or close it
-  d.addEventListener("click", function (e) {
-    var b = e.target.closest && e.target.closest(".row>button");
-    if (b) b.setAttribute("aria-expanded", b.getAttribute("aria-expanded") === "true" ? "false" : "true");
+  "use strict";
+  var d = document, root = d.documentElement, loc = location, BUILD = root.getAttribute("data-build") || "";
+  var txt = function (el) { return el ? el.textContent.trim().replace(/\s+/g, " ").slice(0, 60) : ""; };
+
+  // ---- 2. tap tracking ----
+  var UMAMI_ID = "cfb9dce1-a6ac-41b5-8f97-0c982d277fe9", CF_TOKEN = "e327c2f1f9b24f13bec12fed2dfbdeb0", DOMAINS = "clubhousetonight.com,www.clubhousetonight.com";
+  var LIVE = DOMAINS.split(",").indexOf(loc.hostname) >= 0, me = false;
+  try {
+    if (new URLSearchParams(loc.search).has("me")) { localStorage.setItem("umami.disabled", "1"); loc.replace("/me"); return; }
+    me = !!localStorage.getItem("umami.disabled");
+  } catch (e) { }
+  var later = function (f) { d.prerendering ? d.addEventListener("prerenderingchange", f, { once: true }) : f(); };   // a pre-rendered page counts only once it is shown
+  /* Each address is written out where it is loaded, on purpose: check N18 reads ".src = <address>" to prove the page
+     loads from nowhere but this site and these two hosts. A helper that took the address as an argument would hide it. */
+  if (!me && LIVE) later(function () {
+    var c = d.createElement("script"); c.defer = true; c.src = "https://static.cloudflareinsights.com/beacon.min.js"; c.dataset.cfBeacon = JSON.stringify({ token: CF_TOKEN }); d.head.appendChild(c);
+    var s = d.createElement("script"); s.defer = true; s.src = "https://cloud.umami.is/script.js"; s.dataset.websiteId = UMAMI_ID; s.dataset.domains = DOMAINS; d.head.appendChild(s);
   });
-  // a mouse lights the edge of the card it is over: tell the card where the pointer is
+  var queue = [];
+  var track = function (name, data) {
+    try {
+      if (window.umami && umami.track) { while (queue.length) { var x = queue.shift(); umami.track(x[0], x[1]); } umami.track(name, data); }
+      else if (queue.length < 50) queue.push([name, data]);
+    } catch (e) { }
+  };
+  window.ctTrack = track;
+  var area = function (el) { var s = el.closest("details[id],section[id]"); return s ? s.id : "page"; };
+  var night = function (el) { var c = el.closest("[data-date]"); return c ? c.getAttribute("data-date") : ""; };
+  var host = function (el) { try { return new URL(el.href).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+  var own = function (el) { return txt(el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild : el); };   // a link's own words, without a small tag inside it
+  var showOf = function (el) { var c = el.closest("[data-facts]"); return txt(c && c.querySelector('[data-fact="show"],[data-fact="title"]')) || own(el); };
+  var PROPS = {
+    calendar_add: function (el) { return { app: el.getAttribute("data-app") }; },
+    nav: function (el, h) { return { to: h.replace("#", "") || "top" }; },
+    trailer: function (el) { return { show: showOf(el) }; },
+    source: function (el) { return { host: host(el), area: area(el) }; },
+    show_page: function (el, h) { return { to: h, area: area(el) }; },
+    peacock: function (el) { return { show: showOf(el), area: area(el), night: night(el) }; },
+    show_link: function (el) { return { show: own(el), area: area(el) }; },
+  };
+  d.addEventListener("click", function (e) {
+    var el = e.target.closest && e.target.closest("[data-track],a");
+    if (!el) return;
+    var name = el.getAttribute("data-track"), h = el.getAttribute("href") || "";
+    if (name === "row_open") {   // 1. rows: tap anywhere on the row to open or close it
+      var open = el.getAttribute("aria-expanded") !== "true";
+      el.setAttribute("aria-expanded", String(open));
+      if (open) track(name, { show: showOf(el), night: night(el), tonight: night(el) === window.ctToday });
+      return;
+    }
+    if (PROPS[name]) return track(name, PROPS[name](el, h));
+    if (!name && h && h.charAt(0) !== "#") track("outbound", { host: host(el), area: area(el) });
+    /* view_switch, past_toggle and section_open are reported by the code that makes the change, once it is real */
+  });
+  d.addEventListener("toggle", function (e) {   // toggle does not bubble, so it is caught on the way down
+    var t = e.target;
+    if (t.open && t.getAttribute && t.getAttribute("data-track") === "section_open") track("section_open", { id: t.id });
+  }, true);
+  if ("IntersectionObserver" in window) {
+    var seen = {}, io = new IntersectionObserver(function (es) {
+      es.forEach(function (en) { if (en.isIntersecting && !seen[en.target.id]) { seen[en.target.id] = 1; track("seen", { section: en.target.id }); io.unobserve(en.target); } });
+    }, { threshold: .25 });
+    d.querySelectorAll("section[id]").forEach(function (s) { io.observe(s); });
+  }
+  var gone = 0, t0 = Date.now();
+  d.addEventListener("visibilitychange", function () {
+    if (d.visibilityState === "hidden" && !gone) { gone = 1; var s = Math.round((Date.now() - t0) / 1000); track("engaged", { secs: s, bucket: s < 10 ? "<10s" : s < 30 ? "10-30s" : s < 120 ? "30s-2m" : "2m+" }); }
+  });
+
+  // ---- 1. the bar's height, and the light on a card's edge ----
+  var bar = d.querySelector(".bar");
+  var setBar = function () { if (bar) root.style.setProperty("--barH", bar.offsetHeight + "px"); };
+  setBar();
+  if (bar && "ResizeObserver" in window) new ResizeObserver(setBar).observe(bar); else addEventListener("resize", setBar);
   d.addEventListener("pointermove", function (e) {
     var c = e.pointerType === "mouse" && e.target.closest && e.target.closest(".card");
     if (c) { var r = c.getBoundingClientRect(); c.style.setProperty("--mx", e.clientX - r.left + "px"); c.style.setProperty("--my", e.clientY - r.top + "px"); }
   }, { passive: true });
-  // the sticky bar's height feeds scroll offsets
-  var bar = d.querySelector(".bar");
-  function setBar() { if (bar) root.style.setProperty("--barH", bar.offsetHeight + "px"); }
-  setBar(); addEventListener("resize", setBar);
+
+  // ---- 3. a newer build went live (a schedule fix or a design update): reload once ----
+  /* Matters most for a page saved to the Home Screen, which can stay open for days with no pull-to-refresh.
+     The ?v= on the reload skips any saved copy of the old page, and is taken off the address again on arrival. */
+  try { var u = new URL(loc.href); if (u.searchParams.has("v")) { u.searchParams.delete("v"); history.replaceState(null, "", u.pathname + u.search + u.hash); } } catch (e) { }
+  var last = 0;
+  var checkBuild = function () {
+    if (!BUILD || Date.now() - last < 60000 || loc.protocol === "file:") return;
+    last = Date.now();
+    fetch("/version.txt", { cache: "no-store" }).then(function (r) { return r.ok ? r.text() : ""; }).then(function (v) {
+      v = v.trim();
+      if (!/^[0-9a-f]{12}$/.test(v) || v === BUILD) return;
+      try { if (sessionStorage.getItem("ctReloadFor") === v) return; sessionStorage.setItem("ctReloadFor", v); } catch (e) { return; }   // no storage: never reload by itself
+      var n = new URL(loc.href); n.searchParams.set("v", v); loc.replace(n.pathname + n.search + n.hash);
+    }).catch(function () { });
+  };
+  window.ctCheckBuild = checkBuild;
+  setInterval(checkBuild, 3 * 60000);
+  d.addEventListener("visibilitychange", function () { if (d.visibilityState === "visible") checkBuild(); });
+  addEventListener("pageshow", function (e) { if (e.persisted) checkBuild(); });
+
+  // ---- 4. the service worker: pages open at once from this build's saved copy ----
+  if ("serviceWorker" in navigator && (loc.protocol === "https:" || loc.hostname === "localhost" || loc.hostname === "127.0.0.1")) {
+    var had = !!navigator.serviceWorker.controller;
+    navigator.serviceWorker.addEventListener("message", function (e) {
+      if (e.data && e.data.type === "ct-build" && had) {
+        try { if (sessionStorage.getItem("ctSwFor") === e.data.build) return; sessionStorage.setItem("ctSwFor", e.data.build); } catch (x) { return; }
+        loc.reload();
+      }
+    });
+    var go = function () { navigator.serviceWorker.register("/sw.js").catch(function () { }); };
+    d.readyState === "complete" ? go() : addEventListener("load", go, { once: true });
+  }
 })();
