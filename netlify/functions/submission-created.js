@@ -1,49 +1,67 @@
-// Form submissions -> Discord #forms (Brent HQ Alerts server).
-// Netlify runs a function named "submission-created" automatically for every verified
-// (non-spam) Netlify Forms submission. It posts the fields to the Discord webhook stored in
-// the DISCORD_FORMS_WEBHOOK environment variable (set in Netlify, never in the repo).
-// Any failure is logged and ignored, so it can never affect the submission itself.
-const SITE = "clubhousetonight.com";
-const TITLE_EMOJI = "📝";
-const COLOR = 0x9b59b6;
-const SKIP = new Set(["ip", "user_agent", "referrer", "form-name", "bot-field", "company"]);
+// Netlify runs this on every verified (non-spam) form submission: the event name is the file name.
+// It forwards the Clubhouse Tonight contact form to Brent's private Discord #forms channel, posted as the site's
+// own bot name and icon. Every site's #forms card has the same layout (Brent, Dec 10, 2026; North Pole
+// Picks is the model): title = emoji + what it's about, the message as the body, the other answers as
+// Title Case fields (empty ones left out), footer "<site> <form> form · full copy in Netlify Forms".
+// The webhook URL lives only in the Netlify env var DISCORD_FORMS_WEBHOOK, never in the repo. No webhook
+// set = nothing posted, never an error, so the form keeps working and messages stay in Netlify Forms.
 
+const TOPICS = {
+  "Idea or feedback": "💡 Idea or feedback",
+  "Schedule fix": "📅 Schedule fix",
+  "Show or feature request": "📺 Show or feature request",
+  "Something else": "✉️ Something else"
+};
+
+const clip = (v, n) => {
+  const s = String(v ?? "").trim();
+  return s.length > n ? s.slice(0, n - 1) + "…" : s;
+};
+
+function buildMessage(payload) {
+  const d = payload?.data ?? {};
+  const fields = [
+    ["Name", d.name],
+    ["Reply to", d.email],
+    ["Sent from", d.referrer]
+  ]
+    .filter(([, v]) => String(v ?? "").trim())
+    .map(([name, v]) => ({ name, value: clip(v, 1000), inline: false }));
+  return {
+    username: "Clubhouse Tonight",
+    avatar_url: "https://clubhousetonight.com/icon-512.png",
+    allowed_mentions: { parse: [] }, // a message containing @everyone must not ping anyone
+    embeds: [{
+      title: clip(TOPICS[d.topic] || "✉️ New message", 250),
+      description: clip(d.message, 3500) || "(no message)",
+      color: 0x9b59b6,
+      fields,
+      footer: { text: "clubhousetonight.com contact form · full copy in Netlify Forms" },
+      timestamp: payload?.created_at || new Date().toISOString(),
+    }],
+  };
+}
+
+exports.buildMessage = buildMessage;
 exports.handler = async (event) => {
-  const hook = process.env.DISCORD_FORMS_WEBHOOK;
-  if (!hook) {
-    console.log("Discord forward skipped: DISCORD_FORMS_WEBHOOK is not set");
-    return { statusCode: 200, body: "no webhook" };
-  }
+  let payload;
   try {
-    const p = (JSON.parse(event.body || "{}").payload) || {};
-    const data = p.data || {};
-    const fields = Object.entries(data)
-      .filter(([k]) => !SKIP.has(k))
-      .slice(0, 25)
-      .map(([k, v]) => {
-        const text = String(Array.isArray(v) ? v.join(", ") : v ?? "").trim();
-        return { name: k.slice(0, 256), value: (text || "—").slice(0, 1000), inline: false };
-      });
-    const body = {
-      username: "Clubhouse Tonight",  // each site posts as its own bot (Brent, Dec 10, 2026)
-      avatar_url: "https://clubhousetonight.com/icon-512.png",
-      embeds: [{
-        title: `${TITLE_EMOJI} New ${p.form_name || "form"} submission — ${SITE}`,
-        color: COLOR,
-        fields,
-        timestamp: p.created_at || new Date().toISOString(),
-        footer: { text: "Netlify Forms" },
-      }],
-    };
-    const r = await fetch(hook, {
+    payload = JSON.parse(event.body || "{}").payload;
+  } catch {
+    return { statusCode: 200, body: "bad body, skipped" };
+  }
+  if (!payload || payload.form_name !== "contact") return { statusCode: 200, body: "not the contact form" };
+  const hook = process.env.DISCORD_FORMS_WEBHOOK;
+  if (!hook) return { statusCode: 200, body: "no webhook configured, skipped" };
+  try {
+    const res = await fetch(hook, {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify(body),
+      body: JSON.stringify(buildMessage(payload)),
     });
-    console.log("Discord forward", r.status, (p.form_name || "form"), fields.length + " fields");
-    return { statusCode: 200, body: "Discord " + r.status };
+    if (!res.ok) console.error("Discord said", res.status, await res.text());
   } catch (err) {
-    console.log("Discord forward failed:", err && err.message);
-    return { statusCode: 200, body: "Discord failed" };
+    console.error("Discord post failed", err);
   }
+  return { statusCode: 200, body: "ok" };
 };
