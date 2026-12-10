@@ -71,6 +71,12 @@ if _home.returncode or "</html>" not in _home.stdout:
   sys.stderr.write(_home.stderr)
   sys.exit("build stopped: the homepage could not be drawn, so nothing was changed. Fix the render code (the error is above) and rebuild.")
 open("index.html","w").write(_home.stdout)
+# The show pages, /wwhl and /holiday-schedule (v2, Phase 3A): showpages.run() above worked out what each page says;
+# src/build/shows.js draws them from src/pages/show.html and src/pages/holiday.html. A page that cannot be drawn stops the build.
+_shows=subprocess.run(["node","src/build/shows.js"],input=json.dumps({"root":".","build":BUILD,"models":showpages.MODELS}),capture_output=True,text=True)
+if _shows.returncode:
+  sys.stderr.write(_shows.stderr)
+  sys.exit("build stopped: the show pages could not be drawn, so nothing was changed. Fix the render code (the error is above) and rebuild.")
 
 # widget setup page (code embedded from widget.js so it never drifts)
 import html as _h

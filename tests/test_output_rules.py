@@ -137,8 +137,15 @@ class Starting(Base):
         for fn in ("json_ld", "share_tags", "analytics", "events", "sw_handover", "sw_headers", "js_off", "nosnippet"):
             self.assertRegex(src.split("def run(build, root=None):")[1], r"\b%s\b" % fn, f"{fn} is not called by run()")
 
-    def test_the_homepage_is_the_one_page_v2_builds_so_far(self):
-        self.assertEqual(output.MIGRATED, ["index.html"])
+    def test_the_pages_v2_builds_so_far(self):
+        """Phase 2: the homepage. Phase 3A: /wwhl, /holiday-schedule and the show pages, whose set follows data.js."""
+        self.assertEqual(output.MIGRATED, ["index.html", "wwhl.html", "holiday-schedule.html"])
+        built = json.loads(read(os.path.join(ROOT, "showpages.json")))
+        self.assertGreater(len(built), 3)
+        self.assertEqual(sorted(output.migrated(ROOT)), sorted(set(["index.html", "holiday-schedule.html"] + [p + ".html" for p in built])))
+        self.assertEqual(dict(output.show_pages(ROOT))["wwhl.html"], "wwhl")
+        self.assertEqual(dict(output.show_pages(ROOT))["holiday-schedule.html"], "holiday")
+        self.assertNotIn("index.html", dict(output.show_pages(ROOT)))
 
     def test_validate_py_runs_them_inside_the_build(self):
         self.assertIn("output.run(stage, root)", read(os.path.join(ROOT, "validate.py")))
@@ -877,7 +884,7 @@ class N05JsonLd(Home):
 
     def test_a_block_that_is_not_json_on_any_page(self):
         """Every page, whoever builds it: a JSON-LD block that does not parse is dropped by search engines."""
-        name = next(f for f in sorted(output.pages(self.site)) if f != "index.html" and output.LD in read(self.p(f)))
+        name = next(f for f in sorted(output.pages(self.site)) if f not in output.migrated(self.site) and output.LD in read(self.p(f)))
         with self.changed(name, lambda s: re.sub(r'(<script type="application/ld\+json">)\s*\{', r"\1{ TEST FIXTURE ", s, count=1)):
             said = output.json_ld(self.site)
             self.assertEqual(len(said), 1)
@@ -917,7 +924,7 @@ class N06ShareTags(Home):
         """PLAN 5.4: N06 holds migrated pages only until cutover. This is what the others lack today, so the gap is
         known and a phase that migrates a page cannot leave it behind: the page joins MIGRATED and must pass."""
         self.assertEqual(output.share_tags(self.site), [])
-        rest = [f for f in output.pages(self.site) if f not in output.MIGRATED and not output._noindex(read(self.p(f)))]
+        rest = [f for f in output.pages(self.site) if f not in output.migrated(self.site) and not output._noindex(read(self.p(f)))]
         lacking = {}
         for m in output.share_tags(self.site, only=rest):
             name, what = re.match(r"^N06 (\S+): (?:the page has no )?(og:\w+|twitter:card|the canonical address)", m).groups()
@@ -969,14 +976,14 @@ class N07Analytics(Home):
 
     def test_the_homepage_must_still_load_both(self):
         self.one("assets/site.js", lambda s: re.sub(r'\n[^\n]*s\.src = "https://cloud\.umami\.is/script\.js"[^\n]*', "", s, count=1),
-                 "N07 index.html: the homepage's scripts no longer load Umami",
+                 [f"N07 {f}: the {'homepage' if f == 'index.html' else 'page'}'s scripts no longer load Umami" for f in output.migrated(self.site)],   # every page v2 builds runs the shared script
                  "the line that loads Umami was removed from the shared script", "N07 f loads")
 
     def test_the_three_values_are_the_ones_v1s_pages_use(self):
         """The allowed values are not invented here: they are what every page main builds sends today. (Bing's tag is
         held the same way by the parity script, which compares the homepage's <head> with main's tag for tag.)"""
-        v1_built = [f for f in output.pages(self.site) if f not in output.MIGRATED and output.UMAMI_SCRIPT in read(self.p(f))]
-        self.assertGreater(len(v1_built), 10)
+        v1_built = [f for f in output.pages(self.site) if f not in output.migrated(self.site) and output.UMAMI_SCRIPT in read(self.p(f))]
+        self.assertGreaterEqual(len(v1_built), 3)   # about, widget and developers since Phase 3A moved the show pages; the show pages' values are held by N07 itself
         for name in v1_built:
             page = read(self.p(name))
             for value in (output.CF_TOKEN, output.UMAMI_ID, output.DOMAINS):

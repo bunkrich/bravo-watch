@@ -58,14 +58,15 @@ def say(path, value):
 
 
 # ------------------------------------------------------------------------------------------------------------- v2
-def tagged(html):
-    """Every tagged fact on a v2 page, in page order."""
+def tagged(html, hidden=False):
+    """Every tagged fact on a v2 page, in page order. hidden=True also reads what sits under a hidden attribute: a show
+    page's next-up cards wait there for their turn, and the browser shows them later in the day (src/ui/show.js)."""
     out = []
     root = html if isinstance(html, dom.Node) else dom.parse(html)
 
     def visit(node, path, counts):
         for k in node.children():
-            if k.tag in dom.UNSEEN or k.hidden:
+            if k.tag in dom.UNSEEN or (k.hidden and not hidden):
                 continue
             here, kids_counts = path, counts
             kind = k.get("data-facts")

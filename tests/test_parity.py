@@ -36,6 +36,7 @@ def setUpModule():
 
 
 PROOF_HOME = []
+PROOF_SHOW = []
 BUILT = {}   # the two builds every proof starts from: made once, shared by Proofs and HomepageFacts
 
 
@@ -52,12 +53,12 @@ def two_builds():
 def tearDownModule():
     if BUILT:
         shutil.rmtree(BUILT["tmp"], ignore_errors=True)
-    if len(PROOF) < 12 or len(PROOF_HOME) < 8:
+    if len(PROOF) < 12 or len(PROOF_HOME) < 8 or len(PROOF_SHOW) < 12:
         return   # only write the table from a full run
     os.makedirs(parity.OUT, exist_ok=True)
     with open(os.path.join(parity.OUT, "proof-parity.md"), "w", encoding="utf-8") as f:
         f.write("| What was broken on purpose | What parity said |\n|---|---|\n")
-        for what, said in PROOF + PROOF_HOME:
+        for what, said in PROOF + PROOF_HOME + PROOF_SHOW:
             f.write(f"| {what} | {said.replace('|', '¦')} |\n")
 
 
@@ -80,6 +81,10 @@ class Two(unittest.TestCase):
         """The homepage drawn in a browser on both sides, in each view (PLAN 6.3)."""
         return parity.check_views(self.main, self.v2, NOW)
 
+    def show_views(self):
+        """Every show page and /wwhl drawn in a browser on both sides, at four moments (Phase 3A)."""
+        return parity.check_show_views(self.main, self.v2, NOW)
+
     def tamper(self, path, change, views=False):
         """Change one v2 output file, collect what parity says, then put the file back."""
         full = os.path.join(self.v2, path)
@@ -88,7 +93,7 @@ class Two(unittest.TestCase):
         self.assertNotEqual(before, after, f"the tamper did not change {path}")
         parity.write_text(full, after)
         try:
-            return self.views() if views else self.problems()
+            return self.show_views() if views == "show" else self.views() if views else self.problems()
         finally:
             parity.write_text(full, before)
 
@@ -111,8 +116,8 @@ class Proofs(Two):
         self.assertIn(("homepage views drawn in a browser: Bravo, Peacock, each with Past 7 days (PLAN 6.3)", []), self.base["checks"])
 
     def test_1_a_changed_air_time_fails(self):
-        probs = self.tamper("rhony.html", lambda s: s.replace("8:00 PM", "9:00 PM", 1))
-        self.said("One air time on a page: 8:00 PM became 9:00 PM in v2's rhony.html", probs, r"^rhony\.html: differs")
+        probs = self.tamper("about.html", lambda s: s.replace("every morning", "every evening", 1))
+        self.said("One word on a page v1 still builds: 'every morning' became 'every evening' in v2's about.html", probs, r"^about\.html: differs")
         probs = self.tamper("schedule.json", lambda s: s.replace('"time":"8:00 PM"', '"time":"9:00 PM"', 1))
         self.said("One air time in a feed: the same change in v2's schedule.json", probs, r"^schedule\.json: differs")
         self.said("(the same change, seen by the feed-format check)", probs, r"N09 schedule\.json .* disagree")
@@ -278,6 +283,110 @@ class HomepageFacts(Two):
         probs = self.tamper("index.html", drop, views=True)
         self.said("Homepage with JavaScript off: a row is missing from the built HTML that the script draws", probs,
                   r"^v2's built page against the same page after its script ran: only the page with JavaScript on says week\[1\]/day\[2026-12-08\]/ep\[")
+
+
+class ShowPageFacts(Two):
+    """The show pages, /wwhl and /holiday-schedule are class "facts" (Phase 3A). Each test breaks one thing on v2's side only."""
+    LOG = PROOF_SHOW
+
+    def test_0_the_show_pages_match_in_a_browser_to_begin_with(self):
+        self.assertEqual(self.show_views(), [])
+        self.assertIn(("show pages and /wwhl drawn in a browser at four moments: the card rolls forward the same on both sides (PLAN 2.7.7)", []), self.base["checks"])
+        done = [p for p, c, _ in self.base["rows"] if c == "facts"]
+        self.assertEqual(len(done), 11, done)
+
+    def test_1_a_changed_air_time_on_a_show_page(self):
+        probs = self.tamper("rhony.html", lambda s: re.sub(r'(data-fact="when">Tonight · <span class="tm">)8:00', r"\g<1>9:00", s, count=1))
+        self.said("Show page: one air time, 8:00 PM became 9:00 PM on v2's /rhony card", probs,
+                  r"^rhony\.html: facts differ: only main says next\[2026-12-0820:00\]/when = 'Tonight · 8:00 PM'; only v2 says next\[2026-12-0820:00\]/when = 'Tonight · 9:00 PM'")
+
+    def test_2_a_changed_source_tag_on_wwhl(self):
+        probs = self.tamper("wwhl.html", lambda s: s.replace('data-fact="status">Guests: Listing<', 'data-fact="status">Guests: Confirmed<', 1))
+        self.said('/wwhl: one guest tag, "Guests: Listing" became "Guests: Confirmed"', probs,
+                  r"^wwhl\.html: facts differ: only main says next\[2026-12-08\]/status = 'Guests: Listing'; only v2 says next\[2026-12-08\]/status = 'Guests: Confirmed'")
+
+    def test_3_a_fact_that_lost_its_tag(self):
+        probs = self.tamper("rhony.html", lambda s: s.replace(' data-fact="syn">', ">", 1))
+        self.said("Show page: one episode summary lost its data-fact tag", probs,
+                  r"^rhony\.html: facts differ: .*v2 shows .* with no data-fact tag, so nothing compares it with main")
+
+    def test_4_a_row_missing_from_a_list(self):
+        def drop(s):
+            a = s.index('<div class="ep dr"')
+            return s[:a] + s[s.index('<div class="ep dr"', a + 1):]
+        probs = self.tamper("rhony.html", drop)
+        self.said("Show page: the first list row removed from v2's /rhony", probs, r"^rhony\.html: facts differ: only main says coming\[1\]/ep\[2026-12-1520:00\]/")
+
+    def test_5_a_changed_peacock_link(self):
+        probs = self.tamper("rhony.html", lambda s: s.replace('href="https://www.peacocktv.com/', 'href="https://www.example.com/', 1))
+        self.said("Show page: one Peacock link points somewhere else", probs, r"^rhony\.html: facts differ: .*pk@ = 'https://www\.(?:peacocktv|example)\.com/")
+        self.said("(the same change, seen as a link main's page does not have)", probs, r"v2's page links to https://www\.example\.com/.* and main's does not")
+
+    def test_6_the_json_ld_and_the_head(self):
+        probs = self.tamper("rhony.html", lambda s: s.replace('"@type": "TVSeries"', '"@type": "TVShow"', 1))
+        self.said("Show page: the TVSeries JSON-LD was given another type", probs, r"^rhony\.html: facts differ: head: <json-ld> differs")
+        probs = self.tamper("wwhl.html", lambda s: re.sub(r"<title>[^<]*</title>", "<title>TEST FIXTURE</title>", s, count=1))
+        self.said("/wwhl: the page title changed", probs, r"^wwhl\.html: facts differ: head: <title> differs")
+
+    def test_7_what_rolls_over_and_when(self):
+        """The card a visitor sees tomorrow is in the HTML today, hidden; its end time decides when it shows."""
+        probs = self.tamper("rhony.html", lambda s: s.replace('data-end="2026-12-08T21', 'data-end="2026-12-08T22', 1))
+        self.said("Show page: tonight's card would roll over an hour late (its end time changed)", probs,
+                  r"^rhony\.html: facts differ: only main says roll/card\[2026-12-0820:00\]/end = '2026-12-08T21:30:00-05:00'; only v2 says .*'2026-12-08T22:30:00-05:00'")
+        probs = self.tamper("rhony.html", lambda s: re.sub(r'(data-key="2026-12-1520:00"[^>]*?) hidden>', r"\1>", s, count=1))
+        self.said("Show page: next week's card is on show today as well", probs, r"^rhony\.html: facts differ: only main says roll/card\[2026-12-1520:00\]/hidden = 'yes'; only v2 says .* = 'no'")
+
+    def test_8_the_holiday_schedule(self):
+        probs = self.tamper("holiday-schedule.html", lambda s: s.replace("<b>New</b> · 8:00 PM ET", "<b>New</b> · 7:00 PM ET", 1))
+        self.said("/holiday-schedule: one air time, 8:00 PM became 7:00 PM", probs, r"^holiday-schedule\.html: facts differ: only main says .*8:00 PM.*; only v2 says .*7:00 PM")
+
+    def test_9_what_the_browser_draws_while_the_episode_is_on(self):
+        """The built pages are untouched: only the script is changed, so only the drawn pages can see it."""
+        probs = self.tamper("assets/show.js", lambda s: s.replace('label.textContent = "On now"', 'label.textContent = "Airing"', 1), views="show")
+        self.said('Show pages in a browser: v2\'s script labels the card "Airing", not "On now", while the episode is on', probs,
+                  r"^/rhony in a browser, 6 hours 15 minutes later: only main says next\[2026-12-0820:00\]/label = 'On now'")
+        self.assertFalse([p for p in probs if "at the build's moment" in p], "nothing is on at 3:00 PM, so that moment must still match")
+
+    def test_9b_a_script_that_never_runs(self):
+        probs = self.tamper("assets/show.js", lambda s: s.replace("if (!cards.length) return;", "return;", 1), views="show")
+        self.said("Show pages in a browser: v2's rollover script does nothing at all", probs,
+                  r"^/rhony in a browser, 60 days later: v2's page should show one card labelled 'Latest episode · aired' once every airing is over")
+        self.said("(the same change, seen 30 hours later: yesterday's episode is still the card)", probs, r"^/rhony in a browser, 30 hours later: only (?:main|v2) says")
+
+    def test_9c_a_page_the_build_checks_but_parity_does_not_compare_as_facts(self):
+        rows = [(p, "identical" if p == "wwhl.html" else c, how) for p, c, how in self.base["rows"]]
+        probs = parity.check_migrated_list(self.v2, rows)
+        self.said("A page v2 builds that the manifest would compare byte for byte instead of as facts", probs,
+                  r"^wwhl\.html: the build's checks treat it as a page v2 builds, but parity compares it as identical, not as facts")
+
+
+class FeedLists(Two):
+    """The before and after lists PLAN section 8 asks Phase 3A for (.parity/feeds-before-after.md)."""
+
+    def test_every_field_of_a_json_value_is_named_once(self):
+        got = parity.json_fields({"updated": "x", "days": [{"date": "d", "bravo": [{"time": "t"}, {"time": "u", "url": "v"}], "peacock": []}]})
+        self.assertEqual(sorted(got), ["days", "days[].bravo", "days[].bravo[].time", "days[].bravo[].url", "days[].date", "days[].peacock", "updated"])
+
+    def test_the_two_builds_give_the_same_lists_and_the_same_bytes(self):
+        f = self.base["feeds"]
+        self.assertEqual(f["ids"][0], f["ids"][1])
+        recorded = [x for x in parity.read(os.path.join(DAY, "calendar-uids.txt")).decode().splitlines() if x and not x.startswith("#")]
+        self.assertEqual(f["ids"][0], recorded, "the list recorded for this fixture day (N10)")
+        self.assertEqual(f["fields"][0], f["fields"][1])
+        self.assertGreaterEqual(len(f["fields"][0]), 25)
+        names = [p for p, _, _, _ in f["feeds"]]
+        for feed in ("schedule.json", "history.json", "calendar.ics", "tonight.txt", "llms.txt", "weekly.md", "weekly-wwhl.md", "sitemap.xml", "showpages.json"):
+            self.assertIn(feed, names)
+        self.assertEqual([p for p, _, _, same in f["feeds"] if not same], [])
+        text = "\n".join(parity.feeds_section("x", f))
+        self.assertIn("event IDs: main %d, v2 %d: **the same list, in the same order**" % (len(f["ids"][0]), len(f["ids"][0])), text)
+        self.assertNotIn("DIFFERENT", text)
+
+    def test_a_list_that_differs_is_said_to_differ(self):
+        f = dict(self.base["feeds"], ids=[["a", "b"], ["a"]])
+        text = "\n".join(parity.feeds_section("x", f))
+        self.assertIn("event IDs: main 2, v2 1: **DIFFERENT**", text)
+        self.assertIn("| 2 | `b` | `—` |", text)
 
 
 class PagesListed(unittest.TestCase):
@@ -446,7 +555,13 @@ class Manifest(unittest.TestCase):
         rules = parity.load_manifest()
         self.assertEqual(parity.classify("index.html", rules)["class"], "facts")
         self.assertEqual(parity.classify("index.html", rules)["reader"], "homepage")
-        self.assertEqual(parity.classify("rhony.html", rules)["class"], "identical")
+        self.assertEqual(parity.classify("rhony.html", rules)["class"], "facts")       # Phase 3A: a show page
+        self.assertEqual(parity.classify("rhony.html", rules)["reader"], "showpage")
+        self.assertEqual(parity.classify("holiday-schedule.html", rules)["reader"], "showpage")
+        for waiting in ("about.html", "widget.html", "developers.html", "me.html", "404.html", "widget.tpl.html"):
+            self.assertEqual(parity.classify(waiting, rules)["class"], "identical", waiting)
+        for feed in ("schedule.json", "calendar.ics", "history.json", "tonight.txt", "llms.txt", "weekly.md", "weekly-rhop.md"):
+            self.assertEqual(parity.classify(feed, rules)["class"], "identical", feed)
         for retired in ("template.html", "prerender.py", "prerendered.json", "sw.tpl.js"):
             self.assertEqual(parity.classify(retired, rules)["class"], "retired")
         self.assertEqual(parity.classify("sw.js", rules)["check"], "sw-handover")

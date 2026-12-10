@@ -309,6 +309,53 @@ def check_views(main_dir, v2_dir, now, path=None):
     return out
 
 
+# A show page is built once a day, and its script rolls the next-up card forward as episodes air (PLAN 2.7.7). So each
+# one is opened in a browser on both sides at the build's moment and at three later ones, and compared as it then reads.
+SHOW_MOMENTS = [(0, "at the build's moment"), (375, "6 hours 15 minutes later"), (30 * 60, "30 hours later"), (60 * 24 * 60, "60 days later")]
+
+
+def _migrated(v2_dir):
+    if REPO not in sys.path:
+        sys.path.insert(0, REPO)
+    from src.checks import output  # noqa: E402
+    return output
+
+
+def check_show_views(main_dir, v2_dir, now, path=None):
+    """Every show page and /wwhl, drawn in headless Chrome on both sides at four moments and compared as shown: the
+    card on show, the answer line and the lists under it (Phase 3A). After 60 days every listed airing is over, so
+    each v2 page with a next-up card must read "Latest episode · aired"; that proves its script ran at all."""
+    output = _migrated(v2_dir)
+    pages = [f[:-5] for f, kind in output.show_pages(v2_dir) if kind != "holiday" and os.path.isfile(os.path.join(v2_dir, f))]
+    lost = [p for p in pages if not os.path.isfile(os.path.join(main_dir, p + ".html"))]
+    if lost or not pages:
+        return ["show pages in a browser: NOT RUN. " + ("v2 lists no show pages" if not pages else "main has no page for " + ", ".join(lost))]
+    out = []
+    for mins, label in SHOW_MOMENTS:
+        at = (dt.datetime.fromisoformat(now) + dt.timedelta(minutes=mins)).isoformat()
+        try:
+            A, B = drawing.draw_pages(main_dir, at, pages, path), drawing.draw_pages(v2_dir, at, pages, path)
+        except drawing.DrawError as ex:
+            out.append(f"show pages in a browser, {label}: NOT RUN. {ex}. Parity fails rather than skip them (R-07)")
+            continue
+        for p in pages:
+            out += [f"/{p} in a browser, {label}: {x}" for x in facts.compare_show_pages(A[p], B[p], hidden=False)]
+            if mins == SHOW_MOMENTS[-1][0] and 'data-end="' in B[p]:
+                labels = [v for k, v in facts.v2(B[p]) if re.match(r"^next\[[^\]]+\]/label$", k)]
+                if labels != ["Latest episode · aired"]:
+                    out.append(f"/{p} in a browser, {label}: v2's page should show one card labelled 'Latest episode · aired' once every airing is over; it shows {labels}")
+    return out
+
+
+def check_migrated_list(v2_dir, rows):
+    """The pages the build's own checks hold as v2's (output.migrated) are exactly the pages compared as facts here."""
+    output = _migrated(v2_dir)
+    mine = set(output.migrated(v2_dir))
+    out = [f"{p}: the build's checks treat it as a page v2 builds, but parity compares it as {c}, not as facts" for p, c, _ in rows if p in mine and c != "facts"]
+    out += [f"{p}: compared as facts, but the build's checks (output.migrated) do not hold it as a page v2 builds" for p, c, _ in rows if c == "facts" and p not in mine]
+    return out
+
+
 def compare(main_dir, v2_dir, rules, facts_readers=None):
     """Every file either side holds, judged by its class. Returns (rows, problems)."""
     facts_readers = facts_readers or {}
@@ -402,6 +449,51 @@ def check_calendar(main_dir, v2_dir):
     if extra:
         out.append(f"calendar.ics: v2 has {len(extra)} event ID(s) main does not: {', '.join(extra[:4])}{' …' if len(extra) > 4 else ''}")
     return out
+
+
+FEEDS = ["schedule.json", "history.json", "calendar.ics", "tonight.txt", "llms.txt", "weekly.md", "weekly-*.md", "sitemap.xml", "showpages.json"]
+
+
+def json_fields(value, at=""):
+    """Every field of a JSON value as a path: "days[].bravo[].time"."""
+    out = set()
+    if isinstance(value, dict):
+        for k, v in value.items():
+            out.add(f"{at}.{k}" if at else k)
+            out |= json_fields(v, f"{at}.{k}" if at else k)
+    elif isinstance(value, list):
+        for v in value:
+            out |= json_fields(v, at + "[]")
+    return out
+
+
+def feed_lists(main_dir, v2_dir):
+    """The before and after lists PLAN section 8 asks Phase 3A for: every calendar.ics event ID and every schedule.json
+    field, on main ("before") and on v2 ("after"), and each feed's size and fingerprint on both sides. It only reports;
+    the comparing is done by the manifest's "identical" class and by check_calendar."""
+    import hashlib
+    A, B = walk(main_dir), walk(v2_dir)
+    names = sorted(p for p in set(A) | set(B) if "/" not in p and any(glob_re(g).match(p) for g in FEEDS))
+    side = lambda files, p: read(files[p]) if p in files else None
+    mark = lambda d: "missing" if d is None else f"{len(d):,} bytes · sha256 {hashlib.sha256(d).hexdigest()[:16]}"
+    feeds = [(p, mark(side(A, p)), mark(side(B, p)), side(A, p) is not None and side(A, p) == side(B, p)) for p in names]
+    ids = [calendar_uids(d.decode()) if d is not None else [] for d in (side(A, "calendar.ics"), side(B, "calendar.ics"))]
+    fields = [sorted(json_fields(json.loads(d))) if d is not None else [] for d in (side(A, "schedule.json"), side(B, "schedule.json"))]
+    return {"feeds": feeds, "ids": ids, "fields": fields}
+
+
+def feeds_section(name, f, full=True):
+    same = lambda a, b: "the same list, in the same order" if a == b else "DIFFERENT"
+    L = [f"## {name}", "",
+         f"- `calendar.ics` event IDs: main {len(f['ids'][0])}, v2 {len(f['ids'][1])}: **{same(*f['ids'])}**",
+         f"- `schedule.json` fields: main {len(f['fields'][0])}, v2 {len(f['fields'][1])}: **{same(*f['fields'])}**",
+         "", "| Feed | main (before) | v2 (after) | Byte for byte |", "|---|---|---|---|"]
+    L += [f"| `{p}` | {a} | {b} | {'✅ identical' if ok else '❌ differs'} |" for p, a, b, ok in f["feeds"]]
+    if full:
+        for title, (a, b) in (("Every `schedule.json` field", f["fields"]), ("Every `calendar.ics` event ID", f["ids"])):
+            L += ["", f"### {title}", "", "| # | main (before) | v2 (after) |", "|---|---|---|"]
+            L += [f"| {n + 1} | `{a[n] if n < len(a) else '—'}` | `{b[n] if n < len(b) else '—'}` |" for n in range(max(len(a), len(b)))]
+    return L
 
 
 def check_recorded_ids(fx_dir, main_dir):
@@ -571,8 +663,11 @@ def run_case(case, main_dir, v2_dir, rules, path=None, keep_out=None):
     res["problems"] += clock_coverage(main_dir, "main") + clock_coverage(v2_dir, "v2")
     rows, problems = compare(main_dir, v2_dir, rules, facts.READERS)
     res["rows"], res["problems"] = rows, res["problems"] + problems
+    res["feeds"] = feed_lists(main_dir, v2_dir)
     checks = both_sides_checks(main_dir, v2_dir)
     checks.append(("homepage views drawn in a browser: Bravo, Peacock, each with Past 7 days (PLAN 6.3)", check_views(main_dir, v2_dir, case["now"], path)))
+    checks.append(("show pages and /wwhl drawn in a browser at four moments: the card rolls forward the same on both sides (PLAN 2.7.7)", check_show_views(main_dir, v2_dir, case["now"], path)))
+    checks.append(("the pages compared as facts are the pages the build's checks hold as v2's", check_migrated_list(v2_dir, rows)))
     if case.get("data"):
         checks.append(("recorded calendar IDs still match main (N10)", check_recorded_ids(case["data"], main_dir)))
     for name, probs in checks:
@@ -608,7 +703,7 @@ def page_status(rows):
     for path, cls, _ in rows:
         if not path.endswith(".html") or path.startswith(output.MOCKUPS) or not netlify_rules.is_public(cfg, path):
             continue
-        if path in output.MIGRATED:
+        if path in output.MIGRATED or cls == "facts":   # the show pages follow data.js; check_migrated_list holds the two lists together
             done.append((path, cls))
         elif cls == "identical":
             waiting.append(path)
@@ -665,6 +760,15 @@ def write_report(meta, results):
         L += ["", "## Every file in the first case", "", "| File | Class | Result |", "|---|---|---|"]
         L += [f"| `{p}` | {c} | {s} |" for p, c, s in results[0]["rows"]]
     write_text(os.path.join(OUT, "report.md"), "\n".join(L) + "\n")
+    fed = [r for r in results if r.get("feeds")]
+    if fed:
+        F = ["# Feeds, before and after", "",
+             f"main `{meta['main_sha'][:7]}` (before) and v2 `{meta['v2_sha'][:7]}` on `{meta['branch']}` (after), built from the same data with the clock frozen. "
+             "Made by `python3 tests/parity/run.py`; the pass or fail is in `report.md`. The first case lists every calendar event ID and every "
+             "`schedule.json` field side by side; the other cases give the counts and each feed's fingerprint.", ""]
+        for n, r in enumerate(fed):
+            F += feeds_section(f"{r['name']} (frozen at `{r['now']}`)", r["feeds"], full=not n) + [""]
+        write_text(os.path.join(OUT, "feeds-before-after.md"), "\n".join(F))
     return bad
 
 

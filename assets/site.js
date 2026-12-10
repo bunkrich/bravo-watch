@@ -26,13 +26,15 @@ var night = function (el) { var c = el.closest("[data-date]"); return c ? c.getA
 var host = function (el) { try { return new URL(el.href).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
 var own = function (el) { return txt(el.firstChild && el.firstChild.nodeType === 3 ? el.firstChild : el); };   // a link's own words, without a small tag inside it
 var showOf = function (el) { var c = el.closest("[data-facts]"); return txt(c && c.querySelector('[data-fact="show"],[data-fact="title"]')) || own(el); };
+var show = d.body.getAttribute("data-show");   // a show's own page (also /wwhl and "holiday"): its taps are counted as v1's show pages counted them
 var PROPS = {
 calendar_add: function (el) { return { app: el.getAttribute("data-app") }; },
 nav: function (el, h) { return { to: h.replace("#", "") || "top" }; },
 trailer: function (el) { return { show: showOf(el) }; },
 source: function (el) { return { host: host(el), area: area(el) }; },
 show_page: function (el, h) { return { to: h, area: area(el) }; },
-peacock: function (el) { return { show: showOf(el), area: area(el), night: night(el) }; },
+peacock: function (el) { return show ? { show: show, area: "show_page" } : { show: showOf(el), area: area(el), night: night(el) }; },
+show_page_nav: function (el) { return { from: show, to: txt(el) }; },
 show_link: function (el) { return { show: own(el), area: area(el) }; },
 };
 d.addEventListener("click", function (e) {

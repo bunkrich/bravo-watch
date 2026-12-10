@@ -77,9 +77,10 @@ class Handover(unittest.TestCase):
         # every shared file the homepage loads is on the worker's required list, with this build's ID in its address
         want = sorted(f"/assets/{f}?v={build}" for f in os.listdir(os.path.join(ROOT, "assets")))
         self.assertEqual(sorted(json.loads(shared)), want)
-        home = read(os.path.join(ROOT, "index.html"))
-        for u in want:
-            self.assertIn(f'"{u}"', home, f"the homepage does not load {u}, so the copy the worker saved would never be used")
+        home, show = read(os.path.join(ROOT, "index.html")), read(os.path.join(ROOT, "wwhl.html"))
+        for u in want:   # show.js is the show pages' own script (Phase 3A); everything else the homepage loads
+            page, who = (show, "a show page") if u.startswith("/assets/show.js?") else (home, "the homepage")
+            self.assertIn(f'"{u}"', page, f"{who} does not load {u}, so the copy the worker saved would never be used")
 
     def test_the_frozen_copy_of_v1s_worker_is_a_real_worker(self):
         v1 = read(V1)

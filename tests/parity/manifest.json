@@ -30,7 +30,7 @@
         "tests/parity/**", "tests/js/**", "tests/fixtures/README.md", "tests/fixtures/derive_days.py", "tests/fixtures/record_uids.py", "tests/fixtures/day-*/**",
         "tests/v1_validate.py", "tests/test_parity.py", "tests/test_data_rules.py", "tests/test_bundle.py", "tests/test_gates.py",
         "tests/test_output_rules.py", "tests/test_loader.py", "tests/test_ui.py", "tests/test_v2_workflow.py",
-        "tests/test_sw.py", "tests/test_home.py", "tests/test_events.py", "tests/test_facts.py"
+        "tests/test_sw.py", "tests/test_home.py", "tests/test_events.py", "tests/test_facts.py", "tests/test_shows.py"
       ],
       "why": "v2's own tests, the parity script and its fixture days (Phase 1), and the homepage, service worker, event and facts tests (Phase 2)"
     },
@@ -99,6 +99,13 @@
     },
     {
       "class": "by-design",
+      "match": ["holiday.py"],
+      "decision": "PLAN 8, Phase 3A (files: holiday.py keeps the logic; the look is rebuilt)",
+      "check": "source",
+      "why": "A build script the public cannot open. Since Phase 3A it and showpages.py work out what their pages say and hand that to src/build/shows.js, which draws them. The pages they produce are compared fact for fact below; schedule.json and every other feed byte for byte"
+    },
+    {
+      "class": "by-design",
       "match": ["tests/test_check_owners.py"],
       "decision": "PLAN 5.1 (the data rules move into src/checks/data_rules.js, called by check.js)",
       "check": "source",
@@ -120,11 +127,22 @@
     },
     {
       "class": "identical",
+      "match": ["404.html", "about.html", "me.html", "widget.html", "developers.html", "widget.tpl.html", "developers.tpl.html"],
+      "why": "The root pages not yet migrated (Phase 3B), and v1's two page templates: still v1's code on v2, so the same as main's byte for byte"
+    },
+    {
+      "class": "facts",
+      "match": ["*.html"],
+      "reader": "showpage",
+      "why": "Every other page in the root is a show page, /wwhl or /holiday-schedule (the set follows data.js), migrated in Phase 3A: drawn in Node from src/, restyled. Its facts must equal main's (tests/parity/facts.py), the cards waiting their turn and the page's <head> included. Each is also drawn in a browser at later moments on both sides, so the card that rolls forward is compared too. A new root page that is none of these fails here until it gets a rule of its own"
+    },
+    {
+      "class": "identical",
       "match": [
-        "*.html", "*.json", "*.txt", "*.xml", "*.ics", "*.md", "*.webmanifest",
+        "*.json", "*.txt", "*.xml", "*.ics", "*.md", "*.webmanifest",
         "*.png", "*.jpg", "*.svg", "*.py", "*.js", "*.toml"
       ],
-      "why": "Everything in the site's root: pages, feeds, icons and the v1 scripts. Every page is still built by v1's generators"
+      "why": "Everything else in the site's root: feeds, icons and the v1 scripts. schedule.json, calendar.ics, history.json, tonight.txt, llms.txt and the weekly files must match main byte for byte"
     },
     {
       "class": "identical",
