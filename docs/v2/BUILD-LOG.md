@@ -518,7 +518,7 @@ None. He asked to start ("can we do that now?") and later to continue after a us
 
 - **Branch / PR:** `v2-phase-2` into `v2`, one PR: [#85](https://github.com/bunkrich/clubhouse-tonight/pull/85), opened as a draft at 2:18 AM ET on Dec 10.
 - **What started it:** Brent's Phase 2 message (six numbered steps). He hit his usage limit twice during the work and said "continue" each time. No other instruction was given.
-- **First step: `main` into `v2`.** The merge at the start found nothing new. `main` then moved while the phase was being built, so it was merged again under the merge rule: PRs #77 and #78 by another session in the afternoon, and PRs #79 to #82 by this one at about 9:30 PM ET (the entries above). A third change landed after that and is **not** in `v2` yet: see "Not tested, or not done".
+- **First step: `main` into `v2`.** The merge at the start found nothing new. `main` then moved while the phase was being built, so it was merged again under the merge rule: PRs #77 and #78 by another session in the afternoon, and PRs #79 to #82 by this one at about 9:30 PM ET (the entries above). A third change ([#83](https://github.com/bunkrich/clubhouse-tonight/pull/83)) and the Dec 10 daily refresh were merged on the morning of Dec 10: see "After the morning refresh".
 
 ### What was built
 
@@ -565,9 +565,9 @@ In the plan's order (Phase 2 scope):
 
 ### Not tested, or not done
 
-- **Accessibility is 98, not the plan's 100.** One audit fails, `heading-order`: the day names ("Tonight", "Tomorrow") are `<h3>` straight under the page's `<h1>`, and the items inside a fold are `<h4>` under an `<h2>`. The fix is small (day names become `<h2>`, fold items `<h3>`, same look), but it changes `src/render/`, and every change under `src/` needs a build. The real-clock build cannot pass until the morning refresh (next item), so the fix was not made in the PR as first opened. It is the first thing after that refresh.
-- **`python3 build.py` on the real clock stops right now, on `main` and on this branch alike.** The PR was opened at 2:18 AM ET on Dec 10. After midnight v1's freshness rule wants today's rows re-checked, and the daily refresh has not run yet. The build passes at every frozen moment parity builds.
-- **`main` is one commit ahead of `v2`:** [#83](https://github.com/bunkrich/clubhouse-tonight/pull/83), one row in `logs/cost-log.csv`. It was merged into a local copy of `v2`, all 412 tests and the Extras checks passed there, but the real-clock build stopped for the reason above, so it was not pushed. Parity is not affected: it puts `main`'s data and logs into both sides. The merge after the morning refresh takes it.
+- **Closed on Dec 10 (see "After the morning refresh"). When the PR went up: accessibility was 98, not the plan's 100.** One audit failed, `heading-order`: the day names ("Tonight", "Tomorrow") are `<h3>` straight under the page's `<h1>`, and the items inside a fold are `<h4>` under an `<h2>`. The fix is small (day names become `<h2>`, fold items `<h3>`, same look), but it changes `src/render/`, and every change under `src/` needs a build. The real-clock build cannot pass until the morning refresh (next item), so the fix was not made in the PR as first opened. It is the first thing after that refresh.
+- **Closed on Dec 10. When the PR went up: `python3 build.py` on the real clock stopped, on `main` and on this branch alike.** The PR was opened at 2:18 AM ET on Dec 10. After midnight v1's freshness rule wants today's rows re-checked, and the daily refresh has not run yet. The build passes at every frozen moment parity builds.
+- **Closed on Dec 10. When the PR went up, `main` was one commit ahead of `v2`:** [#83](https://github.com/bunkrich/clubhouse-tonight/pull/83), one row in `logs/cost-log.csv`. It was merged into a local copy of `v2`, all 412 tests and the Extras checks passed there, but the real-clock build stopped for the reason above, so it was not pushed. Parity is not affected: it puts `main`'s data and logs into both sides. The merge after the morning refresh takes it.
 - **No real iPhone, no Safari, no Firefox.** Everything was drawn in desktop Chromium. The phone check in the plan (open the three addresses, switch light and dark, open rows, compare tonight with the live site) is Brent's.
 - **The deploy preview's pages were not opened by Claude.** This session's network settings do not allow the preview's host, and that was not worked around. Netlify's deploy record and a local copy of the public folder were checked instead (above). It is the first `v2` preview served from `_public/`. What to check there is in the PR: the three addresses, `/assets/site.css`, and that `/src/pages/home.html` answers 404.
 - **The service worker ran against a stand-in, not a browser.** The 13 cases use a small copy of the browser's cache and fetch APIs in Node. A real phone moving from v1's worker to v2's happens only at cutover.
@@ -578,6 +578,17 @@ In the plan's order (Phase 2 scope):
 - **Reduced motion** is held by a test on the CSS (the two "reduce" rules come last). No screenshot was taken with it on.
 - **`README.md` and `DESIGN.md` were not changed.** The README describes the live site, which `main` owns until cutover. `CLAUDE.md` gained a note on how `v2` builds the homepage.
 - **`tests/test_public_folder.py` (a `main`-owned test) has one list changed on `v2`:** it named `template.html` as a private file that must exist. `v2`'s copy names the homepage's template at its new place. Every test in it is unchanged.
+
+### After the morning refresh (Dec 10, about 9:00 AM ET)
+
+- **The Dec 10 daily refresh did not run at 6:13 AM ET.** The scheduled task fired and failed 5 seconds later on the account's usage limit. The overnight build session very likely used part of that allowance. A catch-up run landed on `main` at 8:26 AM ET (`c616e4a`). Claude looked at 6:55 and 7:42 AM ET and waited.
+- **`main` into `v2`, under the merge rule** (`a7e3812`): the refresh and #83. `main` had changed only data, logs, prefetch files and its own generated files: no shared script, no test, no workflow. `main`'s data and logs were taken as they are, and every generated file was rebuilt. `python3 build.py` passed on the real clock at 9:03 AM ET. The Extras checks pass. 412 tests pass, 1 skipped.
+- **`v2` into this branch** (`fb81a20`), rebuilt on the real clock at 9:05 AM ET.
+- **The heading fix** (`fe2c6e2`). A day's name is an `<h2>` (it was an `<h3>` straight under the page's `<h1>`), and an item inside a fold is an `<h3>` (it was an `<h4>` under a section's `<h2>`). The CSS names the new tags. Nothing else changed. Three new tests hold the order: on the built page, in the four drawn views with every fold open, and the rule itself catching a skipped level. The two page tests fail on the old markup.
+- **A parity audit was tightened with it.** The "words outside any tag" audit used to pass over every `<h2>` on v2's page as a label. It now passes over section headings only (`class="sec"`), so every word in a day's name must stay tagged.
+- **Same look, measured.** The Dec 8 test page was built from the old and the new source and drawn at one frozen moment at 430, 1180 and 1920 px in light and dark. 4,788 elements (every fold, day card and premiere card) have the same position, size and 38 drawn style values. 32 of 36 full-page pictures are pixel-identical. The other 4 (every fold open) also differ between two runs of the old build, because the folds are glass cards over the fixed glow, so pictures cannot settle that state. The measured values do.
+- **Checks on the final code:** `python3 build.py` on the real clock; 583 tests pass, 1 skipped; parity zero differences in 12 cases against `main` at `c616e4a` (319 files); homepage weight 31,355 of 42,000 bytes after gzip (the two shared files 9,086 of 12,000); Lighthouse mobile, 3 runs on the built homepage on this machine: **100 / 100 / 100 / 100** (performance / accessibility / best practices / SEO), largest paint 1.2 to 1.3 s, layout shift 0, 35,486 bytes sent, no third-party request. Every accessibility audit passes, `heading-order` included. 42 new screenshots of the final build (430, 1180 and 1920 px, light and dark, 7 states): no script error, no failed request, no request to another site, no sideways scroll; with JavaScript off, 7 nights and all 12 rows.
+- **Still not tested:** everything in the list above that is not marked closed. No real iPhone, Safari or Firefox; the preview's pages were not opened by Claude.
 
 ### Decisions made by Brent in this session
 
@@ -598,10 +609,11 @@ Each one is in the PR for Brent to overrule.
 9. **A WWHL row's `show` detail in an event is "WWHL".**
 10. **Extras pages wait for Phase 4 in the service worker** (above).
 11. **The Coming Up cards at 1920 px** were left as the mockup has them (above).
-12. **The PR was opened as a draft while the real-clock build stops** (above), with the last passing run stated, as Phase 1's was. It is marked ready once the heading fix is built on the real clock.
+12. **The PR was opened as a draft while the real-clock build stopped** (above), with the last passing run stated, as Phase 1's was. It was marked ready on the morning of Dec 10, once the heading fix was built on the real clock and the PR's checks had passed on it.
+13. **The heading levels differ from the approved mockups' markup.** The mockups write a day's name as `<h3>` and a fold's item as `<h4>`. The page writes `<h2>` and `<h3>`, so no level is skipped. The look is the same, measured (below).
+14. **Claude did not run or re-fire the failed daily refresh,** did not build with a frozen clock to get round the freshness rule, and did not push the heading fix without its built files.
 
 ### Next
 
-- After the Dec 10 refresh lands on `main`: merge it (and #83) into `v2` under the merge rule, merge `v2` into this branch, make the heading fix, rebuild on the real clock, run every test, parity and Lighthouse again, push, and mark the PR ready.
 - Brent opens the preview's `/`, `/?view=peacock` and `/?view=bravo` on his phone, in light and dark, and compares tonight with the live site. Claude merges the PR only when he says he approves it.
 - Phase 3A (feeds, show pages, WWHL and the holiday schedule) starts after that, in a fresh session.
