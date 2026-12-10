@@ -162,3 +162,18 @@ New prompt:
 
 The row covers the run up to the cost step; the commit and push after it are not included, and the note says so. The scheduled-task
 prompts don't change.
+
+## Self-Healing CT: a new incident-responder routine (Dec 10, 2026; Brent: "yes" to the proof of concept, "please handle this for me")
+
+A third routine, `incident.md`. It doesn't change `daily.md`, `weekly.md` or `stats.md`.
+
+| What | How | Why |
+|---|---|---|
+| Trigger | `heartbeat.yml` (daily refresh failed) and `prefetch.yml` (job failed or Bravo grid not read) call `.github/scripts/fire_incident.py`, which POSTs to the routine's API trigger | Brent wanted failures investigated without him asking an AI by hand |
+| Dedupe | Fingerprint = job + error text with dates and numbers stripped. The routine always pushes `incident/<fingerprint>`; if that branch exists, the trigger isn't sent. Closing or merging the PR deletes the branch | One incident per failure, no duplicate Notion tasks, no wasted usage on GitHub re-runs |
+| PR + Discord | `incident-pr.yml` opens a draft PR from the branch, starts Tests and Lighthouse on it, and posts to #run-logs and #alerts | The routine's sandbox can push but can't reach Discord or reliably the GitHub API |
+| Approval | Nothing merges itself. Brent merges from his phone | Autonomy ladder: production changes always ask first |
+| Test | Heartbeat → Run workflow → `force_fail` = true. TEST mode makes no code changes | Proves the whole path end to end, and #alerts for the first time |
+| Model | Sonnet 5.5 | Brent's choice (Dec 10) to save usage |
+
+Not covered yet: a run that never pushes at all (Healthchecks still catches that), the weekly deep dive, and the other two sites.
