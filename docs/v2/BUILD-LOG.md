@@ -590,9 +590,23 @@ In the plan's order (Phase 2 scope):
 - **Checks on the final code:** `python3 build.py` on the real clock; 583 tests pass, 1 skipped; parity zero differences in 12 cases against `main` at `c616e4a` (319 files); homepage weight 31,355 of 42,000 bytes after gzip (the two shared files 9,086 of 12,000); Lighthouse mobile, 3 runs on the built homepage on this machine: **100 / 100 / 100 / 100** (performance / accessibility / best practices / SEO), largest paint 1.2 to 1.3 s, layout shift 0, 35,486 bytes sent, no third-party request. Every accessibility audit passes, `heading-order` included. 42 new screenshots of the final build (430, 1180 and 1920 px, light and dark, 7 states): no script error, no failed request, no request to another site, no sideways scroll; with JavaScript off, 7 nights and all 12 rows.
 - **Still not tested:** everything in the list above that is not marked closed. No real iPhone, Safari or Firefox; the preview's pages were not opened by Claude.
 
+### Brent's phone check (Dec 10, about 9:35 AM ET)
+
+Brent opened the preview on his iPhone and sent three screenshots and six notes. Four became changes in this PR (D-23 has his words):
+
+- **Every row starts closed, in both views.** The Peacock view used to open today's rows once they were on Peacock. The live site starts them closed too. With JavaScript off every panel still shows (7 nights, 12 rows, 12 panels).
+- **The top bar reaches the top of the screen.** Measured on his screenshot: the area behind the phone's clock was the flat page colour, rgb(6,4,25), and the bar's top-left corner under it was rgb(27,6,42), the purple glow showing through. The bar now starts in the page colour and turns to glass on the way down. In this build its top edge measures rgb(7,4,26) in dark and rgb(244,240,255) in light: the page colours.
+- **The countdown numbers glow again, in dark.** They wear the show's colour with a soft glow, as on the live site. Light keeps plain numbers. Check N20 gained a pair for it (33 now): the lowest show colour is 3.49 to 1 on a countdown cell, over every glow at full strength (large text needs 3); light is 14.37.
+- **A Source link names its publisher and sits higher:** "Source: EntertainmentNow", "Source: Bravo", "Source: NBCUniversal". The name is the one in front of the colon in the Sources list for that site, else the site's address. Parity still compares every link's address exactly; the wording rule for `src` treats "Source: Bravo" and v1's "Source" as the same words (`src/checks/page_facts.py`, with a test).
+- **Found while fixing the bar:** the styles had no `env(safe-area-inset-*)` at all, though the page asks for the whole screen (`viewport-fit=cover`) and `DESIGN.md` says the sides are safe-area aware. The bar, the page's sides, the footer and the skip link now keep clear of the notch and the home bar, as the live site does.
+- **Not changed.** His note on two headings ("Cooking up" and "so far", by voice typing) could not be matched to the page, so Claude asked him. Text-heavy pages being hard to read is for the phase that rebuilds those pages (a Notion task). One icon per site on the Discord form messages is a change on `main`, outside this phase.
+- **Tests:** 7 new (590 in all). Rows start closed in the built page and in both drawn views; a Source link's name follows the Sources list; the bar and the safe-area rules are in the built CSS; the countdown glow is dark-only; N20 measures the countdown number in both themes and fails a show colour that is too dark.
+- **Checks on this code:** `python3 build.py` on the real clock; 590 tests pass, 1 skipped; parity zero differences in 12 cases against `main` at `c616e4a` (319 files); homepage weight 31,455 of 42,000 bytes after gzip (the two shared files 9,176 of 12,000); Lighthouse mobile, 3 runs on this machine: 100 / 100 / 100 / 100, largest paint 1.2 to 1.3 s, layout shift 0, 35,593 bytes sent, 8 requests, none to another site; 42 new screenshots (430, 1180 and 1920 px, light and dark, 7 states) with no page error, no failed request, no request to another site and no sideways scroll. Claude looked at 7 pictures of the changed spots by eye, not all 42.
+- **Not tested.** The bar fix on a real iPhone: it rests on the colours measured in Brent's screenshot, and his phone is the test. The safe-area rules: desktop Chrome has no notch, so only a test of the CSS holds them; the home-screen app and a phone turned sideways were not seen. Safari and Firefox.
+
 ### Decisions made by Brent in this session
 
-None. Everything follows the approved plan, D-02, D-13, D-16 and D-22.
+**D-23 (Dec 10):** after his phone check, rows start closed, the top bar reaches the top, the countdown numbers glow again and a Source link names its source. Everything else follows the approved plan, D-02, D-13, D-16 and D-22.
 
 ### Claude's calls, not decisions
 
@@ -605,7 +619,7 @@ Each one is in the PR for Brent to overrule.
 5. **The quiet-night extras in the mockup were not built,** and a few mockup details were left out because v1's page does not state those facts. Nothing v1 states was dropped: parity holds that.
 6. **Kept from v1:** "Clubhouse Extras" as a third fold under About, and the footer's extra links and TVmaze line.
 7. **Wording.** v2 says "Airs on Bravo" until an episode has aired (v1 always said "Aired"), "Nothing new" for a quiet night (v1: "Nothing new tonight" or "today"), "Guests not announced yet" (v1: "Guests TBA"), "On Peacock now" (v1: "Streaming now") and "Watch on Peacock" (v1 had three wordings). Each pair is listed in `SAME` in `src/checks/page_facts.py`; parity treats them as the same fact and nothing else.
-8. **In the Peacock view, today's rows are open** once they are on Peacock.
+8. **Overruled by Brent on Dec 10 (D-23): every row starts closed.** The call was: in the Peacock view, today's rows are open once they are on Peacock.
 9. **A WWHL row's `show` detail in an event is "WWHL".**
 10. **Extras pages wait for Phase 4 in the service worker** (above).
 11. **The Coming Up cards at 1920 px** were left as the mockup has them (above).
@@ -615,5 +629,5 @@ Each one is in the PR for Brent to overrule.
 
 ### Next
 
-- Brent opens the preview's `/`, `/?view=peacock` and `/?view=bravo` on his phone, in light and dark, and compares tonight with the live site. Claude merges the PR only when he says he approves it.
+- Brent looks at the preview again on his phone (the four changes from his first check), and says which two headings his third note meant. Claude merges the PR only when he says he approves it.
 - Phase 3A (feeds, show pages, WWHL and the holiday schedule) starts after that, in a fresh session.

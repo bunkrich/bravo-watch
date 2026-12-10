@@ -80,7 +80,7 @@ let rid = 0;
 const tm = (t, small, live) => `<span data-fact="time">${t ? parts(t)[0] + `<span class="ap"> ${parts(t)[1]}</span>` : "TBA"}</span>${small ? `<small>${small}</small>` : ""}${live ? '<small class="on" data-fact="onnow">On now</small>' : ""}`;
 const row = o => {
 const id = "p" + (++rid);
-return `<div class="row" style="${vars(o.show)}" data-facts="${o.kind}"><button type="button" aria-expanded="${o.open ? "true" : "false"}" aria-controls="${id}" data-track="row_open">` +
+return `<div class="row" style="${vars(o.show)}" data-facts="${o.kind}"><button type="button" aria-expanded="false" aria-controls="${id}" data-track="row_open">` +
 (o.tm == null ? "" : `<span class="tm">${o.tm}</span>`) + badge(o.show) +
 `<span class="what"><b data-fact="show">${o.title}</b><span class="s"${o.sub2 ? ` data-fact="${o.sub2}"` : ""}>${o.sub}</span>${o.pill || ""}</span>${CHEV}</button>` +
 `<div class="panel" id="${id}">${o.panel}</div></div>`;
@@ -124,26 +124,26 @@ kind: "as", show: a.show, tm: tm(a.time, "online"), title: esc(a.show) + " After
 panel: facts(okPill(a.st)) + acts((a.pk && a.pkurl ? pk(d, a.show, null, a.pkurl, a.show + " After Show", now) : "") + `<a class="txt" href="${esc(a.url)}" data-fact="online">Watch online</a>`),
 }),
 }));
-const pkRow = (e, now, open) => {
+const pkRow = (e, now) => {
 const drop = dropOf(e), live = isLive(drop, now), aired = !e[1] || now >= etMs(e[0], e[1]);
 return row({
-kind: "ep", show: e[2], open: open && live, title: esc(e[2]), sub: esc(e[3]), sub2: "desc", pill: qpill(e[4]),
+kind: "ep", show: e[2], title: esc(e[2]), sub: esc(e[3]), sub2: "desc", pill: qpill(e[4]),
 panel: full(e[2]) + syn(e) +
 facts(`<span data-fact="aired">${e[6] ? "Early drop · airs on Bravo" : aired ? "Aired on Bravo" : "Airs on Bravo"} ${dow(e[0])} ${t12(e[1])}${e[1] ? " ET" : ""}</span>`) +
 acts(pkStatus(live, peacockUrl(e[2], e[7]), drop, code(e)) + showLink(e[2])),
 });
 };
-const wwPkRow = (w, d, now, open) => {
+const wwPkRow = (w, d, now) => {
 const live = isLive(d, now);
 return row({
-kind: "ww", show: "WWHL", open: open && live, title: "WWHL", sub: guests(w), sub2: "guests", pill: w.gq ? qpill(w.gq[0], w.gq[1]) : "",
+kind: "ww", show: "WWHL", title: "WWHL", sub: guests(w), sub2: "guests", pill: w.gq ? qpill(w.gq[0], w.gq[1]) : "",
 panel: `<p class="full">${wwName}</p>` + facts(w.st && !w.gq ? pill(w.st) : "") + acts(pkStatus(live, W.peacock, d, "WWHL, " + dmd(addDays(d, -1))) + guestsLink),
 });
 };
-const asPkRows = (d, now, open) => D.AFTERSHOWS.filter(a => a.on && a.pk && E.some(e => e[2] === a.show && e[0] === addDays(d, -1))).map(a => {
+const asPkRows = (d, now) => D.AFTERSHOWS.filter(a => a.on && a.pk && E.some(e => e[2] === a.show && e[0] === addDays(d, -1))).map(a => {
 const live = isLive(d, now);
 return row({
-kind: "as", show: a.show, open: open && live, title: esc(a.show) + " After Show", sub: "On Peacock the morning after " + esc(a.show), pill: qpill(a.st),
+kind: "as", show: a.show, title: esc(a.show) + " After Show", sub: "On Peacock the morning after " + esc(a.show), pill: qpill(a.st),
 panel: facts(`<span data-fact="aired">Online ${dow(addDays(d, -1))} ${t12(a.time)}${a.time ? " ET" : ""}</span>${okPill(a.st)}`) +
 acts(a.pkurl ? pkStatus(live, a.pkurl, d, a.show + " After Show") : `<a class="txt" href="${esc(a.url)}" data-fact="online">Where to watch</a>`),
 });
@@ -159,8 +159,8 @@ const none = night => night < first ? "Not tracked yet" : night <= D.LISTED_THRO
 let body, q = "", tag = "";
 if (pk7) {
 const eps = E.filter(e => e[6] !== "streaming" && dropOf(e) === d).sort(byTime), w = wwFor(addDays(d, -1), now);
-const rows = eps.map(e => pkRow(e, now, !i)).concat(asPkRows(d, now, !i));
-if (w && !w.off) rows.push(wwPkRow(w, d, now, !i));
+const rows = eps.map(e => pkRow(e, now)).concat(asPkRows(d, now));
+if (w && !w.off) rows.push(wwPkRow(w, d, now));
 body = rows.join("");
 if (rows.length && isLive(d, now)) tag = "On Peacock now";
 if (!rows.length) q = none(addDays(d, -1));

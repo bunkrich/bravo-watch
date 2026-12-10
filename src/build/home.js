@@ -45,7 +45,13 @@ function render(o) {
   D.AFTERSHOWS = all.AFTERSHOWS.map(a => ({ show: a.show, on: a.on, time: a.time, pk: a.pk, url: a.url, pkurl: a.pkurl, st: a.st }));
 
   const S = R.schedule(all, o.pages), day = R.today(now), w = R.words("bravo", false);
-  const src = u => u ? `<div class="acts"><a class="txt" href="${esc(u)}" data-fact="src" data-track="source">Source</a></div>` : "";
+  /* A Source link names whose page it is (D-23): the name in front of the colon in the Sources list for that site
+     ("Bravo: Winter 2026 schedule" gives Bravo), else the site's own address. */
+  const host = u => { try { return new URL(u).hostname.replace(/^www\./, ""); } catch (e) { return ""; } };
+  const names = {};
+  all.SOURCES.forEach(s => { const h = host(s[1]), i = s[0].indexOf(":"); if (h && i > 0 && !names[h]) names[h] = s[0].slice(0, i).trim(); });
+  const srcA = (u, cls) => { const who = names[host(u)] || host(u); return `<a${cls ? ` class="${cls}"` : ""} href="${esc(u)}" data-fact="src" data-track="source">Source${who ? ": " + esc(who) : ""}</a>`; };
+  const src = u => u ? `<div class="acts">${srcA(u, "txt")}</div>` : "";
   const fold = (id, icon, title, sub, inner) => `<details class="fold card" id="${id}" data-track="section_open"><summary><span class="fi">${IC[icon]}</span><span><b>${title}</b><span>${esc(sub)}</span></span>${CHEV}</summary><div class="in">${inner}</div></details>`;
   const item = (kind, title, st, body, links, attrs) => `<div class="ep" data-facts="${kind}"${attrs || ""}><h3><span data-fact="title">${esc(title)}</span> ${pill(st)}</h3>${body}${links || ""}</div>`;
   const name = (s, label) => S.hasPage(s) ? `<a class="shl" href="/${S.slug(s)}" data-fact="name" data-track="show_link">${esc(label)}</a>` : `<span data-fact="name">${esc(label)}</span>`;
@@ -71,7 +77,7 @@ function render(o) {
     evs.map(e => { const dated = /^\d/.test(e[0]); return item("event", e[1], e[3], `<p>${dated ? `<b data-fact="date">${dmd(e[0])}</b> · ` : ""}<span data-fact="text">${esc(e[2])}</span></p>`, src(e[4]), dated ? ` data-until="${e[0]}"` : ""); }).join("")) : "";
   const C = all.CHANGES;
   const changed = fold("s-changes", "changed", "What changed", C[0] ? C[0][0] + " · " + strip(C[0][1]) : "No recent changes",
-    `<ul class="log">${C.map(c => `<li data-facts="change"><b data-fact="when">${esc(c[0])}</b><span><span data-fact="text">${safeB(c[1])}</span> ${pill(c[2])}${c[3] ? ` <a href="${esc(c[3])}" data-fact="src" data-track="source">Source</a>` : ""}</span></li>`).join("")}</ul>`);
+    `<ul class="log">${C.map(c => `<li data-facts="change"><b data-fact="when">${esc(c[0])}</b><span><span data-fact="text">${safeB(c[1])}</span> ${pill(c[2])}${c[3] ? " " + srcA(c[3]) : ""}</span></li>`).join("")}</ul>`);
   const on = all.AFTERSHOWS.filter(a => a.on);
   const after = fold("s-after", "after", "After shows", on.length ? on.map(a => `${a.title.replace(" After Show", "")} · ${a.when}`).join(" · ") : "None running right now",
     all.AFTERSHOWS.map(a => item("aftershow", a.title, a.st,

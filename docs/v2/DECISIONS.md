@@ -218,6 +218,21 @@ Claude recommended these; Brent agreed to all nine.
 - **Not decided by this.** How `main` closes the gap. That question is with Brent in another session, and N03 follows whatever is chosen there.
 - **Where it applies.** 2 is Phase 2's to do. 3 is done at the first merge from `main` after the fix lands.
 
+### D-23. Brent's phone check of Phase 2 (Dec 10, 2026)
+
+- **Decision.** Brent opened the Phase 2 preview on his iPhone on Dec 10 at about 9:30 AM ET and answered in chat with three screenshots. Four things change on the homepage:
+  1. **Every row starts closed.** His words: "I don't like the episodes being open on load. I think they should start closed." The Peacock view used to open today's rows once they were on Peacock (Claude's call 8 in the Phase 2 entry of the build log, taken from the mockup `home-peacock.html`). The live site starts them closed too.
+  2. **The top bar reaches the top of the screen.** His words: "The top bar doesn't go to the top." On his phone the area behind the clock was the flat page colour and the bar under it showed the purple glow, with a hard line between them. The bar now starts in the page colour and turns to glass on the way down.
+  3. **The countdown numbers glow again.** His words: "I also missed the glow on, like, the numbers for the countdown for the new shows. I kind of missed that." In dark the numbers wear the show's colour with a soft glow, as on the live site. Light keeps plain numbers: the live site has no light theme, and a bright colour on a pale cell fails contrast.
+  4. **A Source link names its source and sits higher.** His words: "The source, I feel like it should say the name of the source for the link, and it should be kind of up a little higher."
+- **Replaces.** For 1: the two open rows in the approved mockup `v2-design/home-peacock.html`, and Claude's call 8. For 3: the plain white numbers in the approved mockups. `DESIGN.md` sections 4.1, 4.5 and 5 carry the new rules.
+- **Claude's readings, for Brent to overrule.**
+  - 2 is read as the colour seam. A web page cannot draw behind a phone's status bar in Safari. It can only match the colour the phone paints there.
+  - 3 is done as the show's colour plus a glow, because that is what the live site does. For a yellow show (Wife Swap) the numbers are yellow, which widens D-18's "a show tile whose own colour is yellow" by one use. White numbers with a coloured glow are the other way to do it.
+  - 4 uses the name in front of the colon in the Sources list ("Bravo: Winter 2026 schedule" gives Bravo), else the site's address (epguides.com). The link reads "Source: Bravo".
+- **Not decided.** His third note ("Cooking up" and "so far", whose "hierarchy seems off, like it's part of the card") came through voice typing and Claude could not tell which two headings he meant, so nothing was changed and the question went back to him. His note that text-heavy pages are hard to read is for a later phase (those pages are not migrated yet); it is a task in Notion. His note about one icon per site on the Discord form messages is a change on `main`, outside this phase.
+- **With it, no decision needed.** The styles had no `env(safe-area-inset-*)` at all, though the page asks for the whole screen (`viewport-fit=cover`) and `DESIGN.md` section 3 says the side padding is safe-area aware. The bar, the page's sides, the footer and the skip link now keep clear of the notch and the home bar, as the live site does.
+
 ---
 
 ## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)

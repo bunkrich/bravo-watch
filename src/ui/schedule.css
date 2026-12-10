@@ -106,6 +106,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 .count div{background:var(--track);border-radius:14px;padding:10px 6px;text-align:center}
 .count b{display:block;font-family:var(--num);font-size:26px;font-weight:800;letter-spacing:-.04em;line-height:1.1;font-variant-numeric:tabular-nums}
 .count span{font-size:12px;color:var(--mute);font-weight:600}
+@media (prefers-color-scheme:dark){.count b{color:var(--c1,var(--ink));text-shadow:0 0 10px color-mix(in srgb,var(--c1,transparent) 45%,transparent)}}
 .kv{margin-top:8px}
 .kv li{display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:15px}
 .kv li:first-child{border-top:0}
@@ -143,7 +144,7 @@ details>summary{cursor:pointer;list-style:none}details>summary::-webkit-details-
 .day .k .st{margin-left:6px}                                  /* WWHL off the air this week: one line, with its source pill */
 .fold .in>.ep:first-child{border-top:0}
 .ep h3 .st{margin-left:4px}
-.ep .acts{margin-top:4px}
+.ep .acts{margin:-6px 0 -8px}                                  /* a Source link sits close under the words it backs; its tap area stays 44px */
 .ep .kv li{font-size:14px;padding:6px 0}
 .kv.dated li{grid-template-columns:104px minmax(0,1fr)}       /* Recent premieres: the date carries its year */
 .chips#covered{padding:4px 0 10px}

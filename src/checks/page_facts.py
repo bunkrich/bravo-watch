@@ -50,6 +50,8 @@ def say(path, value):
         v = re.sub(r"^(?:Peacock · |Drops )", "", v)
     if field == "status":                        # v1 put a screen-reader "Source: " in front of an unconfirmed pill
         v = re.sub(r"^Source: ", "", v)
+    if field == "src":                           # v2 names the publisher on a Source link ("Source: Bravo", D-23); v1 said "Source". The address is compared on its own
+        v = re.sub(r"^Source: .+$", "Source", v)
     if field == "aired":                         # v2 says "Airs on Bravo" until the episode has aired; v1 always said "Aired"
         v = re.sub(r"^Airs on Bravo\b", "Aired on Bravo", v)
     return v

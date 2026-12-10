@@ -119,6 +119,14 @@ class OneWording(unittest.TestCase):
         self.assertEqual(say("x/status", "✓ Confirmed"), "Confirmed")
         self.assertEqual(say("x/status", "Source: TV listing"), "TV listing")
 
+    def test_a_source_link_may_name_its_publisher_and_its_address_is_still_compared(self):
+        """D-23: v2 writes "Source: Bravo" where v1 wrote "Source". Only that wording is the same; the address never is touched."""
+        self.assertEqual(say("coming[1]/radar[1]/src", "Source: Bravo"), "Source")
+        self.assertEqual(say("coming[1]/radar[1]/src", "Source"), "Source")
+        self.assertEqual(say("about[1]/source[1]/src", "Bravo: Winter 2026 schedule"), "Bravo: Winter 2026 schedule")
+        self.assertEqual(say("coming[1]/radar[1]/text", "Source: Bravo"), "Source: Bravo")
+        self.assertEqual(say("coming[1]/radar[1]/src@", "https://www.bravotv.com/a"), "https://www.bravotv.com/a")
+
     def test_each_rewording_is_listed_and_holds_for_its_own_field_only(self):
         for field, pairs in page_facts.SAME.items():
             for mine, theirs in pairs.items():

@@ -13,6 +13,7 @@ The page is a real v2 build of the Dec 8 fixture day at 3:00 PM ET (tests/parity
 The browser tests need headless Chrome and are skipped without one (the CI workflow has one). Nothing a browser test
 does leaves this machine (draw.LOCAL_ONLY).
 """
+import html
 import json
 import os
 import re
@@ -126,6 +127,52 @@ class TheBuiltPage(unittest.TestCase):
         self.assertEqual(skipped([1, 3, 2, 2, 4]), ["h3 straight after h1 (heading 2 of 5)", "h4 straight after h2 (heading 5 of 5)"])
         self.assertEqual(skipped([1, 2, 3, 3, 2, 3, 4, 2]), [])
 
+    def test_every_row_starts_closed(self):
+        """Brent, Dec 10 (D-23): no episode is open when the page loads. With JavaScript off the panels all show (the <noscript> rule)."""
+        self.assertGreater(PAGE.count('data-track="row_open"'), 5)
+        self.assertNotIn('aria-expanded="true"', PAGE)
+        self.assertIn("<noscript><style>.panel{display:block}", PAGE)
+
+    def test_a_source_link_names_whose_page_it_is(self):
+        """D-23: "Source: Bravo", from the Sources list (the name before the colon), else the site's own address."""
+        from urllib.parse import urlparse
+        from src.data import loader
+        host = lambda u: (urlparse(u).hostname or "").replace("www.", "", 1)
+        named = {}
+        for label, url in (row[:2] for row in loader.data(FOLDER)["SOURCES"]):
+            if ":" in label and host(url):
+                named.setdefault(host(url), label.split(":")[0].strip())
+        links = re.findall(r'<a(?: class="txt")? href="([^"]+)" data-fact="src" data-track="source">(Source[^<]*)</a>', PAGE)
+        self.assertGreater(len(links), 8)
+        for url, text in links:
+            self.assertEqual(text, "Source: " + html.unescape(named.get(host(url), host(url))), url)
+        self.assertIn("Source: Bravo", {text for _, text in links})
+        self.assertNotIn(">Source</a>", PAGE)
+
+    def test_the_page_keeps_clear_of_the_notch_and_the_bar_reaches_the_top(self):
+        """The page asks for the whole screen (viewport-fit=cover), so the styles must leave room on all four sides. The top bar
+        starts in the page colour, which is the colour a phone paints behind its status bar, so the two read as one (D-23)."""
+        self.assertIn("viewport-fit=cover", PAGE)
+        css = read(FOLDER, "assets", "site.css")
+        rule = lambda sel: re.search(r"(?:^|})" + re.escape(sel) + r"\{([^}]*)\}", css).group(1)
+        self.assertIn("padding-top:env(safe-area-inset-top)", rule(".bar"))
+        self.assertIn("linear-gradient(var(--bg),transparent)", rule(".bar"))
+        self.assertIn("position:sticky;top:0", rule(".bar"))
+        for side in ("left", "right"):
+            self.assertIn("env(safe-area-inset-%s)" % side, rule(".wrap"))
+        self.assertIn("env(safe-area-inset-bottom)", rule(".foot"))
+
+    def test_countdown_numbers_glow_in_dark_only(self):
+        css = read(FOLDER, "assets", "site.css")
+        dark = re.findall(r"@media \(prefers-color-scheme:dark\)\{\.count b\{([^}]*)\}\}", css)
+        self.assertEqual(len(dark), 1)
+        self.assertIn("color:var(--c1,var(--ink))", dark[0])
+        self.assertIn("text-shadow:", dark[0])
+        plain = re.search(r"(?:^|})\.count b\{([^}]*)\}", css).group(1)
+        self.assertNotIn("text-shadow", plain)
+        self.assertNotIn("color:", plain)
+        self.assertRegex(PAGE, r'<article class="prem card" style="--c1:#[0-9a-f]{6};--c2:#[0-9a-f]{6}"')
+
     def test_no_pictures_and_no_fonts_from_anywhere(self):
         """PLAN 2.7: no logos or cast photos, and nothing loaded from another site."""
         self.assertNotRegex(PAGE, r"<img\b")
@@ -176,6 +223,17 @@ class Views(unittest.TestCase):
         self.assertIn("Peacock", seen["h1"])
         self.assertEqual((seen["first"], seen["nights"]), ("2026-12-08", 7))
         self.assertIsNone(seen["kept"], "a link that names a view does not change the visitor's own choice")
+
+    def test_every_row_starts_closed_in_both_views(self):
+        """D-23. The Peacock view used to open today's rows once they were on Peacock."""
+        count = 'function(){return d.querySelectorAll("#days [data-track=row_open]").length+" rows, "+d.querySelectorAll(\'#days [aria-expanded="true"]\').length+" open"}'
+        plan = """[["on load", function(){}, %s], ["after a tap", function(){tap('#days [data-track="row_open"]')}, %s]]""" % (count, count)
+        for start in ("/", "/?view=peacock"):
+            got = draw.notes(draw.draw(FOLDER, NOW, start=start, taps=draw.steps(plan), budget=5000))
+            rows, was_open = re.match(r"(\d+) rows, (\d+) open", got["on load"]).groups()
+            self.assertGreater(int(rows), 3, start)
+            self.assertEqual(was_open, "0", start)
+            self.assertTrue(got["after a tap"].endswith(", 1 open"), (start, got["after a tap"]))
 
     def test_the_last_view_picked_is_remembered(self):
         seen = self.look("/", before='localStorage.setItem("ctView","peacock");')

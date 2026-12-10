@@ -730,6 +730,17 @@ class N20Contrast(Base):
                       "N20 contrast: the NY show tile's dark letters on #8a1030 are 1.97 to 1 (WCAG AA needs 4.5)", row="N20 show badges")
             # a show's colour also lights its own page, so the same change dims text there, and the check says that too
             self.assertIn("N20 contrast: Fine print on the page is 4.37 to 1 in light (WCAG AA needs 4.5)", said)
+            # and in dark the show's countdown number wears that colour (D-23), so the check says that as well
+            self.assertTrue(any(re.match(r"N20 contrast: Countdown number on a premiere card .* is [0-2]\.\d\d to 1 in dark \(WCAG AA needs 3\)$", m)
+                                for m in said), said)
+            self.assertFalse(any("Countdown number" in m and " in light " in m for m in said), said)   # light keeps plain numbers
+
+    def test_the_countdown_number_is_measured_in_both_themes(self):
+        light, dark, hol_l, hol_d = output.tokens(self.site)
+        rows = [r for r in output.contrast_pairs(light, dark, output.show_colours(self.site), hol_l, hol_d) if r["what"].startswith("Countdown number")]
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["need"], 3.0)
+        self.assertGreaterEqual(min(rows[0]["light"], rows[0]["dark"]), 3.0, rows[0])
 
     def test_a_peacock_button_with_pale_letters(self):
         with self.changed(self.T, self.token("on-gold", "#a07a00")):
@@ -807,6 +818,9 @@ class N20Contrast(Base):
         self.assertEqual(len(banner), 1, "the one row the tokens cannot answer yet (its two colours live in the Extras stylesheet)")
         rows = [x for x in theirs["rows"] if x not in banner]
         mine = output.contrast_pairs(light, dark, [tuple(x) for x in shows], hol_l, hol_d, more_glows=["#00a7a0"])
+        later = [x for x in mine if x["what"].startswith("Countdown number")]
+        self.assertEqual(len(later), 1, "the one pair added after the mockups (D-23, Dec 10): their script does not have it")
+        mine = [x for x in mine if x not in later]
         self.assertEqual(len(mine), len(rows))
         for a, b in zip(mine, rows):
             self.assertEqual(a["need"], b["need"], a["what"])

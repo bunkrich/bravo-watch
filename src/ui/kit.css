@@ -3,7 +3,7 @@
    text links and the footer. Copied from the approved Phase D mockup stylesheet (v2-design/ui.css); the rules a
    later page needs arrive with that page. Built into /assets/site.css after tokens.css and base.css. */
 /* ---------- top bar ---------- */
-.bar{position:sticky;top:0;z-index:50;background:var(--bar);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid var(--line)}
+.bar{position:sticky;top:0;z-index:50;padding-top:env(safe-area-inset-top);background:linear-gradient(var(--bg),transparent) var(--bar);-webkit-backdrop-filter:saturate(180%) blur(22px);backdrop-filter:saturate(180%) blur(22px);border-bottom:1px solid var(--line)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.bar{background:var(--solid)}}
 .bar-in{display:flex;align-items:center;flex-wrap:wrap;gap:0 10px;min-height:54px}
 .brand{font-weight:800;font-size:17px;letter-spacing:-.025em;text-decoration:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;white-space:nowrap}
@@ -73,7 +73,7 @@ h2.sec+:not(.sub),.sub+*{margin-top:14px}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px}
 .facts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:13px;color:var(--mute)}
 /* ---------- footer ---------- */
-.foot{margin-top:clamp(28px,4vw,48px);padding:20px 0 56px;border-top:1px solid var(--line);font-size:13px;color:var(--faint)}
+.foot{margin-top:clamp(28px,4vw,48px);padding:20px 0 calc(56px + env(safe-area-inset-bottom));border-top:1px solid var(--line);font-size:13px;color:var(--faint)}
 .foot nav{display:flex;flex-wrap:wrap;gap:0 18px;margin-bottom:8px}
 .foot nav a{min-height:44px;min-width:44px;display:inline-flex;align-items:center;color:var(--ink);text-decoration:none;font-weight:600;font-size:14px}
 .foot p{max-width:86ch;margin-top:8px}

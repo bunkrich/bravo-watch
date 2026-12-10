@@ -742,6 +742,10 @@ def contrast_pairs(light, dark, shows, hol_light=None, hol_dark=None, more_glows
     if shows:
         add("other", "Christmas pick: second-line text over the show's colour wash (lowest show)", AA_TEXT,
             lambda x: min(x.low(x.t["mute"], x.tint(c1, .13), x.xmas) for _, c1, _ in shows))
+    if shows:                                  # a countdown cell is the track colour on a premiere card; in dark its number wears the show's colour (D-23)
+        cell = lambda x: (lambda b: _over(_rgba(x.t["track"]), x.on_card(b)))
+        add("other", "Countdown number on a premiere card (large text; in dark, the lowest show colour)", AA_LARGE,
+            lambda x: min(x.low(c1, cell(x)) for _, c1, _ in shows) if x is B else x.low(x.t["ink"], cell(x)))
     if hol_light:
         add("other", "Christmas page: Iconic chip, red", AA_TEXT,
             lambda x: x.low(x.hol["accent"], lambda b: _over(_rgba(x.hol["accent"])[:3] + [.08], x.on_card(b)), x.xmas))

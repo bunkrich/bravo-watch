@@ -78,6 +78,7 @@ Light values sit in `:root`; dark values sit in `@media (prefers-color-scheme: d
   - Coming Up: premiere cards, then On the radar, Reunions, Events.
   - Schedule Notes: What changed, After shows, Recent premieres.
   - About This Schedule: What's covered, Sources.
+- **A Source link names whose page it is** (D-23): "Source: Bravo", not a bare "Source". The name is the one in front of the colon in the Sources list for that site, else the site's address. It sits close under the words it backs.
 - A folded section is always one column wide, so opening one never moves its neighbours.
 - Cards are `.card`: frosted glass, a 1 px `--line` border, 22 px radius, a soft shadow.
 - Check every change at **430 px (phone), 1180 px (iPad) and 1920 px (desktop), in light and dark**, before a PR.
@@ -90,6 +91,7 @@ Light values sit in `:root`; dark values sit in `@media (prefers-color-scheme: d
 - One bar on every page, sticky and frosted: the mark, the word "Clubhouse", and a **Tonight / Extras** switch (option A, D-18).
 - The mark is the site icon's TV and play button, drawn dark on a pink-to-amber tile (D-19).
 - Section jumps sit under the bar on a phone (they scroll sideways) and on the bar's own line from 900 px. Homepage: This week / Coming up / Lineup / Sources.
+- **The bar reaches the top of the screen** (D-23). It starts in the page colour, which is the colour a phone paints behind its clock and battery, and turns to frosted glass on the way down, so the two read as one. The bar, the page's sides and the footer keep clear of the notch and the home bar (`env(safe-area-inset-*)`).
 - A jump must land its heading just below the bar, every time. The page measures the real bar height (`--barH`). Don't hard-code header heights.
 
 ### 4.2 Peacock actions
@@ -125,6 +127,7 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 
 ### 4.5 Day cards and rows
 - A row is a real `<button aria-expanded>` plus a panel. Its columns, in order: time, show tile, what's on, arrow.
+- **Every row starts closed, in both views** (D-23). The visitor opens what they want. With JavaScript off every panel shows.
 - Tonight's card has a slow ring of cyan, violet and pink and a faint pink wash. It is the only card with a moving ring.
 - An open row is lit on its left edge in the show's colour.
 - A night with nothing new says so in one line ("Nothing new tonight") and keeps the card.
@@ -166,12 +169,12 @@ The same footer on every page: site links, the fan-made disclaimer, and the cred
 ## 5. Colour rules
 
 - **Gold on a button, a switch or a tag means Peacock, and nothing else.** The gold gradient is the main Watch action; lists use the soft tint.
-- **Three warm yellows are allowed that are not Peacock** (D-18): air times in dark mode, the amber end of the logo mark, and a show tile whose own colour is yellow. Nothing else may be yellow or gold.
-- **A show's colour is identity.** The tile, the dot, the light on an open row's edge, the glow on that show's own page, the wash on its Christmas pick. Never a button, never a status.
+- **Three warm yellows are allowed that are not Peacock** (D-18): air times in dark mode, the amber end of the logo mark, and a show tile whose own colour is yellow (with that show's countdown numbers in dark, D-23). Nothing else may be yellow or gold.
+- **A show's colour is identity.** The tile, the dot, the light on an open row's edge, the glow on that show's own page, the wash on its Christmas pick, and in dark the numbers of its premiere countdown (D-23). Never a button, never a status.
 - **Cyan to violet is "picked".** Switches, the one main button, a pressed chip. Always with dark letters.
 - **Pink to violet is the brand, in words only:** the Tonight heading and one headline word per page.
 - **Status is mint, grey or rose** (section 4.4).
-- **Glow** is soft and belongs to the bright things only: the picked side of a switch, the main button, the main Peacock action, the ring on tonight's card, show tiles in dark, the mark. Headings, icons and plain buttons don't glow.
+- **Glow** is soft and belongs to the bright things only: the picked side of a switch, the main button, the main Peacock action, the ring on tonight's card, show tiles in dark, the countdown numbers on a premiere card in dark (D-23), the mark. Headings, icons and plain buttons don't glow.
 - **Every text and control pair passes WCAG AA** (4.5 to 1 for text, 3 to 1 for large text), in both themes, measured over the plain page **and** over every glow colour at full strength. The table is worked out from the tokens every time the pages are built, and a failing pair is fixed before a PR opens. Phase D's table had 33 pairs and 24 show tiles, all passing; the lowest text pair was the ★ Iconic chip at 4.57 to 1.
 
 ---
