@@ -233,6 +233,18 @@ Claude recommended these; Brent agreed to all nine.
 - **Not decided.** His third note ("Cooking up" and "so far", whose "hierarchy seems off, like it's part of the card") came through voice typing and Claude could not tell which two headings he meant, so nothing was changed and the question went back to him. His note that text-heavy pages are hard to read is for a later phase (those pages are not migrated yet); it is a task in Notion. His note about one icon per site on the Discord form messages is a change on `main`, outside this phase.
 - **With it, no decision needed.** The styles had no `env(safe-area-inset-*)` at all, though the page asks for the whole screen (`viewport-fit=cover`) and `DESIGN.md` section 3 says the side padding is safe-area aware. The bar, the page's sides, the footer and the skip link now keep clear of the notch and the home bar, as the live site does.
 
+### D-24. Brent approves Phase 3A as shown (Dec 10, 2026)
+
+- **Decision.** Claude's report on PR #89 ended with five questions. Brent answered in chat at about 5:40 PM ET: "looks good, approve all". PR #89 is approved and was merged into `v2`.
+- **How it was read.** These three are approved as the PR shows them:
+  1. **`/holiday-schedule` keeps the look it was built with.** It had no approved mockup: one card a night in the holiday colours, two columns on wide screens.
+  2. **The updated date is the pill at the top** ("✓ Updated Dec 10"), as on the homepage. The weekday and the year are no longer shown on these pages.
+  3. **Show pages have no "✓ Confirmed" pills and no trailer link,** as on v1. The approved mockup `v2-design/show.html` shows both; on this point the built pages replace it.
+- **Not decided.**
+  - Whether the pills or the trailer link should be added later. The question was "want them added later?" and "approve all" does not say yes to new work. Nothing is planned.
+  - Which pages his "text-heavy" note meant. No pages were named, so the Notion task stays open.
+- **Not seen by Claude.** Whether he opened the preview on his phone before answering. He did not say.
+
 ---
 
 ## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)

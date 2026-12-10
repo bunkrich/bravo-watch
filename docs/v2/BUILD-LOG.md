@@ -716,3 +716,12 @@ None.
 - Brent looks at the preview on his phone and says whether he approves PR #89. Claude merges it only then.
 - For him: the holiday page's look (call 6), the updated date (call 5), the pills and trailer (call 3), and which pages his "text-heavy" note meant.
 - Phase 3B (about, me, widget, developers, 404 and the beta page) after that, in a fresh session.
+
+### After the PR: approved and merged (Dec 10, 2026)
+
+- **GitHub's checks on the PR's last commit** (`8acafaf`), all green: `tests` (671 tests), `v2 checks` (the tests, then parity with zero differences in 13 cases) and `lighthouse`. Netlify built the preview.
+- **Brent approved PR #89 in chat on Dec 10** ("looks good, approve all"). Claude merged it into `v2` at about 5:45 PM ET (merge commit `0f104af`), at the head he had been shown (`8acafaf`). No check was run again after the merge: `v2` is the same tree as the phase branch.
+- **What "approve all" settled is D-24:** the holiday page's look, the updated date as the pill at the top, and show pages without Confirmed pills or a trailer link. Two things stay open: whether to add the pills or the trailer later, and which pages his "text-heavy" note meant.
+- **`main` moved during the phase and is not in `v2` yet.** It went from `1322b88` to `34e34ff` (PR #90, a Discord forms card) after the last parity run. Parity will fail on `netlify/` until `main` is merged into `v2`, which is the first step of the next session.
+- **Still not tested.** A real phone and Safari, unless Brent's own look covered them (he did not say), and a keyboard or screen-reader pass.
+- **Next:** Phase 3B (about, me, widget, developers, 404 and the beta page), in a fresh session. It starts by merging `main` into `v2` under the merge rule.
