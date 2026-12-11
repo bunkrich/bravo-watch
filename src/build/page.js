@@ -5,9 +5,11 @@
 const AREAS = [["Tonight", "/", "tonight"], ["Extras", "/extras/", "extras"]];
 
 /** The sticky bar: the mark, "Clubhouse", the Tonight / Extras switch and this page's section jumps.
-    o: {area: "tonight" | "extras", jumps: [[label, "#id"], ...], wide: true for the full-width pages} */
+    o: {area: "tonight" | "extras", jumps: [[label, "#id"], ...], wide: true for the full-width pages}
+    An Extras page lists the Extras pages there instead (Phase 4A): jumps: [[label, address, true on the page itself], ...]
+    with jumpsLabel naming the list. */
 function header(o) {
-  const jumps = o.jumps && o.jumps.length ? `<nav class="jumps" aria-label="On this page">${o.jumps.map(j => `<a href="${j[1]}" data-track="nav">${j[0]}</a>`).join("")}</nav>` : "";
+  const jumps = o.jumps && o.jumps.length ? `<nav class="jumps" aria-label="${o.jumpsLabel || "On this page"}">${o.jumps.map(j => `<a href="${j[1]}"${j[2] ? ' aria-current="page"' : ""} data-track="nav">${j[0]}</a>`).join("")}</nav>` : "";
   return `<header class="bar"><div class="wrap${o.wide ? " wide" : ""} bar-in"><a class="brand" href="/" aria-label="Clubhouse Tonight home" data-track="nav"><i aria-hidden="true"></i>Clubhouse</a>` +
     `<nav class="area" aria-label="Site">${AREAS.map(a => `<a href="${a[1]}"${a[2] === o.area ? ' aria-current="page"' : ""} data-track="nav">${a[0]}</a>`).join("")}</nav>${jumps}</div></header>`;
 }

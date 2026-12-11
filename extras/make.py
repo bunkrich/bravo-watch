@@ -1,26 +1,36 @@
-"""Builds the Clubhouse Extras pages.
-
-Each page's source is extras/src/<name>.html: a few `key: value` lines, then `@@head` (extra <head> tags,
-page CSS), then `@@body` (the page). This script wraps every page in the shared head, nav and footer so all
-Extras pages look the same, and writes <out>/index.html.
-
-Since Phase 1 the numbers and lists come from data/extras/ (see scripts/extras/): `{{token}}` placeholders in a
-source are filled from the page bundles in scripts/extras/bundle.py, and extras/data/trips.json is generated from
-data/extras/editorial/trips.json. Edit the data, not the built pages.
+"""Builds the Clubhouse Extras pages and data files. The one entry point for Extras, on v2 as on main.
 
 Run: python3 extras/make.py            build
      python3 extras/make.py --check    exit 1 if any built file is out of date with its source or data
 
-It is separate from build.py on purpose: the daily refresh never touches Extras, and Extras never touches
-the schedule data.
+Since v2's Phase 4A (docs/v2/PLAN.md) it builds two kinds of page:
+
+  - Five pages are v2's: the hub, the Iconic page, the Christmas guide, the RHOBH Season 1 episode guide and Trip
+    Atlas. src/build/extras.py works out what they say and src/build/extras.js draws them from the templates in
+    src/pages/extras/, on the shared bar, footer and stylesheet. This file only asks for them.
+  - The watch guide and the 13 franchise pages are still v1's until Phase 4B: each is a source in extras/src/ (a few
+    `key: value` lines, then `@@head`, then `@@body`) with `{{token}}` placeholders filled from the page bundles in
+    scripts/extras/bundle.py, wrapped in v1's own head, nav and footer below.
+
+It also writes extras/data/trips.json (from data/extras/editorial/trips.json) and extras/data/watch.json.
+Edit the data, never the built pages.
+
+python3 build.py runs this on every build, with its build ID. Run on its own (main's two Extras workflows do:
+extras.yml with --check, extras-refresh.yml after the weekly data check) it stamps v2's pages with the build ID in
+version.txt, so what it writes matches what the last full build published. The date comes from the site's one
+clock (New York's date; EXTRAS_TODAY=YYYY-MM-DD overrides it for a test).
 """
 import datetime, os, re, html, json, math, sys
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "scripts", "extras"))
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, os.path.join(ROOT, "scripts", "extras"))
 import bundle  # noqa: E402
 import plan  # noqa: E402
+sys.path.insert(0, ROOT)
+from src.build import extras as v2  # noqa: E402  (the five pages v2 builds)
+from src.data import clock  # noqa: E402  (the site's one clock)
 
-HERE = os.path.dirname(os.path.abspath(__file__))
 SITE = "https://clubhousetonight.com"
 NAV = [("watch", "/extras/watch/", "Watch guide"), ("christmas", "/extras/watch/christmas/", "Christmas"),
        ("trips", "/extras/trips/", "Trips"), ("iconic", "/extras/iconic/", "Iconic"),
@@ -64,69 +74,12 @@ def page(meta, head, body):
 
 E = lambda s: html.escape(str(s))
 MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"]
-WORDS = {n: w for n, w in enumerate("zero one two three four five six seven eight nine ten eleven twelve".split())}
-PLAY = '<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3 1.8v8.4L10 6z" fill="currentColor"/></svg>'
-
-
-def long_date(iso):
-    y, m, d = map(int, iso.split("-"))
-    return f"{MONTHS[m - 1]} {d}, {y}"
-
-
-def pick_html(r):
-    e, f = r["ep"], r["fr"]
-    where = f"{f['short']} · Season {e['season']}, Episode {e['number']}"
-    foot = ""
-    if r["watch"]:
-        label = f"Watch {f['short']} Season {e['season']} Episode {e['number']}, {e['title']}, on Peacock"
-        foot += f'<a class="pkw" href="{E(r["watch"])}" aria-label="{E(label)}">{PLAY}Watch on Peacock</a>'
-    foot += '<p class="src">Sources: ' + " · ".join(f'<a href="{E(u)}">{E(t)}</a>' for u, t in r["sourceLinks"]) + "</p>"
-    return (f'<article class="pick glass rv" id="pick-{r["playlistRank"]}">\n'
-            f'  <div class="pick-top"><span class="pick-n" aria-hidden="true">{r["playlistRank"]:02d}</span><p class="pick-meta">'
-            f'<i style="background:var({f["colorToken"]})" aria-hidden="true"></i>{E(where)}<span class="sep"> · </span>'
-            f'<span class="aired">First aired {long_date(e["aired"])}</span></p></div>\n'
-            f'  <h3>{E(e["title"])}</h3>\n'
-            f'  <p class="pick-b">{E(r["blurb"])}</p>\n'
-            f'  <div class="pick-foot">{foot}</div>\n'
-            f'</article>')
-
-
-def christmas_tokens(data, today):
-    x = bundle.christmas(data, today)
-    rows = "".join(
-        f'<li><span class="n">{r["playlistRank"]}</span><div><b>{E(r["ep"]["title"])}</b><span class="m">'
-        f'{E(r["fr"]["short"])} · S{r["ep"]["season"]} E{r["ep"]["number"]} · {E(r["holidayLabel"])} · {r["ep"]["aired"][:4]}</span>'
-        f'<span class="d">{E(r["hook"])}</span></div></li>' for r in x["rows"])
-    faq = "".join(f'<details class="glass"><summary>{E(q["q"])}</summary><p>{E(q["a"])}</p></details>' for q in x["faq"])
-    ld = {"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
-        {"@type": "Question", "name": q["q"], "acceptedAnswer": {"@type": "Answer", "text": q["a"]}} for q in x["faq"]]}
-    return {"picks_html": "\n".join(pick_html(r) for r in x["picks"]), "alllist": f'<ol class="alllist">{rows}</ol>',
-            "faq": faq, "faq_jsonld": f'<script type="application/ld+json">{json.dumps(ld, ensure_ascii=False)}</script>',
-            "holiday_count": x["count"], "picks_count": len(x["picks"]), "holiday_franchises": x["franchises"]}
-
-
-def hub_tokens(data):
-    h = bundle.hub(data)
-    rail = "".join(
-        f'<a class="card glass" href="{i["href"]}"><span class="code">{E(i["fr"]["short"])} · S{i["ep"]["season"]} E{i["ep"]["number"]} · {i["ep"]["aired"][:4]}</span>'
-        f'<h3>{E(i["ep"]["title"])}</h3><p>{E(i["why"])}</p><span class="star" style="align-self:flex-start;margin-top:auto">Iconic</span></a>'
-        for i in h["iconic"])
-    t = {k: v for k, v in h.items() if not isinstance(v, (list, dict))}
-    checked = bundle.data_checked()
-    t["data_checked"] = (f'<p class="checked" data-checked="{checked}">Data checked {long_date(checked)}</p>' if checked
-                         else '<p class="checked old">Weekly data check: not run yet</p>')
-    t["stale_after"] = bundle.STALE_AFTER_DAYS
-    t.update({"episodes_fmt": f"{h['episodes']:,}", "hours_fmt": f"{h['hours']:,}", "trips_fmt": f"{h['trips']:,}",
-              "picks_word": WORDS.get(h["picks"], h["picks"]), "iconic_rail": rail})
-    return t
 
 
 def tokens(data, today):
-    t = {}
-    t.update(christmas_tokens(data, today))
-    t.update(hub_tokens(data))
+    x = bundle.christmas(data, today)   # the watch guide names how many holiday episodes and picks there are
+    t = {"holiday_count": x["count"], "picks_count": len(x["picks"])}
     t.update(watch_tokens(data))
-    t.update(iconic_tokens(data))
     return t
 
 
@@ -279,16 +232,6 @@ def iconic_item(data, x, show_fr=False):
             f'<p>{E(x["why"])}</p><p class="go">{iconic_links(data, x)}</p></li>')
 
 
-def iconic_tokens(data):
-    groups = bundle.iconic(data)
-    html_ = "".join(f'<section class="band" aria-labelledby="ic-{fr["key"]}"><div class="wrap"><h2 id="ic-{fr["key"]}" style="--c:var(--fr-{fr["key"]})">'
-                    f'<a href="/extras/watch/{fr["key"]}/">{E(fr["short"])}</a> <span class="cnt">{len(xs)}</span></h2>'
-                    f'<ul class="ics">{"".join(iconic_item(data, x) for x in xs)}</ul></div></section>' for fr, xs in groups)
-    n = sum(len(xs) for _, xs in groups)
-    return {"iconic_groups": html_, "iconic_count": n, "iconic_franchises": len(groups),
-            "iconic_hidden": sum(1 for x in data["iconic"] if not bundle.shown(x))}
-
-
 # ---------- franchise pages ----------
 def franchise_tokens(data, key, premieres):
     x = bundle.franchise(data, key, premieres)
@@ -342,9 +285,27 @@ def fill(text, t, where):
     return re.sub(r"\{\{(\w+)\}\}", sub, text)
 
 
-def build(today=None):
+def today_is():
+    """Today's date for every Extras page: New York's, from the site's one clock. EXTRAS_TODAY overrides it for a test."""
+    return datetime.date.fromisoformat(os.environ.get("EXTRAS_TODAY") or clock.today())
+
+
+def published_build():
+    """This build's ID: build.py hands it over (CT_BUILD); a run on its own uses the last full build's (version.txt)."""
+    if os.environ.get("CT_BUILD"):
+        return os.environ["CT_BUILD"]
+    try:
+        v = open(os.path.join(ROOT, "version.txt"), encoding="utf-8").read().strip()
+    except OSError:
+        v = ""
+    if not re.match(r"^[0-9a-f]{12}$", v):
+        raise SystemExit("extras/make.py: version.txt holds no build ID, so v2's Extras pages cannot be stamped. Run python3 build.py first.")
+    return v
+
+
+def build(today=None, build_id=None):
     """Return {path relative to the repo root: content} for every generated Extras file."""
-    today = today or datetime.date.fromisoformat(os.environ.get("EXTRAS_TODAY") or datetime.date.today().isoformat())
+    today = today or today_is()
     data = bundle.load_all()
     t = tokens(data, today)
     out = {"extras/data/trips.json": json.dumps(bundle.trips_legacy(data), ensure_ascii=False, indent=1)}
@@ -361,17 +322,25 @@ def build(today=None):
             meta[k.strip()] = v.strip()
         out[os.path.join(meta["out"].lstrip("/"), "index.html")] = page(meta, head, body)
 
-    for name in sorted(os.listdir(src)):
+    for name in sorted(os.listdir(src)):   # v1's pages: the watch guide (Phase 4B moves it)
         if name.endswith(".html") and not name.startswith("_"):
             render(name, t)
     premieres = bundle.schedule_premieres(today)
     for f in data["franchises"]:  # one static page per franchise (SPEC section 4)
         render("_franchise.html", dict(t, **franchise_tokens(data, f["key"], premieres)))
+    try:
+        mine = v2.pages(build_id or published_build(), today, data)   # v2's five pages
+    except RuntimeError as ex:
+        raise SystemExit(f"extras/make.py: {ex}")
+    clash = sorted(set(mine) & set(out))
+    if clash:
+        raise SystemExit(f"extras/make.py: v1's sources and v2's builder both make {', '.join(clash)}. Delete the v1 source in extras/src/.")
+    out.update(mine)
     return out, data, today
 
 
 def main():
-    root = os.path.dirname(HERE)
+    root = ROOT
     files, data, today = build()
     stale = bundle.stale_peacock(data, today)
     if stale:

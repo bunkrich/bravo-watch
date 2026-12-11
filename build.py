@@ -42,10 +42,15 @@ import hashlib
 _h=hashlib.sha1((d+"".join(open(f).read() for f in ("build.py","showpages.py","history.py","aifiles.py","weekly.py","calfeed.py","holiday.py","widget.js"))).encode())
 # v2: every file under src/ counts too (the homepage template, the render code, the CSS and JS, the service worker, the checks),
 # so a change to any of them reaches returning visitors
-for _dp,_dn,_fn in os.walk("src"):
-  _dn[:]=sorted(x for x in _dn if x!="__pycache__")
-  for _f in sorted(_fn):
-    _p=os.path.join(_dp,_f).replace(os.sep,"/"); _h.update(_p.encode()); _h.update(open(_p,"rb").read())
+# Extras too (Phase 4A): its data, its rules and its builder. A saved Extras page is kept under its build's ID, so a
+# change to what Extras says has to be a new build.
+def _walk(top):
+  for _dp,_dn,_fn in os.walk(top):
+    _dn[:]=sorted(x for x in _dn if x!="__pycache__")
+    for _f in sorted(_fn):
+      _p=os.path.join(_dp,_f).replace(os.sep,"/"); _h.update(_p.encode()); _h.update(open(_p,"rb").read())
+for _top in ("src","data/extras","scripts/extras","extras/src"): _walk(_top)
+_h.update(open("extras/make.py","rb").read())
 BUILD=_h.hexdigest()[:12]
 m=re.search(r'UPDATED\s*=\s*"(\d{4}-\d{2}-\d{2})"',d)
 lm=m.group(1) if m else ""
@@ -86,12 +91,22 @@ _util=subprocess.run(["node","src/build/pages.js"],input=json.dumps({"root":".",
 if _util.returncode:
   sys.stderr.write(_util.stderr)
   sys.exit("build stopped: the utility pages (about, me, widget, developers, 404, beta) could not be drawn, so nothing was changed. Fix the cause (the error is above) and rebuild.")
+# Clubhouse Extras (v2, Phase 4A): extras/make.py builds every Extras page and data file. Five pages are v2's
+# (src/build/extras.py and extras.js, stamped with this build's ID); the watch guide and the franchise pages are v1's
+# until Phase 4B. A page that cannot be drawn stops the build.
+_x=subprocess.run([sys.executable,"extras/make.py"],env={**os.environ,"CT_BUILD":BUILD})
+if _x.returncode: sys.exit("build stopped: the Extras pages could not be built, so nothing was changed. Fix the cause (the error is above) and rebuild.")
 urls=[("https://clubhousetonight.com/",lm,"daily")]+[(f"https://clubhousetonight.com/{p}",lm,"daily") for p in pages]+[("https://clubhousetonight.com/holiday-schedule",lm,"daily"),("https://clubhousetonight.com/about","",""),("https://clubhousetonight.com/widget","",""),("https://clubhousetonight.com/developers","","")]+[(f"https://clubhousetonight.com/extras/{x}","","") for x in ["","watch/","watch/christmas/","trips/","episodes/rhobh/season-1/","iconic/"]+[f"watch/{f['key']}/" for f in json.load(open("data/extras/franchises.json"))["franchises"]]]
 body="".join(f"<url><loc>{u}</loc>"+(f"<lastmod>{l}</lastmod>" if l else "")+(f"<changefreq>{c}</changefreq>" if c else "")+"</url>" for u,l,c in urls)
 open("sitemap.xml","w").write(f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{body}</urlset>\n')
 # service worker: per-build cache of every page, plus the shared CSS and JS, so taps between pages are instant (see src/sw/sw.js)
 sw_pages=["/"]+[f"/{p}" for p in pages]+["/holiday-schedule","/about","/widget","/developers"]
-sw_shared=[f"/assets/{f}?v={BUILD}" for f in sorted(os.listdir("assets"))]
-open("sw.js","w").write(open("src/sw/sw.js").read().replace("__BUILD__",BUILD).replace("__PAGES__",json.dumps(sw_pages)).replace("__SHARED__",json.dumps(sw_shared)))
+# SHARED is saved at install and required. Extras is not part of it (PLAN 7.2.6): its pages (LATER) and the files only
+# they load (LAZY) are saved the first time a visitor asks for them, so nobody downloads Trip Atlas to read tonight's schedule.
+from src.build import extras as _extras
+sw_lazy=[f"/assets/{f}?v={BUILD}" for f in _extras.ASSETS]
+sw_shared=[f"/assets/{f}?v={BUILD}" for f in sorted(os.listdir("assets")) if f not in _extras.ASSETS]
+sw_later=["/"+p[:-len("index.html")] for p in _extras.PAGES]
+open("sw.js","w").write(open("src/sw/sw.js").read().replace("__BUILD__",BUILD).replace("__PAGES__",json.dumps(sw_pages)).replace("__SHARED__",json.dumps(sw_shared)).replace("__LATER__",json.dumps(sw_later)).replace("__LAZY__",json.dumps(sw_lazy)))
 open("version.txt","w").write(BUILD)
 print("built index.html + sitemap.xml", lm)
