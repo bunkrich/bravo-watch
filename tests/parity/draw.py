@@ -318,6 +318,24 @@ def draw_file(base, page, now, start="/", **kw):
         shutil.rmtree(folder, ignore_errors=True)
 
 
+def draw_extras(base, page, now, start="/", swap=None, **kw):
+    """draw_file for an Extras page (Phase 4A): the build's whole extras/ folder is served beside the page, so the page
+    finds its data (/extras/data/*.json) and, on main, its own stylesheet and script. swap: {path: bytes} laid over
+    the copy, to draw a page with a data file that is not the build's own."""
+    folder = tempfile.mkdtemp(prefix="ct-page-")
+    try:
+        for part in ("assets", "extras"):
+            if os.path.isdir(os.path.join(base, part)):
+                shutil.copytree(os.path.join(base, part), os.path.join(folder, part))
+        for rel, data in (swap or {}).items():
+            with open(os.path.join(folder, rel), "wb") as f:
+                f.write(data)
+        shutil.copy(os.path.join(base, page), os.path.join(folder, "index.html"))
+        return draw(folder, now, start=start, **kw)
+    finally:
+        shutil.rmtree(folder, ignore_errors=True)
+
+
 if __name__ == "__main__":
     import sys
     got = draw(sys.argv[1], sys.argv[2])

@@ -141,7 +141,9 @@ class Starting(Base):
         """Phase 2: the homepage. Phase 3A: /wwhl, /holiday-schedule and the show pages, whose set follows data.js.
         Phase 3B: /about, /widget and /developers, and three pages kept out of search and out of the stats on purpose
         (/me, the 404 page, the beta page), which the checks hold as v2's too."""
-        self.assertEqual(output.MIGRATED, ["index.html", "wwhl.html", "holiday-schedule.html", "about.html", "widget.html", "developers.html"])
+        self.assertEqual(output.EXTRAS, ["extras/index.html", "extras/iconic/index.html", "extras/watch/christmas/index.html",
+                                         "extras/episodes/rhobh/season-1/index.html", "extras/trips/index.html"])   # Phase 4A: five Extras pages
+        self.assertEqual(output.MIGRATED, ["index.html", "wwhl.html", "holiday-schedule.html", "about.html", "widget.html", "developers.html"] + output.EXTRAS)
         self.assertEqual(output.UNLISTED, ["me.html", "404.html", "beta/slc-receipts/index.html"])
         built = json.loads(read(os.path.join(ROOT, "showpages.json")))
         self.assertGreater(len(built), 3)
@@ -255,21 +257,40 @@ class DayOneList(Base):
         self.assertRegex(day_one.MEASURED, r"^\d{4}-\d\d-\d\d$")
         self.assertEqual(output.apply_day_one(self.findings()), [])
 
+    # The list has been empty since Phase 4A (Dec 11, 2026), so the three rules below are shown on a made-up row:
+    # a real page changed in the temporary copy, listed with what it then measures. The real list is never touched.
+    def listed(self, *rows):
+        return mock.patch.object(day_one, "KNOWN", list(rows))
+
+    def test_the_list_is_empty_since_phase_4a(self):
+        self.assertEqual(day_one.KNOWN, [])
+        self.assertEqual(output.apply_day_one(self.findings(), live=True), [])
+
     def test_a_listed_page_may_not_get_worse(self):
-        with self.changed("extras/trips/index.html", lambda s: s.replace("</body>", filler(2_000) + "</body>", 1)):
+        page = "extras/trips/index.html"
+        with self.changed(page, lambda s: s.replace("</body>", filler(24_000) + "</body>", 1)):
+            at = next(f[2] for f in self.findings() if f[:2] == ("N01", page))
+            self.assertGreater(at, 12_000)
+        row = ("N01", page, at, 12_000, "Phase 4", "TEST FIXTURE: a page that was already over")
+        with self.listed(row), self.changed(page, lambda s: s.replace("</body>", filler(24_000) + "</body>", 1)):
+            self.assertEqual(output.apply_day_one(self.findings()), [], "a listed page that is no worse is let through")
+        with self.listed(row), self.changed(page, lambda s: s.replace("</body>", filler(28_000) + "</body>", 1)):
             said = output.apply_day_one(self.findings())
             self.assertEqual(len(said), 1)
-            listed = next(k[2] for k in day_one.KNOWN if k[:2] == ("N01", "extras/trips/index.html"))   # the number on the list
-            self.assertRegex(said[0], rf"^N01 extras/trips/index\.html: it is on the day-one list at {listed:,} \(measured {day_one.MEASURED}\) and is now \d\d,\d{{3}}\. A listed page may not get worse \(R-11\)$")
+            self.assertRegex(said[0], rf"^N01 extras/trips/index\.html: it is on the day-one list at {at:,} \(measured {day_one.MEASURED}\) and is now \d\d,\d{{3}}\. A listed page may not get worse \(R-11\)$")
 
     def test_a_listed_page_that_passes_again_must_come_off_the_list(self):
-        with self.changed("extras/index.html", lambda s: re.sub(r"<title>.*?</title>", "<title>Clubhouse Extras</title>", s, count=1, flags=re.S)):
+        with self.listed(("N02", "extras/index.html", 70, 62, "Phase 4", "TEST FIXTURE: a title that was too long and is fine now")):
             self.assertEqual(output.apply_day_one(self.findings()),
                              ["N02 extras/index.html: it is on the day-one list (src/checks/day_one.py) but passes now. Take it off the list, so the list only shrinks"])
 
     def test_the_list_must_be_empty_before_the_site_goes_live(self):
-        said = output.apply_day_one(self.findings(), live=True)
-        self.assertEqual(said, [f"R-11 the day-one list still has {len(day_one.KNOWN)} entries; it must be empty before the site goes live (src/stage.json)"])
+        long = "TEST FIXTURE title that is exactly sixty-three characters long!"
+        with self.listed(("N02", "extras/index.html", 63, 62, "Phase 4", "TEST FIXTURE")), \
+                self.changed("extras/index.html", lambda s: re.sub(r"<title>.*?</title>", f"<title>{long}</title>", s, count=1, flags=re.S)):
+            self.assertEqual(output.apply_day_one(self.findings()), [], "listed and no worse: let through while the site is a preview")
+            self.assertEqual(output.apply_day_one(self.findings(), live=True),
+                             ["R-11 the day-one list still has 1 entry; it must be empty before the site goes live (src/stage.json)"])
 
     def test_a_page_that_is_not_listed_gets_no_allowance(self):
         with self.changed("about.html", lambda s: s.replace("</body>", filler(40_000) + "</body>", 1)):

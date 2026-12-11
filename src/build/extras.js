@@ -114,21 +114,22 @@ function episodes(o) {
   const st = s => (s && s !== "confirmed" ? ` <span class="st${s === "unconfirmed" || s === "conflict" ? " chk" : ""}" title="${esc(D.statusKey[s] || "")}">${esc(s === "cast claim" ? "says" : s)}</span>` : "");
   const city = e => { const l = e.locations.find(x => ["city", "state", "region"].includes(x.kind)); return l ? l.name.replace(/, [A-Z]{2}( area)?$/, "").replace(" area", "") : (e.type === "special" ? "Archive" : "Studio"); };
   const tile = (k, v, s) => `<div class="tile card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
-  /* the chart: one bar an episode, each a link to that episode's fold. Plain HTML, so it needs no script. */
+  /* the chart: one bar an episode, each with its number in words. Plain HTML, so it needs no script. The bars are
+     not links: 17 of them on a phone are 14 px wide each, too small to tap (the episode list is right below). */
   const max = 3;
-  const svg = `<div class="vbars" role="group" aria-label="Viewers per episode in millions, rising from ${E[0].viewersM} to a ${top.viewersM} million peak at episode ${top.e}"><span class="gl" style="--h:.333">1M</span><span class="gl" style="--h:.667">2M</span><span class="gl" style="--h:1">3M</span>` +
-    E.map(e => `<a href="#e${e.e}"${KCLS[e.type] ? ` class="${KCLS[e.type]}"` : ""} style="--h:${(e.viewersM / max).toFixed(2).replace(/^0/, "")}" aria-label="Episode ${e.e}: ${e.viewersM} million viewers">${e === top ? `<b>${e.viewersM}M</b>` : ""}<i></i>${e.e}</a>`).join("") + "</div>";
+  const svg = `<div class="vbars" role="group" aria-label="Viewers per episode in millions, rising from ${E[0].viewersM} to a ${top.viewersM} million peak at episode ${top.e}"><span aria-hidden="true"><span class="gl" style="--h:.333">1M</span><span class="gl" style="--h:.667">2M</span><span class="gl" style="--h:1">3M</span></span>` +
+    E.map(e => `<span role="img" class="b${KCLS[e.type] ? " " + KCLS[e.type] : ""}" style="--h:${(e.viewersM / max).toFixed(2).replace(/^0/, "")}" aria-label="Episode ${e.e}: ${e.viewersM} million viewers">${e === top ? `<b aria-hidden="true">${e.viewersM}M</b>` : ""}<i></i>${e.e}</span>`).join("") + "</div>";
   const ep = e => {
     const tags = (KIND[e.type] ? `<span class="tag">${KIND[e.type]}</span>` : "") + (D.iconic[e.e] ? '<span class="star">Iconic</span>' : "");
     const places = e.locations.length
-      ? `<ul class="places">${e.locations.map(l => `<li><b>${t(l.name)}</b>${st(l.status)}<small>${t(l.note)}</small><p class="srcs">${src(l.src)}</p></li>`).join("")}</ul>`
+      ? `<ul class="places">${e.locations.map(l => `<li><b>${t(l.name)}${st(l.status)}</b><small>${t(l.note)}</small><p class="srcs">${src(l.src)}</p></li>`).join("")}</ul>`
       : '<p class="k">No filming locations for this one: it is clips and unseen footage.</p>';
     return `<details class="fold card epc" id="e${e.e}" data-track="section_open"><summary><b class="n">${e.e}</b><span class="w"><b>${t(e.title)}</b>${tags}<span>${esc(e.aired_fmt)} · ${esc(city(e))}</span><span class="log">${t(e.logline)}</span></span></summary><div class="in">` +
       `<div class="full"><p class="k">S${e.s} E${e.e}${KIND[e.type] ? " · " + KIND[e.type] : ""} · aired ${esc(e.aired_fmt)} · ${e.viewersM}M viewers</p>${D.iconic[e.e] ? `<p class="k">${t(D.iconic[e.e])}</p>` : ""}` +
-      `<p class="acts"><a class="pk pko" href="${esc(e.peacock)}" data-track="peacock" aria-label="${e.peacockEpisode ? "Watch episode" : "The season of episode"} ${e.e} on Peacock">${e.peacockEpisode ? PLAY + "Watch on Peacock ↗" : "Season on Peacock ↗"}</a><a class="txt" href="${esc(e.tvmaze)}">TVmaze listing ↗</a></p></div>` +
-      `<div><h4>The drama</h4><p class="drama">${t(e.drama)}</p><p class="srcs">Sources: ${src(e.dramaSrc)}</p><h4>Fun facts</h4><ol class="fl">${e.facts.map(x => `<li>${t(x.text)}${st(x.status)}<p class="srcs">${src(x.src)}</p></li>`).join("")}</ol></div>` +
-      `<div><h4>Where they went</h4>${places}<h4>Featuring</h4><ul class="people">${e.cast.map(c => `<li>${t(c)}</li>`).join("")}</ul>` +
-      (e.guests.length ? `<h4>Also on screen</h4><ul class="people">${e.guests.map(c => `<li>${t(c)}</li>`).join("")}</ul>` : "") + (e.castNote ? `<p class="srcs">${t(e.castNote)}</p>` : "") + "</div></div></details>";
+      `<p class="acts"><a class="pk pko" href="${esc(e.peacock)}" data-track="peacock" aria-label="${e.peacockEpisode ? "Watch on Peacock: episode" : "Season on Peacock: the season of episode"} ${e.e}">${e.peacockEpisode ? PLAY + "Watch on Peacock ↗" : "Season on Peacock ↗"}</a><a class="txt" href="${esc(e.tvmaze)}">TVmaze listing ↗</a></p></div>` +
+      `<div><h3>The drama</h3><p class="drama">${t(e.drama)}</p><p class="srcs">Sources: ${src(e.dramaSrc)}</p><h3>Fun facts</h3><ol class="fl">${e.facts.map(x => `<li>${t(x.text)}${st(x.status)}<p class="srcs">${src(x.src)}</p></li>`).join("")}</ol></div>` +
+      `<div><h3>Where they went</h3>${places}<h3>Featuring</h3><ul class="people">${e.cast.map(c => `<li>${t(c)}</li>`).join("")}</ul>` +
+      (e.guests.length ? `<h3>Also on screen</h3><ul class="people">${e.guests.map(c => `<li>${t(c)}</li>`).join("")}</ul>` : "") + (e.castNote ? `<p class="srcs">${t(e.castNote)}</p>` : "") + "</div></div></details>";
   };
   return page.fill(tpl("episodes.html"), Object.assign(shell(o.build, "episodes", {
     slug: "extras/episodes/rhobh/season-1/", title: "RHOBH Season 1 Episode Guide: Every Episode, Places, Fun Facts",

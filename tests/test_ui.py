@@ -102,10 +102,11 @@ class Tokens(unittest.TestCase):
             self.assertNotIn("light-dark(", re.sub(r"/\*.*?\*/", "", read(f), flags=re.S), f"{os.path.basename(f)}: light-dark() needs Safari 17.5+ (DESIGN.md section 2)")
 
     def test_every_token_a_stylesheet_uses_is_defined(self):
-        known = set(self.light) | {"c1", "c2", "mx", "my", "barH"}   # the last five are set per component or by the script
+        known = set(self.light) | {"c1", "c2", "mx", "my", "barH", "w", "h"}   # set per component or by the script (Phase 4A: --w and --h size a bar)
         for f in glob.glob(os.path.join(UI, "*.css")):
             css = read(f)
             own = set(re.findall(r"@property\s+--([\w-]+)", css))   # a property the stylesheet registers itself (the Peacock button's --spin)
+            own |= set(re.findall(r"[{;]\s*--([\w-]+)\s*:", re.sub(r"/\*.*?\*/", "", css, flags=re.S)))   # or gives a value itself (Phase 4A: the map's sea, land and coast in extras.css)
             used = set(re.findall(r"var\(--([\w-]+)", css))
             self.assertFalse(used - known - own, f"{os.path.basename(f)} uses a token that tokens.css does not define")
 

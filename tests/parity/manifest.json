@@ -31,7 +31,7 @@
         "tests/v1_validate.py", "tests/test_parity.py", "tests/test_data_rules.py", "tests/test_bundle.py", "tests/test_gates.py",
         "tests/test_output_rules.py", "tests/test_loader.py", "tests/test_ui.py", "tests/test_v2_workflow.py",
         "tests/test_sw.py", "tests/test_home.py", "tests/test_events.py", "tests/test_facts.py", "tests/test_shows.py",
-        "tests/test_pages.py"
+        "tests/test_pages.py", "tests/test_extras_pages.py"
       ],
       "why": "v2's own tests, the parity script and its fixture days (Phase 1), the homepage, service worker, event and facts tests (Phase 2), the show-page tests (Phase 3A) and the utility-page tests (Phase 3B)"
     },
@@ -158,9 +158,48 @@
       "why": "The unlisted beta page, migrated in Phase 3B (kept and designed into v2: Brent, Dec 6). Compared like the other utility pages. v1's page is empty until its script runs; v2's holds the first stage in its HTML and hides the rest, so built, v2 may say more than main, never less. In a browser the two are compared at every ?through= stage, after Back, and at an address with an unknown stage or none"
     },
     {
+      "class": "facts",
+      "match": ["extras/index.html", "extras/iconic/index.html", "extras/watch/christmas/index.html", "extras/episodes/rhobh/season-1/index.html", "extras/trips/index.html"],
+      "reader": "extras",
+      "why": "The five Extras pages migrated in Phase 4A: drawn in Node by src/build/extras.js from src/pages/extras/, on the shared bar, footer and stylesheet. Compared as what they say (facts.EXTRAS lists every difference made on purpose, with its reason), their links and their <head>. The episode guide and Trip Atlas are drawn by a script on main, so those two are also opened in a browser and compared view by view (check_extras_views in run.py). main's side is built for the same frozen day (main's build.py does not run extras/make.py, so the parity script runs it)"
+    },
+    {
+      "class": "by-design",
+      "match": ["extras/data/trips.json", "data/extras/editorial/trips.json"],
+      "decision": "PLAN Phase 4 and R-12 (the doubtful pins are marked unverified); D-26 (on v2 only, until cutover)",
+      "check": "trip-pins",
+      "why": "Trip Atlas's data. v2 marks the stops of two trips as not confirmed (rhony-6-032 and rhony-9-041; the third doubtful pin, rhoa-6-061, already was on main). The check fails if anything else in either file differs, or if those two stops stop differing"
+    },
+    {
+      "class": "retired",
+      "match": ["extras/src/hub.html", "extras/src/iconic.html", "extras/src/christmas.html", "extras/src/cards.html", "extras/src/trips.html"],
+      "why": "v1's sources for the five pages Phase 4A migrated. v2's are the templates in src/pages/extras/ (the episode guide's data moved, unchanged, from cards.html to src/pages/extras/rhobh-s01.json)"
+    },
+    {
+      "class": "by-design",
+      "match": ["extras/make.py"],
+      "decision": "D-26 (extras/make.py stays as the one entry point for Extras; main's two Extras workflows call it)",
+      "check": "source",
+      "why": "A build script the public cannot open. Since Phase 4A it asks src/build/extras.py for the five migrated pages and still builds the watch guide, the 13 franchise pages and the two data files with v1's code, unchanged. Everything it writes is compared file by file: the five pages as facts, the rest byte for byte"
+    },
+    {
+      "class": "by-design",
+      "match": ["extras/BUILD-NOTE.md"],
+      "decision": "PLAN Phase 4 (the Extras backlog items taken into the phase are logged where Extras logs its PRs)",
+      "check": "additions-only",
+      "why": "The Extras PR log. v2 adds Phase 4A's entry and changes nothing main wrote"
+    },
+    {
+      "class": "by-design",
+      "match": ["tests/test_extras.py"],
+      "decision": "PLAN Phase 4 (five Extras pages are built by v2's code)",
+      "check": "source",
+      "why": "Main's Extras tests. Those that read v1's markup of a page v2 now builds read v2's page for the same thing, and the one that read the episode guide's data from extras/src/cards.html reads it from src/pages/extras/rhobh-s01.json. No test was dropped; tests/test_extras_pages.py adds the tests of v2's pages"
+    },
+    {
       "class": "identical",
       "match": ["beta/**", "extras/**", "netlify/**"],
-      "why": "Anything else under beta/, the Extras pages and data (built by extras/make.py until Phase 4) and the Netlify functions"
+      "why": "Anything else under beta/, the Extras pages v1's code still builds (the watch guide and the 13 franchise pages, until Phase 4B), the Extras data and the Netlify functions"
     },
     {
       "class": "identical",

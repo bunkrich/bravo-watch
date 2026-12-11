@@ -121,8 +121,8 @@ class Proofs(Two):
         self.assertIn(("homepage views drawn in a browser: Bravo, Peacock, each with Past 7 days (PLAN 6.3)", []), self.base["checks"])
 
     def test_1_a_changed_air_time_fails(self):
-        probs = self.tamper("extras/index.html", lambda s: s.replace("The tools.", "The toys.", 1))
-        self.said("One word on a page v1 still builds: 'The tools.' became 'The toys.' in v2's extras/index.html", probs, r"^extras/index\.html: differs")
+        probs = self.tamper("extras/watch/index.html", lambda s: s.replace("The numbers.", "The numbrs.", 1))   # the hub is v2's since Phase 4A
+        self.said("One word on a page v1 still builds: 'The numbers.' became 'The numbrs.' in v2's extras/watch/index.html", probs, r"^extras/watch/index\.html: differs")
         probs = self.tamper("schedule.json", lambda s: s.replace('"time":"8:00 PM"', '"time":"9:00 PM"', 1))
         self.said("One air time in a feed: the same change in v2's schedule.json", probs, r"^schedule\.json: differs")
         self.said("(the same change, seen by the feed-format check)", probs, r"N09 schedule\.json .* disagree")
@@ -298,7 +298,7 @@ class ShowPageFacts(Two):
         self.assertEqual(self.show_views(), [])
         self.assertIn(("show pages and /wwhl drawn in a browser at four moments: the card rolls forward the same on both sides (PLAN 2.7.7)", []), self.base["checks"])
         done = [p for p, c, _ in self.base["rows"] if c == "facts"]
-        self.assertEqual(len(done), 11 + 6, done)   # the homepage, /wwhl, /holiday-schedule and 8 shows; since Phase 3B the six utility pages
+        self.assertEqual(len(done), 11 + 6 + 5, done)   # the homepage, /wwhl, /holiday-schedule and 8 shows; since Phase 3B the six utility pages; since Phase 4A five Extras pages
 
     def test_1_a_changed_air_time_on_a_show_page(self):
         probs = self.tamper("rhony.html", lambda s: re.sub(r'(data-fact="when">Tonight · <span class="tm">)8:00', r"\g<1>9:00", s, count=1))
@@ -509,14 +509,14 @@ class FeedLists(Two):
 
 class PagesListed(unittest.TestCase):
     """The report says which pages v2 builds itself and lists the rest as not yet migrated."""
-    ROWS = [("index.html", "facts", "ok"), ("rhony.html", "identical", "ok"), ("extras/index.html", "identical", "ok"),
+    ROWS = [("index.html", "facts", "ok"), ("rhony.html", "identical", "ok"), ("extras/watch/index.html", "identical", "ok"),
             ("about.html", "facts", "ok"), ("v2-design/home.html", "new", "ok"), ("src/pages/widget.html", "new", "ok"),
             ("src/pages/home.html", "new", "ok"), ("schedule.json", "identical", "ok"), ("sw.js", "by-design", "ok")]
 
     def test_the_homepage_is_v2s_and_every_other_page_is_listed_as_not_yet_migrated(self):
         done, waiting, other = parity.page_status(self.ROWS)
         self.assertEqual(done, [("index.html", "facts"), ("about.html", "facts")])
-        self.assertEqual(waiting, ["rhony.html", "extras/index.html"])
+        self.assertEqual(waiting, ["rhony.html", "extras/watch/index.html"])
         self.assertEqual(other, [])
 
     def test_mockups_templates_sources_and_feeds_are_not_pages(self):
@@ -532,7 +532,7 @@ class PagesListed(unittest.TestCase):
     def test_the_report_says_it_in_words(self):
         text = "\n".join(parity.pages_section(self.ROWS))
         self.assertIn("**Built by v2's own code (2):** `index.html` (compared as facts), `about.html` (compared as facts).", text)
-        self.assertIn("**Not yet migrated (2):** still made by v1's code on v2, and compared with main byte for byte. `rhony.html`, `extras/index.html`.", text)
+        self.assertIn("**Not yet migrated (2):** still made by v1's code on v2, and compared with main byte for byte. `rhony.html`, `extras/watch/index.html`.", text)
 
 
 class ShallowCheckout(unittest.TestCase):
@@ -653,7 +653,7 @@ class Manifest(unittest.TestCase):
         for r in parity.load_manifest():
             self.assertIn(r["class"], parity.CLASSES)
             if r["class"] == "by-design":
-                self.assertTrue(r["decision"] and r["check"] in ("build-id", "additions-only", "source", "sw-handover", "manifest-colours"))
+                self.assertTrue(r["decision"] and r["check"] in ("build-id", "additions-only", "source", "sw-handover", "manifest-colours", "trip-pins"))
             if r["class"] == "facts":
                 self.assertIn(r["reader"], parity.facts.READERS, "a facts file needs a reader that exists")
 
@@ -678,7 +678,12 @@ class Manifest(unittest.TestCase):
         self.assertEqual(parity.classify("holiday-schedule.html", rules)["reader"], "showpage")
         for utility in ("about.html", "widget.html", "developers.html", "me.html", "404.html", "beta/slc-receipts/index.html"):   # Phase 3B
             self.assertEqual((parity.classify(utility, rules)["class"], parity.classify(utility, rules)["reader"]), ("facts", "utility"), utility)
-        for waiting in ("beta/another-page/index.html", "extras/index.html", "extras/trips/index.html"):
+        for extra in ("extras/index.html", "extras/iconic/index.html", "extras/watch/christmas/index.html",
+                      "extras/episodes/rhobh/season-1/index.html", "extras/trips/index.html"):   # Phase 4A
+            self.assertEqual((parity.classify(extra, rules)["class"], parity.classify(extra, rules)["reader"]), ("facts", "extras"), extra)
+        self.assertEqual(parity.classify("extras/data/trips.json", rules)["check"], "trip-pins")
+        for waiting in ("beta/another-page/index.html", "extras/watch/index.html", "extras/watch/rhony/index.html",
+                        "extras/data/world.json", "extras/data/watch.json", "extras/episodes/rhony/season-1/index.html"):   # Phase 4B's pages, and any Extras page added later
             self.assertEqual(parity.classify(waiting, rules)["class"], "identical", waiting)
         for feed in ("schedule.json", "calendar.ics", "history.json", "tonight.txt", "llms.txt", "weekly.md", "weekly-rhop.md"):
             self.assertEqual(parity.classify(feed, rules)["class"], "identical", feed)

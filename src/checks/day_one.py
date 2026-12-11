@@ -16,8 +16,8 @@ Changes since day one:
     "Iconic" link to the Extras menu and footer, which made both pages a little heavier: RHOBH season 1 from 15,174
     to 15,201 and Trip Atlas from 12,613 to 12,633. The 12,000 limit did not change.
   - Dec 9, 2026: the Watch guide's title row came off. main shortened that title to 62 characters.
-  - Dec 11, 2026 (Phase 4A): the last five rows came off. v2 now builds those pages: RHOBH season 1 is 11,847 bytes
-    (was 15,201), Trip Atlas 3,030 (was 12,633, its script moved to /assets/trips.js), and the three titles are 62, 59
+  - Dec 11, 2026 (Phase 4A): the last five rows came off. v2 now builds those pages: RHOBH season 1 is about 11,870 bytes
+    (was 15,201), Trip Atlas about 3,030 (was 12,633, its script moved to /assets/trips.js), and the three titles are 62, 59
     and 62 characters. The list is empty.
 """
 MEASURED = "2026-12-09"   # sizes are bytes after gzip -9; titles are characters after decoding entities

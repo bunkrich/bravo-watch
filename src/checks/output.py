@@ -1141,15 +1141,18 @@ def events(base):
         for a in [n for n in root.walk(False) if n.tag == "a" and "pk" in n.classes]:
             if a.get("data-track") != "peacock":
                 p.append(f"N08 {f}: the Peacock button to {a.get('href')} no longer reports the event peacock")
-    # Extras (Phase 4A; PLAN section 11 item 11 left the choice to this phase, DECISIONS D-27): a Peacock link reports
+    # Extras (Phase 4A; PLAN section 11 item 11 left the choice to this phase, DECISIONS D-26): a Peacock link reports
     # peacock, and a section that folds open reports section_open, by the shared script's own rules. Nothing new is counted.
     for f in EXTRAS:
         if not os.path.isfile(os.path.join(base, f)):
             continue
         root = dom.parse(_read(base, f))
-        for a in [n for n in root.walk(False) if n.tag == "a" and "peacocktv.com" in (n.get("href") or "") and n.inside("main") is not None]:
-            if a.get("data-track") != "peacock":
-                p.append(f"N08 {f}: the Peacock link to {a.get('href')} does not report the event peacock")
+        for a in [n for n in root.walk(False) if n.tag == "a" and n.inside("main") is not None]:
+            to_peacock = "peacocktv.com" in (a.get("href") or "")
+            if "pk" in a.classes and a.get("data-track") != "peacock":
+                p.append(f"N08 {f}: the Peacock button to {a.get('href')} does not report the event peacock")
+            elif to_peacock and a.get("data-track") not in ("peacock", "source"):   # a Peacock page given as a fact's source is a source link
+                p.append(f"N08 {f}: the link to {a.get('href')} goes to Peacock but reports neither peacock (a button) nor source (where a fact came from)")
         for d in [n for n in root.walk(False) if n.tag == "details" and n.get("data-track") == "section_open" and not n.get("id")]:
             p.append(f"N08 {f}: a section that reports section_open has no id, so the report could not say which section was opened")
     # The last four of the 19 (Phase 3B). tests/test_pages.py proves each one fires in a browser, with v1's details.

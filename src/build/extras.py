@@ -85,7 +85,7 @@ def christmas(data, today):
                      "number": r["ep"]["number"], "title": r["ep"]["title"], "year": r["ep"]["aired"][:4],
                      "holiday": r["holidayLabel"], "hook": r["hook"]}
     pick = lambda r: dict(row(r), aired_long=long_date(r["ep"]["aired"]), blurb=r["blurb"], watch=r["watch"],
-                          label=f'Watch {r["fr"]["short"]} Season {r["ep"]["season"]} Episode {r["ep"]["number"]}, {r["ep"]["title"]}, on Peacock',
+                          label=f'Watch on Peacock: {r["fr"]["short"]} Season {r["ep"]["season"]} Episode {r["ep"]["number"]}, {r["ep"]["title"]}',  # starts with the button's own words (WCAG 2.5.3)
                           sources=[[u, t] for u, t in r["sourceLinks"]])
     return {"picks": [pick(r) for r in x["picks"]], "rows": [row(r) for r in x["rows"]], "faq": x["faq"],
             "count": x["count"], "franchises": x["franchises"]}

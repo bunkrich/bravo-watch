@@ -12,4 +12,7 @@
   }
   addEventListener("hashchange", go);
   go();
+  /* once the page has loaded, the browser goes to the address's own target and, as a fold is not focusable, drops
+     the focus: put it back on the fold's summary */
+  addEventListener("load", function () { setTimeout(go, 0); });
 })();

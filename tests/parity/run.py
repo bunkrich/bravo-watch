@@ -250,6 +250,20 @@ def run_build(base, now, label, path=None):
             "frozen": {k: notes.count(k) for k in ("python", "node", "chrome")}}
 
 
+def run_main_extras(main_dir, now, path=None):
+    """main's Extras pages for the frozen day. main's build.py does not run extras/make.py (a workflow does, weekly), so
+    the pages in a checkout of main were built on whatever day that ran; here they are built for the day under test,
+    as v2's build does. Returns what went wrong, or None. (Phase 4A)"""
+    from zoneinfo import ZoneInfo
+    day = dt.datetime.fromisoformat(now.replace("Z", "+00:00")).astimezone(ZoneInfo("America/New_York")).date().isoformat()
+    env = {k: v for k, v in os.environ.items() if k not in ("CT_STAGE", "CT_ROOT", "CT_BUILD")}
+    env.update(EXTRAS_TODAY=day, CT_NOW=now, PYTHONPATH=FREEZE, PYTHONDONTWRITEBYTECODE="1")
+    if path is not None:
+        env["PATH"] = path
+    r = subprocess.run([sys.executable, "extras/make.py"], cwd=main_dir, env=env, capture_output=True, text=True)
+    return None if r.returncode == 0 else "main's extras/make.py stopped: " + (r.stderr or r.stdout).strip()[-400:]
+
+
 def stopped_text(b):
     """A failed build's message with the throwaway folder names taken out, so two sides can be compared."""
     t = re.sub(r"/[^\s\"']*ct-(?:parity|build|freeze)-[^\s\"'/]*", "<tmp>", b["out"])
@@ -268,6 +282,41 @@ def sw_handover(main_sw, v2_sw):
     if len(got) < 7:
         return [f"only {len(got)} handover cases ran; PLAN 7.3 lists seven"]
     return [f"service worker handover: {name}: {x['why']}" for name, x in got.items() if not x["ok"]]
+
+
+PINS = {"rhony-6-032": "Missoula Montana Airport", "rhony-9-041": "Tequila, Jalisco"}   # legacy trip id: the stop v2 marks as not confirmed
+
+
+def trip_pins(a, b):
+    """Trip Atlas's data, in either of its two forms (data/extras/editorial/trips.json, which is hand-owned, and
+    extras/data/trips.json, which extras/make.py makes from it): v2 differs from main in the status of the two stops
+    in PINS and in nothing else (PLAN Phase 4, R-12). Returns what is wrong, or None."""
+    try:
+        A, B = json.loads(a), json.loads(b)
+    except ValueError as ex:
+        return f"not valid JSON on one side ({ex})"
+    field = "confidence" if any("confidence" in t for t in A.get("trips", [])) else "status"   # the hand-owned file says confidence; the built one, status
+    seen = set()
+    for t in B.get("trips", []):
+        tid = t.get("legacyId") or t.get("id")
+        if tid not in PINS:
+            continue
+        hit = [s for s in t.get("stops", []) if s.get("name") == PINS[tid]]
+        if len(hit) != 1 or len(t["stops"]) != 1:
+            return f"{tid}: expected one stop, {PINS[tid]!r}; v2 has {[s.get('name') for s in t.get('stops', [])]}"
+        if hit[0].get(field) != "unconfirmed":
+            return f"{tid}: v2 no longer marks {PINS[tid]!r} as unconfirmed (it says {hit[0].get(field)!r}). If main now does it too, take this file off the by-design list"
+        if t.get(field) != "confirmed":
+            return f"{tid}: the trip itself must stay confirmed (only its pin is in doubt); v2 says {t.get(field)!r}"
+        hit[0][field] = "confirmed"   # put main's value back: everything else must then be equal
+        seen.add(tid)
+    if seen != set(PINS):
+        return f"v2's file has no trip {sorted(set(PINS) - seen)}"
+    if A != B:
+        ta, tb = {t.get("legacyId") or t.get("id"): t for t in A.get("trips", [])}, {t.get("legacyId") or t.get("id"): t for t in B.get("trips", [])}
+        diff = sorted(k for k in set(ta) | set(tb) if ta.get(k) != tb.get(k))
+        return "differs in more than the two stops' status" + (f": trips {diff[:6]}" if diff else ": outside the list of trips")
+    return None
 
 
 def manifest_colours(a, b):
@@ -436,6 +485,143 @@ def check_utility_views(main_dir, v2_dir, now, path=None):
     return out
 
 
+# Phase 4A. Two Extras pages are drawn by a script on main: the RHOBH Season 1 episode guide (one view for the season
+# and one for each episode) and Trip Atlas (the map, the tiles, the charts and the list, all from trips.json).
+#   - The episode guide: main's page is opened in headless Chrome and walked through every view; what the views say,
+#     together, is compared with v2's built page, which holds every episode in its HTML ("is it said": a line main
+#     repeats in 18 views is on v2's page once).
+#   - Trip Atlas: both pages are opened in Chrome and put through the same taps. v2's page is given MAIN's trips.json, so
+#     any difference is the page's doing, not the data's (the data's own difference, two stops, is the "trip-pins" check).
+#     main's numbers count up on screen, so the page runs on the real clock and is read once they have settled.
+#     Differences made on purpose, and how each is held:
+#       * a stop that is not confirmed gets no pin until "+ Unverified" (PLAN Phase 4, R-12). With Confirmed picked,
+#         v2's pins are main's less exactly the stops that are not confirmed, the Pins tile is lower by that count and
+#         v2 says how many are hidden. With "+ Unverified" picked, the pins and the tiles are the same on both sides.
+#       * v2 lists the first 12 trips and a "Show all" button; the button is tapped before each view is read.
+#       * v2's legend under the map is new (facts.EXTRAS); it is lifted out before the pages are read.
+EPISODES_PAGE, TRIPS_PAGE, TRIPS_DATA = "extras/episodes/rhobh/season-1/index.html", "extras/trips/index.html", "extras/data/trips.json"
+TRIPS_SNAP = r"""function snap(){var m=d.querySelector("#more");if(m&&!m.closest("[hidden]"))m.click();
+  var c=d.body.cloneNode(true),tiles={};
+  ["nS","nV","nH"].forEach(function(id){var n=c.querySelector("#"+id+",[data-n="+id+"]");tiles[id]=n?n.textContent:null;if(n)n.textContent=""});
+  var lg=c.querySelector("#legend");if(lg)lg.parentNode.removeChild(lg);
+  return JSON.stringify({html:c.outerHTML,tiles:tiles,sure:q('.seg [data-s="sure"]').getAttribute("aria-pressed")==="true",
+    listed:d.querySelectorAll("#list button.trip").length,sheet:(q("#sheet").textContent||"").length,
+    pins:[].map.call(d.querySelectorAll("#pins circle[data-id]"),function(p){return [p.getAttribute("data-id"),p.getAttribute("cx"),p.getAttribute("cy")]})})}
+  function set(sel,v){var e=q(sel);e.value=v;e.dispatchEvent(new Event(e.tagName==="SELECT"?"change":"input",{bubbles:true}))}
+  function season(i){var s=q("#season");s.selectedIndex=i;s.dispatchEvent(new Event("change",{bubbles:true}))}"""
+TRIPS_PLAN = r"""[
+  ["as it opens", function(){}, snap],
+  ["a trip picked from the list", function(){tap('#list [data-id="rhony-9-041"]')}, snap],
+  ["the trip closed with Escape", function(){d.dispatchEvent(new KeyboardEvent("keydown",{key:"Escape",bubbles:true}))}, snap],
+  ["+ Unverified", function(){tap('.seg [data-s="all"]')}, snap],
+  ["a title-only trip picked", function(){tap('#list [data-id="rhoc-6-080"]')}, snap],
+  ["one franchise", function(){tap('#chips [data-k="RHONY"]')}, snap],
+  ["one season of it", function(){season(2)}, snap],
+  ["every season again, and a search for mexico", function(){season(0);tap('#chips [data-k="*"]');set("#q","mexico")}, snap],
+  ["the search cleared, Confirmed only", function(){set("#q","");tap('.seg [data-s="sure"]')}, snap]
+]"""
+
+
+def _draw_key(side, page, extra=b""):
+    data, bid = read(os.path.join(side, page)), build_id(side)
+    return (page, hashlib.sha256((data.replace(bid.encode(), b"<BUILD>") if bid else data) + extra).hexdigest())
+
+
+def extras_views(main_dir, v2_dir, now, path=None):
+    """{"episodes": main's views, "trips": (main's views, v2's views)}. Raises drawing.DrawError."""
+    n = len(re.findall(r"""<details\b[^>]*\bid=["']e\d+["']""", read(os.path.join(v2_dir, EPISODES_PAGE)).decode("utf-8", "replace")))
+    if n < 2:
+        raise drawing.DrawError("v2's episode guide holds no episodes in its HTML")
+    key = _draw_key(main_dir, EPISODES_PAGE, str(n).encode())
+    if key not in _DRAWN:
+        plan = "[\n" + ",\n".join(['  ["the season", function(){}, snap]'] + ['  ["episode %d", function(){location.hash="e%d"}, snap]' % (i, i) for i in range(1, n + 1)]) + "\n]"
+        _DRAWN[key] = drawing.draw_extras(main_dir, EPISODES_PAGE, now, taps=drawing.steps(plan, before="function snap(){return d.body.outerHTML}", wait=120),
+                                          budget=20000, path=path)["steps"]
+    out = {"episodes": _DRAWN[key]}
+    mains = read(os.path.join(main_dir, TRIPS_DATA))
+    world = read(os.path.join(main_dir, "extras/data/world.json")) + read(os.path.join(v2_dir, "extras/data/world.json"))
+    both = []
+    for side in (main_dir, v2_dir):
+        script = b"".join(read(os.path.join(side, f)) for f in ("assets/trips.js", "assets/extras.css", "assets/site.js") if os.path.isfile(os.path.join(side, f)))
+        key = _draw_key(side, TRIPS_PAGE, mains + world + script)
+        if key not in _DRAWN:
+            _DRAWN[key] = drawing.draw_extras(side, TRIPS_PAGE, now, swap={TRIPS_DATA: mains}, path=path, real=60,
+                                              taps=drawing.steps(TRIPS_PLAN, before=TRIPS_SNAP, wait=1300, real=True))["steps"]
+        both.append(_DRAWN[key])
+    out["trips"] = tuple(both)
+    return out
+
+
+def check_extras_views(main_dir, v2_dir, now, path=None):
+    """The RHOBH Season 1 episode guide and Trip Atlas as a browser draws them (Phase 4A)."""
+    from collections import Counter
+    try:
+        drawn = extras_views(main_dir, v2_dir, now, path)
+    except (drawing.DrawError, OSError) as ex:
+        return [f"the episode guide and Trip Atlas in a browser: NOT RUN. {ex}. Parity fails rather than skip them (R-07)"]
+    out = []
+    # ---- the episode guide: every view of main's, against v2's built page
+    said = Counter()
+    for s in drawn["episodes"]:
+        body = facts.dom.parse(s["note"]).one("body")
+        got = facts.said(body) if body is not None else Counter()
+        if len(got) < 8:
+            out.append(f"the episode guide in a browser: main's view \"{s['name']}\" drew next to nothing, so it cannot be compared")
+        said |= got
+    v2_page = facts.dom.parse(read(os.path.join(v2_dir, EPISODES_PAGE)).decode("utf-8", "replace"))
+    out += [f"the episode guide, main's views in a browser against v2's page: {x}" for x in facts.compare_extras(EPISODES_PAGE, said, facts.said(v2_page.one("main")), as_sets=True)]
+    # ---- Trip Atlas: view by view
+    A, B = drawn["trips"]
+    if [s["name"] for s in A] != [s["name"] for s in B] or not A:
+        return out + ["Trip Atlas in a browser: the two sides did not run the same steps"]
+    data = read_json(os.path.join(main_dir, TRIPS_DATA))
+    unsure = Counter(t["id"] for t in data["trips"] for s in t["stops"] if s.get("status") != "confirmed")   # stops that are not confirmed, by trip
+    seen = {"main": [], "v2": []}
+    for a, b in zip(A, B):
+        at = f"Trip Atlas in a browser, {a['name']}"
+        try:
+            na, nb = json.loads(a["note"]), json.loads(b["note"])
+        except ValueError:
+            out.append(f"{at}: the page could not be read back")
+            continue
+        ra, rb = facts.dom.parse(na["html"]), facts.dom.parse(nb["html"])
+        out += [f"{at}: {x}" for x in facts.compare_extras(TRIPS_PAGE, facts.said(ra.one("body")), facts.said(rb.one("main")))]
+        out += [f"{at}: {x}" for x in facts.extras_links(ra, rb)]
+        if na["sure"] != nb["sure"] or na["listed"] != nb["listed"]:
+            out.append(f"{at}: main lists {na['listed']} trips (Confirmed only: {na['sure']}) and v2 lists {nb['listed']} (Confirmed only: {nb['sure']})")
+        pa, pb = Counter(p[0] for p in na["pins"]), Counter(p[0] for p in nb["pins"])
+        num = lambda t: int(re.sub(r"\D", "", t or "") or 0)
+        if nb["sure"]:
+            gone = pa - pb
+            want = Counter({k: n for k, n in unsure.items() if k in pa})
+            if pb - pa or gone != want:
+                out.append(f"{at}: with Confirmed picked, v2's pins must be main's less the stops that are not confirmed. Missing from v2: {dict(gone)}; expected: {dict(want)}; only on v2: {dict(pb - pa)}")
+            hidden = sum(gone.values())
+            if num(na["tiles"]["nS"]) - num(nb["tiles"]["nS"]) != hidden:
+                out.append(f"{at}: the Pins tile says {nb['tiles']['nS']!r} on v2 and {na['tiles']['nS']!r} on main; they should differ by the {hidden} hidden pins")
+            if num(nb["tiles"]["nH"]) != hidden or (hidden and "hidden" not in (nb["tiles"]["nH"] or "")):
+                out.append(f"{at}: v2 hides {hidden} pins and says {nb['tiles']['nH']!r}")
+        else:
+            if sorted(map(tuple, na["pins"])) != sorted(map(tuple, nb["pins"])):
+                out.append(f"{at}: with + Unverified picked the pins must be the same on both sides, each in the same place (main {len(na['pins'])}, v2 {len(nb['pins'])})")
+            if (na["tiles"]["nS"], na["tiles"]["nV"]) != (nb["tiles"]["nS"], nb["tiles"]["nV"]) or (nb["tiles"]["nH"] or "").strip():
+                out.append(f"{at}: with + Unverified picked the Pins tile must read the same: main {na['tiles']}, v2 {nb['tiles']}")
+        seen["main"].append(na)
+        seen["v2"].append(nb)
+    # the taps did something: a drawing in which nothing ever changed would compare as equal and prove nothing
+    for side, got in seen.items():
+        if len(got) != len(A):
+            continue
+        counts, sheets, pins = [x["listed"] for x in got], [x["sheet"] for x in got], [len(x["pins"]) for x in got]
+        if not (counts[3] > counts[0] > counts[5] > counts[6] > 0 and counts[8] == counts[0] and 0 < counts[7] < counts[3]):
+            out.append(f"Trip Atlas in a browser: on {side} the filters should change how many trips are listed; they listed {counts}")
+        if not (sheets[1] > sheets[0] and sheets[2] == sheets[0] and sheets[4] > sheets[0]):
+            out.append(f"Trip Atlas in a browser: on {side} picking a trip should fill the sheet and Escape should empty it; its length went {sheets[:5]}")
+        if not pins[3] > pins[0] > 0:
+            out.append(f"Trip Atlas in a browser: on {side} + Unverified should add pins; there were {pins[0]} and then {pins[3]}")
+    return out
+
+
 def check_migrated_list(v2_dir, rows):
     """The pages the build's own checks hold as v2's (output.migrated) are exactly the pages compared as facts here."""
     output = _migrated(v2_dir)
@@ -509,6 +695,8 @@ def compare(main_dir, v2_dir, rules, facts_readers=None):
                 bad = "; ".join(sw_handover(A[p], B[p])) or None
             elif k == "manifest-colours":
                 bad = manifest_colours(a, b)
+            elif k == "trip-pins":
+                bad = trip_pins(a, b)
             elif k != "source":
                 bad = f"the manifest names a check ({k!r}) that parity does not know"
         rows.append((p, c, "FAIL" if bad else "ok"))
@@ -781,6 +969,9 @@ def run_case(case, main_dir, v2_dir, rules, path=None, keep_out=None):
         return res
     if case.get("expect") == "stops":
         res["problems"].append("this case expects both builds to stop, but both built")
+    bad = run_main_extras(main_dir, case["now"], path)
+    if bad:
+        res["problems"].append(bad)
     for b in builds:
         if os.path.exists(os.path.join(main_dir if b["label"] == "main" else v2_dir, "prerender.py")) and b["frozen"]["chrome"] != 1:
             res["problems"].append(f"{b['label']}: the frozen clock reached the pre-render {b['frozen']['chrome']} times (expected once), "
@@ -795,6 +986,7 @@ def run_case(case, main_dir, v2_dir, rules, path=None, keep_out=None):
     checks.append(("homepage views drawn in a browser: Bravo, Peacock, each with Past 7 days (PLAN 6.3)", check_views(main_dir, v2_dir, case["now"], path)))
     checks.append(("show pages and /wwhl drawn in a browser at four moments: the card rolls forward the same on both sides (PLAN 2.7.7)", check_show_views(main_dir, v2_dir, case["now"], path)))
     checks.append(("/me in both states and the beta page at every ?through= stage, drawn in a browser on both sides (Phase 3B)", check_utility_views(main_dir, v2_dir, case["now"], path)))
+    checks.append(("the episode guide (every view of main's) and Trip Atlas (nine views, both sides) drawn in a browser (Phase 4A)", check_extras_views(main_dir, v2_dir, case["now"], path)))
     checks.append(("the pages compared as facts are the pages the build's checks hold as v2's", check_migrated_list(v2_dir, rows)))
     if case.get("data"):
         checks.append(("recorded calendar IDs still match main (N10)", check_recorded_ids(case["data"], main_dir)))

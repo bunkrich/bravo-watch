@@ -33,7 +33,7 @@
 <section class="band" id="numbers"><div class="wrap"><h2 class="sec">By the numbers</h2><p class="sub">Every chart follows the filters above, so you can compare one franchise against the rest.</p>
 <div class="facts3" id="facts"></div>
 <div class="grid2">
-<div class="bars card w2"><p class="k">Trips by year</p><h3 id="yrHead"></h3><div class="yrs" id="cols" role="group" aria-label="Trips by first-air year; the table below has the numbers"></div><div class="xl" id="xl" aria-hidden="true"></div>
+<div class="bars card w2"><p class="k">Trips by year</p><h3 id="yrHead"></h3><div class="yrs" id="cols" role="group" aria-label="Trips by first-air year; the table below has the numbers"></div><div class="xl" id="xl"></div>
 <details><summary>See this as a table</summary><table id="yrTable"></table></details></div>
 <div class="bars card"><p class="k">Home or away</p><h3 id="dHead"></h3><div class="donut"><svg id="donut" width="132" height="132" viewBox="0 0 132 132" role="img"></svg><div class="dl" id="dl"></div></div></div>
 <div class="bars card"><p class="k">How sure are we</p><h3 id="mHead"></h3><div class="meter" id="meter"></div><div class="dl" id="ml"></div></div>
@@ -44,7 +44,7 @@
 <div class="tlist" id="list"></div><p class="more" id="moreP" hidden><button class="btn" type="button" id="more"></button></p></div></section>
 <section class="band"><div class="wrap"><p class="cred">Country shapes: <a href="https://www.naturalearthdata.com/">Natural Earth</a> (public domain). Confirmed means a season guide or article names the trip; title-only means only an episode title points to it. Town and region pins sit on the town, never on a home. Public places only.</p></div></section>
 </main>
-<div id="tip" role="tooltip"></div>
+<div id="tip" aria-hidden="true"></div>
 {{footer}}
 <script type="application/json" id="shows">{{showsjson}}</script>
 <script src="/assets/trips.js?v={{build}}" defer></script>

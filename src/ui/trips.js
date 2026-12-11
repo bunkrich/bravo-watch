@@ -122,8 +122,8 @@
 
   /* ---------- the small label that follows the pointer or the focus ---------- */
   var tip = $("tip");
-  function showTip(x, y, el) { tip.textContent = ""; var b = d.createElement("b"); b.textContent = el.getAttribute("data-t"); tip.appendChild(b); tip.appendChild(d.createTextNode(el.getAttribute("data-u") || "")); tip.classList.add("on"); tip.style.left = Math.max(10, Math.min(x + 14, innerWidth - tip.offsetWidth - 10)) + "px"; tip.style.top = Math.max(10, y - tip.offsetHeight - 12) + "px"; }
-  var hideTip = function () { tip.classList.remove("on"); };
+  function showTip(x, y, el) { tip.textContent = ""; var b = d.createElement("b"); b.textContent = el.getAttribute("data-t"); tip.appendChild(b); tip.appendChild(d.createTextNode(el.getAttribute("data-u") || "")); tip.classList.add("shown"); tip.style.left = Math.max(10, Math.min(x + 14, innerWidth - tip.offsetWidth - 10)) + "px"; tip.style.top = Math.max(10, y - tip.offsetHeight - 12) + "px"; }
+  var hideTip = function () { tip.classList.remove("shown"); };
   d.addEventListener("pointermove", function (e) { if (e.pointerType === "touch") return; var el = e.target.closest && e.target.closest("[data-t]"); if (el && !pts.size) showTip(e.clientX, e.clientY, el); else hideTip(); });
   d.addEventListener("focusin", function (e) { var el = e.target.closest && e.target.closest("[data-t]"); if (el) { var r = el.getBoundingClientRect(); showTip(r.left, r.top, el); } });
   d.addEventListener("focusout", hideTip);
@@ -175,9 +175,14 @@
   }
   function clear() {
     var inSheet = d.activeElement && $("sheet").contains(d.activeElement), was = cur;
+    var onPin = d.activeElement && d.activeElement.closest && d.activeElement.closest("#pins circle"), at = onPin && onPin.getAttribute("data-t");
     cur = null; sheet(null); arcs(null); draw();
     try { history.replaceState(null, "", location.pathname); } catch (e) { }
     if (inSheet) { var b = d.querySelector('button.trip[data-id="' + was + '"]') || d.querySelector("#pins circle[tabindex='0']"); if (b) b.focus(); }
+    if (onPin) {   // the map was drawn again: put the focus back on the pin it was on
+      var same = pinsOf(was).filter(function (c) { return c.getAttribute("data-t") === at; })[0] || pinsOf(was)[0] || d.querySelector("#pins circle[tabindex='0']");
+      if (same) { rove(same); same.focus(); }
+    }
   }
   function draw() {
     var v = visible(), groups = {}, nS = 0, nV = 0, html = "";
