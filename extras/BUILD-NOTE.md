@@ -1,6 +1,6 @@
 # Clubhouse Extras build note
 
-## 2026-12-11 · v2 Phase 4B: the Watch guide and the 13 franchise guides move onto the v2 build (a PR into `v2`, not live)
+## 2026-12-11 · v2 Phase 4B: the Watch guide and the 13 franchise guides move onto the v2 build ([PR #93](https://github.com/bunkrich/clubhouse-tonight/pull/93) into `v2`, not live)
 - **Where:** branch `v2-phase-4b`, a PR into `v2`. Nothing here is on the live site until cutover. The full record is in `docs/v2/BUILD-LOG.md` (Phase 4B) and `docs/v2/DECISIONS.md` (D-28).
 - **Shipped on `v2`:** `/extras/watch/` and one guide per franchise are drawn by `src/build/extras.js` in the shared Neon Night look. Every Extras page is v2's now. The words and numbers are `main`'s (parity compares them, and puts the planner through the same choices in a browser on both sides). `extras/data/watch.json` is `main`'s byte for byte and has a size budget of 4,000 bytes.
 - **The planner** still saves a choice on the device (`hwg`) and in the page link, under `main`'s names, so a saved or shared plan still opens. Its math is `main`'s `plan.js`, moved to `src/render/plan.js`.

@@ -925,7 +925,7 @@ D-26: two phases (4A, 4B); the doubtful pins are marked on `v2` only; pages with
 
 ## Phase 4B: the Watch guide and the 13 franchise guides (Dec 11, 2026)
 
-- **Branch / PR:** `v2-phase-4b` into `v2`, one PR (its number is added below once it is open).
+- **Branch / PR:** `v2-phase-4b` into `v2`, one PR: [#93](https://github.com/bunkrich/clubhouse-tonight/pull/93), opened ready for review.
 - **What started it:** Brent's Phase 4B message (seven numbered steps). Claude stopped first, as asked, and put four questions in one pop-up. His answers are D-28. His open feedback stayed parked, as he asked.
 - **First step: `main` into `v2`.** There was nothing to merge: `main` (`ab4dd86`) was already in `v2` (`fef0c2c`). `python3 build.py` passed and 805 tests passed (1 skipped) on `v2`. Nothing was pushed, because nothing changed.
 
@@ -965,7 +965,7 @@ On a franchise guide there is nothing custom: links and buttons in page order, a
 ### Checks that were run
 
 - **`python3 build.py`** passes on the real clock. `python3 scripts/extras/validate.py` passes.
-- **Tests:** the full run's count is added below once it has finished on the final tree (805 before this phase).
+- **Tests:** 839 pass, 1 skipped (805 before). New: 26 in `tests/test_extras_pages.py` and 8 in `tests/test_parity.py`. The full run was on the final sources, before this entry was written; the entry is the only file changed after it.
 - **Parity against `main` at `ab4dd86`: zero differences in 13 cases.** In today's case: 377 files, 144 identical, 36 compared as facts, 19 by-design, 161 new, 17 retired.
 - **`watch.json` is identical to `main`'s,** byte for byte (parity fails on any difference).
 - **Sizes after gzip** (budget 12,000): Watch guide 10,892; the franchise guides 2,310 to 3,726; RHOBH season 1 11,812; hub 3,877; Iconic 3,046; Christmas 6,932; Trip Atlas 3,029. `assets/extras.css` is 5,537 (4,095 before) and `assets/watch.js` 5,829; neither counts against the two shared files, which did not change.
