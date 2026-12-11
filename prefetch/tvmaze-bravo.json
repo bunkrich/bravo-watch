@@ -3,9 +3,8 @@
  "license": "CC BY-SA 4.0 (https://www.tvmaze.com/api#licensing)",
  "attribution": "Data from TVmaze (https://www.tvmaze.com)",
  "use": "cross-check only; a TV listing, not Bravo's word",
- "read_at": "2026-12-11T03:47:18+00:00",
+ "read_at": "2026-12-11T11:15:36+00:00",
  "days": [
-  "2026-12-10",
   "2026-12-11",
   "2026-12-12",
   "2026-12-13",
@@ -20,32 +19,11 @@
   "2026-12-22",
   "2026-12-23",
   "2026-12-24",
-  "2026-12-25"
+  "2026-12-25",
+  "2026-12-26"
  ],
  "days_ok": 16,
  "rows": [
-  {
-   "date": "2026-12-10",
-   "time": "20:00",
-   "runtime": 60,
-   "show": "Southern Charm",
-   "season": 12,
-   "episode": 5,
-   "title": "Ready, Aim, Blame",
-   "summary": "The guys head to Shep's family farm for a weekend of outdoor fun where Austen and Craig's rekindled friendship starts to raise eyebrows. On a girls' night out, Salley gets to the bottom of her tension with Venita and Molly.",
-   "url": "https://www.tvmaze.com/episodes/3834281/southern-charm-12x05-ready-aim-blame"
-  },
-  {
-   "date": "2026-12-10",
-   "time": "21:00",
-   "runtime": 30,
-   "show": "Watch What Happens Live",
-   "season": 23,
-   "episode": 200,
-   "title": "Cameron Diaz, Ezra Frech",
-   "summary": "Host Andy Cohen discusses pop-culture events with guests and viewers.",
-   "url": "https://www.tvmaze.com/episodes/3844247/watch-what-happens-live-23x200-cameron-diaz-ezra-frech"
-  },
   {
    "date": "2026-12-13",
    "time": "20:00",
@@ -56,6 +34,17 @@
    "title": "Proud Mother",
    "summary": "Karen and Wendy's mom, Susan, finally face off at Gizelle's Sorori-tea. The ladies gather to celebrate DC Pride and put some rumors to rest. Tia finally opens up to her mother about her frustrations with their mother-daughter relationship.",
    "url": "https://www.tvmaze.com/episodes/3825325/the-real-housewives-of-potomac-11x10-proud-mother"
+  },
+  {
+   "date": "2026-12-13",
+   "time": "21:00",
+   "runtime": 30,
+   "show": "Watch What Happens Live",
+   "season": 23,
+   "episode": 201,
+   "title": "CJ Perry, Sherri Shepherd",
+   "summary": null,
+   "url": "https://www.tvmaze.com/episodes/3858342/watch-what-happens-live-23x201-cj-perry-sherri-shepherd"
   },
   {
    "date": "2026-12-14",
@@ -69,6 +58,17 @@
    "url": "https://www.tvmaze.com/episodes/3824021/below-deck-13x10-nauti-boys"
   },
   {
+   "date": "2026-12-14",
+   "time": "21:00",
+   "runtime": 30,
+   "show": "Watch What Happens Live",
+   "season": 23,
+   "episode": 202,
+   "title": "Julianne Moore, Jesse Eisenberg",
+   "summary": null,
+   "url": "https://www.tvmaze.com/episodes/3858343/watch-what-happens-live-23x202-julianne-moore-jesse-eisenberg"
+  },
+  {
    "date": "2026-12-15",
    "time": "20:00",
    "runtime": 60,
@@ -78,6 +78,17 @@
    "title": "TBA",
    "summary": null,
    "url": "https://www.tvmaze.com/episodes/3837826/the-real-housewives-of-new-york-city-16x14-tba"
+  },
+  {
+   "date": "2026-12-15",
+   "time": "21:00",
+   "runtime": 30,
+   "show": "Watch What Happens Live",
+   "season": 23,
+   "episode": 203,
+   "title": "Matt Rogers, Carole Radziwill",
+   "summary": null,
+   "url": "https://www.tvmaze.com/episodes/3858344/watch-what-happens-live-23x203-matt-rogers-carole-radziwill"
   },
   {
    "date": "2026-12-16",
@@ -102,6 +113,17 @@
    "url": "https://www.tvmaze.com/episodes/3824922/small-town-trouble-texas-1x05-tba"
   },
   {
+   "date": "2026-12-16",
+   "time": "22:15",
+   "runtime": 30,
+   "show": "Watch What Happens Live",
+   "season": 23,
+   "episode": 204,
+   "title": "Ashe, Heather Gay",
+   "summary": null,
+   "url": "https://www.tvmaze.com/episodes/3858345/watch-what-happens-live-23x204-ashe-heather-gay"
+  },
+  {
    "date": "2026-12-17",
    "time": "20:00",
    "runtime": 60,
@@ -122,6 +144,17 @@
    "title": "Episode 1",
    "summary": null,
    "url": "https://www.tvmaze.com/episodes/3801567/the-real-housewives-of-new-jersey-15x01-episode-1"
+  },
+  {
+   "date": "2026-12-17",
+   "time": "21:00",
+   "runtime": 30,
+   "show": "Watch What Happens Live",
+   "season": 23,
+   "episode": 205,
+   "title": "Carla Gugino, Regina King",
+   "summary": null,
+   "url": "https://www.tvmaze.com/episodes/3858346/watch-what-happens-live-23x205-carla-gugino-regina-king"
   },
   {
    "date": "2026-12-20",
