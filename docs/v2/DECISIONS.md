@@ -300,6 +300,14 @@ Claude recommended these; Brent agreed to all nine.
   - **The planner's code:** the math (`plan.js`) moved unchanged to `src/render/plan.js`; the HTML it draws is `src/render/watch.js`, used by the build and the browser alike; the page script is `src/ui/watch.js`. All three are built into `/assets/watch.js`, which only the Watch guide loads.
   - **`extras/make.py` refuses to build if a file is back in `extras/src/` or `extras/ui/`.** A merge from `main` that changed one of them must be ported to `src/`, not ignored.
 - **Not decided.** How far to slim RHOBH season 1 (see the build log: markup alone saved 33 bytes; more means saying less).
+### D-29. Phase 4B approved; the "D.C.." headline is fixed on v2; RHOBH season 1 is left as it is (Dec 11, 2026)
+
+- **How it was asked.** With PR #93 open, Claude put three questions in one pop-up. Brent picked one option for each.
+- **Decision.**
+  1. **PR #93: "Approve, merge it".** Claude merges it into `v2` once GitHub's checks are green.
+  2. **The D.C. guide's headline: "Fix it in this PR".** `main` prints "Where to start D.C.." with two full stops. v2 prints one. Parity lists it as a difference made on purpose (`tests/parity/facts.py`). `main` keeps its typo until cutover.
+  3. **RHOBH season 1: "Leave it for now".** It is 11,812 bytes, 188 under the budget. Nothing more is cut. If a later change pushes it over, the build stops and says so.
+- **Not decided.** The look of the 14 pages beyond approving the PR, the two new show colours, and whether the planner should report an event: he approved the PR that holds them and said nothing more about them.
 
 ---
 

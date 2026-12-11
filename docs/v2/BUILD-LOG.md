@@ -978,7 +978,7 @@ On a franchise guide there is nothing custom: links and buttons in page order, a
 ### Found on the way
 
 - **Slimming RHOBH season 1 saved 33 bytes, not much.** It is 11,812 now (11,845 at the start of this branch), with 188 to spare. Only markup was cut: tooltips in the badge key, two inline styles. Gzip already squeezes repeated markup, so more markup cuts save almost nothing. A real cut means saying less, which is Brent's call. Measured: saying each air date once instead of twice saves about 170; dropping the one-line summaries saves 394; fewer source lines per item saves several hundred.
-- **`main` prints "Where to start D.C.."** with two full stops (the short name ends in one, and so does the headline). v2 prints the same, because the words are `main`'s. Not fixed; it is a one-line fix if Brent wants it.
+- **`main` prints "Where to start D.C.."** with two full stops (the short name ends in one, and so does the headline). v2 first printed the same, because the words are `main`'s. Brent then said to fix it (D-29, below).
 - **"2028" hung outside the timeline card** on its right edge. Seen in a screenshot, fixed in `extras.css`.
 - **The timeline's order is `plan.py`'s,** not the data file's. Claude's first test assumed the data file's order and was wrong.
 - **Claude reworded one of `main`'s comment lines in `netlify.toml`.** Parity's additions-only rule caught it; the line was put back and the new note added under it.
@@ -1016,7 +1016,7 @@ D-28: build all 14 from the approved parts; delete `extras/ui/` with a 301 for e
 6. **A tap on a season bar says which season it is,** and plans nothing.
 7. **`extras/make.py` stops the build** if an old Extras source is back.
 8. **RHOBH season 1 was slimmed by markup only** (33 bytes); its words were not touched.
-9. **"D.C.." was left as `main` has it.**
+9. **"D.C.." was first left as `main` has it** (fixed after Brent's answer, D-29).
 10. **Wording added to the merge rule** in `CLAUDE.md` and the plan, for `extras/src/` and `extras/ui/`.
 11. **The five test changes** under "Found on the way".
 

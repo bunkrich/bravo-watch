@@ -209,7 +209,7 @@ function franchise(o, f) {
     slug: `extras/watch/${key}/`, title: f.title, desc: f.desc,
     more: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n`,
   }), {
-    lit: cv(key) + `;--mesh1:${SHOWS[key][1]};--mesh2:${SHOWS[key][2]}`, abbr: esc(f.abbr), badge: badge(key), short: esc(f.short), name: esc(f.name), status: esc(f.status),
+    lit: cv(key) + `;--mesh1:${SHOWS[key][1]};--mesh2:${SHOWS[key][2]}`, abbr: esc(f.abbr), badge: badge(key), short: esc(f.short.replace(/\.$/, "")), name: esc(f.name), status: esc(f.status),
     tiles: tile("Seasons", f.seasons) + tile("Episodes", f.episodes_fmt) + tile("Hours, every season", f.hours_fmt, "streaming, no ads") + tile("From our start", f.rec_hours_fmt, `hours, ${f.rec_episodes_fmt} episodes`),
     start: `<div class="card box start"><p class="lab">Start here</p><h2>Season ${f.start}</h2><p>${esc(f.why)}</p><a class="btn p" href="/extras/watch/?f=${key}&amp;start=rec#plan">Plan it: pick your pace</a></div>`,
     other: f.other ? `<div class="card box"><p class="lab">The other way in</p><h2>Season ${f.other.season}</h2><p>${esc(f.other.reason)}</p><a class="btn" href="/extras/watch/?f=${key}&amp;start=${f.other.start}#plan">Plan it</a></div>` : "",
