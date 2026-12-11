@@ -920,3 +920,108 @@ D-26: two phases (4A, 4B); the doubtful pins are marked on `v2` only; pages with
 - **What his answers settled is D-27:** 9 pins stay hidden, the three titles stay, the five show colours stay for now.
 - **Still not tested.** A real phone and Safari unless Brent's own look covered them (he did not say), a screen reader, and the keyboard steps by hand.
 - **Next:** Phase 4B, in a fresh session. It starts by merging `main` into `v2` under the merge rule.
+
+---
+
+## Phase 4B: the Watch guide and the 13 franchise guides (Dec 11, 2026)
+
+- **Branch / PR:** `v2-phase-4b` into `v2`, one PR: [#93](https://github.com/bunkrich/clubhouse-tonight/pull/93), opened ready for review.
+- **What started it:** Brent's Phase 4B message (seven numbered steps). Claude stopped first, as asked, and put four questions in one pop-up. His answers are D-28. His open feedback stayed parked, as he asked.
+- **First step: `main` into `v2`.** There was nothing to merge: `main` (`ab4dd86`) was already in `v2` (`fef0c2c`). `python3 build.py` passed and 805 tests passed (1 skipped) on `v2`. Nothing was pushed, because nothing changed.
+
+### What was built
+
+- **All 14 pages are v2's:** `/extras/watch/` and one guide per franchise. Every Extras page (19) is drawn by `src/build/extras.js` now, and no page on the site is made by v1's Extras code.
+- **The words and numbers are `main`'s.** `src/build/extras.py` works them out with `main`'s `scripts/extras/bundle.py` and `plan.py`. `extras/data/watch.json` is `main`'s byte for byte.
+- **The look** is built from the approved Neon Night parts, with no mockup (D-28): the shared header and footer, glass cards, chips, the pressed-button pair, fact tiles and the show tiles. Three things differ from `main` on purpose and are Claude's calls: on a phone the controls come before the plan card; the plan card is a glass card lit by the franchise's colour, not a solid gradient ticket; a tap on a season bar says which season it is.
+- **The binge planner works and remembers.** Its math is `main`'s `plan.js`, moved to `src/render/plan.js` (same logic, checked against `plan.py` by `tests/test_extras.py`). The HTML it draws is `src/render/watch.js`, used by the build and the browser alike. The page script is `src/ui/watch.js`. The three are built into `assets/watch.js`, which only the Watch guide loads. A choice is kept on the device (`hwg`) and in the page link (`?f=&start=&pace=&nights=&time=`), under `main`'s names, so a plan saved or shared from the live site still opens.
+- **The built page holds night numbers, not dates** ("Nights 8–33", "in 3.7 years"), as on `main`. The script turns them into dates from the visitor's today. With JavaScript off the plan still shows, in nights, and the controls are hidden.
+- **The timeline works from the keyboard** (D-28, walk-through below).
+- **`extras/data/watch.json` has a budget:** 4,000 bytes after gzip (D-28). It is 2,970. Check N01 holds it.
+- **`extras/ui/` and `extras/src/` are gone** (six files). Each of the four `/extras/ui/` addresses answers with a 301 to the v2 file that took over its job (D-28); N12 still holds every v1 address. `extras/make.py` stays the entry point: it writes the two data files and asks v2's builder for every page. It stops the build, naming the file, if a merge brings one of the old files back.
+- **The service worker** saves `assets/watch.js` and each of the 14 pages the first time it is visited, never at install. `watch.json` is never saved, like the other data files.
+- **Rules.** N01, N02, N05, N06, N08, N12, N13, N20 and N22 now hold the 14 pages. No rule was loosened.
+- **Parity.** The 14 pages are compared as facts. The Watch guide is also drawn in Chrome on both sides and put through the same choices: the plan as built, eight planner steps (a franchise, From Season 1, pace, nights, TV time, back to the first plan), a plan opened from a link, and a plan opened from a saved choice. Ten views a side.
+- **Two new show colours and one code** (Claude's proposals): Dubai `#c8e66a` / `#55741a` with the tile `DXB`, and D.C. `#b4c7e0` / `#3d5578`. Neither show is on the schedule, so there was no colour to reuse.
+
+### The Watch guide keyboard walk-through
+
+Every step below was run by a script in headless Chrome (`tests/test_extras_pages.py` and a Playwright pass). No person has done it by hand yet, and no screen reader was used.
+
+1. **Tab from the header** reaches the 14 franchise buttons ("All of them" and one per city). Each says whether it is pressed. Enter or Space picks one; the focus stays on it, and the new finish date is spoken.
+2. **Then "Where to start"** (Recommended, From Season 1), two buttons that say which is pressed.
+3. **Then the two sliders,** episodes a night (1 to 6) and nights a week (1 to 7). Left and Right change the number; the plan follows as it moves.
+4. **Then "Count time as"** (Streaming, TV slot), two buttons.
+5. **Then the itinerary.** Each franchise is a fold: Enter opens its seasons and closes them again. It works without JavaScript.
+6. **Then the Christmas banner's link, then the timeline, which is one Tab stop.** The focus lands on the first franchise's name.
+7. **Up and Down move between franchises.** From a season, they go to the season nearest in time in the next row.
+8. **Left and Right walk the seasons** in that row. Each season bar gets a thick outline, and a line under the timeline shows what it is ("RHONY Season 3: 18 episodes, premiered 2010-03-04"). That is also what is spoken. **Home** goes to the first season, **End** to the last.
+9. **Enter or Space plans that franchise:** the page moves up to the plan and the new finish date is spoken. The focus stays where it was on the timeline, so the arrows keep working and Shift+Tab goes back to the planner.
+10. **The next Tab leaves the timeline** for "The full binge, by city": 13 buttons, each plans a city.
+11. **Then the 13 franchise guide links, the season table's fold and the two credit links.**
+
+On a franchise guide there is nothing custom: links and buttons in page order, and the season table is a real table with column headers.
+
+### Checks that were run
+
+- **`python3 build.py`** passes on the real clock. `python3 scripts/extras/validate.py` passes.
+- **Tests:** 839 pass, 1 skipped (805 before). New: 26 in `tests/test_extras_pages.py` and 8 in `tests/test_parity.py`. The full run was on the final sources, before this entry was written; the entry is the only file changed after it.
+- **Parity against `main` at `ab4dd86`: zero differences in 13 cases.** In today's case: 377 files, 144 identical, 36 compared as facts, 19 by-design, 161 new, 17 retired.
+- **`watch.json` is identical to `main`'s,** byte for byte (parity fails on any difference).
+- **Sizes after gzip** (budget 12,000): Watch guide 10,892; the franchise guides 2,310 to 3,726; RHOBH season 1 11,812; hub 3,877; Iconic 3,046; Christmas 6,932; Trip Atlas 3,029. `assets/extras.css` is 5,537 (4,095 before) and `assets/watch.js` 5,829; neither counts against the two shared files, which did not change.
+- **Titles:** every one is 62 characters or fewer. Watch guide 59; the franchise guides 49 to 53.
+- **Each rule failing on purpose:** 10 new breaks of the built pages in `tests/test_extras_pages.py`, each caught with the expected words, and parity's own proofs for the 14 pages in `tests/test_parity.py` (a changed number, a changed word, a changed `watch.json`, and a planner script that counts wrong, caught in the browser).
+- **In headless Chrome:** the steps above, the planner's choices, a saved choice coming back, a shared link opening its plan, a plan opened from a franchise guide (`?f=rhony#plan`), and the page with JavaScript off.
+- **Lighthouse (mobile, three runs each, on this machine, with the repo's budgets):** Watch guide 99 / 100 / 100 / 100 (performance 99, 99, 100 over the three runs); RHONY, RHODubai and RHOBH season 1 100 / 100 / 100 / 100. Layout shift 0 on all four. Page weight 40 KB (Watch guide), 21 to 23 KB (the two guides), 31 KB (RHOBH season 1). No third-party request.
+- **Looked at** 430, 1180 and 1920 px in light and dark: all 14 pages, 84 screenshots in the git-ignored `.screenshots/4b/`. No sideways scroll and no page error at any of them.
+
+### Found on the way
+
+- **Slimming RHOBH season 1 saved 33 bytes, not much.** It is 11,812 now (11,845 at the start of this branch), with 188 to spare. Only markup was cut: tooltips in the badge key, two inline styles. Gzip already squeezes repeated markup, so more markup cuts save almost nothing. A real cut means saying less, which is Brent's call. Measured: saying each air date once instead of twice saves about 170; dropping the one-line summaries saves 394; fewer source lines per item saves several hundred.
+- **`main` prints "Where to start D.C.."** with two full stops (the short name ends in one, and so does the headline). v2 first printed the same, because the words are `main`'s. Brent then said to fix it (D-29). Claude first listed the fix in parity as a difference made on purpose and pushed it without waiting for the full test run; GitHub's `v2 checks` failed on it (two tests in `tests/test_parity.py`). The entry was not needed: parity reads a line without its closing full stops, so both headlines are the same fact. The entry was removed. Parity cannot see a doubled full stop at the end of a line, which is how the typo got this far.
+- **"2028" hung outside the timeline card** on its right edge. Seen in a screenshot, fixed in `extras.css`.
+- **The timeline's order is `plan.py`'s,** not the data file's. Claude's first test assumed the data file's order and was wrong.
+- **Claude reworded one of `main`'s comment lines in `netlify.toml`.** Parity's additions-only rule caught it; the line was put back and the new note added under it.
+- **`extras/make.py`'s guard first looked for the two old folders.** A test copy keeps an empty folder after its files are deleted, so every fixture build stopped. The guard looks for files now, and names them.
+- **Two of parity's new browser steps were wrong at first** (a date pattern, and a last step that did not put the pace back), both in Claude's own code, both caught by its own proofs.
+- **Older tests described the earlier state** and were updated at the same strictness or tighter; none was skipped or deleted. Five changes are worth a second look:
+  - `tests/test_ui.py`: the token test now allows one more name, `--t`. The script sets it to place the "today" line on the timeline.
+  - `tests/test_output_rules.py`: the N05 case used an Extras page v1 built. It now picks a page that is neither the homepage nor a show page. The N06 case now asserts there is no unmigrated indexed page left, since there is none to test with.
+  - `tests/test_parity.py`: the "pages not yet migrated" tests use a made-up row (`extras/someday/index.html`), because the real list is empty.
+  - `tests/test_gates.py`: the build-ID gate (B6) lists the Watch guide's sources and `watch.js`, and no longer lists `extras/src/`.
+  - `tests/test_public_folder.py`: names `assets/extras.css` where it named `extras/ui/extras.css`.
+
+### Not tested, or not done
+
+- **The deploy preview.** This session cannot reach a new preview host. Every look was at the same files served locally. Lighthouse ran locally too, without Netlify's headers. The four 301s were checked as rules in `netlify.toml` (N12), not by asking a server.
+- **A real phone, Safari, and a screen reader.** The keyboard steps were run by script, not by a person.
+- **The 84 screenshots were not all looked at.** Seven of the final set were (the Watch guide at all three widths, and the RHONY, RHODubai, RHODC and RHUGT guides at one width each), plus about ten of an earlier set. The rest were checked by script for sideways scroll and errors only.
+- **Lighthouse ran on three of the 14 pages** (the Watch guide, RHONY, RHODubai) plus RHOBH season 1, as asked, not on every franchise guide. CI runs its own list.
+- **The seven proposed show colours** (five from 4A, two new) were not checked against Bravo's key art. They pass the contrast rule (N20).
+- **RHOBH season 1 is still close to its budget** (188 bytes to spare). See above.
+- **The planner reports no analytics event.** None of the 19 allowed names fits a planner control, and a new name needs Brent.
+- **Not built, as agreed or out of scope:** every content item the plan lists as out, and nothing from Phase 5.
+
+### Decisions made by Brent in this session
+
+D-28: build all 14 from the approved parts; delete `extras/ui/` with a 301 for each address; `watch.json` capped at 4,000 bytes; arrow keys on the timeline, like Trip Atlas.
+
+### Claude's calls, not decisions
+
+1. **Where each 301 goes** (`extras.css` to `/assets/extras.css`, `extras.js` to `/assets/site.js`, `plan.js` and `watch.js` to `/assets/watch.js`).
+2. **The controls come first on a phone.**
+3. **The plan card is glass, lit by the franchise's colour.**
+4. **The planner reports no event.**
+5. **Dubai's and D.C.'s colours, and the `DXB` tile.**
+6. **A tap on a season bar says which season it is,** and plans nothing.
+7. **`extras/make.py` stops the build** if an old Extras source is back.
+8. **RHOBH season 1 was slimmed by markup only** (33 bytes); its words were not touched.
+9. **"D.C.." was first left as `main` has it** (fixed after Brent's answer, D-29).
+10. **Wording added to the merge rule** in `CLAUDE.md` and the plan, for `extras/src/` and `extras/ui/`.
+11. **The five test changes** under "Found on the way".
+
+### Next
+
+- Brent looks at the preview on his phone and says whether he approves the PR. Claude merges it only then.
+- For him: the look of the 14 pages (D-28 says he judges it on the preview), calls 2, 3 and 5, how far to slim RHOBH season 1, the "D.C.." headline, and whether the planner should report an event.
+- After that: Brent said on Dec 11 (recorded in Notion) that the Afterglow design build starts once Phase 4B is merged, on a new branch off `v2`. The plan's own next phase is Phase 5, the cutover, on or after Jan 4, 2027. Either starts in a fresh session by merging `main` into `v2` under the merge rule.

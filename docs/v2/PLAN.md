@@ -108,7 +108,7 @@ Phase prompts say "the hard rules in PLAN.md apply". These are those rules.
 
 Whenever work starts on `v2` (never a blanket "keep ours"):
 
-1. Always take `main`'s `data.js`, `checked.json`, `history.json`, `logs/`, `prefetch/`, `.github/`, `reconcile.py`, and any commits `main` made to `extras/` before Phase 4. Since Phase 4A: take `main`'s `data/extras/` and `scripts/extras/` (keeping `v2`'s two `unconfirmed` stops in `editorial/trips.json`, D-26), and `main`'s `extras/src/` and `extras/ui/` only for the pages `v2` does not build yet.
+1. Always take `main`'s `data.js`, `checked.json`, `history.json`, `logs/`, `prefetch/`, `.github/`, `reconcile.py`, and any commits `main` made to `extras/` before Phase 4. Since Phase 4A: take `main`'s `data/extras/` and `scripts/extras/` (keeping `v2`'s two `unconfirmed` stops in `editorial/trips.json`, D-26), and `main`'s `extras/src/` and `extras/ui/` only for the pages `v2` does not build yet. Since Phase 4B `v2` builds every Extras page and both folders are gone: if `main` changed a file in either, port the change to `src/pages/extras/`, `src/render/` or `src/ui/` and delete the file again (`extras/make.py` stops the build while one is there).
 2. Keep `v2`'s templates, styles and build modules only for pages already migrated.
 3. Merge the shared scripts (`check.js`, `build.py`, `tests/`) line by line so no Track P commit is dropped.
 4. Then run `python3 build.py` (and `python3 extras/make.py` until Phase 4; since Phase 4A `build.py` runs it), run every test, and push.
@@ -167,6 +167,7 @@ Whenever work starts on `v2` (never a blanket "keep ours"):
 | Data-heavy Extras pages: HTML | 12,000, with their JSON loaded after first paint |
 | `extras/data/world.json` | 56,000 |
 | `extras/data/trips.json` | 16,000 |
+| `extras/data/watch.json` | 4,000 (D-28, Phase 4B; 2,970 when set) |
 | Shared CSS and shared JS | set in Phase 1 once measured; they count inside the homepage's 42,000 |
 
 Also: page titles are 62 characters or fewer. Every schedule page works with JavaScript off. Lighthouse mobile targets are Performance 95+, Accessibility 100 and SEO 100 wherever it can run. v1's build-failing size checks are kept.
@@ -722,6 +723,7 @@ Every phase: one branch, one PR, the acceptance list below, a `BUILD-LOG.md` ent
 ### Phase 4: Extras
 
 - **Split in two (D-26, Dec 11, 2026).** **4A** (`v2-phase-4a`): the shared Extras look, the hub, Christmas, Trip Atlas, RHOBH season 1 and Iconic. **4B** (`v2-phase-4b`): the Watch guide and its 13 franchise pages (pages `main` added after this plan was written), a size budget for `watch.json`, and deleting the old `extras/ui/` files. `extras/make.py` is not retired: it stays the entry point `main`'s workflows call, and hands the migrated pages to v2's builder. The scope below is the plan as written; where it says "five pages" it means the five that existed then.
+- **4B as built (D-28, Dec 11, 2026).** All 14 pages are drawn from the approved Neon Night parts (no mockup existed). `extras/ui/` and `extras/src/` are deleted; each of the four public `extras/ui/` addresses answers with a 301 (2.6.1, N12). `watch.json` has a budget of 4,000 bytes. The timeline is one Tab stop with arrow keys. `extras/make.py` still is the entry point and now only writes the two data files itself.
 - **Branch:** `v2-phase-4` (as built: `v2-phase-4a`, then `v2-phase-4b`).
 - **Scope.**
   - All five Extras pages move onto the shared system and are built by the v2 build. `extras/make.py` is retired.

@@ -4,14 +4,14 @@
    Every build gets its own cache, named ct-<build>, so a saved page always matches one published build.
    The shared CSS and JS are saved with the pages and they are required: if one can't be saved the install
    fails, the worker that was already there stays in charge, and no page is shown with another build's styles.
-   Extras is saved when visited, never ahead of time (PLAN 7.2.6): its pages (LATER) and the two files only they
+   Extras is saved when visited, never ahead of time (PLAN 7.2.6): its pages (LATER) and the files only they
    load (LAZY) go into this build's cache the first time a visitor asks for them.
    Never saved: /extras/data/*.json, version.txt, the feeds and analytics. They stay live from the network. */
 const BUILD="__BUILD__";
 const CACHE="ct-"+BUILD;
 const PAGES=__PAGES__;           /* clean URLs of every page, e.g. "/", "/rhony". Saved best-effort */
 const SHARED=__SHARED__;         /* the shared CSS and JS, with this build's ?v= in the address. Required */
-const LATER=__LATER__;           /* the Extras pages v2 builds, e.g. "/extras/trips/". Saved when visited, never at install */
+const LATER=__LATER__;           /* the Extras pages, e.g. "/extras/trips/". Saved when visited, never at install */
 const LAZY=__LAZY__;             /* the CSS and JS only Extras pages load, with this build's ?v=. Saved when first asked for */
 const ASSETS=["/icon.svg","/apple-touch-icon.png","/site.webmanifest"];
 const OFFLINE=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>Offline · Clubhouse Tonight</title>
@@ -66,8 +66,8 @@ self.addEventListener("fetch",e=>{
       if(hit)return hit;                                          /* instant: this build's copy */
       try{
         const r=await fetch(req);
-        /* only the site's own pages are kept: the schedule pages and, once visited, the Extras pages v2 builds.
-           /extras/data/*.json, version.txt, the feeds and the Extras pages not migrated yet are in neither list */
+        /* only the site's own pages are kept: the schedule pages and, once visited, the Extras pages.
+           /extras/data/*.json, version.txt and the feeds are in neither list */
         if(r.ok&&!r.redirected&&(PAGES.includes(url.pathname)||LATER.includes(url.pathname)))(await caches.open(CACHE)).put(url.pathname,r.clone());
         return r;
       }catch(err){

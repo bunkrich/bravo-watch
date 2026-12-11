@@ -141,8 +141,13 @@ class Starting(Base):
         """Phase 2: the homepage. Phase 3A: /wwhl, /holiday-schedule and the show pages, whose set follows data.js.
         Phase 3B: /about, /widget and /developers, and three pages kept out of search and out of the stats on purpose
         (/me, the 404 page, the beta page), which the checks hold as v2's too."""
-        self.assertEqual(output.EXTRAS, ["extras/index.html", "extras/iconic/index.html", "extras/watch/christmas/index.html",
-                                         "extras/episodes/rhobh/season-1/index.html", "extras/trips/index.html"])   # Phase 4A: five Extras pages
+        five = ["extras/index.html", "extras/iconic/index.html", "extras/watch/christmas/index.html",
+                "extras/episodes/rhobh/season-1/index.html", "extras/trips/index.html"]   # Phase 4A: five Extras pages
+        keys = [f["key"] for f in json.loads(read(os.path.join(ROOT, "data", "extras", "franchises.json")))["franchises"]]
+        self.assertEqual(len(keys), 13)
+        # Phase 4B: the Watch guide and one guide per franchise in the Extras data, which is every Extras page
+        self.assertEqual(output.EXTRAS, five + ["extras/watch/index.html"] + [f"extras/watch/{k}/index.html" for k in keys])
+        self.assertEqual(sorted(f for f in output.pages(ROOT) if f.startswith("extras/")), sorted(output.EXTRAS), "an Extras page v2's checks do not hold")
         self.assertEqual(output.MIGRATED, ["index.html", "wwhl.html", "holiday-schedule.html", "about.html", "widget.html", "developers.html"] + output.EXTRAS)
         self.assertEqual(output.UNLISTED, ["me.html", "404.html", "beta/slc-receipts/index.html"])
         built = json.loads(read(os.path.join(ROOT, "showpages.json")))
@@ -406,10 +411,10 @@ class N04JavaScript(Base):
             self.assertRegex(said[0], r"^N04 about\.html inline script \d+: a plain script uses import or export, which only works in a module")
 
     def test_a_plain_script_using_export(self):
-        with self.changed("extras/ui/extras.js", lambda s: s + "\nexport const TEST_FIXTURE = 1;\n"):
+        with self.changed("assets/trips.js", lambda s: s + "\nexport const TEST_FIXTURE = 1;\n"):   # v1's extras/ui/extras.js until Phase 4B retired it
             said = output.js_syntax(self.site)
             self.assertEqual(len(said), 1)
-            self.assertRegex(said[0], r"^N04 extras/ui/extras\.js: a plain script uses import or export")
+            self.assertRegex(said[0], r"^N04 assets/trips\.js: a plain script uses import or export")
 
     def test_a_module_script_may_import_and_still_gets_its_syntax_checked(self):
         with self.changed("about.html", lambda s: s.replace("</body>", '<script type="module">import x from "/assets/x.js"; export const y = 1;</script></body>', 1)):
@@ -662,8 +667,8 @@ class N18OwnHostsOnly(Base):
             ("about.html", '<link rel="preconnect" href="https://pre.example.com">', "pre.example.com"),
             ("about.html", '<img srcset="/a.png 1x, https://set.example.com/b.png 2x" alt="">', "set.example.com"),
             ("about.html", '<iframe src="https://frame.example.com/"></iframe>', "frame.example.com"),
-            ("extras/ui/extras.css", '.x{background:url(https://bg.example.com/x.png)}', "bg.example.com"),
-            ("extras/ui/extras.css", '@import "https://import.example.com/x.css";', "import.example.com"),
+            ("assets/extras.css", '.x{background:url(https://bg.example.com/x.png)}', "bg.example.com"),
+            ("assets/extras.css", '@import "https://import.example.com/x.css";', "import.example.com"),
             ("sw.js", 'fetch("https://api.example.com/x");', "api.example.com"),
             ("sw.js", 'const TEST_FIXTURE = document.createElement("script"); TEST_FIXTURE.src = "https://tag.example.com/t.js";', "tag.example.com"),
             ("sw.js", 'navigator.sendBeacon("https://beacon.example.com/b", "x");', "beacon.example.com"),
@@ -917,7 +922,8 @@ class N05JsonLd(Home):
 
     def test_a_block_that_is_not_json_on_any_page(self):
         """Every page, whoever builds it: a JSON-LD block that does not parse is dropped by search engines."""
-        name = next(f for f in sorted(output.pages(self.site)) if f not in output.migrated(self.site) and output.LD in read(self.p(f)))
+        # a page whose block the rule holds to nothing else: not the homepage and not a show's schedule (a franchise guide, since Phase 4B)
+        name = next(f for f in sorted(output.pages(self.site)) if f != "index.html" and f not in dict(output.show_pages(self.site)) and output.LD in read(self.p(f)))
         with self.changed(name, lambda s: re.sub(r'(<script type="application/ld\+json">)\s*\{', r"\1{ TEST FIXTURE ", s, count=1)):
             said = output.json_ld(self.site)
             self.assertEqual(len(said), 1)
@@ -955,9 +961,11 @@ class N06ShareTags(Home):
 
     def test_pages_v1_still_builds_are_skipped_and_what_they_lack_is_written_down(self):
         """PLAN 5.4: N06 holds migrated pages only until cutover. This is what the others lack today, so the gap is
-        known and a phase that migrates a page cannot leave it behind: the page joins MIGRATED and must pass."""
+        known and a phase that migrates a page cannot leave it behind: the page joins MIGRATED and must pass.
+        Since Phase 4B no page is left for v1's code, so no page is skipped."""
         self.assertEqual(output.share_tags(self.site), [])
         rest = [f for f in output.pages(self.site) if f not in output.migrated(self.site) and not output._noindex(read(self.p(f)))]
+        self.assertEqual(rest, [], "an indexed page that v2's checks do not hold")
         lacking = {}
         for m in output.share_tags(self.site, only=rest):
             name, what = re.match(r"^N06 (\S+): (?:the page has no )?(og:\w+|twitter:card|the canonical address)", m).groups()

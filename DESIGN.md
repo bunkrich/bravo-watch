@@ -56,7 +56,7 @@ Light values sit in `:root`; dark values sit in `@media (prefers-color-scheme: d
 | `--ease` | `cubic-bezier(.2,.8,.2,1)` | same | Every transition |
 | `--edge` | `max(16px, 4vw)` | same | Page side padding |
 
-**Show colours.** Each show has a bright and a deep colour from `data.js`, passed to a component as `--c1` and `--c2`. They are the same in both themes. Five shows that exist only in Extras (RHOBH, RHOA, RHOC, RHOM, RHOD) have proposed colours (section 10).
+**Show colours.** Each show has a bright and a deep colour from `data.js`, passed to a component as `--c1` and `--c2`. They are the same in both themes. Seven shows that exist only in Extras (RHOBH, RHOA, RHOC, RHOM, RHOD, and since Phase 4B RHODubai and RHODC) have proposed colours (section 10).
 
 **Type.**
 - `--font`: the system font (San Francisco on Apple devices). No web font is downloaded.
@@ -153,6 +153,9 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 - A Christmas pick carries the show's tile, a wash of that show's colours and its number.
 - The "★ Iconic" chip is brand pink at an 8% tint, not gold.
 - Trip Atlas pins use the schedule's show colours. Doubtful pins are hidden by default, with the count shown. One pin at a time is in the Tab order; the arrow keys move between pins.
+- The Watch guide (Phase 4B): the controls are a glass card, with chips for the franchise, the `.seg` switch for the two-way choices and a slider for each number. The plan is a glass card lit by the franchise it plans (plain when it plans all of them). Each franchise wears its own colour everywhere: its dot, its timeline row, its guide's page.
+- The timeline is one Tab stop. Up and Down move between franchises, Left and Right walk a franchise's seasons, Home and End go to the first and last, and Enter plans that franchise. The season in focus is named in a line under the timeline, so a tap does what a hover would. The season table under it holds every number the picture draws.
+- A franchise guide is lit by its show's colours (`body.lit`), with the show's tile above the headline. Its "Start here" card carries the show's colour on its edge; the other way in is a plain card.
 - The Receipts (beta) uses the shared kit, lit in the show's colour.
 - The iPhone widget preview is always dark, like the real widget.
 
@@ -234,7 +237,9 @@ These are honest gaps, not rules. Each is decided in the phase named.
 - **Tool cards on the Extras hub no longer lift on hover.** Phase 4A (Dec 11) took the 3 px lift out, as section 6 says; Brent can ask for it back as a stated exception.
 - **One line of v1 copy breaks section 7:** the contact form's "Thanks, your message was sent! 💌". Phase 3B (the About page) rewrites it or Brent keeps it.
 - **Five proposed show colours** (RHOBH, RHOA, RHOC, RHOM, RHOD) were chosen by Claude for Trip Atlas. Phase 4A built with them but did not check them against Bravo's key art; Brent said to keep them for now (D-27, Dec 11); he can change any of them later.
-- **Extras pages with no mockup** (Iconic, RHOBH season 1) were built in Phase 4A from the approved parts (D-26). Brent judges them on the preview; the Watch guide follows in Phase 4B. Until then the Watch guide pages keep v1's look, so Extras has two looks on `v2`.
+- **Extras pages with no mockup** (Iconic, RHOBH season 1) were built in Phase 4A from the approved parts (D-26), and the Watch guide and its 13 franchise guides in Phase 4B (D-28). Brent judges them on the preview and they can be polished later. Extras has one look on `v2` now.
+- **Two more proposed show colours** (Phase 4B): Dubai `#c8e66a` / `#55741a` (tile code `DXB`) and D.C. `#b4c7e0` / `#3d5578`. Claude's picks, not checked against Bravo's key art; they pass the contrast rule (N20).
+- **The planner reports nothing** to the stats. None of the 19 event names fits a planner control; a new one is Brent's call.
 - **The real homepage weight** is an estimate until Phase 1 and 2 measure it (D-16, plan risk 4).
 
 *Last updated Dec 8, 2026 — rewritten for v2 at the end of Phase D, after Brent approved the mockups (D-20). The v1 rulebook this replaces is `DESIGN.md` on `main`.*

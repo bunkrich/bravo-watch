@@ -152,10 +152,12 @@ async function cases(v2file, v1file) {
     }
   });
 
-  await check("version.txt, the feeds and the Extras pages v1 still builds: never saved", async () => {
+  /* Until Phase 4B this case also held the Extras pages v1 still built (the Watch guide). v2 builds them all now,
+     so its place is taken by the data files those pages load, which must stay live (PLAN 2.7.6). */
+  await check("version.txt, the feeds and the Extras data files: never saved", async () => {
     const { w, sw } = await fresh();
-    for (const u of ["/version.txt", "/schedule.json", "/history.json", "/calendar.ics", "/tonight.txt", "/llms.txt", "/weekly.md", "/extras/watch/", "/extras/watch/rhony/"]) {
-      if (later.includes(u)) return `${u} is on the worker's list of Extras pages to save; this case needs a page v1 still builds`;
+    for (const u of ["/version.txt", "/schedule.json", "/history.json", "/calendar.ics", "/tonight.txt", "/llms.txt", "/weekly.md", "/extras/data/watch.json", "/extras/data/trips.json", "/extras/data/world.json"]) {
+      if (later.includes(u) || lazy.some(x => x.split("?")[0] === u)) return `${u} is on one of the worker's lists of things to save, and it must stay live`;
       if (await sw.fetch(u) !== null) return `the worker answered ${u} itself`;
       await sw.fetch(u, "navigate");
       if (w.savedAnywhere(u)) return `${u} was saved`;

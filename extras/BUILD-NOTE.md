@@ -1,5 +1,13 @@
 # Clubhouse Extras build note
 
+## 2026-12-11 · v2 Phase 4B: the Watch guide and the 13 franchise guides move onto the v2 build ([PR #93](https://github.com/bunkrich/clubhouse-tonight/pull/93) into `v2`, not live)
+- **Where:** branch `v2-phase-4b`, a PR into `v2`. Nothing here is on the live site until cutover. The full record is in `docs/v2/BUILD-LOG.md` (Phase 4B) and `docs/v2/DECISIONS.md` (D-28).
+- **Shipped on `v2`:** `/extras/watch/` and one guide per franchise are drawn by `src/build/extras.js` in the shared Neon Night look. Every Extras page is v2's now. The words and numbers are `main`'s (parity compares them, and puts the planner through the same choices in a browser on both sides). `extras/data/watch.json` is `main`'s byte for byte and has a size budget of 4,000 bytes.
+- **The planner** still saves a choice on the device (`hwg`) and in the page link, under `main`'s names, so a saved or shared plan still opens. Its math is `main`'s `plan.js`, moved to `src/render/plan.js`.
+- **From the v2 backlog below, done:** the watch-guide timeline rows work from the keyboard (one Tab stop, arrow keys, Enter plans a franchise).
+- **Gone on `v2`:** `extras/ui/` and `extras/src/`. Each of the four `/extras/ui/` addresses answers with a 301 (Brent, Dec 11). `extras/make.py` stays the entry point the workflows call; it now writes the two data files and asks v2's builder for every page, and it stops if a merge brings one of those old files back.
+- **Not done (content work, still open):** everything listed as not done under Phase 4A below.
+
 ## 2026-12-11 · v2 Phase 4A: five Extras pages move onto the v2 build ([PR #92](https://github.com/bunkrich/clubhouse-tonight/pull/92) into `v2`, not live)
 - **Where:** branch `v2-phase-4a`, a PR into `v2`. Nothing here is on the live site until cutover. The full record is in `docs/v2/BUILD-LOG.md` (Phase 4A).
 - **Shipped on `v2`:** the hub, `/extras/iconic/`, `/extras/watch/christmas/`, `/extras/trips/` and `/extras/episodes/rhobh/season-1/` are drawn by `src/build/extras.js` in the shared Neon Night look, with the shared header and footer. The facts on each page are `main`'s (parity compares them). The Watch guide and its 13 franchise pages keep v1's look until Phase 4B.

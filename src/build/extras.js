@@ -1,17 +1,20 @@
 "use strict";
-/* Draws the Extras pages v2 builds (PLAN 8, Phase 4A): the hub, the Iconic page, the Christmas guide, the RHOBH
-   Season 1 episode guide and Trip Atlas. Each is a template in src/pages/extras/ filled in here, on the shared bar,
-   footer and stylesheet (src/build/page.js), plus /assets/extras.css. src/build/extras.py works out what each page
-   says, from data/extras/ through scripts/extras/bundle.py (main's rules, unchanged), and hands it over as JSON.
+/* Draws every Extras page (PLAN 8, Phases 4A and 4B): the hub, the Iconic page, the Christmas guide, the RHOBH
+   Season 1 episode guide, Trip Atlas, the Watch guide and one guide per franchise. Each is a template in
+   src/pages/extras/ filled in here, on the shared bar, footer and stylesheet (src/build/page.js), plus
+   /assets/extras.css. src/build/extras.py works out what each page says, from data/extras/ through
+   scripts/extras/bundle.py (main's rules, unchanged), and hands it over as JSON.
    No browser is needed and no clock is read here. If anything throws, the build stops and nothing is published.
 
    From a shell:  node src/build/extras.js   with {"build": ..., "hub": {...}, "iconic": {...}, "christmas": {...},
-                  "episodes": {...}, "trips": {...}} on stdin; prints {"<file>": "<html>", ...}.
+                  "episodes": {...}, "trips": {...}, "watch": {...}, "franchises": [{...}, ...]} on stdin;
+                  prints {"<file>": "<html>", ...}.
 
    Every page carries the share tags and the site's script, which loads the analytics on the live hostname (checks
    N06, N07). A Peacock link reports the event "peacock" and a source link "source", two of the site's 19 (N08). */
 const fs = require("fs"), path = require("path");
 const page = require("./page.js"), assets = require("./assets.js"), pages = require("./pages.js");
+const W = require("../render/watch.js");   // the planner's words: the same code the Watch guide's script runs
 
 const DIR = path.join(__dirname, "..", "pages", "extras");
 const read = n => fs.readFileSync(path.join(DIR, n), "utf8");
@@ -71,9 +74,10 @@ function hub(o) {
 }
 
 /* ---------------------------------------------------------------------------------------------- Iconic episodes */
+/** One iconic episode's card: the same on the Iconic page and on its franchise's guide. */
+const icItem = i => `<li class="mini card"><p class="k">${esc(i.code)} · ${i.year} <span class="star">Iconic</span></p><h3>${esc(i.title)}</h3><p>${esc(i.why)}</p><p class="go">${i.links.map(l => `<a href="${esc(l[0])}">${esc(l[1])}</a>`).join(" · ")}</p></li>`;
 function iconic(o) {
-  const x = o.iconic;
-  const item = i => `<li class="mini card"><p class="k">${esc(i.code)} · ${i.year} <span class="star">Iconic</span></p><h3>${esc(i.title)}</h3><p>${esc(i.why)}</p><p class="go">${i.links.map(l => `<a href="${esc(l[0])}">${esc(l[1])}</a>`).join(" · ")}</p></li>`;
+  const x = o.iconic, item = icItem;
   return page.fill(tpl("iconic.html"), Object.assign(shell(o.build, "iconic", {
     slug: "extras/iconic/", title: "Iconic Real Housewives Episodes, Every Franchise",
     desc: "The Real Housewives episodes fans still quote, grouped by franchise: what happens, why it matters, and where each one sits in the watch guide.",
@@ -111,7 +115,8 @@ function episodes(o) {
   const D = o.episodes, S = D.season, E = D.episodes, key = "rhobh";
   const top = E.reduce((a, b) => (b.viewersM > a.viewersM ? b : a));
   const src = ids => (ids || []).map(id => D.sources[id]).filter(Boolean).map(s => `<a href="${esc(s.url)}">${t(s.publisher)}</a>`).join(", ");   // plain links: the site's script counts a tap on one as "outbound"
-  const st = s => (s && s !== "confirmed" ? ` <span class="st${s === "unconfirmed" || s === "conflict" ? " chk" : ""}" title="${esc(D.statusKey[s] || "")}">${esc(s === "cast claim" ? "says" : s)}</span>` : "");
+  // key=true: the badge in the legend under the list, where its meaning is printed beside it, so a title would say it twice (Phase 4B)
+  const st = (s, key) => (s && s !== "confirmed" ? ` <span class="st${s === "unconfirmed" || s === "conflict" ? " chk" : ""}"${key ? "" : ` title="${esc(D.statusKey[s] || "")}"`}>${esc(s === "cast claim" ? "says" : s)}</span>` : "");
   const city = e => { const l = e.locations.find(x => ["city", "state", "region"].includes(x.kind)); return l ? l.name.replace(/, [A-Z]{2}( area)?$/, "").replace(" area", "") : (e.type === "special" ? "Archive" : "Studio"); };
   const tile = (k, v, s) => `<div class="tile card"><div class="k">${k}</div><div class="v">${v}</div><div class="s">${s}</div></div>`;
   /* the chart: one bar an episode, each with its number in words. Plain HTML, so it needs no script. The bars are
@@ -140,7 +145,7 @@ function episodes(o) {
       tile("Places", S.locations.length, "Sacramento to New York") + tile("Peak audience", `${top.viewersM}M`, `Episode ${top.e}, the finale`),
     chart_head: `From ${E[0].viewersM}M at the premiere to ${top.viewersM}M for the finale.`, chart: svg,
     episodes: E.map(ep).join("\n"),
-    badges: Object.keys(D.statusKey).filter(k => k !== "confirmed").map(k => `<span>${st(k).trim()} ${esc(D.statusKey[k])}</span>`).join(""),
+    badges: Object.keys(D.statusKey).filter(k => k !== "confirmed").map(k => `<span>${st(k, true).trim()} ${esc(D.statusKey[k])}</span>`).join(""),
     cast: esc(S.cast.join(", ")), friends: esc(S.friends.join(", ")), filmed: esc(S.filmed), peacock: esc(S.peacock),
     script: script("episodes.js"),
   }));
@@ -160,9 +165,67 @@ function trips(o) {
   }));
 }
 
+/* ------------------------------------------------------------------------------------------------ the Watch guide */
+/* The plan the page opens with is drawn here by src/render/watch.js from plans scripts/extras/plan.py worked out;
+   /assets/watch.js runs the same code when a choice changes. The timeline and the season table are plain HTML. */
+function watch(o) {
+  const w = o.watch, D = w.D, by = W.index(D), S = w.opts;
+  const tl = w.timeline;
+  const bar = b => `<i class="b${b[2] ? " st" : ""}${b[3] ? " pa" : ""}" style="left:${b[0]}%;width:${b[1]}%" title="${esc(b[4])}"></i>` + (b[5] ? `<b class="ts" style="left:${b[5]}%" aria-hidden="true">★</b>` : "");
+  const timeline = `<div class="tl" data-y0="${tl.y0}" data-y1="${tl.y1}"><div class="tax" aria-hidden="true">${tl.ticks.map(t => `<span style="left:${t[0]}%">${t[1]}</span>`).join("")}</div>` +
+    tl.rows.map(r => `<div class="tr k-${r.k}" data-k="${r.k}"><button type="button" class="tl-lab" aria-label="${esc(r.a)}: plan ${esc(r.n)}">${esc(r.a)}</button><div class="tt">${r.bars.map(bar).join("")}</div></div>`).join("") +
+    '<i class="now" hidden aria-hidden="true"></i></div>';
+  return page.fill(tpl("watch.html"), Object.assign(shell(o.build, "watch", {
+    slug: "extras/watch/", title: "Real Housewives Watch Order & Binge Planner: Where to Start",
+    desc: `Pick a city and a pace: the season to start on, how many hours every Real Housewives franchise takes, and the night you'd finish. ${D.length} US franchises.`,
+    /* each franchise's two colours, once, as a class its dot, its timeline row and its plan card all wear; and the
+       planner's controls, which do nothing without the script, are not shown when there is none */
+    more: `<style>${w.order.map(k => `.k-${k}{${cv(k)}}`).join("")}</style><noscript><style>.ctl{display:none}</style></noscript>\n`,
+  }), {
+    chips: '<button class="chip" type="button" data-k="all" aria-pressed="true">All of them</button>' +
+      w.order.map(k => `<button class="chip" type="button" data-k="${k}" aria-pressed="false">${W.dot(k)}${esc(by[k].n)}</button>`).join(""),
+    ticket: W.ticket(D, S, w.plan, w.finish), itin: W.itinerary(D, w.plan), itin_note: W.note(S),
+    picks: w.picks, holiday: w.holiday, seasons: w.seasons, first_year: w.first_year, timeline,
+    bars_sub: W.barsSub(S), bars: W.bars(D, Object.assign({}, S, { f: "" })), facts: W.facts(D, S, w.every, w.rec),
+    franchise_links: w.order.map(k => `<a class="chip" href="/extras/watch/${k}/">${W.dot(k)}${esc(by[k].n)}</a>`).join(""),
+    chev: CHEV,
+    table: '<thead><tr><th scope="col">Franchise</th><th scope="col" class="n">Season</th><th scope="col" class="n">Episodes</th><th scope="col">Premiered</th><th scope="col" class="n">Hours</th></tr></thead><tbody>' +
+      w.table.map(r => `<tr><td>${esc(r[0])}</td><td class="n">${r[1]}</td><td class="n">${r[2]}</td><td>${r[3]}</td><td class="n">${r[4]}</td></tr>`).join("") + "</tbody>",
+    build: o.build,
+  }));
+}
+
+/* ------------------------------------------------------------------------------------------- one franchise's guide */
+function franchise(o, f) {
+  const key = f.key;
+  const tile = (k, v, s) => `<div class="tile card"><div class="k">${k}</div><div class="v">${v}</div>${s ? `<div class="s">${s}</div>` : ""}</div>`;
+  const ld = { "@context": "https://schema.org", "@type": "TVSeries", name: f.name, alternateName: f.abbr, numberOfSeasons: f.seasons, numberOfEpisodes: f.episodes, url: `https://clubhousetonight.com/extras/watch/${key}/` };
+  const row = s => `<tr id="season-${s.season}"><th scope="row">Season ${s.season}${s.start ? ' <span class="tag">Start here</span>' : ""}${s.star ? ' <span class="star">Iconic</span>' : ""}${s.partial ? ' <span class="tag">Still airing</span>' : ""}</th>` +
+    `<td>${s.year}</td><td class="n">${s.episodes}</td><td class="n">${s.hours}</td></tr>`;
+  const trips = f.trips.length ? `<section class="band" aria-labelledby="h-tr"><div class="wrap"><h2 class="sec" id="h-tr">${esc(f.abbr)} cast trips</h2>` +
+    `<p class="sub">${f.trips.length} confirmed trip${f.trips.length !== 1 ? "s" : ""}, oldest first. Each opens on the Trip Atlas map.</p><ul class="ftrips">` +
+    f.trips.map(t => `<li><a href="/extras/trips/#${esc(t.id)}"><b>S${t.season}</b> ${esc(t.destination)}</a><span>${esc(t.label)}</span></li>`).join("") + "</ul></div></section>" : "";
+  return page.fill(tpl("franchise.html"), Object.assign(shell(o.build, "watch", {
+    slug: `extras/watch/${key}/`, title: f.title, desc: f.desc,
+    more: `<script type="application/ld+json">${JSON.stringify(ld).replace(/</g, "\\u003c")}</script>\n`,
+  }), {
+    lit: cv(key) + `;--mesh1:${SHOWS[key][1]};--mesh2:${SHOWS[key][2]}`, abbr: esc(f.abbr), badge: badge(key), short: esc(f.short.replace(/\.$/, "")), name: esc(f.name), status: esc(f.status),
+    tiles: tile("Seasons", f.seasons) + tile("Episodes", f.episodes_fmt) + tile("Hours, every season", f.hours_fmt, "streaming, no ads") + tile("From our start", f.rec_hours_fmt, `hours, ${f.rec_episodes_fmt} episodes`),
+    start: `<div class="card box start"><p class="lab">Start here</p><h2>Season ${f.start}</h2><p>${esc(f.why)}</p><a class="btn p" href="/extras/watch/?f=${key}&amp;start=rec#plan">Plan it: pick your pace</a></div>`,
+    other: f.other ? `<div class="card box"><p class="lab">The other way in</p><h2>Season ${f.other.season}</h2><p>${esc(f.other.reason)}</p><a class="btn" href="/extras/watch/?f=${key}&amp;start=${f.other.start}#plan">Plan it</a></div>` : "",
+    eras: f.eras.map(e => `<li style="flex:${e.to - e.from + 1}"><b>${esc(e.name)}</b><span>S${e.from}${e.to !== e.from ? "–" + e.to : ""}</span></li>`).join(""),
+    seasons_line: `${f.seasons} ${f.seasons === 1 ? "season" : "seasons"}, ${f.episodes_fmt} episodes. Hours are streaming time without ads.`,
+    rows: f.rows.map(row).join(""), stream: esc(f.stream),
+    next: f.next ? esc(f.next) : "Not announced",
+    next_note: f.next ? `<p class="note">${esc(f.next_when)} · from the <a href="/">Clubhouse Tonight schedule</a></p>` : '<p class="note">Nothing dated on the <a href="/">Clubhouse Tonight schedule</a> yet</p>',
+    iconic: f.iconic.length ? `<section class="band" aria-labelledby="h-ic"><div class="wrap"><h2 class="sec" id="h-ic">Iconic episodes</h2><ul class="icgrid">${f.iconic.map(icItem).join("")}</ul><p class="note"><a href="/extras/iconic/">Every iconic episode →</a></p></div></section>` : "",
+    trips,
+  }));
+}
+
 const PAGES = {
   "extras/index.html": hub, "extras/iconic/index.html": iconic, "extras/watch/christmas/index.html": christmas,
-  "extras/episodes/rhobh/season-1/index.html": episodes, "extras/trips/index.html": trips,
+  "extras/episodes/rhobh/season-1/index.html": episodes, "extras/trips/index.html": trips, "extras/watch/index.html": watch,
 };
 
 /** Every page, by file. A page that cannot be drawn throws, and the build stops. */
@@ -170,6 +233,10 @@ function render(o) {
   if (!/^[0-9a-f]{12}$/.test(o.build || "")) throw new Error("the Extras pages were given no build ID");
   const out = {};
   for (const f of Object.keys(PAGES)) out[f] = PAGES[f](o);
+  for (const f of o.franchises || []) {
+    if (!/^[a-z0-9]+$/.test(f.key || "")) throw new Error(`a franchise's key must be lower-case letters and digits, not ${JSON.stringify(f.key)}: it is the page's address`);
+    out[`extras/watch/${f.key}/index.html`] = franchise(o, f);
+  }
   return out;
 }
 

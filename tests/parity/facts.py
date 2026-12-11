@@ -976,6 +976,8 @@ EXTRAS = {
         "joined": "v1 ran two lines together in one block (\"Pick a pin.Or tap a trip card below\", \"Trip status Confirmed\"); v2 says each on its own",
     },
 }
+EXTRAS["extras/watch/index.html"] = {}
+EXTRAS_FRANCHISE = {}
 
 
 def said(node, hidden=False):
@@ -1037,8 +1039,13 @@ def _take(got, listed, side, where):
     return out
 
 
+FRANCHISE_PAGE = re.compile(r"extras/watch/(?!christmas/)[a-z0-9]+/index\.html")   # one guide per franchise (Phase 4B)
+
+
 def extras_rules(page):
     r = EXTRAS.get(page)
+    if r is None and FRANCHISE_PAGE.fullmatch(page):
+        r = EXTRAS_FRANCHISE
     if r is None:
         return None
     return {k: {**_X_COMMON.get(k, {}), **r.get(k, {})} for k in ("main_only", "v2_only", "head")} | {x: r[x] for x in r if x not in ("main_only", "v2_only", "head")}

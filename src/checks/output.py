@@ -234,7 +234,8 @@ def _noindex(page_html):
 # ------------------------------------------------------------------------------------------------------ N01 sizes
 HOME_BUDGET = 42_000    # the homepage: its HTML plus the shared CSS and JS it links, counted together (D-13, D-16)
 PAGE_BUDGET = 12_000    # every other page, HTML only
-DATA_BUDGET = {"extras/data/world.json": 56_000, "extras/data/trips.json": 16_000}   # D-13 item 6
+DATA_BUDGET = {"extras/data/world.json": 56_000, "extras/data/trips.json": 16_000,   # D-13 item 6
+               "extras/data/watch.json": 4_000}   # the Watch guide's planner data: 2,970 bytes when Brent set this (D-28, Dec 11, 2026)
 SHARED = re.compile(r"""<link\b(?=[^>]*\brel\s*=\s*["']?stylesheet)[^>]*\bhref\s*=\s*["']?(/[^"'\s>?#]+)|<script\b[^>]*\bsrc\s*=\s*["']?(/[^"'\s>?#]+)""", re.I)
 
 
@@ -332,7 +333,7 @@ PUBLIC = [
     ("data.js", "v1 serves the raw data file; it holds nothing the pages don't show. Whether it stays public is Brent's call"),
     ("*.png", "icons"), ("og.jpg", "the share image"), ("icon.svg", ""),
     ("beta/**", "the beta page"),
-    ("extras/index.html", "Extras"), ("extras/**/index.html", "Extras"), ("extras/data/*.json", "Extras data"), ("extras/ui/*", "Extras CSS and JS"),
+    ("extras/index.html", "Extras"), ("extras/**/index.html", "Extras"), ("extras/data/*.json", "Extras data"),
     ("assets/**", "v2's built shared CSS and JS"),
     ("v2-design/*", "the Phase D mockups, until the cutover PR deletes them (N14)"),
 ]
@@ -830,11 +831,23 @@ MIGRATED = ["index.html", "wwhl.html", "holiday-schedule.html", "about.html", "w
 # Phase 3B: three more pages v2 builds, which are kept out of search and out of the stats on purpose, as they were in v1.
 # N16 holds their robots tag. They carry no share tags (PLAN 2.7.9: "every public page, not /me, 404 or beta") and load
 # no analytics, so N06 does not apply to them and N07 holds the opposite: they must not load either script.
-# Phase 4A: the five Extras pages v2 builds (src/build/extras.py lists the same five; tests/test_extras_pages.py holds
-# the two lists together). The watch guide and the 13 franchise pages are still v1's until Phase 4B.
-EXTRAS = ["extras/index.html", "extras/iconic/index.html", "extras/watch/christmas/index.html",
-          "extras/episodes/rhobh/season-1/index.html", "extras/trips/index.html"]
-EXTRAS_ONLY = ["assets/extras.css", "assets/trips.js"]   # what only Extras pages load: the worker saves these when asked, not at install
+# Phase 4A: the five Extras pages v2 builds. Phase 4B: the Watch guide and one guide per franchise, so every Extras
+# page is v2's. The franchise guides follow data/extras/franchises.json, which main owns: a franchise added there gets
+# a page, and that page is held to every rule here. src/build/extras.py lists the same pages;
+# tests/test_extras_pages.py holds the two lists together.
+EXTRAS_FIVE = ["extras/index.html", "extras/iconic/index.html", "extras/watch/christmas/index.html",
+               "extras/episodes/rhobh/season-1/index.html", "extras/trips/index.html"]
+EXTRAS_WATCH = "extras/watch/index.html"
+
+
+def _franchise_pages():
+    with open(os.path.join(os.path.dirname(os.path.dirname(HERE)), "data", "extras", "franchises.json"), encoding="utf-8") as f:
+        return ["extras/watch/%s/index.html" % x["key"] for x in json.load(f)["franchises"]]
+
+
+EXTRAS_FRANCHISES = _franchise_pages()
+EXTRAS = EXTRAS_FIVE + [EXTRAS_WATCH] + EXTRAS_FRANCHISES
+EXTRAS_ONLY = ["assets/extras.css", "assets/trips.js", "assets/watch.js"]   # what only Extras pages load: the worker saves these when asked, not at install
 EXTRAS_SHOWS = "src/pages/extras/shows.json"             # the franchise colours Extras pages draw with
 MIGRATED += EXTRAS
 UNLISTED = ["me.html", "404.html", "beta/slc-receipts/index.html"]
@@ -1020,8 +1033,8 @@ def share_tags(base, only=None):
     """N06: a public page v2 builds (the homepage; since Phase 3A the show pages, /wwhl and /holiday-schedule; since
     Phase 3B /about, /widget and /developers) carries its canonical address, the share image at og.jpg?v=3, the site
     name and a twitter:card; the homepage also carries Bing's ownership tag. /me, the 404 page and the beta page are
-    not public pages and carry none of it (PLAN 2.7.9). Pages v1 still builds are skipped until they move (Extras
-    lacks three of the four; PLAN 5.4)."""
+    not public pages and carry none of it (PLAN 2.7.9). A page v1 still built was skipped until it moved (PLAN 5.4);
+    since Phase 4B, which moved the Watch guide and the franchise guides, there is none."""
     p = []
     for f in (only if only is not None else [x for x in migrated(base) if x not in UNLISTED]):
         if not os.path.isfile(os.path.join(base, f)):
@@ -1315,7 +1328,7 @@ def sw_handover(base):
             else:
                 p.append(f"N13 sw.js: {'the homepage' if f == 'index.html' else f} loads {u}, which the worker does not save" + (" at install or when asked" if extra else " at install") + ", so an offline visit would open without it (PLAN 7.2)")
     for u in sorted(later - {nr.addresses(f)[0] for f in EXTRAS}):
-        p.append(f"N13 sw.js: the worker saves {u} when it is visited, but it is not an Extras page v2 builds: a page v1 still builds carries no build ID to match (PLAN 7.2.6)")
+        p.append(f"N13 sw.js: the worker saves {u} when it is visited, but it is not an Extras page v2 builds: only a page v2's builder makes carries the build ID the worker matches (PLAN 7.2.6)")
     for u in sorted(lazy):
         if u.split("?")[0].lstrip("/") not in EXTRAS_ONLY:
             p.append(f"N13 sw.js: {u} is on the worker's saved-when-asked list, but it is not one of the files only Extras pages load")
