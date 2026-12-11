@@ -23,3 +23,7 @@ date,run,source,error,impact,resolved
 2026-12-10,daily,latenighter,"WebSearch returned only an old LateNighter page and Bravo pages, no December 2026 WWHL lineup","none, guests already li",no
 2026-12-10,daily,seat42f,"WebSearch returned only November 2026 WWHL guest pages","none, guests already li",no
 2026-12-10,daily,tvbuzzdaily,"Not returned by WebSearch (tvbuzzdaily watch what happens live guests)","none, guests already li",no
+2026-12-11,daily,peacock,"Peacock WWHL S23 E200 entry shows only the generic series synopsis, no guest names (stored copy of season page)","Dec 9 WWHL guests set to chk",no
+2026-12-11,daily,epguides,"WebFetch SERVER_ERROR (There was an error while fetching.)","none, TV Buzz Daily covered Dec 13-14",no
+2026-12-11,daily,seat42f,"WebSearch returned only November 2026 WWHL guest pages","none, TV Buzz Daily covered Dec 13-14",no
+2026-12-11,daily,interbridge,"Interbridge and LateNighter WWHL lineups not returned by WebSearch","Dec 15-17 guests left off (only TVmaze lists them)",no
