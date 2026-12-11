@@ -1025,3 +1025,14 @@ D-28: build all 14 from the approved parts; delete `extras/ui/` with a 301 for e
 - Brent looks at the preview on his phone and says whether he approves the PR. Claude merges it only then.
 - For him: the look of the 14 pages (D-28 says he judges it on the preview), calls 2, 3 and 5, how far to slim RHOBH season 1, the "D.C.." headline, and whether the planner should report an event.
 - After that: Brent said on Dec 11 (recorded in Notion) that the Afterglow design build starts once Phase 4B is merged, on a new branch off `v2`. The plan's own next phase is Phase 5, the cutover, on or after Jan 4, 2027. Either starts in a fresh session by merging `main` into `v2` under the merge rule.
+
+### After the PR: approved and merged (Dec 11, 2026)
+
+- **Brent approved PR #93 on Dec 11** in a pop-up question ("Approve, merge it"). In the same pop-up he said to fix the "D.C.." headline in this PR and to leave RHOBH season 1 as it is. That is D-29.
+- **Two commits followed his answer.** `653471f` fixed the headline and added a parity entry for it. GitHub's `Tests` and `v2 checks` failed on that commit (the two parity tests named under "Found on the way"). `c66dbf8` removed the entry, which was not needed.
+- **GitHub's checks on the PR's last commit** (`c66dbf8`), all green: `Tests`, `v2 checks` (the tests, then parity), `Lighthouse` and `Extras data`. Netlify built the preview. No merge conflict and no review comment.
+- **On this machine, on that same tree:** parity passed (zero differences in 13 cases). The full test run had not finished when the PR was merged; GitHub's had.
+- **Claude merged it into `v2`** at about 3:04 PM ET (merge commit `430f8b7`), at the head whose checks were green. No check was run again after the merge: `v2` is the same tree as the phase branch.
+- **Still not tested.** A real phone and Safari unless Brent's own look covered them (he did not say), a screen reader, and the keyboard steps by hand.
+- **Still open, not decided:** the two new show colours and whether the planner should report an event.
+- **Next:** the Afterglow build, in a fresh session, on a new branch off `v2` (Brent, Dec 11). Phase 5, the cutover, is on or after Jan 4, 2027. Either starts by merging `main` into `v2` under the merge rule.
