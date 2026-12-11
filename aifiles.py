@@ -70,12 +70,43 @@ def describe(days, today, nice):
     return out if out.endswith(".") else out + "."
 
 
-DESC = ""  # set by write(); build.py puts it in the homepage <head>
+SEO_LEAD = "What's on Bravo tonight? Every new episode, WWHL guest and Peacock drop, updated every morning."
+
+
+def describe_week(days, today):
+    """The homepage's search-engine description. Google can show a copy that is a few days old,
+    so it names this week's lineup by weekday instead of tonight's date: a stale snippet stays true."""
+    seen, week = set(), []
+    for d in days:
+        if d["date"] < today.isoformat():
+            continue
+        wd = dt.date.fromisoformat(d["date"]).strftime("%a")
+        for x in d["bravo"]:
+            if x["show"] == "WWHL" or x["show"] in seen:
+                continue
+            seen.add(x["show"])
+            week.append(f"{x['show']} {wd}")
+    out = SEO_LEAD
+    if week:
+        line = " This week: " + week[0]
+        for w in week[1:]:
+            if len(out + line + ", " + w + ".") > DESC_MAX:
+                break
+            line += ", " + w
+        if len(out + line + ".") <= DESC_MAX:
+            out += line + "."
+    return out
+
+
+DESC = ""  # set by write(); dated, for social shares (og:description), fetched fresh on every share
+SEO_DESC = ""  # set by write(); evergreen weekly line for the <meta name="description"> search engines show
 
 
 def write(c, days, pages, page_names, today, fn, nice, t12):
     global DESC
+    global SEO_DESC
     DESC = describe(days, today, nice)
+    SEO_DESC = describe_week(days, today)
     upd = nice(c["UPDATED"], True)
     tstr = today.isoformat()
     last = (today + dt.timedelta(days=6)).isoformat()
