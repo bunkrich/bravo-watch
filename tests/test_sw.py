@@ -19,6 +19,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from src.checks import netlify_rules as nr, output  # noqa: E402
+from src.build import extras  # noqa: E402
 
 RULES = os.path.join(ROOT, "src", "checks", "sw_rules.js")
 SOURCE = os.path.join(ROOT, "src", "sw", "sw.js")
@@ -31,6 +32,7 @@ PLAN_ROWS = [
     "activate with no older cache",
     "install when a shared CSS or JS file",
     "a request for /extras/data/world.json",
+    "an Extras page v2 builds: saved when visited",   # PLAN 7.2.6
     "a page visit with ?v=<build>",
     "v1's worker (from main) activates over a v2 cache",
 ]
@@ -51,7 +53,7 @@ def cases(v2_file, v1_file=V1):
 class Handover(unittest.TestCase):
     def passes(self, worker):
         got = cases(worker)
-        self.assertGreaterEqual(len(got), 13)
+        self.assertGreaterEqual(len(got), 14)
         for name, res in got.items():
             with self.subTest(case=name):
                 self.assertTrue(res["ok"], res["why"])
@@ -71,12 +73,23 @@ class Handover(unittest.TestCase):
         self.assertRegex(build, r"^[0-9a-f]{12}$")
         pages = re.search(r"const PAGES=(\[.*?\]);", built).group(1)
         shared = re.search(r"const SHARED=(\[.*?\]);", built).group(1)
-        self.assertEqual(built, src.replace("__BUILD__", build).replace("__PAGES__", pages).replace("__SHARED__", shared))
+        later = re.search(r"const LATER=(\[.*?\]);", built).group(1)
+        lazy = re.search(r"const LAZY=(\[.*?\]);", built).group(1)
+        self.assertEqual(built, src.replace("__BUILD__", build).replace("__PAGES__", pages).replace("__SHARED__", shared)
+                         .replace("__LATER__", later).replace("__LAZY__", lazy))
         self.assertNotIn("__", re.sub(r"/\*.*?\*/", "", built, flags=re.S), "a placeholder was left unfilled")
         self.assertIn("/", json.loads(pages))
         # every shared file the homepage loads is on the worker's required list, with this build's ID in its address
-        want = sorted(f"/assets/{f}?v={build}" for f in os.listdir(os.path.join(ROOT, "assets")))
+        # (the two files only Extras pages load are on the saved-when-asked list instead: PLAN 7.2.6)
+        extras_only = sorted(f"/assets/{f}?v={build}" for f in extras.ASSETS)
+        self.assertEqual(sorted(json.loads(lazy)), extras_only)
+        want = sorted(f"/assets/{f}?v={build}" for f in os.listdir(os.path.join(ROOT, "assets")) if f not in extras.ASSETS)
         self.assertEqual(sorted(json.loads(shared)), want)
+        self.assertEqual(json.loads(later), ["/" + p[:-len("index.html")] for p in extras.PAGES], "the Extras pages v2 builds, and only those")
+        self.assertFalse(set(json.loads(later)) & set(json.loads(pages)), "an Extras page is saved at install")
+        for page in extras.PAGES:   # every Extras page loads the Extras stylesheet; Trip Atlas loads its script
+            self.assertIn(f'"/assets/extras.css?v={build}"', read(os.path.join(ROOT, page)), page)
+        self.assertIn(f'"/assets/trips.js?v={build}"', read(os.path.join(ROOT, "extras", "trips", "index.html")))
         home, show = read(os.path.join(ROOT, "index.html")), read(os.path.join(ROOT, "wwhl.html"))
         for u in want:   # show.js is the show pages' own script (Phase 3A); everything else the homepage loads
             page, who = (show, "a show page") if u.startswith("/assets/show.js?") else (home, "the homepage")
@@ -114,8 +127,20 @@ class EachRuleCanFail(unittest.TestCase):
          "await c.put(u,r);", "",
          "install saves the shared CSS and JS with the pages", "not saved: /assets/"),
         ("every page visited is saved, whatever it is",
-         "&&PAGES.includes(url.pathname))(await caches.open(CACHE))", ")(await caches.open(CACHE))",
+         "&&(PAGES.includes(url.pathname)||LATER.includes(url.pathname)))(await caches.open(CACHE))", ")(await caches.open(CACHE))",
          "a request for /extras/data/world.json", "/extras/data/world.json was saved"),
+        ("an Extras page is not saved when it is visited",
+         "||LATER.includes(url.pathname)", "",
+         "an Extras page v2 builds", "was not saved when it was visited"),
+        ("the Extras files are saved at install, with the shared ones",
+         "await Promise.all(SHARED.map(async u=>{", "await Promise.all(SHARED.concat(LAZY).map(async u=>{",
+         "an Extras page v2 builds", "asked for or saved at install"),
+        ("an Extras file is fetched every time and never kept",
+         "if(r.ok&&!r.redirected)(await caches.open(CACHE)).put(full,r.clone());", "",
+         "an Extras page v2 builds", "was not saved when it was first asked for"),
+        ("an Extras file that answers with a redirect is kept",
+         "if(r.ok&&!r.redirected)(await caches.open(CACHE)).put(full,r.clone());", "(await caches.open(CACHE)).put(full,r.clone());",
+         "an Extras page v2 builds", "a failed or redirected answer was saved"),
         ("a ?v= visit is answered from the saved copy",
          'if(url.searchParams.has("v")){', 'if(url.searchParams.has("never")){',
          "a page visit with ?v=<build>", "the network was not asked"),

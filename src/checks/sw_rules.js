@@ -14,6 +14,8 @@ const ORIGIN = "https://clubhousetonight.com";
 const V1_BUILD = "aaaaaaaaaaaa", V2_BUILD = "bbbbbbbbbbbb";
 const PAGES = ["/", "/rhony", "/wwhl", "/about"];
 const SHARED = ["/assets/home.js", "/assets/site.css", "/assets/site.js"].map(u => u + "?v=" + V2_BUILD);
+const LATER = ["/extras/", "/extras/trips/"];                                       // Extras pages v2 builds
+const LAZY = ["/assets/extras.css", "/assets/trips.js"].map(u => u + "?v=" + V2_BUILD);   // what only they load
 
 /** One browser: its caches, its open tabs and its network. */
 function world() {
@@ -53,7 +55,7 @@ function world() {
 /** A worker file running in that browser. */
 function worker(w, file, build) {
   const src = fs.readFileSync(file, "utf8").split("__BUILD__").join(build).split("__PAGES__").join(JSON.stringify(PAGES))
-    .split("__SHARED__").join(JSON.stringify(SHARED));
+    .split("__SHARED__").join(JSON.stringify(SHARED)).split("__LATER__").join(JSON.stringify(LATER)).split("__LAZY__").join(JSON.stringify(LAZY));
   const on = {}, state = { skipped: false, claimed: false };
   const self = {
     addEventListener: (t, f) => { on[t] = f; },
@@ -75,10 +77,12 @@ function worker(w, file, build) {
 
 /* a built worker carries its own build ID; a source file gets the stand-in one */
 const builtFor = (file, standIn) => { const m = fs.readFileSync(file, "utf8").match(/const BUILD="([0-9a-f]{12})"/); return m ? m[1] : standIn; };
-const sharedOf = file => { const m = fs.readFileSync(file, "utf8").match(/const SHARED=(\[[^\]]*\])/); return m ? JSON.parse(m[1]) : SHARED; };
+const listOf = (file, name, standIn) => { const m = fs.readFileSync(file, "utf8").match(new RegExp("const " + name + "=(\\[[^\\]]*\\])")); return m ? JSON.parse(m[1]) : standIn; };
+const sharedOf = file => listOf(file, "SHARED", SHARED);
 
 async function cases(v2file, v1file) {
   const B2 = builtFor(v2file, V2_BUILD), B1 = builtFor(v1file, V1_BUILD), mine = "ct-" + B2, theirs = "ct-" + B1, shared = sharedOf(v2file), out = {};
+  const later = listOf(v2file, "LATER", LATER), lazy = listOf(v2file, "LAZY", LAZY);
   if (B1 === B2) return { "the two workers are different builds": { ok: false, why: "both carry build " + B1 + ", so their caches cannot be told apart" } };
   const check = async (name, f) => {
     try { const why = await f(); out[name] = { ok: !why, why: why || "" }; } catch (e) { out[name] = { ok: false, why: "threw: " + (e && e.message) }; }
@@ -148,14 +152,51 @@ async function cases(v2file, v1file) {
     }
   });
 
-  await check("version.txt, the feeds and Extras pages: never saved", async () => {
+  await check("version.txt, the feeds and the Extras pages v1 still builds: never saved", async () => {
     const { w, sw } = await fresh();
-    for (const u of ["/version.txt", "/schedule.json", "/history.json", "/calendar.ics", "/tonight.txt", "/llms.txt", "/weekly.md", "/extras/", "/extras/trips/"]) {
+    for (const u of ["/version.txt", "/schedule.json", "/history.json", "/calendar.ics", "/tonight.txt", "/llms.txt", "/weekly.md", "/extras/watch/", "/extras/watch/rhony/"]) {
+      if (later.includes(u)) return `${u} is on the worker's list of Extras pages to save; this case needs a page v1 still builds`;
       if (await sw.fetch(u) !== null) return `the worker answered ${u} itself`;
       await sw.fetch(u, "navigate");
       if (w.savedAnywhere(u)) return `${u} was saved`;
     }
     if (await sw.fetch("/assets/site.css?v=" + V1_BUILD) !== null) return "another build's stylesheet was answered from this worker";
+  });
+
+  await check("an Extras page v2 builds: saved when visited, never at install", async () => {
+    if (!later.length || !lazy.length) return "the worker lists no Extras pages, or none of the files only they load";
+    if (!later.every(u => /^\/extras\/([a-z0-9-]+\/)*$/.test(u))) return "the list holds something that is not an Extras page: " + later.join(", ");
+    if (!lazy.every(u => /^\/assets\/[a-z.]+\?v=[0-9a-f]{12}$/.test(u))) return "an Extras file is listed without the build ID in its address: " + lazy.join(", ");
+    const both = lazy.filter(u => shared.includes(u));
+    if (both.length) return "saved at install after all (it is on the shared list too): " + both.join(", ");
+    const { w, sw } = await fresh();
+    const c = w.stores.get(mine);
+    const early = later.concat(lazy).filter(u => w.net.asked.includes(u) || c.has(u));
+    if (early.length) return "asked for or saved at install, before anyone visited: " + early.join(", ");
+    for (const u of later) {
+      const first = await sw.fetch(u, "navigate");
+      if (!first || first.body !== "network:" + u) return `the first visit to ${u} did not come from the network`;
+      if (!c.has(u)) return `${u} was not saved when it was visited`;
+      w.net.asked.length = 0;
+      const again = await sw.fetch(u, "navigate");
+      if (w.net.asked.length || !again || again.body !== "network:" + u) return `the second visit to ${u} did not come from this build's saved copy`;
+    }
+    for (const u of lazy) {
+      const first = await sw.fetch(u);
+      if (!first || first.body !== "network:" + u) return `the first request for ${u} did not come from the network`;
+      if (!c.has(u)) return `${u} was not saved when it was first asked for`;
+    }
+    w.net.down = true;
+    for (const u of later.concat(lazy)) {
+      const r = await sw.fetch(u, later.includes(u) ? "navigate" : undefined);
+      if (!r || r.status !== 200) return `${u} was visited but does not open offline`;
+    }
+    const w2 = world(), sw2 = worker(w2, v2file, V2_BUILD); await sw2.install(); await sw2.activate();
+    w2.net.status.set(later[0], 404); w2.net.redirected.add(lazy[0]);
+    await sw2.fetch(later[0], "navigate"); await sw2.fetch(lazy[0]);
+    if (w2.savedAnywhere(later[0]) || w2.savedAnywhere(lazy[0])) return "a failed or redirected answer was saved";
+    const other = lazy[0].replace(/[0-9a-f]{12}$/, B1);
+    if (await sw2.fetch(other) !== null) return "another build's Extras file was answered from this worker";
   });
 
   await check("a page visit with ?v=<build>: goes to the network", async () => {

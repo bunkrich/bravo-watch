@@ -145,7 +145,7 @@ class Pages(unittest.TestCase):
         self.assertEqual((h["trips"], h["trips_confirmed"], h["countries"]), (166, 143, 37))
         self.assertGreaterEqual(len(h["iconic"]), 9)
         page = open(os.path.join(ROOT, "extras", "index.html"), encoding="utf-8").read()
-        self.assertIn(f'data-to="{eps}">{eps:,}<', page)
+        self.assertIn(f'<div class="k">Episodes counted</div><div class="v">{eps:,}</div>', page)   # v2's tile (Phase 4A); v1's counted up from data-to
         self.assertIn("29 episodes · 8 to start with", page)
 
     def test_unconfirmed_iconic_ideas_stay_hidden(self):
@@ -161,9 +161,9 @@ class Pages(unittest.TestCase):
         self.assertEqual(len(shown), len([x for x in data["iconic"] if x["confidence"] in common.PUBLIC]))
 
     def test_cards_page_matches_card_data(self):
-        """Until Phase 4 rebuilds the card page, its embedded JSON and editorial/cards must agree."""
-        raw = open(os.path.join(ROOT, "extras", "src", "cards.html"), encoding="utf-8").read()
-        page = json.loads(re.search(r'<script type="application/json" id="data">(.*?)</script>', raw, re.S).group(1))
+        """The episode guide's own data and editorial/cards must agree. On v2 (Phase 4A) that data is
+        src/pages/extras/rhobh-s01.json: the JSON v1 kept inside extras/src/cards.html, moved as it was."""
+        page = json.load(open(os.path.join(ROOT, "src", "pages", "extras", "rhobh-s01.json"), encoding="utf-8"))
         cards = json.load(open(os.path.join(common.DATA, "editorial", "cards", "rhobh-s01.json"), encoding="utf-8"))
         eps = {e["id"]: e for e in json.load(open(os.path.join(common.DATA, "episodes", "rhobh.json"), encoding="utf-8"))["episodes"]}
         status = {"cast claim": "cast_claim"}
@@ -300,7 +300,7 @@ class WatchPages(unittest.TestCase):
     def test_iconic_page_shows_only_confirmed(self):
         page = self.read("extras/iconic/index.html")
         shown = [x for x in self.data["iconic"] if x["confidence"] in common.PUBLIC]
-        self.assertEqual(page.count('<li class="ic glass">'), len(shown))
+        self.assertEqual(page.count('<li class="mini card"'), len(shown))   # v2's card (Phase 4A); v1's was li.ic.glass
         for x in self.data["iconic"]:
             if x["confidence"] not in common.PUBLIC:
                 self.assertNotIn(x.get("label", "§"), page)

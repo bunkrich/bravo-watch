@@ -120,15 +120,19 @@ class BuildGates(unittest.TestCase):
         fix to any of them reaches a visitor who has the old build saved (the ID names the cache and the ?v= on the CSS and JS)."""
         seen = [self.build_id()]
         for name in ("src/pages/home.html", "src/render/schedule.js", "src/ui/home.js", "src/sw/sw.js", "src/build/home.js",
-                     "src/pages/show.html", "src/pages/holiday.html", "src/ui/show.js", "src/build/shows.js"):   # Phase 3A: the show pages' sources
+                     "src/pages/show.html", "src/pages/holiday.html", "src/ui/show.js", "src/build/shows.js",   # Phase 3A: the show pages' sources
+                     "src/pages/extras/hub.html", "src/ui/extras.css", "src/ui/trips.js", "src/build/extras.js"):   # Phase 4A: the Extras pages' sources
             self.edit(name, lambda s: s + ("<!-- TEST FIXTURE -->\n" if name.endswith(".html") else "/* TEST FIXTURE */\n"))
             bid = self.build_id()
             self.assertNotIn(bid, seen, f"a change to {name} did not change the build ID")
             seen.append(bid)
         home, show = read(os.path.join(self.copy, "index.html")), read(os.path.join(self.copy, "wwhl.html"))
+        trips = read(os.path.join(self.copy, "extras", "trips", "index.html"))
         for f in sorted(os.listdir(os.path.join(self.copy, "assets"))):
-            page = show if f == "show.js" else home   # show.js is the show pages' own script; the homepage never loads it
+            # show.js is the show pages' own script; extras.css and trips.js are the Extras pages' own (Phase 4A). The homepage loads none of them
+            page = show if f == "show.js" else trips if f in ("extras.css", "trips.js") else home
             self.assertIn(f'/assets/{f}?v={seen[-1]}"', page, "the page asks for its shared files by this build's ID")
+        self.assertIn(f'data-build="{seen[-1]}"', trips, "an Extras page carries this build's ID")
         self.assertIn(f'/assets/site.css?v={seen[-1]}"', show, "a show page asks for the shared stylesheet by this build's ID")
 
     def test_B6_leftover_python_caches_do_not_change_the_build_id(self):

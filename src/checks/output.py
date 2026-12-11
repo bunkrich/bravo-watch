@@ -778,6 +778,21 @@ def show_colours(base):
     return out
 
 
+def extras_colours(base):
+    """[(code, bright, deep)] for every franchise the Extras pages draw (src/pages/extras/shows.json), each pair once.
+    The same badge, tile and page-glow rules apply to them as to the shows in data.js."""
+    seen, out = set(), []
+    for key, row in json.loads(_read(base, EXTRAS_SHOWS)).items():
+        if key.startswith("_"):
+            continue
+        if not (isinstance(row, list) and len(row) == 3 and all(isinstance(x, str) for x in row) and HEX.match(row[1]) and HEX.match(row[2])):
+            raise ValueError("%s: %s must be [code, bright colour, deep colour] with #rrggbb colours" % (EXTRAS_SHOWS, key))
+        if tuple(row) not in seen:
+            seen.add(tuple(row))
+            out.append(tuple(row))
+    return out
+
+
 def contrast(base):
     """N20: a colour pair for show badges, air times, Peacock buttons or any other token pair is under WCAG AA in either theme."""
     try:
@@ -788,6 +803,10 @@ def contrast(base):
         return ["N20 %s" % e]
     try:
         shows = show_colours(base)
+        try:    # Phase 4A: the colours Extras draws its franchises with are held to the same rules
+            shows += [x for x in extras_colours(base) if x not in shows]
+        except OSError:
+            return ["N20 %s is missing, so the contrast of the Extras franchise colours cannot be checked" % EXTRAS_SHOWS]
         rows, tiles = contrast_pairs(light, dark, shows, hol_l, hol_d), tile_pairs(shows, light["badge-ink"])
     except KeyError as e:
         return ["N20 %s has no --%s token, and the contrast check needs it" % (TOKENS, e.args[0])]
@@ -811,6 +830,13 @@ MIGRATED = ["index.html", "wwhl.html", "holiday-schedule.html", "about.html", "w
 # Phase 3B: three more pages v2 builds, which are kept out of search and out of the stats on purpose, as they were in v1.
 # N16 holds their robots tag. They carry no share tags (PLAN 2.7.9: "every public page, not /me, 404 or beta") and load
 # no analytics, so N06 does not apply to them and N07 holds the opposite: they must not load either script.
+# Phase 4A: the five Extras pages v2 builds (src/build/extras.py lists the same five; tests/test_extras_pages.py holds
+# the two lists together). The watch guide and the 13 franchise pages are still v1's until Phase 4B.
+EXTRAS = ["extras/index.html", "extras/iconic/index.html", "extras/watch/christmas/index.html",
+          "extras/episodes/rhobh/season-1/index.html", "extras/trips/index.html"]
+EXTRAS_ONLY = ["assets/extras.css", "assets/trips.js"]   # what only Extras pages load: the worker saves these when asked, not at install
+EXTRAS_SHOWS = "src/pages/extras/shows.json"             # the franchise colours Extras pages draw with
+MIGRATED += EXTRAS
 UNLISTED = ["me.html", "404.html", "beta/slc-receipts/index.html"]
 UTILITY = ["about.html", "widget.html", "developers.html"] + UNLISTED   # v2's pages that are not a schedule (Phase 3B)
 SHOW_KINDS = {"wwhl.html": "wwhl", "holiday-schedule.html": "holiday"}
@@ -829,7 +855,7 @@ def migrated(base):
 
 def show_pages(base):
     """The migrated pages a show's schedule lives on, as [(file, kind)]: kind is "show", "wwhl" or "holiday"."""
-    return [(f, SHOW_KINDS.get(f, "show")) for f in migrated(base) if f != "index.html" and f not in UTILITY]
+    return [(f, SHOW_KINDS.get(f, "show")) for f in migrated(base) if f != "index.html" and f not in UTILITY and f not in EXTRAS]
 SITE_NAME = "Clubhouse Tonight"
 OG_IMAGE = SITE + "/og.jpg?v=3"
 BING = "7765178C1DBE782AD28A32F0FE0C4DCD"
@@ -1115,6 +1141,20 @@ def events(base):
         for a in [n for n in root.walk(False) if n.tag == "a" and "pk" in n.classes]:
             if a.get("data-track") != "peacock":
                 p.append(f"N08 {f}: the Peacock button to {a.get('href')} no longer reports the event peacock")
+    # Extras (Phase 4A; PLAN section 11 item 11 left the choice to this phase, DECISIONS D-26): a Peacock link reports
+    # peacock, and a section that folds open reports section_open, by the shared script's own rules. Nothing new is counted.
+    for f in EXTRAS:
+        if not os.path.isfile(os.path.join(base, f)):
+            continue
+        root = dom.parse(_read(base, f))
+        for a in [n for n in root.walk(False) if n.tag == "a" and n.inside("main") is not None]:
+            to_peacock = "peacocktv.com" in (a.get("href") or "")
+            if "pk" in a.classes and a.get("data-track") != "peacock":
+                p.append(f"N08 {f}: the Peacock button to {a.get('href')} does not report the event peacock")
+            elif to_peacock and a.get("data-track") not in ("peacock", "source"):   # a Peacock page given as a fact's source is a source link
+                p.append(f"N08 {f}: the link to {a.get('href')} goes to Peacock but reports neither peacock (a button) nor source (where a fact came from)")
+        for d in [n for n in root.walk(False) if n.tag == "details" and n.get("data-track") == "section_open" and not n.get("id")]:
+            p.append(f"N08 {f}: a section that reports section_open has no id, so the report could not say which section was opened")
     # The last four of the 19 (Phase 3B). tests/test_pages.py proves each one fires in a browser, with v1's details.
     #   /about       the TikTok link reports tiktok_click; coming back from a sent form reports contact_sent
     #   /widget      a copy that worked reports widget_copy
@@ -1254,17 +1294,34 @@ def sw_handover(base):
     if got is None:
         return ["N13 sw.js: the handover cases could not be run: " + " ".join((r.stderr or r.stdout).split())[-300:]]
     p = [f"N13 sw.js: {name}: {res.get('why')}" for name, res in got.items() if not res.get("ok")]
-    m = re.search(r"const SHARED=(\[.*?\]);", _read(base, "sw.js"))
-    try:
-        saved = set(json.loads(m.group(1))) if m else set()
-    except ValueError:
-        saved = set()
+    def listed(name):
+        m = re.search(r"const %s=(\[.*?\]);" % name, _read(base, "sw.js"))
+        try:
+            return set(json.loads(m.group(1))) if m else set()
+        except ValueError:
+            return set()
+    saved, later, lazy = listed("SHARED"), listed("LATER"), listed("LAZY")
     for f in migrated(base):   # the homepage, and since Phase 3A every page v2 builds
         if not os.path.isfile(os.path.join(base, f)):
             continue
+        extra = f in EXTRAS    # Extras is saved when visited (PLAN 7.2.6): its pages and the files only they load
+        if extra and nr.addresses(f)[0] not in later:
+            p.append(f"N13 sw.js: {f} is an Extras page v2 builds, but the worker does not save it when it is visited (PLAN 7.2.6)")
         for u in re.findall(r"""(?:href|src)\s*=\s*["'](/assets/[^"']+)""", _read(base, f)):
-            if u not in saved:
-                p.append(f"N13 sw.js: {'the homepage' if f == 'index.html' else f} loads {u}, which the worker does not save at install, so an offline visit would open without it (PLAN 7.2)")
+            if u in saved or (extra and u in lazy):
+                continue
+            if u in lazy:
+                p.append(f"N13 sw.js: {'the homepage' if f == 'index.html' else f} loads {u}, an Extras file the worker only saves once someone asks for it, so an offline visit would open without it (PLAN 7.2)")
+            else:
+                p.append(f"N13 sw.js: {'the homepage' if f == 'index.html' else f} loads {u}, which the worker does not save" + (" at install or when asked" if extra else " at install") + ", so an offline visit would open without it (PLAN 7.2)")
+    for u in sorted(later - {nr.addresses(f)[0] for f in EXTRAS}):
+        p.append(f"N13 sw.js: the worker saves {u} when it is visited, but it is not an Extras page v2 builds: a page v1 still builds carries no build ID to match (PLAN 7.2.6)")
+    for u in sorted(lazy):
+        if u.split("?")[0].lstrip("/") not in EXTRAS_ONLY:
+            p.append(f"N13 sw.js: {u} is on the worker's saved-when-asked list, but it is not one of the files only Extras pages load")
+    for f in EXTRAS_ONLY:
+        if os.path.isfile(os.path.join(base, f)) and not [u for u in lazy if u.split("?")[0] == "/" + f]:
+            p.append(f"N13 sw.js: /{f} is not on the worker's saved-when-asked list, so a visited Extras page would open offline without it")
     return p
 
 

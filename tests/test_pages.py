@@ -123,7 +123,7 @@ class Site(unittest.TestCase):
 # ------------------------------------------------------------------------------------------------------ as built
 class Starting(Site):
     def test_the_six_pages_are_v2s_and_the_checks_know_which_are_kept_out_of_search(self):
-        self.assertEqual(output.MIGRATED[3:], PUBLIC)
+        self.assertEqual(output.MIGRATED[3:6], PUBLIC)   # the Extras pages follow them since Phase 4A
         self.assertEqual(output.UNLISTED, UNLISTED)
         self.assertEqual(sorted(output.UTILITY), sorted(PUBLIC + UNLISTED))
         mine = output.migrated(self.site)

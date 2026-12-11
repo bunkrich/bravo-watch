@@ -165,6 +165,7 @@ def v1(html):
     for lr in lu.all(".lr"):
         dn = lr.one(".dn").text
         base = f"lineup[1]/lu[{dn}]"
+        read.append(dn)   # the day's name is read: it names every fact of this row (a night with nothing new says its name nowhere else)
         if "now" in lr.classes:
             add(base + "/today", dn)
         none = lr.one(".none")
@@ -898,14 +899,14 @@ def compare_utility(page, main_html, v2_html, drawn=False):
     return out
 
 
-def head_differences_but(main_html, v2_html, allowed):
+def head_differences_but(main_html, v2_html, allowed, where="UTILITY"):
     """head_differences, less the tags a page changes on purpose: {kind: reason}. One that no longer differs fails."""
     diffs = head_differences(main_html, v2_html)
     out = []
     for kind, _ in allowed.items():
         hit = [d for d in diffs if f"<{kind}>" in d]
         if not hit:
-            out.append(f"head: <{kind}> is listed as a difference made on purpose and no longer differs: take it off the list (UTILITY in tests/parity/facts.py)")
+            out.append(f"head: <{kind}> is listed as a difference made on purpose and no longer differs: take it off the list ({where} in tests/parity/facts.py)")
         diffs = [d for d in diffs if d not in hit]
     return diffs + out
 
@@ -918,7 +919,204 @@ def utility(path, main_bytes, v2_bytes):
     return compare_utility(path, a, b) + head_differences_but(a, b, UTILITY.get(path, {}).get("head", {}))
 
 
-READERS = {"homepage": homepage, "showpage": showpage, "utility": utility}
+# ------------------------------------------------------------------------------------------- Extras pages (Phase 4A)
+# The hub, the Iconic page, the Christmas guide, the RHOBH Season 1 episode guide and Trip Atlas. v2 rebuilt their
+# layout on the shared system, so they are compared as what they say. A page is read as its blocks of words (blocks,
+# above), and each block is cut at every " · " into the facts it lists, because the two layouts group the same facts
+# on different lines ("New Jersey · S7 E1 · 2016" against "New Jersey" and "S7 E1 · 2016"). Capital letters and a
+# closing full stop do not count; every word and every number does, as often as it is said.
+#   - A decoration a screen reader is told to skip (aria-hidden="true": a show's badge beside its name, an emoji)
+#     is not read, on either side.
+#   - main's own bar and footer menu (<nav>) are not read as words: v2 has the shared bar and footer. Every address
+#     they link to must still be linked from v2's page, and that is checked.
+#   - Anything else that differs is listed here with its reason. A listed difference that is no longer there fails.
+_X_SKIP = "v1's skip link; v2's is in the shared bar, outside <main>"
+_X_FOOT = "v1's Extras footer; v2 has the shared footer, with the same not-affiliated line"
+_X_PROTO = "v1's footer called Extras a prototype; on v2 it is part of the site"
+_X_HEAD = "the shared <head>: the viewport and Home Screen tags every other v2 page has"
+_X_SHARE = "v2 gives Extras the share tags every public page has (PLAN Phase 4: 'the same og and twitter tags as the rest of the site'; check N06)"
+_X_TITLE = "over 62 characters on main; shortened (PLAN Phase 4, check N02)"
+_X_ONE = "v1 showed one episode at a time, with links to the one before, the one after and back to the season. v2 lists every episode on one page, so those links have nothing to do"
+_X_COMMON = {
+    "main_only": {"skip to content": _X_SKIP,
+                  "re:fan-made, not affiliated with bravo, nbcuniversal or peacock\\. no network logos, key art or cast photos; .+": _X_FOOT,
+                  "re:clubhouse extras is a v1 prototype \\(dec 2026\\)\\. part of clubhouse tonight, the free bravo schedule": _X_PROTO},
+    "head": {"meta viewport": _X_HEAD, "meta apple-mobile-web-app-capable": _X_HEAD, "meta mobile-web-app-capable": _X_HEAD,
+             "meta apple-mobile-web-app-status-bar-style": _X_HEAD, "meta og:site_name": _X_SHARE, "meta og:image": _X_SHARE,
+             "meta og:image:width": _X_SHARE, "meta og:image:height": _X_SHARE, "meta twitter:card": _X_SHARE},
+}
+EXTRAS = {
+    "extras/index.html": {
+        "main_only": {"the ones fans still quote. gold star means iconic, everywhere in extras": "v2's Iconic chip is the brand pink, not gold: gold is Peacock's alone (DESIGN.md)"},
+        "v2_only": {"the ones fans still quote. a star means iconic, everywhere in extras": "the same line without the colour"},
+        "head": {"title": _X_TITLE, "meta og:title": _X_TITLE},
+    },
+    "extras/iconic/index.html": {},
+    "extras/watch/christmas/index.html": {
+        "main_only": {"re:all \\d+ holiday episodesevery christmas, holiday party and new year’s episode, ranked": "the fold's two lines, which v1's markup ran together"},
+        "v2_only": {"re:all \\d+ holiday episodes": "the fold's first line", "every christmas, holiday party and new year’s episode, ranked": "the fold's second line"},
+        "head": {"title": _X_TITLE, "meta og:title": _X_TITLE},
+    },
+    "extras/episodes/rhobh/season-1/index.html": {
+        # main draws this page with a script, one view at a time: the season, then one view per episode. v2's page holds
+        # every episode, each in a fold. So main's views are read one after the other and compared with v2's page as
+        # "is it said" (a line main repeats in 18 views is on v2's page once).
+        "main_only": {"re:‹ \\d+\\. .+": _X_ONE, "re:\\d+\\. .+ ›": _X_ONE, "back to season 1 ›": _X_ONE, "‹ season 1": _X_ONE,
+                      "re:episode \\d+ of \\d+": _X_ONE, "rhobh season 1": "v1's label above one episode's view; v2's page says it in its trail (Extras, Beverly Hills, Season 1) and its heading"},
+        "joined": "v1's season list ran an episode's title and its tag together in one line (\"Reunion: Part 1Reunion\"); v2 says the title and the tag, each on its own",
+        "head": {"title": _X_TITLE, "meta og:title": _X_TITLE},
+    },
+    "extras/trips/index.html": {
+        # Both sides draw this page with a script, so it is compared as a browser draws it, view by view
+        # (check_extras_views in run.py), with main's trips.json given to both pages.
+        # v2's legend under the map (which show each pin colour is, what the ring styles mean) is from the approved
+        # Trip Atlas mockup (D-20) and main has none, so the parity script lifts it out before the pages are read;
+        # tests/test_extras_pages.py holds what it says.
+        "v2_only": {"search places": "the search box's name, as a label; v1 gave it as a placeholder, which this reader reads on neither side"},
+        "joined": "v1 ran two lines together in one block (\"Pick a pin.Or tap a trip card below\", \"Trip status Confirmed\"); v2 says each on its own",
+    },
+}
+
+
+def said(node, hidden=False):
+    """What a page says under node, as a Counter of facts: its blocks of words, cut at every " · "."""
+    from collections import Counter
+
+    def words(n):
+        out = []
+        for k in n.kids:
+            if isinstance(k, str) or k.tag in dom.UNSEEN or (k.hidden and not hidden) or k.get("aria-hidden") == "true" or (n is node and k.tag == "nav"):
+                continue
+            if k.tag == "nav" and k.inside("main") is None:
+                continue
+            if any(isinstance(x, str) and x.strip() for x in k.kids):
+                t = _spoken(k, hidden)
+                if t:
+                    out.append(t)
+            else:
+                out += words(k)
+        return out
+    got = Counter()
+    for block in words(node):
+        for part in re.split(r"\s*·\s*", block):
+            part = part.strip().rstrip(".").strip().lower()
+            if part:
+                got[part] += 1
+    return got
+
+
+def _spoken(node, hidden=False):
+    """A block's words without the decorations inside it."""
+    out = []
+    for k in node.kids:
+        if isinstance(k, str):
+            out.append(k)
+        elif k.tag in dom.UNSEEN or (k.hidden and not hidden) or k.get("aria-hidden") == "true":
+            continue
+        else:
+            out.append(_spoken(k, hidden))
+    return " ".join("".join(out).split())
+
+
+def _take(got, listed, side, where):
+    """Take each listed difference out of got (a Counter). Returns the problems: a listed one that is not there."""
+    out = []
+    for text in listed:
+        if text.startswith("re:"):
+            rx = re.compile(text[3:])
+            hits = [t for t in got if got[t] > 0 and rx.fullmatch(t)]
+        elif got[text] > 0:   # a line listed by its words is taken off once: the page may say the same words elsewhere
+            got[text] -= 1
+            continue
+        else:
+            hits = []
+        if not hits:
+            out.append(f"{side}'s page no longer says {text[:70]!r}, which is listed as a difference made on purpose: take it off the list ({where} in tests/parity/facts.py)")
+        for t in hits:
+            del got[t]
+    return out
+
+
+def extras_rules(page):
+    r = EXTRAS.get(page)
+    if r is None:
+        return None
+    return {k: {**_X_COMMON.get(k, {}), **r.get(k, {})} for k in ("main_only", "v2_only", "head")} | {x: r[x] for x in r if x not in ("main_only", "v2_only", "head")}
+
+
+def compare_extras(page, main_said, v2_said, as_sets=False, more_ok=False, listed=True):
+    """The differences between what main's Extras page says and what v2's says (two Counters from said()).
+    as_sets: main's page was read in several views that repeat the same lines, so only "is it said" is compared.
+    more_ok: v2's built page may say more than main's (main's is empty until its script runs), never less.
+    listed=False: the differences made on purpose were taken out already."""
+    from collections import Counter
+    rules = extras_rules(page)
+    if rules is None:
+        return [f"no rules for the Extras page {page} (EXTRAS in tests/parity/facts.py), so it cannot be compared"]
+    fa, fb = Counter(main_said), Counter(v2_said)
+    if sum(fa.values()) < 3 or sum(fb.values()) < 3:
+        return [f"too few words were read to compare anything (main {sum(fa.values())} facts, v2 {sum(fb.values())}): a reader has lost the page"]
+    out = []
+    if as_sets:
+        fa, fb = Counter(set(fa)), Counter(set(fb))
+    if listed:
+        out += _take(fa, rules["main_only"], "main", "EXTRAS") + _take(fb, rules["v2_only"], "v2", "EXTRAS")
+    if rules.get("joined"):   # a line of main's that is two of v2's lines run together says nothing v2 does not
+        bare = lambda t: t.strip().rstrip(".").strip()
+        found = 0
+        for t in [t for t in fa if fa[t] > fb[t]]:
+            for i in range(1, len(t)):
+                x, y = bare(t[:i]), bare(t[i:])
+                if fb[x] > 0 and fb[y] > (1 if x == y else 0):
+                    found += 1
+                    n = 1 if as_sets else min(fa[t] - fb[t], fb[x], fb[y])
+                    fa[t] -= n
+                    if not as_sets:            # counted: the two lines of v2's are that one line of main's
+                        fb[x] -= n
+                        fb[y] -= n
+                    break
+        if not found:
+            out.append("main's page no longer runs two of v2's lines together, which is listed as a difference made on purpose: take \"joined\" off the list (EXTRAS in tests/parity/facts.py)")
+    out += [f"only main says {t[:110]!r}" for t, n in sorted((fa - fb).items()) for _ in range(n)]
+    if not more_ok:
+        out += [f"only v2 says {t[:110]!r}" for t, n in sorted((fb - fa).items()) for _ in range(n)]
+    return out
+
+
+def extras_links(main_root, v2_root, more_ok=False):
+    """Links and anchors: every address main's page links to is linked from v2's page; inside <main>, v2 adds none."""
+    a_body, b_main = main_root.one("body") or main_root, v2_root.one("main")
+    la, lb_main, lb_all = _anchors(a_body), _anchors(b_main), {x[0] for x in _anchors(v2_root, seen=False)}
+    out = [f"main's page links to {u} and v2's page links to it nowhere" for u in sorted({x[0] for x in la} - lb_all)]
+    if not more_ok:
+        out += [f"v2's page links to {u} and main's has no such link" for u in sorted({x[0] for x in lb_main} - {x[0] for x in la})]
+    return out
+
+
+def extras(path, main_bytes, v2_bytes):
+    """The manifest's "extras" reader: one of the five Extras pages v2 builds, as main built it against v2's built page.
+    The hub, the Iconic page and the Christmas guide are whole in their HTML on both sides and are compared in full.
+    The episode guide and Trip Atlas are drawn by a script on main, so here v2's page may say more than main's built
+    page; what a browser draws on each side is compared by the parity script (check_extras_views)."""
+    a, b = main_bytes.decode("utf-8", "replace"), v2_bytes.decode("utf-8", "replace")
+    A, B = dom.parse(a), dom.parse(b)
+    if B.one("main") is None:
+        return ["v2's page has no <main>"]
+    rules = extras_rules(path)
+    if rules is None:
+        return [f"no rules for the Extras page {path} (EXTRAS in tests/parity/facts.py), so it cannot be compared"]
+    drawn = path in EXTRAS_DRAWN   # main's built page is a shell with a "loading" line: its words are compared once drawn
+    out = [] if drawn else compare_extras(path, said(A.one("body") or A), said(B.one("main")))
+    out += extras_links(A, B, more_ok=drawn)
+    ids = lambda root: {n.get("id") for n in root.walk(False) if n.get("id")}
+    if not drawn:
+        out += [f"main's page has the anchor #{i} and v2's has none: a link to it would land at the top" for i in sorted(ids(A.one("main") or A) - ids(B))]
+    return out + head_differences_but(a, b, rules["head"], "EXTRAS")
+
+
+EXTRAS_DRAWN = ("extras/episodes/rhobh/season-1/index.html", "extras/trips/index.html")   # main draws these with a script
+
+READERS = {"homepage": homepage, "showpage": showpage, "utility": utility, "extras": extras}
 
 
 if __name__ == "__main__":

@@ -806,3 +806,109 @@ None.
 - **What his answer settled is D-25:** the thank-you line stays for now. The two mockup extras (widget preview, About tag key) are wanted; when is open, and Claude's call is a small PR later.
 - **Still not tested.** A real form submission, a real phone and Safari unless Brent's own look covered them (he did not say), and a keyboard or screen-reader pass.
 - **Next:** Phase 4 (Extras), in a fresh session. It starts by merging `main` into `v2` under the merge rule.
+
+---
+
+## Phase 4A: Extras hub, Christmas, Trip Atlas, RHOBH season 1 and Iconic (Dec 11, 2026)
+
+- **Branch / PR:** `v2-phase-4a` into `v2`, one PR: [#92](https://github.com/bunkrich/clubhouse-tonight/pull/92), opened ready for review.
+- **What started it:** Brent's Phase 4 message (seven numbered steps). Claude stopped first, as asked, and listed what the plan covered and missed. Brent answered and the phase was split in two (D-26). This entry is 4A. His open feedback stayed parked, as he asked.
+- **First step: `main` into `v2`, twice.** Once at the start of the session. Then again when the phase branch's first build stopped: the data was a day old, because the Dec 11 daily refresh (`ab4dd86`) had landed on `main` in the meantime. Second merge: `2a24dcc`. Conflicts were only in generated files; `v2`'s were kept and rebuilt, `main`'s data was taken. `python3 build.py` passed and 754 tests passed (1 skipped), then `v2` was pushed. Parity was not run on `v2` itself after that merge; the phase branch's parity run below compares against the same `main`.
+
+### What was built
+
+- **Five Extras pages are v2's:** the hub (`/extras/`), `/extras/iconic/`, `/extras/watch/christmas/`, `/extras/trips/` and `/extras/episodes/rhobh/season-1/`. That makes 22. The 14 pages still v1's are the Watch guide and its 13 franchise pages (Phase 4B).
+- **`src/build/extras.js` draws them** from `src/pages/extras/`. `src/build/extras.py` works out each page's facts from `data/extras/` with the same code `main` uses (`scripts/extras/bundle.py`). The five old templates in `extras/src/` are retired on `v2`.
+- **`extras/make.py` stays the entry point** (D-26). It builds the 14 watch pages with v1's code and hands the five pages to v2's builder. `build.py` now runs it, and the build ID now also covers `data/extras/`, `scripts/extras/`, `extras/src/` and `extras/make.py`, so an Extras change reaches a visitor who has an old build saved.
+- **The look.** Shared header (Tonight / Extras) and footer, Neon Night parts, no theme switch (D-11), no `light-dark()`. `src/ui/extras.css` is built to `assets/extras.css` and loaded by Extras pages only. The hub's tool cards no longer lift on hover.
+- **The words are `main`'s.** Three titles were shortened to fit 62 characters (hub 62, Christmas 59, RHOBH season 1 62). The Christmas title is now made from the counts, so it cannot go stale.
+- **RHOBH season 1.** All 17 episodes are in the built HTML, each a fold that opens without JavaScript. The page's own script (under 900 characters) only opens the fold an address names (`#e9`). The viewers chart is plain HTML.
+- **Trip Atlas.** The script moved out to `assets/trips.js`, so the page went from 12,633 bytes to about 3,040. Pins use the schedule's show colours and the page has a colour key. The list shows 12 trips, then "Show all".
+- **The doubtful pins (D-26).** Two stops are newly marked `unconfirmed` in `data/extras/editorial/trips.json` (`rhony-9-041` Tequila, `rhony-6-032` Missoula airport); `rhoa-6-061` already was. A pin whose stop is unverified is hidden by default. That hides **9 pins, not 3**: seven confirmed trips already had an unverified stop on `main`. The page says "9 unverified pins hidden"; "+ Unverified" shows them dashed. The trips themselves stay in the list.
+- **The service worker (PLAN 7.2.6).** An Extras page is saved when it is visited, never at install. `extras.css` and `trips.js` are saved the first time a page asks for them. The four shared files and the schedule pages are handled as before.
+- **Events.** No new names. `nav`, `peacock`, `source` and `section_open` on the Extras pages (D-26, Claude's call). N08 now fails the build if a Peacock button on an Extras page reports nothing.
+- **Rules.** N01, N02, N06, N07, N08, N13, N20 and N22 now hold the five pages. N20 also checks the Extras show colours. The day-one list (R-11) is empty: its last five rows were these pages. No rule was loosened.
+- **Parity.** The five pages are compared as facts by a new reader: every block of words, with each difference made on purpose listed in `tests/parity/facts.py`. The episode guide (main draws it in 18 views) and Trip Atlas (nine views: default, a franchise, a season, a search, "+ Unverified", a trip opened and closed) are drawn in Chrome on both sides. A new check holds the two `trips.json` files to exactly the two stop changes.
+
+### The Trip Atlas keyboard walk-through
+
+Every step below was run by a script in headless Chrome (`tests/test_extras_pages.py` and a Playwright pass). No person has done it by hand yet, and no screen reader was used.
+
+1. **Tab from the header** reaches the two "Which trips" buttons (Confirmed, + Unverified), the season menu, the search box and one button per show. Each button says whether it is pressed. Picking a show keeps the focus on that button.
+2. **The next Tab lands on one map pin.** Only one pin is in the Tab order, so Tab does not have to walk through 162 of them. The pin gets a thick outline and a small label with the place.
+3. **Arrow keys move to the nearest pin** in that direction. **Home** goes to the pin furthest west, **End** to the one furthest east. If the pin is off the edge of the view, the map moves to show it.
+4. **Enter or Space opens the trip** in the card beside the map (below it on a phone). The focus stays on the pin, and the card is announced as it changes.
+5. **Escape closes the trip.** The focus stays on the same pin.
+6. **`+` and `-` zoom** while the map has the focus; **`0`** shows the whole world again. The three zoom buttons are the next Tab stops.
+7. **Tab into the open trip card** reaches its source link and the Previous and Next buttons. After Previous or Next, the focus stays on that button.
+8. **By the numbers.** Every year bar and every row in the bar charts takes the focus and shows its number. "See this as a table" opens the same numbers as a table. A fact card that names a trip is a button that opens it.
+9. **All trips.** Each trip is a button. Enter opens it: the page moves up to the map and the focus goes to the trip's heading in the card. Escape closes it and puts the focus back on that trip in the list.
+10. **"Show all trips"** shows the rest and moves the focus to the first new one.
+11. **A trip whose pin is hidden** still opens from the list. The card says its stop is unverified, and no pin is drawn until "+ Unverified" is on.
+
+The plan also says "timeline rows". The timeline is on the Watch guide, which is Phase 4B. On Trip Atlas the rows are the charts and the trip list above.
+
+### Checks that were run
+
+- **`python3 build.py`** passes on the real clock. `python3 scripts/extras/validate.py` passes (2,231 episodes, 166 trips).
+- **Tests:** 805 pass, 1 skipped (754 before). New: `tests/test_extras_pages.py` (50 tests) and one in `tests/test_output_rules.py`.
+- **Parity against `main` at `ab4dd86`: zero differences in 13 cases.** In today's case: 371 files, 164 identical, 22 compared as facts, 19 by-design, 155 new, 11 retired.
+- **`world.json` is identical to `main`'s.** `trips.json` differs by the two stops and nothing else (the new check fails on any other change).
+- **The day-one list is empty** and nothing needs it: every page is under 12,000 bytes and every title is 62 characters or fewer. `sitemap.xml` holds the Extras URLs (it already did: `main` added them).
+- **Sizes after gzip** (budget 12,000): hub 3,886, Iconic 3,056, Christmas 6,969, Trip Atlas 3,041, RHOBH season 1 **11,835**. `extras.css` is 4,095 and `trips.js` 10,207; neither counts against the two shared files, which did not change.
+- **Each rule failing on purpose:** 17 breaks of the built pages, each caught with the expected words (`.parity/proof-extras-pages.md`), plus breaks of the worker's new lists in `tests/test_sw.py`.
+- **In headless Chrome:** the Trip Atlas steps above, the hidden pins (162 by default, 194 with "+ Unverified"), the episode guide opening the fold an address names, and the hub.
+- **Lighthouse (mobile, three runs each, on this machine, with the repo's budgets):** 100 / 100 / 100 / 100 on all five pages. Layout shift 0, and 0.006 on Trip Atlas. Page weight 20 to 29 KB, Trip Atlas 99 KB (the map shapes). No third-party request.
+- **Looked at** 430, 1180 and 1920 px in light and dark: 30 screenshots in the git-ignored `.screenshots/4a/`. No sideways scroll and no page error at any of them.
+
+### Found on the way
+
+- **Lighthouse's first run failed one page.** RHOBH season 1 scored 93 on accessibility (95 needed), Trip Atlas 97. Four real faults, all fixed and now held by a test: a heading two levels below the one before it; the chart's 17 bars were links 14 px wide on a phone (they are no longer links; each still says its number); Peacock buttons whose spoken name did not hold the words printed on them; an empty tooltip with no name.
+- **Hiding by stop hides 9 pins, not 3** (above). Brent has not ruled on it.
+- **A gap in parity's own homepage reader** showed up with today's data: a night with "No new originals" whose day name appears nowhere else was reported as a word no reader reads. One line in `tests/parity/facts.py` fixed it. It has no test of its own.
+- **Trip Atlas could not be compared under the frozen clock.** Its numbers count up over a second, and a frozen clock caught `main` mid-count. Parity draws that one page on the real clock, on both sides.
+- **The class name `on` collided with the shared kit again** (as on `/me` in Phase 3B): the map's label drew as a flex box. It is `shown` now. A second collision (`ph`) laid the trip card's "Pick a pin" note out sideways; seen in a screenshot, fixed.
+- **The hub's Iconic strip started scrolled 77 px** on a wide screen, with the first card under the page edge. Fixed with `scroll-padding`.
+- **Escape on a pin lost the focus,** because the map is drawn again. It now goes back to the same pin.
+- **The first N08 rule was too broad:** it failed the Christmas page's source links to Peacock. It now tells a Peacock button from a source link.
+- **Older tests described the earlier state:** 13 failed on the first full run (the page lists, the manifest, the build-ID gate, the day-one list), and three in `tests/test_extras.py` and the worker's in `tests/test_sw.py` were ported earlier. Each was updated at the same strictness or tighter; none was skipped or deleted. Two changes are worth a second look:
+  - The three day-one list tests used the real list's rows. The list is empty now, so they use a made-up row on a temporary copy.
+  - The token test now also accepts a colour a stylesheet defines itself. `extras.css` defines the map's sea, land and coast, because `tokens.css` must match the approved mockup exactly.
+- **One of Claude's own edits to `tests/parity/facts.py` duplicated a block.** Caught by reading the diff before running anything, and redone.
+
+### Not tested, or not done
+
+- **The deploy preview.** This session cannot reach the preview host. Every look was at the same files served locally. Lighthouse ran locally too, without Netlify's headers.
+- **A real phone, Safari, and a screen reader.** The keyboard steps were run by script, not by a person.
+- **The 30 screenshots were not all looked at.** About a third were, at least one per page; the rest were checked by script for sideways scroll and errors only.
+- **The five proposed show colours** (RHOBH, RHOA, RHOC, RHOM, RHOD) were not checked against Bravo's key art. DESIGN.md said Phase 4 would. They pass the contrast rule (N20) and are still proposals.
+- **`watch.json` has no size budget yet.** It joins the other two in Phase 4B, with the Watch guide.
+- **Extras has two looks on `v2`** until 4B: the five pages here are Neon Night, the Watch guide pages are still v1's.
+- **RHOBH season 1 has 165 bytes to spare** under the 12,000 budget. A longer footer or header would push it over, and the build would stop. 4B should slim it.
+- **The map's box is as tall as `main`'s** (640 px), so on a wide screen the world sits in a band with sea above and below. Left as it is, to polish later.
+- **Not built, as agreed or out of scope:** the Watch guide pages (4B), every content item the plan lists as out, and nothing from Phase 5.
+
+### Decisions made by Brent in this session
+
+D-26: two phases (4A, 4B); the doubtful pins are marked on `v2` only; pages with no mockup are built from the approved parts. He left `extras/make.py` to Claude.
+
+### Claude's calls, not decisions
+
+1. **`extras/make.py` is kept** as the entry point (left to Claude in D-26).
+2. **A pin is hidden when its stop is unverified,** which hides 9, not 3.
+3. **Events on Extras** use four existing names; no new one.
+4. **Extras pages are saved when visited;** `extras.css` and `trips.js` are their own files.
+5. **Three titles were shortened** to fit 62 characters. The wording is Claude's.
+6. **"A star means iconic"** replaces "Gold star" on the hub: the star chip is pink in this design, not gold.
+7. **The hub's hover lift is gone** (DESIGN.md section 6).
+8. **Trip Atlas got the mockup's colour key,** and its list starts at 12 trips with "Show all".
+9. **The chart bars on RHOBH season 1 are not links** any more (Lighthouse's target-size audit).
+10. **Peacock button names** on Extras start with the button's words ("Watch on Peacock: …"). DESIGN.md 4.2 now says so.
+11. **Wording added to the merge rule** in `CLAUDE.md` and the plan: take `main`'s `data/extras/` and `scripts/extras/`, and keep `v2`'s two `unconfirmed` stops.
+12. **The two test changes** under "Found on the way".
+
+### Next
+
+- Brent looks at the preview on his phone and says whether he approves the PR. Claude merges it only then.
+- For him: the 9 pins (call 2), the three titles (call 5), the show colours, and the two test changes (call 12).
+- Phase 4B after that, in a fresh session: the Watch guide and its 13 franchise pages, a budget for `watch.json`, deleting `extras/ui/`, and slimming RHOBH season 1. It starts by merging `main` into `v2` under the merge rule.

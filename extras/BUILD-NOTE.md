@@ -1,5 +1,13 @@
 # Clubhouse Extras build note
 
+## 2026-12-11 · v2 Phase 4A: five Extras pages move onto the v2 build ([PR #92](https://github.com/bunkrich/clubhouse-tonight/pull/92) into `v2`, not live)
+- **Where:** branch `v2-phase-4a`, a PR into `v2`. Nothing here is on the live site until cutover. The full record is in `docs/v2/BUILD-LOG.md` (Phase 4A).
+- **Shipped on `v2`:** the hub, `/extras/iconic/`, `/extras/watch/christmas/`, `/extras/trips/` and `/extras/episodes/rhobh/season-1/` are drawn by `src/build/extras.js` in the shared Neon Night look, with the shared header and footer. The facts on each page are `main`'s (parity compares them). The Watch guide and its 13 franchise pages keep v1's look until Phase 4B.
+- **From the v2 backlog below, done for these five pages:** no `light-dark()`; map pins and every list and chart row work from the keyboard; the RHOBH season 1 cards are in the built HTML; titles are 62 characters or fewer; the pages carry the site's sharing tags.
+- **Trip pins (Brent, Dec 11, D-26):** the stops of `rhony-9-041` (Tequila) and `rhony-6-032` (Missoula airport) are marked `unconfirmed` on `v2` only. `rhoa-6-061` already was. A pin whose stop is unverified is now hidden until "+ Unverified" is on, which hides 9 pins in all (the 7 stops listed below plus these 2).
+- **Not done (content work, still open):** the right locations for those pins, the missing trips, the country rule, trip years, verifying the 7 older stops, iconic cards linking to exact episodes, and moving stale facts onto the weekly refresh.
+- **`extras/make.py` stays** the entry point the workflows call. `build.py` now runs it, so Extras pages carry the site's build ID.
+
 ## 2026-12-09 · First data refresh, 5 iconic episodes promoted, data-proof tests (PR)
 - **Shipped:** the weekly refresh's first real run ([run 48341540573](https://github.com/bunkrich/clubhouse-tonight/actions/runs/48341540573), workflow_dispatch after Phase 2 merged): TVmaze ids for the other 9 franchises (RHOC 846, RHOA 597, RHONJ 521, RHOM 5493, RHODubai 61377, RHORI 88426, RHUGT 59007, RHOD 14239, RHODC 15368), `episodes/*.json` filled (2,185 added, 2,231 records), 3 season counts corrected, finale dates filled. The 5 pinned iconic ideas are promoted by hand to confirmed and shown: RHONJ S1 E6, RHONY S3 E12, RHOA S2 E1, RHOBH S9 E8, RHOSLC S2 E10 (14 iconic episodes from 6 franchises now on `/extras/iconic/`).
 - **Data counts:** 13 franchises, 121 seasons, 2,231 episodes, 14 iconic flags (all confirmed), 128 sources (+1 Peacock page).

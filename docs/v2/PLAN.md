@@ -108,10 +108,10 @@ Phase prompts say "the hard rules in PLAN.md apply". These are those rules.
 
 Whenever work starts on `v2` (never a blanket "keep ours"):
 
-1. Always take `main`'s `data.js`, `checked.json`, `history.json`, `logs/`, `prefetch/`, `.github/`, `reconcile.py`, and any commits `main` made to `extras/` before Phase 4.
+1. Always take `main`'s `data.js`, `checked.json`, `history.json`, `logs/`, `prefetch/`, `.github/`, `reconcile.py`, and any commits `main` made to `extras/` before Phase 4. Since Phase 4A: take `main`'s `data/extras/` and `scripts/extras/` (keeping `v2`'s two `unconfirmed` stops in `editorial/trips.json`, D-26), and `main`'s `extras/src/` and `extras/ui/` only for the pages `v2` does not build yet.
 2. Keep `v2`'s templates, styles and build modules only for pages already migrated.
 3. Merge the shared scripts (`check.js`, `build.py`, `tests/`) line by line so no Track P commit is dropped.
-4. Then run `python3 build.py` (and `python3 extras/make.py` until Phase 4), run every test, and push.
+4. Then run `python3 build.py` (and `python3 extras/make.py` until Phase 4; since Phase 4A `build.py` runs it), run every test, and push.
 5. Never keep `main`'s generated files over `v2`'s.
 
 `v2` may add new files under `.github/` (R-03); it never edits a workflow that exists on `main`.
@@ -721,7 +721,8 @@ Every phase: one branch, one PR, the acceptance list below, a `BUILD-LOG.md` ent
 
 ### Phase 4: Extras
 
-- **Branch:** `v2-phase-4`.
+- **Split in two (D-26, Dec 11, 2026).** **4A** (`v2-phase-4a`): the shared Extras look, the hub, Christmas, Trip Atlas, RHOBH season 1 and Iconic. **4B** (`v2-phase-4b`): the Watch guide and its 13 franchise pages (pages `main` added after this plan was written), a size budget for `watch.json`, and deleting the old `extras/ui/` files. `extras/make.py` is not retired: it stays the entry point `main`'s workflows call, and hands the migrated pages to v2's builder. The scope below is the plan as written; where it says "five pages" it means the five that existed then.
+- **Branch:** `v2-phase-4` (as built: `v2-phase-4a`, then `v2-phase-4b`).
 - **Scope.**
   - All five Extras pages move onto the shared system and are built by the v2 build. `extras/make.py` is retired.
   - The theme switch is removed (D-11). Colours use plain fallbacks instead of `light-dark()`.

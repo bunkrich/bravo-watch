@@ -254,6 +254,21 @@ Claude recommended these; Brent agreed to all nine.
 - **Not decided.** When to add the two mockup-only extras (the widget preview picture on `/widget`, the status-tag key on `/about`). He wants them and left the timing open ("later or now"). Claude's call: later, as a small PR of their own, so the PR he approved was merged as he saw it. Each one adds something v1's page does not show, so that PR lists it as a difference made on purpose.
 - **Not seen by Claude.** Whether he opened the preview on his phone before answering. He did not say.
 
+### D-26. Phase 4 is split in two; the doubtful trip pins change on v2 only (Dec 11, 2026)
+
+- **What was asked.** Before building Phase 4, Claude stopped and asked four things: how to split the phase, what to do with `extras/make.py`, where to mark the doubtful trip pins, and what to do with Extras pages that have no approved mockup.
+- **Decision.** Brent answered in chat on Dec 11 ("1. 2", "2. What ever you think is best's for our project", "3. Sure", "4. Perfect. We can perfect later") and then picked two options in a follow-up question.
+  1. **Two phases: 4A, then 4B.** 4A is the shared Extras look plus five pages: the hub (`/extras/`), Christmas, Trip Atlas, RHOBH season 1 and Iconic. 4B is the watch guide and its 13 franchise pages; the old `extras/ui/` files are deleted there, not before.
+  2. **The doubtful trip pins are marked on v2 only.** The stops are marked unverified in `data/extras/editorial/trips.json` on the `v2` branch. The live site keeps showing them until cutover.
+  3. **Pages with no approved mockup are built from the approved Neon Night parts** (Iconic, RHOBH season 1). He judges them on the preview and they can be polished later.
+- **Left to Claude: `extras/make.py`.** He said to do what is best for the project. Claude's call: keep it as the one entry point for Extras. Two of `main`'s workflows call it, and `v2` may not edit a workflow `main` has. It still builds the 14 watch pages with v1's code, and hands the five migrated pages to v2's builder.
+- **What "the 3 doubtful pins" came to.** `extras/BUILD-NOTE.md` names three: RHOA S6 Mexico (pinned inland), RHONY S9 Mexico (pinned only at Tequila) and RHONY S6 Montana (pinned at the Missoula airport). The RHOA stop was already marked unverified on `main`. So the data changes in two places only: the stops of `rhony-9-041` and `rhony-6-032` now say `unconfirmed`.
+- **A side effect he has not ruled on.** v2 hides a pin when its stop is unverified. `main` only hid whole unverified trips. Seven confirmed trips already had an unverified stop on `main` (listed in `extras/BUILD-NOTE.md`), so v2 hides 9 pins by default, not 3. The page says "9 unverified pins hidden" and "+ Unverified" shows them all, dashed. Claude built it this way because a pin we cannot stand behind should not look confirmed; Brent can ask for only the 3.
+- **Claude's calls under this decision, not Brent's.**
+  - **Events on the Extras pages** use the 19 names that already exist: `nav` on the header links, `peacock` on the Peacock buttons, `source` on the Christmas source links and the trip card's source link, `section_open` on the folds. No new name was added. N08 holds it: a Peacock button that reports nothing fails the build.
+  - **The service worker saves an Extras page when it is visited,** never at install (PLAN 7.2.6), and saves `extras.css` and `trips.js` the first time a page asks for them.
+  - **`extras.css` and `trips.js` are separate files,** loaded only by Extras pages, so the two shared files stay inside their budget.
+
 ---
 
 ## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)

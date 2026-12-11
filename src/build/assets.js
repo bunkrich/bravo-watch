@@ -3,6 +3,10 @@
      assets/site.css   tokens, base, kit, schedule, motion: in that order, so the two "reduce" rules come last
      assets/site.js    the small script every v2 page shares (src/ui/site.js)
      assets/home.js    the render code (src/render/schedule.js) followed by the homepage's own script (src/ui/home.js)
+     assets/show.js    the show pages' script (src/ui/show.js)
+     assets/extras.css what only Extras pages need (src/ui/extras.css), on top of site.css. Its own file so the
+                       schedule pages never download it (Phase 4A)
+     assets/trips.js   Trip Atlas (src/ui/trips.js): the map, the charts and the trip list
    Pages ask for them with the build ID in the address (/assets/site.css?v=<build>), so a saved page always gets
    the files from its own build, and the service worker saves them with the pages (PLAN 7.2).
 
@@ -14,7 +18,8 @@ const fs = require("fs"), path = require("path");
 
 const SRC = path.join(__dirname, "..");
 const CSS = ["ui/tokens.css", "ui/base.css", "ui/kit.css", "ui/schedule.css", "ui/show.css", "ui/motion.css"];
-const JS = { "site.js": ["ui/site.js"], "home.js": ["render/schedule.js", "ui/home.js"], "show.js": ["ui/show.js"] };
+const MORE_CSS = { "extras.css": ["ui/extras.css"] };   // stylesheets one part of the site loads on top of site.css
+const JS = { "site.js": ["ui/site.js"], "home.js": ["render/schedule.js", "ui/home.js"], "show.js": ["ui/show.js"], "trips.js": ["ui/trips.js"] };
 
 /** A stylesheet without its comments and the white space no rule needs. */
 function css(text) {
@@ -41,6 +46,7 @@ function js(text) {
 function build() {
   const read = f => fs.readFileSync(path.join(SRC, f), "utf8");
   const files = { "site.css": css(CSS.map(read).join("\n")) };
+  for (const name of Object.keys(MORE_CSS)) files[name] = css(MORE_CSS[name].map(read).join("\n"));
   for (const name of Object.keys(JS)) files[name] = JS[name].map(f => js(read(f))).join("");
   return files;
 }
@@ -52,4 +58,4 @@ if (require.main === module) {
   for (const name of Object.keys(files)) fs.writeFileSync(path.join(dir, name), files[name]);
 }
 
-module.exports = { build, css, js, CSS, JS };
+module.exports = { build, css, js, CSS, MORE_CSS, JS };

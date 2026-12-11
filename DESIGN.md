@@ -105,7 +105,7 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 | **Watch now, compact** | `.pk.pko.lpk` | `▶ Peacock` | Tight one-line layouts only: the homepage Weekly Lineup |
 
 - Same label, same place in every row: under the title and synopsis, left-aligned. In the lineup on the 7-day strip the pill sits on the time's line, at the right.
-- Every button gets an `aria-label` naming the episode ("Watch S12 E2 on Peacock").
+- Every button gets an `aria-label` naming the episode ("Watch S12 E2 on Peacock"). The label must hold the words printed on the button, in order: a button that reads "Watch on Peacock" is named "Watch on Peacock: New Jersey Season 7 Episode 1, …".
 - Only real Peacock links found on Peacock. Never build one. No link, no button.
 - The Bravo / Peacock switch: the Peacock side is gold when picked. In the Peacock view the ring on today's card, the Today heading, its "On Peacock now" tag and the page's glow turn gold too (D-18), and rows drop the time column because every drop is 6:00 AM.
 
@@ -152,7 +152,7 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 - The Christmas pages use a red-to-pink headline word and a red and green glow. The Christmas banner runs red into violet. Never blend red into green: it goes brown.
 - A Christmas pick carries the show's tile, a wash of that show's colours and its number.
 - The "★ Iconic" chip is brand pink at an 8% tint, not gold.
-- Trip Atlas pins use the schedule's show colours. Doubtful pins are hidden by default, with the count shown.
+- Trip Atlas pins use the schedule's show colours. Doubtful pins are hidden by default, with the count shown. One pin at a time is in the Tab order; the arrow keys move between pins.
 - The Receipts (beta) uses the shared kit, lit in the show's colour.
 - The iPhone widget preview is always dark, like the real widget.
 
@@ -231,9 +231,10 @@ These are honest gaps, not rules. Each is decided in the phase named.
 
 - **Never tested on a real device.** Every Phase D check ran in desktop Chromium: no iPhone, no Safari, no Firefox. Brent looked through the mockups himself, but there was no step-by-step phone check. The light theme is new to the site and has had the least use. Phase 2's phone check is the first real test.
 - **Not mocked:** Past 7 days, the Watch guide, Episode cards. Two v1 behaviours were not mocked either: the last-opened day getting the wide column in the 7-day strip, and the bar hiding on scroll down on a phone. Phase 2 carries each over or drops it, with Brent.
-- **Tool cards on the Extras hub still lift 3 px on hover** (from the Extras prototype). That moves the thing you're about to tap, against section 6. Phase 4 removes the lift or Brent keeps it as a stated exception.
+- **Tool cards on the Extras hub no longer lift on hover.** Phase 4A (Dec 11) took the 3 px lift out, as section 6 says; Brent can ask for it back as a stated exception.
 - **One line of v1 copy breaks section 7:** the contact form's "Thanks, your message was sent! 💌". Phase 3B (the About page) rewrites it or Brent keeps it.
-- **Five proposed show colours** (RHOBH, RHOA, RHOC, RHOM, RHOD) were chosen by Claude for Trip Atlas. Phase 4 confirms them against Bravo's key art.
+- **Five proposed show colours** (RHOBH, RHOA, RHOC, RHOM, RHOD) were chosen by Claude for Trip Atlas. Phase 4A built with them but did not check them against Bravo's key art; they are still proposals until Brent says yes or picks others.
+- **Extras pages with no mockup** (Iconic, RHOBH season 1) were built in Phase 4A from the approved parts (D-26). Brent judges them on the preview; the Watch guide follows in Phase 4B. Until then the Watch guide pages keep v1's look, so Extras has two looks on `v2`.
 - **The real homepage weight** is an estimate until Phase 1 and 2 measure it (D-16, plan risk 4).
 
 *Last updated Dec 8, 2026 — rewritten for v2 at the end of Phase D, after Brent approved the mockups (D-20). The v1 rulebook this replaces is `DESIGN.md` on `main`.*
