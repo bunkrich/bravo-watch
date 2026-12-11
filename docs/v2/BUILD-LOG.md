@@ -811,7 +811,7 @@ None.
 
 ## Phase 4A: Extras hub, Christmas, Trip Atlas, RHOBH season 1 and Iconic (Dec 11, 2026)
 
-- **Branch / PR:** `v2-phase-4a` into `v2`, one PR: __PR__.
+- **Branch / PR:** `v2-phase-4a` into `v2`, one PR: [#92](https://github.com/bunkrich/clubhouse-tonight/pull/92), opened ready for review.
 - **What started it:** Brent's Phase 4 message (seven numbered steps). Claude stopped first, as asked, and listed what the plan covered and missed. Brent answered and the phase was split in two (D-26). This entry is 4A. His open feedback stayed parked, as he asked.
 - **First step: `main` into `v2`, twice.** Once at the start of the session. Then again when the phase branch's first build stopped: the data was a day old, because the Dec 11 daily refresh (`ab4dd86`) had landed on `main` in the meantime. Second merge: `2a24dcc`. Conflicts were only in generated files; `v2`'s were kept and rebuilt, `main`'s data was taken. `python3 build.py` passed and 754 tests passed (1 skipped), then `v2` was pushed. Parity was not run on `v2` itself after that merge; the phase branch's parity run below compares against the same `main`.
 

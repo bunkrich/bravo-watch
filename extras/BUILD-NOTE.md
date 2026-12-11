@@ -1,6 +1,6 @@
 # Clubhouse Extras build note
 
-## 2026-12-11 · v2 Phase 4A: five Extras pages move onto the v2 build (PR into `v2`, not live)
+## 2026-12-11 · v2 Phase 4A: five Extras pages move onto the v2 build ([PR #92](https://github.com/bunkrich/clubhouse-tonight/pull/92) into `v2`, not live)
 - **Where:** branch `v2-phase-4a`, a PR into `v2`. Nothing here is on the live site until cutover. The full record is in `docs/v2/BUILD-LOG.md` (Phase 4A).
 - **Shipped on `v2`:** the hub, `/extras/iconic/`, `/extras/watch/christmas/`, `/extras/trips/` and `/extras/episodes/rhobh/season-1/` are drawn by `src/build/extras.js` in the shared Neon Night look, with the shared header and footer. The facts on each page are `main`'s (parity compares them). The Watch guide and its 13 franchise pages keep v1's look until Phase 4B.
 - **From the v2 backlog below, done for these five pages:** no `light-dark()`; map pins and every list and chart row work from the keyboard; the RHOBH season 1 cards are in the built HTML; titles are 62 characters or fewer; the pages carry the site's sharing tags.
