@@ -13,10 +13,10 @@
    and whenitsout for later nights ("li" until Bravo confirms). To get bravotv.com/schedule as a search result, search
    "Bravo TV schedule today what's on Bravo tonight listings bravotv.com/schedule". Peacock links: search "peacocktv.com <show>
    season <N>", fetch that season page and copy each episode link exactly as it appears. Times are written "8:00 PM". */
-const UPDATED = "2026-12-10";
-const TBA_CHECK = {date:"2026-12-10", sources:["Bravo schedule (prefetch grid read 2026-12-10 13:21 UTC)","TVmaze Bravo listing (prefetch)","Peacock WWHL season 23","Interbridge (search)","LateNighter (search)","Seat42F (search)","TV Buzz Daily (search)","epguides","TV Insider"], note:"Every episode in the next 7 nights has an airtime. WWHL Dec 10 guests re-confirmed on TVmaze; Dec 13-16 guests not published by any source yet (TVmaze stops at Dec 10, Seat42F only has November, Interbridge and LateNighter not returned by search, epguides errored, TV Insider showed no listings)."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
-const LISTED_THROUGH = "2026-12-23";
-const SKIPS = []; /* ["YYYY-MM-DD","Show","why"]: a night Bravo really skips a show that has a weekly GRID slot (holiday, special). check.js fails on a missing weekly episode otherwise. */ /* last date episode listings are filled in */
+const UPDATED = "2026-12-11";
+const TBA_CHECK = {date:"2026-12-11", sources:["Bravo schedule (prefetch grid read 2026-12-11 11:15 UTC)","TVmaze Bravo listing (prefetch)","TV Buzz Daily (upcoming WWHL)","Peacock WWHL season 23","Interbridge (search)","LateNighter (search)","Seat42F (search)","epguides"], note:"Every episode in the next 7 nights has an airtime. WWHL Dec 13-14 guests added (TVmaze + TV Buzz Daily agree); Dec 15-17 guests only on TVmaze so far, not added; Seat42F only has November, Interbridge and LateNighter not returned by search, epguides errored."}; /* when TBA items were last searched for; check.js requires today's date while anything in the next few nights is still TBA */
+const LISTED_THROUGH = "2026-12-24";
+const SKIPS = [["2026-12-24","Southern Charm","Christmas Eve: Bravo's grid has holiday movies all evening, no new episode"]]; /* ["YYYY-MM-DD","Show","why"]: a night Bravo really skips a show that has a weekly GRID slot (holiday, special). check.js fails on a missing weekly episode otherwise. */ /* last date episode listings are filled in */
 const SHOWS = { /* code, colour pair [bright, deep] taken from each show's current Bravo key art/logo, icon, Peacock page */
   "WWHL":["WWHL","#22d3f0","#c40e26","mic","https://www.peacocktv.com/watch-online/tv/watch-what-happens-live-with-andy-cohen/8809822949267363112"],
   "Still Flipping Out":["SFO","#a78bfa","#6d28d9","tv","https://www.peacocktv.com/watch-online/tv/still-flipping-out/7620720323445966112"],
@@ -91,8 +91,9 @@ const WWHL = { /* Watch What Happens Live. Bravo moves its airtime night to nigh
     "2026-12-02":["Idris Elba & Natalie Portman","ok"],
     "2026-12-03":["Gail Simmons & Austen Kroll","ok"],
     "2026-12-06":["Hannah John-Kamen & Robyn Dixon","ok"],"2026-12-07":["Moe Vilomar & Capt. Kerry Titheradge","ok"],
-    "2026-12-08":["Jessel Taank & Devyn Simone","ok"],"2026-12-09":["Gabby Hernandez Huffman & Whitney Rose","li"],
-    "2026-12-10":["Cameron Diaz & Ezra Frech","li"]
+    "2026-12-08":["Jessel Taank & Devyn Simone","ok"],"2026-12-09":["Gabby Hernandez Huffman & Whitney Rose","chk"],
+    "2026-12-10":["Cameron Diaz & Ezra Frech","li"],
+    "2026-12-13":["CJ Perry & Sherri Shepherd","li"],"2026-12-14":["Julianne Moore & Jesse Eisenberg","li"]
   }
 };
 const HISTORY = [ /* past premieres, newest first: date, show, season, night/time, source */
@@ -117,14 +118,14 @@ const EPISODES = [ /* date, time, show, "S E · title · note", status, synopsis
   ["2026-12-02","21:00","Small Town Trouble: Texas","S1 E3 \u00b7 All Hail the Corn Queen","ok","Aaryn and Gabby grow closer, leaving Annari to sort out her feelings; Alli reveals her pageant-queen past, and tension between Hailey and Gabby threatens a Fourth of July party.",null,"https://www.peacocktv.com/watch-online/tv/small-town-trouble-texas/4841643441022334112/seasons/1/episodes/all-hail-the-corn-queen-episode-3/1ba12478-1550-3317-920d-ebe6717f73d8"],
   ["2026-12-03","20:00","Southern Charm","S12 E4 \u00b7 A Historic Divide","ok","Whitner hosts a dinner party hoping to win Allie back, while Austen and Shep sit down to talk through their brunch blowup.",null,"https://www.peacocktv.com/watch-online/tv/southern-charm/8058982241606202112/seasons/12/episodes/a-historic-divide-episode-4/1b8fad3a-6696-3865-88ac-e761f85ef3cc",90],
   ["2026-12-06","20:00","RHOP","S11 E9 \u00b7 Sorori-Tea! Fun","ok","Karen and Gizelle tell clashing stories about Wendy's surprise birthday party, Stacey keeps sidestepping questions about her past, and a surprise guest crashes the celebration for Gizelle's daughters.",null,"",90],
-  ["2026-12-07","20:00","Below Deck","S13 E9 \u00b7 Smoke and Mirrors","ok","A crew member gets too friendly with the charter guests, spilling secrets and slacking off; Rainbeau and Rosa both lean on Fraser, and two crew couples head out on dates.",null,"",90],
+  ["2026-12-07","20:00","Below Deck","S13 E9 \u00b7 Smoke and Mirrors","ok","A crew member gets too friendly with the charter guests, spilling secrets and slacking off; Rainbeau and Rosa both lean on Fraser, and two crew couples head out on dates.",null,"https://www.peacocktv.com/watch-online/tv/below-deck/7650158968969233112/seasons/13/episodes/smoke-and-mirrors-episode-9/633d979c-3f06-3ea8-a8dc-4faa826d0ffc",90],
   ["2026-12-08","20:00","RHONY","S16 E13 \u00b7 Good Vibes Only","ok","At Sai's rooftop party Hailey has it out with Daisy, Erika accuses Daisy of talking behind her back, and Carole is uneasy about Hailey's Martha's Vineyard trip.",null,"",90],
   ["2026-12-09","20:00","RHOSLC","S7 E13 \u00b7 Hostess With the Roastest","ok","Heather struggles to keep pace in Maui, Whitney shares a decision about her separation, Bronwyn tries to patch things up with Mary, and Angie's roast torches one friendship."],
   ["2026-12-09","21:00","Small Town Trouble: Texas","S1 E4 \u00b7 The Forbidden Apple","ok","A reset trip to Fredericksburg doesn't spare Annari blame for the July 4 party, Alli weighs leaving her career, Gabby looks outside her marriage, and Hailey learns the truth about Aaryn and Josh.",null,"",90],
   ["2026-12-10","20:00","Southern Charm","S12 E5 \u00b7 Ready, Aim, Blame","ok","The guys spend a weekend at Shep's family farm, where Austen and Craig's renewed friendship turns heads, and Salley clears the air with Venita and Molly on a girls' night."],
   ["2026-12-13","20:00","RHOP","S11 E10 \u00b7 Proud Mother","ok","Karen finally faces Wendy's mom at Gizelle's Sorori-tea, the group celebrates DC Pride, and Tia tells her mother what's been bothering her about their relationship.",null,"",90],
   ["2026-12-14","20:00","Below Deck","S13 E10 \u00b7 Nauti Boys","ok","Captain Kerry weighs what to do after learning secrets were leaked, Rainbeau feels left out on the crew's day off, and Alex upsets Jessenia."],
-  ["2026-12-15","20:00","RHONY","S16 E14","ok","",null,"",90],
+  ["2026-12-15","20:00","RHONY","S16 E14 \u00b7 The Princess And The Private Plane","ok","Hailey's Martha's Vineyard bonding trip starts badly when Daisy flies herself, Erin and Carole there privately; Erika apologizes to Daisy but isn't happy with the apology she gets back, and Carole returns to the island for the first time since losing her husband.",null,"",90],
   ["2026-12-16","20:00","RHOSLC","S7 E14 \u00b7 Roast Redux","ok","On the last day in Maui the group splits up and rehashes the roast, news about someone's marriage surfaces, and a rebuttal at the luau reopens old wounds."],
   ["2026-12-16","21:00","Small Town Trouble: Texas","S1 E5 \u00b7 Stand By Your Woman","ok","A heated dinner in Fredericksburg turns Aaryn against Annari until their relationship takes a surprise turn, Hailey and Gabby start doubting their friendship with Aaryn, and Alli's housewarming sets up another clash.",null,"",75],
   ["2026-12-17","20:00","Southern Charm","S12 E6 \u00b7 Draggin' a Wagon","ok","Craig and Austen question Shep's intentions on the guys' trip, and Rodrigo's Cinco de Mayo party sparks an unexpected new romance."],
@@ -166,6 +167,7 @@ const GRID = [
   ["Sat",[]]
 ];
 const CHANGES = [ /* logged, change (may use <b>), status, source URL */
+  ["Dec 11","<b>Southern Charm</b> has no new episode on Thu Dec 24: Bravo\u2019s grid shows holiday movies all Christmas Eve","ok","https://www.bravotv.com/schedule"],
   ["Dec 10","<b>RHONY</b> Ep. 15 (75 min) set for Tue Dec 22 at 8:00 PM; <b>RHOSLC</b> Ep. 15 \u201cYour Energy Is Tragic, Tragic\u201d Wed Dec 23 at 8:00 PM, then <b>Small Town Trouble</b> Eps. 6\u20137 back to back from 9:15 PM (Bravo\u2019s grid)","ok","https://www.bravotv.com/schedule"],
   ["Dec 7","<b>RHOP</b> Ep. 11 \u201cGlitch, Please\u201d set for Sun Dec 20 at 8:00 PM, with a new <b>WWHL</b> at 9:00 PM that night (Bravo\u2019s grid)","ok","https://www.bravotv.com/schedule"],
   ["Dec 5","<b>WWHL</b> Dec 14\u201317 airtimes on Bravo\u2019s grid: Mon 9:00 PM, Tue night 3:30 AM, Wed 10:15 PM, Thu 9:00 PM","ok","https://www.bravotv.com/schedule"],
@@ -182,12 +184,12 @@ const CHANGES = [ /* logged, change (may use <b>), status, source URL */
   ["Nov","<b>Still Flipping Out</b> S1 ended; Mon 9:00 PM is open","li","https://whenitsout.com/tv/channel/bravo/"]
 ];
 const RADAR = [ /* item, detail, status, source URL, last verified (YYYY-MM-DD). Remove an item the day it premieres and add it to HISTORY. check.js fails the build if any item is unverified for 7+ days. */
-  ["RHOBH S16","Expected February, after RHOSLC; Leah Remini and Tracy Tutor reported joining","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-10"],
-  ["RHOA S18","Expected March, after RHOP","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-10"],
-  ["RHORI S2","Renewed in May; expected April","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-10"],
-  ["Summer House S11","Filmed this summer, with a Below Deck Med crossover; 2027, no date yet","ok","https://www.bravotv.com/the-daily-dish/below-deck-mediterranean-summer-house-crossover-preview-video-details","2026-12-10"],
-  ["Married to Medicine S13","Renewed at May upfronts; no date yet","ok","https://www.nbcuniversal.com/article/bravo-unveils-new-series-vanderpump-rules-lisa-las-vegas-and-secrets-lies-texas-wives-alongside","2026-12-10"],
-  ["Holiday weeks","Skips around Christmas and New Year's not announced yet","chk","https://www.bravotv.com/the-daily-dish/bravo-winter-2026-schedule-full-lineup","2026-12-10"]
+  ["RHOBH S16","Expected February, after RHOSLC; Leah Remini and Tracy Tutor reported joining","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-11"],
+  ["RHOA S18","Expected March, after RHOP","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-11"],
+  ["RHORI S2","Renewed in May; expected April","rep","https://entertainmentnow.com/real-housewives/bravo-2027-real-housewives-premiere-schedule/","2026-12-11"],
+  ["Summer House S11","Filmed this summer, with a Below Deck Med crossover; 2027, no date yet","ok","https://www.bravotv.com/the-daily-dish/below-deck-mediterranean-summer-house-crossover-preview-video-details","2026-12-11"],
+  ["Married to Medicine S13","Renewed at May upfronts; no date yet","ok","https://www.nbcuniversal.com/article/bravo-unveils-new-series-vanderpump-rules-lisa-las-vegas-and-secrets-lies-texas-wives-alongside","2026-12-11"],
+  ["Holiday weeks","Bravo's grid has holiday movies on Thu Dec 24, so no new Southern Charm that night; New Year's week not on the grid yet","ok","https://www.bravotv.com/schedule","2026-12-11"]
 ];
 const SOURCES = [
   ["Bravo: Winter 2026 schedule","https://www.bravotv.com/the-daily-dish/bravo-winter-2026-schedule-full-lineup"],
