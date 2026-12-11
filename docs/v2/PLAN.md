@@ -522,6 +522,7 @@ Each fails the build. Tests live under `tests/`.
 | N20 | a token pair for show badges, air times or Peacock buttons is under WCAG AA in either theme (computed from the design tokens) | 1 |
 | N21 | an append-only log lost or changed an existing row compared with the last commit (R-08) | P1 |
 | N22 | a footer or show nav lost `data-nosnippet` | 2 |
+| N23 | the code box on `/widget` is not `widget.js`, byte for byte (added in Phase 3B; section 2.7.4) | 3B |
 
 ---
 

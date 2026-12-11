@@ -3,7 +3,9 @@ An empty list means the rule holds. validate.py runs them inside every build; th
 need both sides. Each rule has a test with the same ID that breaks one thing and proves the rule fires.
 
 Phase 2 switched on N05 to N08, N13, N17 and N22 for the homepage; Phase 3A extends them to the show pages, /wwhl and
-/holiday-schedule (migrated() lists the pages v2 builds). N15 is not here yet.
+/holiday-schedule (migrated() lists the pages v2 builds). Phase 3B adds /about, /widget and /developers to them, holds
+/me, the 404 page and the beta page as v2's too (UNLISTED: no share tags and no analytics, on purpose), and switches on
+N15 (the contact form) and N23 (the code on /widget is widget.js).
 N10 (calendar IDs match v1's) needs v1 at hand: the parity script compares the two builds, and tests/test_output_rules.py
 compares v2's calendar with the ID lists recorded from v1 for each fixture day. Inside a build this file checks only that
 no ID is listed twice.
@@ -805,14 +807,19 @@ def contrast(base):
 # ================================================================================================================
 # Phase 2: the checks that hold a page v2's own build makes
 # ================================================================================================================
-MIGRATED = ["index.html", "wwhl.html", "holiday-schedule.html"]   # the pages v2 builds whatever the data says. Each phase adds its pages; at cutover it is every page (PLAN 5.4, R-11)
+MIGRATED = ["index.html", "wwhl.html", "holiday-schedule.html", "about.html", "widget.html", "developers.html"]   # the pages v2 builds whatever the data says. Each phase adds its pages; at cutover it is every page (PLAN 5.4, R-11)
+# Phase 3B: three more pages v2 builds, which are kept out of search and out of the stats on purpose, as they were in v1.
+# N16 holds their robots tag. They carry no share tags (PLAN 2.7.9: "every public page, not /me, 404 or beta") and load
+# no analytics, so N06 does not apply to them and N07 holds the opposite: they must not load either script.
+UNLISTED = ["me.html", "404.html", "beta/slc-receipts/index.html"]
+UTILITY = ["about.html", "widget.html", "developers.html"] + UNLISTED   # v2's pages that are not a schedule (Phase 3B)
 SHOW_KINDS = {"wwhl.html": "wwhl", "holiday-schedule.html": "holiday"}
 
 
 def migrated(base):
-    """Every page v2's own code built in this folder: MIGRATED plus the show pages, whose set follows data.js
-    (showpages.json is the build's own list of them; Phase 3A)."""
-    out = list(MIGRATED)
+    """Every page v2's own code built in this folder: MIGRATED and UNLISTED, plus the show pages, whose set follows
+    data.js (showpages.json is the build's own list of them; Phase 3A)."""
+    out = MIGRATED + UNLISTED
     try:
         out += [p + ".html" for p in json.loads(_read(base, "showpages.json")) if isinstance(p, str) and p + ".html" not in out]
     except (OSError, ValueError):
@@ -822,7 +829,7 @@ def migrated(base):
 
 def show_pages(base):
     """The migrated pages a show's schedule lives on, as [(file, kind)]: kind is "show", "wwhl" or "holiday"."""
-    return [(f, SHOW_KINDS.get(f, "show")) for f in migrated(base) if f != "index.html"]
+    return [(f, SHOW_KINDS.get(f, "show")) for f in migrated(base) if f != "index.html" and f not in UTILITY]
 SITE_NAME = "Clubhouse Tonight"
 OG_IMAGE = SITE + "/og.jpg?v=3"
 BING = "7765178C1DBE782AD28A32F0FE0C4DCD"
@@ -984,11 +991,13 @@ def json_ld(base):
 
 # ---------------------------------------------------------------------------------------------- N06 share tags
 def share_tags(base, only=None):
-    """N06: a page v2 builds (the homepage; since Phase 3A the show pages, /wwhl and /holiday-schedule) carries its canonical address, the share image at og.jpg?v=3, the site name and a
-    twitter:card; the homepage also carries Bing's ownership tag. Pages v1 still builds are skipped until they move
-    (about, widget and developers lack og:site_name today, and Extras lacks three of the four; PLAN 5.4)."""
+    """N06: a public page v2 builds (the homepage; since Phase 3A the show pages, /wwhl and /holiday-schedule; since
+    Phase 3B /about, /widget and /developers) carries its canonical address, the share image at og.jpg?v=3, the site
+    name and a twitter:card; the homepage also carries Bing's ownership tag. /me, the 404 page and the beta page are
+    not public pages and carry none of it (PLAN 2.7.9). Pages v1 still builds are skipped until they move (Extras
+    lacks three of the four; PLAN 5.4)."""
     p = []
-    for f in (only if only is not None else migrated(base)):
+    for f in (only if only is not None else [x for x in migrated(base) if x not in UNLISTED]):
         if not os.path.isfile(os.path.join(base, f)):
             p.append(f"N06 {f}: the page is missing")
             continue
@@ -1051,6 +1060,11 @@ def analytics(base):
         if not os.path.isfile(os.path.join(base, f)):
             continue
         ran = "\n".join(_own_scripts(base, dom.parse(_read(base, f))))
+        if f in UNLISTED:   # /me, the 404 page and the beta page were never counted, and /me must not count the visit that turns counting off
+            for host, name in ((CF_HOST, "Cloudflare Web Analytics"), (UMAMI_SCRIPT, "Umami")):
+                if host in ran:
+                    p.append(f"N07 {f}: this page is kept out of the stats on purpose, and its scripts now load {name}")
+            continue
         for host, name in ((CF_HOST, "Cloudflare Web Analytics"), (UMAMI_SCRIPT, "Umami")):
             if host not in ran:
                 p.append(f"N07 {f}: the {'homepage' if f == 'index.html' else 'page'}'s scripts no longer load {name}")
@@ -1101,7 +1115,127 @@ def events(base):
         for a in [n for n in root.walk(False) if n.tag == "a" and "pk" in n.classes]:
             if a.get("data-track") != "peacock":
                 p.append(f"N08 {f}: the Peacock button to {a.get('href')} no longer reports the event peacock")
+    # The last four of the 19 (Phase 3B). tests/test_pages.py proves each one fires in a browser, with v1's details.
+    #   /about       the TikTok link reports tiktok_click; coming back from a sent form reports contact_sent
+    #   /widget      a copy that worked reports widget_copy
+    #   /developers  every link to a feed file v1 counted (.json and .md) reports feed_click
+    wired = lambda name, ran: re.search(r"""(?:["']%s["']|\b%s\s*:\s*function)""" % (name, name), ran)
+    for f, names in (("about.html", ("tiktok_click", "contact_sent")), ("widget.html", ("widget_copy",)), ("developers.html", ("feed_click",))):
+        if f not in MIGRATED or not os.path.isfile(os.path.join(base, f)):
+            continue
+        root = dom.parse(_read(base, f))
+        ran = "\n".join(_own_scripts(base, root))
+        for name in names:
+            if not wired(name, ran):
+                p.append(f"N08 {f}: no script the page runs reports the event {name}")
+        links = [n for n in root.walk(False) if n.tag == "a" and n.get("href")]
+        if f == "about.html":
+            tiktok = [a for a in links if "tiktok.com" in a.get("href")]
+            if not tiktok or any(a.get("data-track") != "tiktok_click" for a in tiktok):
+                p.append(f"N08 {f}: the TikTok link is gone or no longer reports the event tiktok_click")
+        if f == "developers.html":
+            feeds = [a for a in links if a.get("href").endswith((".json", ".md")) and a.inside("main") is not None]
+            if not feeds:
+                p.append(f"N08 {f}: the page links to no feed file, so feed_click has nothing to report")
+            for a in feeds:
+                if a.get("data-track") != "feed_click":
+                    p.append(f"N08 {f}: the link to {a.get('href')} no longer reports the event feed_click")
     return p
+
+
+# --------------------------------------------------------------------------------------------- N15 the contact form
+CONTACT_PAGE = "about.html"
+CONTACT_ACTION = "/about?sent=1#contact"          # where Netlify sends the reader back to: the page's "sent" state (PLAN 2.7.5)
+CONTACT_FIELDS = {"form-name": "input", "company": "input", "name": "input", "email": "input", "topic": "select", "message": "textarea"}
+
+
+def contact_form(base):
+    """N15: the contact form on /about is the form Netlify Forms knows. Netlify reads it out of the built HTML at
+    deploy time, so it must be plain markup in the page, with the same name, the same address to come back to, the
+    honeypot, and the hidden form-name field (PLAN 2.7.8). The page must also still show the "sent" state that
+    address asks for. A change to any of these and messages stop arriving, or arrive under a form name nothing reads."""
+    f = CONTACT_PAGE
+    if not os.path.isfile(os.path.join(base, f)):
+        return [f"N15 {f}: the page with the contact form is missing"]
+    text = _read(base, f)
+    root = dom.parse(text)
+    forms = _els(root, "form")
+    if len(forms) != 1:
+        return [f"N15 {f}: the page must hold exactly one form, the contact form; found {len(forms)}"]
+    form, p = forms[0], []
+    for attr, want in (("name", "contact"), ("action", CONTACT_ACTION)):
+        if form.get(attr) != want:
+            p.append(f"N15 {f}: the form's {attr} must be {want!r}, found {form.get(attr)!r}")
+    if (form.get("method") or "").upper() != "POST":
+        p.append(f"N15 {f}: the form must be sent with POST, found method={form.get('method')!r}")
+    if "data-netlify" not in form.attrs or form.get("data-netlify") not in ("true", ""):
+        p.append(f"N15 {f}: the form lost data-netlify=\"true\", so Netlify no longer collects it")
+    if form.get("netlify-honeypot") != "company":
+        p.append(f"N15 {f}: the form's honeypot must be the field 'company' (netlify-honeypot), found {form.get('netlify-honeypot')!r}")
+    fields = {}
+    for n in form.walk(False):
+        if n.tag in ("input", "select", "textarea", "button") and n.get("name"):
+            fields.setdefault(n.get("name"), []).append(n)
+    for name, tag in CONTACT_FIELDS.items():
+        got = fields.get(name, [])
+        if len(got) != 1 or got[0].tag != tag:
+            p.append(f"N15 {f}: the form must hold one <{tag} name=\"{name}\">, found {[n.tag for n in got] or 'none'}")
+    for name in sorted(set(fields) - set(CONTACT_FIELDS)):
+        p.append(f"N15 {f}: the form has a field Netlify was never told about: {name!r}")
+    hidden = fields.get("form-name", [None])[0]
+    if hidden is not None and (hidden.get("type") != "hidden" or hidden.get("value") != "contact"):
+        p.append(f"N15 {f}: the hidden form-name field must be type=\"hidden\" value=\"contact\", found type={hidden.get('type')!r} value={hidden.get('value')!r}")
+    trap = fields.get("company", [None])[0]
+    if trap is not None:
+        if trap.get("tabindex") != "-1":
+            p.append(f"N15 {f}: the honeypot field must keep tabindex=\"-1\", so a keyboard never lands in it")
+        if "hp" not in (trap.inside("p").classes if trap.inside("p") is not None else []):
+            p.append(f"N15 {f}: the honeypot field left its hidden wrapper (<p class=\"hp\">), so a reader would see it")
+        elif not re.search(r"\.hp\s*\{[^}]*(?:left\s*:\s*-\d{3,}|display\s*:\s*none)", text):
+            p.append(f"N15 {f}: no style hides the honeypot's wrapper (.hp), so a reader would see it and a filled-in honeypot drops the message")
+    msg = fields.get("message", [None])[0]
+    if msg is not None and "required" not in msg.attrs:
+        p.append(f"N15 {f}: the message box is no longer required, so empty messages could be sent")
+    if not [n for n in form.walk(False) if n.tag == "button" and (n.get("type") or "submit") == "submit"]:
+        p.append(f"N15 {f}: the form has no Send button")
+    # the state the action's address asks for: ?sent shows the thank-you note in place of the form, in the #contact section
+    sec = form.inside("section")
+    if sec is None or sec.get("id") != "contact":
+        p.append(f"N15 {f}: the form must sit in the section with id=\"contact\", where {CONTACT_ACTION} lands")
+    else:
+        note = [n for n in sec.walk(False) if n.get("role") == "status" and "ok" in n.classes]
+        if len(note) != 1 or not "".join(note[0].texts()).strip():
+            p.append(f"N15 {f}: the thank-you note shown after sending (role=\"status\" class=\"ok\") is gone or empty")
+    ran = "\n".join(_own_scripts(base, root))
+    if not re.search(r"""has\(\s*["']sent["']\s*\)""", ran) or not re.search(r"""classList\.add\(\s*["']sent["']\s*\)""", ran):
+        p.append(f"N15 {f}: no script shows the 'sent' state for {CONTACT_ACTION} any more")
+    if not re.search(r"\.sent\s[^{]*\.ok\s*\{[^}]*display\s*:\s*block", text) or not re.search(r"\.sent\s[^{]*form[^{]*\{[^}]*display\s*:\s*none", text):
+        p.append(f"N15 {f}: the styles for the 'sent' state (show the note, hide the form) are gone")
+    return p
+
+
+# ----------------------------------------------------------------------------- N23 the code on /widget is widget.js
+WIDGET_BOX = re.compile(r"""<textarea\b(?=[^>]*\bid\s*=\s*["']src["'])[^>]*>(.*?)</textarea\s*>""", re.S | re.I)
+
+
+def widget_code(base):
+    """N23: the code box on /widget holds widget.js itself, every byte (PLAN 2.7.4, Phase 3B). A reader copies that
+    box into Scriptable, so a box that drifted from the file would hand out a widget nobody tested."""
+    f = "widget.html"
+    if not (os.path.isfile(os.path.join(base, f)) and os.path.isfile(os.path.join(base, "widget.js"))):
+        return [f"N23 {f}: the widget page or widget.js is missing"]
+    page = _bytes(base, f).decode("utf-8", "replace")
+    box = WIDGET_BOX.findall(page)
+    if len(box) != 1:
+        return [f"N23 {f}: the page must hold one code box (<textarea id=\"src\">), found {len(box)}"]
+    shown, code = html_lib.unescape(box[0]), _bytes(base, "widget.js").decode("utf-8", "replace")
+    if shown != code:
+        at = next((i for i, (x, y) in enumerate(zip(shown, code)) if x != y), min(len(shown), len(code)))
+        return [f"N23 {f}: the code in the box is not widget.js (the box holds {len(shown):,} characters, the file {len(code):,}; "
+                f"they part at character {at}: {shown[at:at + 40]!r} against {code[at:at + 40]!r})"]
+    if "readonly" not in re.search(r"<textarea\b[^>]*\bid\s*=\s*[\"']src[\"'][^>]*>", page, re.I).group(0):
+        return [f"N23 {f}: the code box is no longer read-only, so a stray key could change the code before it is copied"]
+    return []
 
 
 # ------------------------------------------------------------------------------- N13 the service worker's handover
@@ -1269,6 +1403,6 @@ def run(build, root=None):
     p = apply_day_one(sizes(build) + titles(build), live)
     for rule in (lambda: private_files_blocked(build, root), js_syntax, feed_formats, calendar_ids, sitemap, v1_addresses_kept,
                  stage_guard, noindex, own_hosts_only, no_cookies, contrast,
-                 json_ld, share_tags, analytics, events, sw_handover, lambda: sw_headers(_read(build, "netlify.toml")), js_off, nosnippet):
+                 json_ld, share_tags, analytics, events, contact_form, widget_code, sw_handover, lambda: sw_headers(_read(build, "netlify.toml")), js_off, nosnippet):
         p += rule() if rule.__name__ == "<lambda>" else rule(build)
     return p

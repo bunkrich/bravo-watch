@@ -23,6 +23,7 @@ as NOT RUN and the run fails (R-07). It is never skipped silently.
 import argparse
 import datetime as dt
 import difflib
+import hashlib
 import json
 import os
 import re
@@ -347,6 +348,94 @@ def check_show_views(main_dir, v2_dir, now, path=None):
     return out
 
 
+# ---------------------------------------------------------------------------------- /me and the beta page, in a browser
+# Phase 3B. Both pages draw their words with their own script, so the built HTML cannot show that v2 says what main
+# says. Each is opened in headless Chrome on both sides and walked through every state it has; after each step the
+# page is read back and compared block for block (facts.compare_utility), with what the step left behind: the stored
+# switch on /me; on the beta page the stage picked, the address, and the link the Copy button offers.
+ME_PLAN = r"""[
+  ["as it opens", function(){}, snap],
+  ["after its button", function(){tap("#b")}, snap],
+  ["after its button again", function(){tap("#b")}, snap]
+]"""
+ME_SNAP = 'function snap(){return JSON.stringify({html:d.body.outerHTML,stored:localStorage.getItem("umami.disabled")})}'
+BETA_STAGES = ["premiere", "finale", "reunion2", "reunion3", "all"]   # PLAN 2.7.5: every ?through= value
+BETA_PLAN = "[\n" + ",\n".join(
+    ['  ["opened at ?through=reunion2", function(){}, snap]']
+    + ['  ["%s picked", function(){pick("%s")}, snap]' % (x, x) for x in BETA_STAGES]
+    + ['  ["Back", function(){history.back()}, snap]',
+       '  ["an address with a stage nobody knows", function(){history.pushState(null,"","?through=nonsense");dispatchEvent(new PopStateEvent("popstate"))}, snap]',
+       '  ["an address with no stage", function(){history.pushState(null,"",location.pathname);dispatchEvent(new PopStateEvent("popstate"))}, snap]',
+       '  ["Copy this timeline", function(){clip(true);pick("finale");tap("#share")}, snap]',
+       '  ["Copy this timeline, in a browser that will not copy", function(){clip(false);pick("reunion3");tap("#share")}, snap]']) + "\n]"
+# headless Chrome will not copy for a page nobody is looking at, so the clipboard is a stand-in: one that takes the
+# link and one that refuses it, the same on both sides
+BETA_SNAP = ('function pick(v){var c=q("#cut");c.value=v;c.dispatchEvent(new Event("change"))}\n'
+             '  function clip(ok){window.__clip=[];Object.defineProperty(navigator,"clipboard",{configurable:true,value:{writeText:function(t){'
+             'if(!ok)return Promise.reject(new Error("no"));__clip.push(t.replace(location.origin,""));return Promise.resolve()}}})}\n'
+             '  function snap(){var l=q("#link");return JSON.stringify({html:d.body.outerHTML,picked:q("#cut").value,address:location.search,'
+             'entries:d.querySelectorAll("#timeline article:not([hidden])").length,status:q("#status").textContent,copied:window.__clip||null,'
+             'link:l.hidden?null:l.value.replace(location.origin,"")})}')
+UTILITY_VIEWS = [("me.html", "/me", "/", ME_PLAN, ME_SNAP), ("beta/slc-receipts/index.html", "/beta/slc-receipts/", "/?through=reunion2", BETA_PLAN, BETA_SNAP)]
+_DRAWN = {}   # these pages do not change from one fixture day to the next, so one drawing serves every case with the same two files
+
+
+def utility_views(main_dir, v2_dir, now, path=None):
+    """{page: (main's steps, v2's steps)}, each step {name, note}. Raises drawing.DrawError."""
+    ids = {main_dir: build_id(main_dir), v2_dir: build_id(v2_dir)}
+    out = {}
+    for page, _, start, plan, snap in UTILITY_VIEWS:
+        both = []
+        for side in (main_dir, v2_dir):
+            data = read(os.path.join(side, page))
+            key = (page, hashlib.sha256(data.replace(ids[side].encode(), b"<BUILD>") if ids[side] else data).hexdigest())
+            if key not in _DRAWN:
+                _DRAWN[key] = drawing.draw_file(side, page, now, start=start, taps=drawing.steps(plan, before=snap), budget=12000, path=path)["steps"]
+            both.append(_DRAWN[key])
+        out[page] = tuple(both)
+    return out
+
+
+def check_utility_views(main_dir, v2_dir, now, path=None):
+    """/me in both its states and the beta page at every ?through= stage, drawn in headless Chrome on both sides and
+    compared as shown (Phase 3B)."""
+    try:
+        drawn = utility_views(main_dir, v2_dir, now, path)
+    except (drawing.DrawError, OSError) as ex:
+        return [f"/me and the beta page in a browser: NOT RUN. {ex}. Parity fails rather than skip them (R-07)"]
+    out = []
+    for page, address, _, _, _ in UTILITY_VIEWS:
+        A, B = drawn[page]
+        if [s["name"] for s in A] != [s["name"] for s in B] or not A:
+            out.append(f"{address} in a browser: the two sides did not run the same steps")
+            continue
+        states = {"main": [], "v2": []}
+        for a, b in zip(A, B):
+            try:
+                na, nb = json.loads(a["note"]), json.loads(b["note"])
+            except ValueError:
+                out.append(f"{address} in a browser, {a['name']}: the page could not be read back")
+                continue
+            out += [f"{address} in a browser, {a['name']}: {x}" for x in facts.compare_utility(page, na.pop("html"), nb.pop("html"), drawn=True)]
+            out += [f"{address} in a browser, {a['name']}: main's page leaves {k} = {na[k]!r} and v2's leaves {nb.get(k)!r}" for k in sorted(na) if na[k] != nb.get(k)]
+            states["main"].append(na)
+            states["v2"].append(nb)
+        # the steps did something: a drawing in which nothing ever changed would compare as equal and prove nothing
+        for side, got in states.items():
+            if page == "me.html" and [x.get("stored") for x in got] != [None, "1", None]:
+                out.append(f"/me in a browser: on {side} the button should switch the stored opt-out on and off again; it went {[x.get('stored') for x in got]}")
+            if page != "me.html" and got:
+                by = {x.get("picked"): x.get("entries") for x in got[1:6]}
+                if set(by) != set(BETA_STAGES) or not (0 < by["premiere"] < by["all"]) or sorted(by.values()) != [by[k] for k in BETA_STAGES]:
+                    out.append(f"{address} in a browser: on {side} the five stages should show more of the timeline one after the other; they showed {by}")
+                if [x.get("picked") for x in got[6:9]] != ["reunion3", "premiere", "premiere"]:
+                    out.append(f"{address} in a browser: on {side} Back, an unknown stage and no stage should give reunion3, premiere, premiere; they gave {[x.get('picked') for x in got[6:9]]}")
+                copies = [(x.get("copied"), x.get("link")) for x in got[9:11]]
+                if copies != [(["/?through=finale"], None), ([], "/?through=reunion3")]:
+                    out.append(f"{address} in a browser: on {side} Copy this timeline should copy the link with the stage, and show it selected when the browser will not copy; it gave {copies}")
+    return out
+
+
 def check_migrated_list(v2_dir, rows):
     """The pages the build's own checks hold as v2's (output.migrated) are exactly the pages compared as facts here."""
     output = _migrated(v2_dir)
@@ -548,10 +637,48 @@ def check_rules_in_step(main_dir, v2_dir):
     return out
 
 
+# The three analytics values (N07, PLAN 2.7.3). Each of v1's pages pastes its own loader, with the Cloudflare token, the
+# Umami website ID and data-domains written into it. v2 keeps them once, in the shared script every public page loads.
+# Since Phase 3B no page on v2 carries a loader, so nothing built on v2 shows that its values are still main's: this
+# does. main's side is read off /about, /widget and /developers, the pages this phase moved. (main's homepage also
+# lists the site's old address in data-domains; v2 dropped that on purpose in Phase 2: PLAN 2.7.10, "one data-domains
+# value everywhere", and N07 fails on the old address.)
+ANALYTICS_MAIN = ["about.html", "widget.html", "developers.html"]
+ANALYTICS_V2 = ["assets/site.js"]
+
+
+def analytics_values(base, files=None):
+    """{what: every value of it found} in the files of one build that load the analytics (v2's shared script by default)."""
+    output = _migrated(base)
+    out = {"Cloudflare token": set(), "Umami website ID": set(), "data-domains value": set()}
+    for f in (files if files is not None else ANALYTICS_V2):
+        full = os.path.join(base, f)
+        if not os.path.isfile(full):
+            continue
+        text = read(full).decode("utf-8", "replace")
+        if output.UMAMI_SCRIPT not in text and output.CF_HOST not in text:
+            continue
+        for name, rx in (("Cloudflare token", output._CF), ("Umami website ID", output._UM), ("data-domains value", output._DM)):
+            out[name] |= set(rx.findall(text))
+    return {k: sorted(v) for k, v in out.items()}
+
+
+def check_analytics_values(main_dir, v2_dir):
+    a, b = analytics_values(main_dir, ANALYTICS_MAIN), analytics_values(v2_dir)
+    out = []
+    for name in a:
+        if len(a[name]) != 1:
+            out.append(f"analytics: main's /about, /widget and /developers should send one {name}; found {a[name] or 'none'}, so there is nothing to hold v2 to")
+        elif b[name] != a[name]:
+            out.append(f"analytics: main's pages send the {name} {a[name][0]!r} and v2's shared script sends {b[name] or 'none'}")
+    return out
+
+
 def both_sides_checks(main_dir, v2_dir):
     """Returns (name, problems) pairs. The feed-format and old-address checks live in src/checks and join in here."""
     out = [("calendar IDs (N10)", check_calendar(main_dir, v2_dir)),
-           ("rules in step with main (C01 to C69, V01 to V20)", check_rules_in_step(main_dir, v2_dir))]
+           ("rules in step with main (C01 to C69, V01 to V20)", check_rules_in_step(main_dir, v2_dir)),
+           ("the analytics values v2's shared script sends are the ones main's /about, /widget and /developers send (N07)", check_analytics_values(main_dir, v2_dir))]
     try:
         sys.path.insert(0, v2_dir)
         try:
@@ -667,6 +794,7 @@ def run_case(case, main_dir, v2_dir, rules, path=None, keep_out=None):
     checks = both_sides_checks(main_dir, v2_dir)
     checks.append(("homepage views drawn in a browser: Bravo, Peacock, each with Past 7 days (PLAN 6.3)", check_views(main_dir, v2_dir, case["now"], path)))
     checks.append(("show pages and /wwhl drawn in a browser at four moments: the card rolls forward the same on both sides (PLAN 2.7.7)", check_show_views(main_dir, v2_dir, case["now"], path)))
+    checks.append(("/me in both states and the beta page at every ?through= stage, drawn in a browser on both sides (Phase 3B)", check_utility_views(main_dir, v2_dir, case["now"], path)))
     checks.append(("the pages compared as facts are the pages the build's checks hold as v2's", check_migrated_list(v2_dir, rows)))
     if case.get("data"):
         checks.append(("recorded calendar IDs still match main (N10)", check_recorded_ids(case["data"], main_dir)))

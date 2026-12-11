@@ -1,5 +1,7 @@
 """What a page tells a visitor, read off the HTML as a flat list of facts (PLAN 6.3): the homepage (Phase 2) and,
 since Phase 3A, every show page, /wwhl and /holiday-schedule (v1_show, v1_holiday, compare_show_pages, further down).
+Since Phase 3B the six utility pages too (/about, /me, /widget, /developers, the 404 page and the beta page): they
+state no schedule facts, so they are compared as what they say, block of words for block of words (the last part).
 
 Two readers, one vocabulary:
 
@@ -24,6 +26,7 @@ What is NOT a fact (PLAN 6.3: order of sections, class names, wording of labels)
   - "ET" after a time (v2 writes it everywhere; v1 only in some places). A time without it reads the same
 """
 import datetime as dt
+import html as html_lib
 import os
 import json
 import re
@@ -769,7 +772,153 @@ def showpage(path, main_bytes, v2_bytes):
     return compare_show_pages(a, b, holiday=path == "holiday-schedule.html") + head_differences(a, b)
 
 
-READERS = {"homepage": homepage, "showpage": showpage}
+# ============================================================================================================
+# Phase 3B: /about, /me, /widget, /developers, the 404 page and /beta/slc-receipts/
+# ============================================================================================================
+# These pages hold no schedule: they are words, links, a form, a box of code. v2 rebuilds their look and keeps what they
+# say, so nothing on them is tagged; they are compared whole. A page is read as its blocks of words: every element that
+# holds words of its own gives one block, the words of everything inside it included ("Created by Brent Unkrich, an
+# independent ..." is one block; so is a button's label, a table cell, an <option>). Main's side is its whole <body>
+# (v1's small bar and footer were written into each page); v2's side is its <main>, because the bar and footer around
+# it are the shared ones every v2 page has. The two lists of blocks must be equal, counting repeats, except for the
+# blocks listed per page below, each with its reason. A listed block that is no longer there fails too, so the lists
+# cannot go stale.
+#
+# What is compared besides the words:
+#   - links: every address main's page links to, v2's page links to; every link in v2's <main> is one main had, with the
+#     same rel and target
+#   - anchors: every id main's page has (#contact, #privacy, #schedule-json, #copy ...), v2's page has
+#   - the contact form and its thank-you note: the same bytes (PLAN 2.7.8)
+#   - the code box on /widget: the same characters (and check N23 holds it to widget.js)
+#   - the <head>, tag for tag, except the tags listed per page
+# /me and the beta page draw their words in the browser, so their built HTML is only half the story: parity opens both
+# on both sides in headless Chrome and compares what is on show in each state (tests/parity/run.py, check_utility_views).
+_BAR = "v1's own small bar; v2 has the shared bar, whose mark links home"
+_HOME = "v1's footer was one link home; v2 has the shared footer, and its bar links home"
+_SITE_NAME = "v2 adds the site's name to the share tags of every public page (PLAN 2.7.9, check N06); v1 had none here"
+_NOTCH = "the beta page takes the shared <head>: the viewport and Home Screen tags every other page has"
+UTILITY = {
+    "about.html": {
+        "main_only": {"Clubhouse Tonight": _BAR, "clubhousetonight.com": _HOME},
+        "head": {"meta og:site_name": _SITE_NAME},
+    },
+    "widget.html": {
+        "main_only": {"Clubhouse Tonight": _BAR,
+                      "Times are Eastern. Not affiliated with Bravo, NBCUniversal, Peacock or Scriptable. · About & contact":
+                          "v1's footer line. v2 says the sentence as the last line of the page (below), and the link to About is in the shared footer"},
+        "v2_only": {"Times are Eastern. Not affiliated with Bravo, NBCUniversal, Peacock or Scriptable.": "v1's footer sentence, word for word, now the last line of the page"},
+        "head": {"meta og:site_name": _SITE_NAME},
+    },
+    "developers.html": {
+        "main_only": {"Clubhouse Tonight": _BAR, "clubhousetonight.com · About & contact": "v1's footer: a link home and a link to About. Both are in v2's shared bar and footer"},
+        "head": {"meta og:site_name": _SITE_NAME},
+    },
+    "404.html": {},
+    "me.html": {},
+    "beta/slc-receipts/index.html": {
+        "main_only": {"Clubhouse Tonight": _BAR, "❄": "v1's decoration above the title (a snowflake, hidden from screen readers). v2's page is lit in the show's colours"},
+        # v1's built page is empty until its script runs. v2's holds the first stage (the season premiere) in its HTML,
+        # so the page reads with JavaScript off and nothing later is spoiled. Built, v2 may say more than main; drawn
+        # in a browser, each stage must say exactly what main's says (check_utility_views).
+        "built_more": True,
+        "head": {"meta viewport": _NOTCH, "meta apple-mobile-web-app-capable": _NOTCH, "meta mobile-web-app-capable": _NOTCH, "meta apple-mobile-web-app-status-bar-style": _NOTCH},
+    },
+}
+
+
+def blocks(node, hidden=False):
+    """The blocks of words under node, in page order: one for every element that holds words of its own."""
+    out = []
+    for k in node.kids:
+        if isinstance(k, str) or k.tag in dom.UNSEEN or (k.hidden and not hidden):
+            continue
+        if any(isinstance(x, str) and x.strip() for x in k.kids):
+            t = k.text
+            if t:
+                out.append(t)
+        else:
+            out += blocks(k, hidden)
+    return out
+
+
+def _anchors(node, seen=True):
+    """Every link under node as (address, rel, target). seen=True leaves out links under a hidden part, as blocks() does."""
+    return {(a.get("href"), " ".join(sorted((a.get("rel") or "").split())), a.get("target") or "")
+            for a in node.walk(seen) if a.tag == "a" and a.get("href") and not a.get("href").startswith("#")}
+
+
+_FORM = re.compile(r"<form\b.*?</form\s*>", re.S | re.I)
+_SENT_NOTE = re.compile(r"""<div\b[^>]*\brole\s*=\s*["']status["'][^>]*>.*?</div\s*>""", re.S | re.I)
+_CODE_BOX = re.compile(r"<textarea\b[^>]*>(.*?)</textarea\s*>", re.S | re.I)
+
+
+def compare_utility(page, main_html, v2_html, drawn=False):
+    """Everything that differs between main's utility page and v2's. Empty = they say the same.
+    drawn=True is for a page a browser has drawn (both sides' <body>, as it then reads): the built-page allowance
+    ("built_more") does not apply, and the head and the raw bytes are not looked at again."""
+    rules = UTILITY.get(page)
+    if rules is None:
+        return [f"no rules for the utility page {page} (tests/parity/facts.py, UTILITY), so it cannot be compared"]
+    A, B = dom.parse(main_html), dom.parse(v2_html)
+    a_body, b_main = A.one("body") or A, B.one("main")
+    if b_main is None:
+        return ["v2's page has no <main>"]
+    from collections import Counter
+    fa, fb = Counter(blocks(a_body)), Counter(blocks(b_main))
+    if sum(fa.values()) < 3 or sum(fb.values()) < 3:
+        return [f"too few words were read to compare anything (main {sum(fa.values())} blocks, v2 {sum(fb.values())}): a reader has lost the page"]
+    out = []
+    for side, got, key in (("main", fa, "main_only"), ("v2", fb, "v2_only")):
+        for text in rules.get(key, {}):
+            if got[text] < 1:
+                out.append(f"{side}'s page no longer says {text[:70]!r}, which is listed as a difference made on purpose: take it off the list (UTILITY in tests/parity/facts.py)")
+            else:
+                got[text] -= 1
+    more_ok = rules.get("built_more") and not drawn
+    out += [f"only main says {t[:110]!r}" for t, n in sorted((fa - fb).items()) for _ in range(n)]
+    if not more_ok:
+        out += [f"only v2 says {t[:110]!r}" for t, n in sorted((fb - fa).items()) for _ in range(n)]
+    la, lb_main, lb_all = _anchors(a_body), _anchors(b_main), {x[0] for x in _anchors(B, seen=False)}
+    out += [f"main's page links to {u} and v2's page links to it nowhere" for u in sorted({x[0] for x in la} - lb_all)]
+    extra = set() if more_ok else lb_main - la
+    out += [f"v2's page links to {u} (rel {r or 'none'}, target {t or 'none'}) and main's has no such link" for u, r, t in sorted(extra)]
+    ids = lambda root: {n.get("id") for n in root.walk(False) if n.get("id")}
+    out += [f"main's page has the anchor #{i} and v2's has none: a link to it would land at the top" for i in sorted(ids(a_body) - ids(B))]
+    if drawn:
+        return out
+    fa_, fb_ = _FORM.findall(main_html), _FORM.findall(v2_html)
+    if fa_ != fb_:
+        out.append(f"the form's markup differs (main has {len(fa_)} form(s), v2 {len(fb_)}): it must be the same byte for byte (PLAN 2.7.8)")
+    if fa_ and _SENT_NOTE.findall(main_html) != _SENT_NOTE.findall(v2_html):
+        out.append("the thank-you note shown after the form is sent differs: it must be the same byte for byte")
+    ca, cb = _CODE_BOX.findall(main_html), _CODE_BOX.findall(v2_html)
+    unesc = lambda boxes: [html_lib.unescape(x) for x in boxes]   # the two builds escape an apostrophe differently; a browser reads the same character
+    if unesc(ca) != unesc(cb):
+        out.append("the code in the box differs between main's page and v2's")
+    return out
+
+
+def head_differences_but(main_html, v2_html, allowed):
+    """head_differences, less the tags a page changes on purpose: {kind: reason}. One that no longer differs fails."""
+    diffs = head_differences(main_html, v2_html)
+    out = []
+    for kind, _ in allowed.items():
+        hit = [d for d in diffs if f"<{kind}>" in d]
+        if not hit:
+            out.append(f"head: <{kind}> is listed as a difference made on purpose and no longer differs: take it off the list (UTILITY in tests/parity/facts.py)")
+        diffs = [d for d in diffs if d not in hit]
+    return diffs + out
+
+
+def utility(path, main_bytes, v2_bytes):
+    """The manifest's "utility" reader: /about, /me, /widget, /developers, the 404 page or the beta page as main has
+    it against v2's built page: every block of words, the links, the anchors, the form and the code box, and the
+    two pages' <head> tag for tag."""
+    a, b = main_bytes.decode("utf-8", "replace"), v2_bytes.decode("utf-8", "replace")
+    return compare_utility(path, a, b) + head_differences_but(a, b, UTILITY.get(path, {}).get("head", {}))
+
+
+READERS = {"homepage": homepage, "showpage": showpage, "utility": utility}
 
 
 if __name__ == "__main__":

@@ -134,15 +134,22 @@ class Starting(Base):
 
     def test_every_phase_2_rule_is_in_the_run(self):
         src = read(os.path.join(ROOT, "src", "checks", "output.py"))
-        for fn in ("json_ld", "share_tags", "analytics", "events", "sw_handover", "sw_headers", "js_off", "nosnippet"):
+        for fn in ("json_ld", "share_tags", "analytics", "events", "contact_form", "widget_code", "sw_handover", "sw_headers", "js_off", "nosnippet"):
             self.assertRegex(src.split("def run(build, root=None):")[1], r"\b%s\b" % fn, f"{fn} is not called by run()")
 
     def test_the_pages_v2_builds_so_far(self):
-        """Phase 2: the homepage. Phase 3A: /wwhl, /holiday-schedule and the show pages, whose set follows data.js."""
-        self.assertEqual(output.MIGRATED, ["index.html", "wwhl.html", "holiday-schedule.html"])
+        """Phase 2: the homepage. Phase 3A: /wwhl, /holiday-schedule and the show pages, whose set follows data.js.
+        Phase 3B: /about, /widget and /developers, and three pages kept out of search and out of the stats on purpose
+        (/me, the 404 page, the beta page), which the checks hold as v2's too."""
+        self.assertEqual(output.MIGRATED, ["index.html", "wwhl.html", "holiday-schedule.html", "about.html", "widget.html", "developers.html"])
+        self.assertEqual(output.UNLISTED, ["me.html", "404.html", "beta/slc-receipts/index.html"])
         built = json.loads(read(os.path.join(ROOT, "showpages.json")))
         self.assertGreater(len(built), 3)
-        self.assertEqual(sorted(output.migrated(ROOT)), sorted(set(["index.html", "holiday-schedule.html"] + [p + ".html" for p in built])))
+        self.assertEqual(sorted(output.migrated(ROOT)), sorted(set(output.MIGRATED + output.UNLISTED + [p + ".html" for p in built])))
+        for f in output.UNLISTED:
+            self.assertTrue(any(r.match(f) for r in output.NOINDEX_PAGES), f"{f} is left out of N06 and N07, so N16 must hold its robots tag")
+        for f in output.UTILITY:
+            self.assertNotIn(f, dict(output.show_pages(ROOT)), f"{f} is not a show's schedule")
         self.assertEqual(dict(output.show_pages(ROOT))["wwhl.html"], "wwhl")
         self.assertEqual(dict(output.show_pages(ROOT))["holiday-schedule.html"], "holiday")
         self.assertNotIn("index.html", dict(output.show_pages(ROOT)))
@@ -276,13 +283,18 @@ class N03PrivateFiles(Base):
                       "N03 secrets.py: it is not on the public list, but /secrets.py is not blocked by a 404 rule in netlify.toml")
 
     def test_the_gap_v1_had_a_template_open_at_its_short_address(self):
-        """Until Dec 9, 2026 the build templates were blocked at /x.html but open at /x. template.html is retired on
-        v2 (D-02), so the two templates that are still here show the rule: each needs both of its addresses blocked."""
-        self.assertFalse(os.path.exists(self.p("template.html")))
+        """Until Dec 9, 2026 the build templates were blocked at /x.html but open at /x. All three are retired on v2
+        (template.html in Phase 2, D-02; the widget and developers templates in Phase 3B), and main keeps them until
+        cutover, so their rules stay in netlify.toml. A copy that comes back (a bad merge) shows the rule: each
+        needs both of its addresses blocked."""
+        for name in ("template", "widget.tpl", "developers.tpl"):
+            self.assertFalse(os.path.exists(self.p(name + ".html")), name)
         for name in ("widget.tpl", "developers.tpl"):
-            with self.subTest(template=name), self.changed("netlify.toml", lambda s: without_rule(s, "/" + name)):
-                self.assertEqual(output.private_files_blocked(self.site),
-                                 [f"N03 {name}.html: it is not on the public list, but /{name} is not blocked by a 404 rule in netlify.toml"])
+            with self.subTest(template=name), self.changed(name + ".html", lambda s: "<!doctype html><title>TEST FIXTURE</title>"):
+                self.assertEqual(output.private_files_blocked(self.site), [])
+                with self.changed("netlify.toml", lambda s: without_rule(s, "/" + name)):
+                    self.assertEqual(output.private_files_blocked(self.site),
+                                     [f"N03 {name}.html: it is not on the public list, but /{name} is not blocked by a 404 rule in netlify.toml"])
 
     def test_a_template_that_comes_back_is_still_blocked(self):
         """main keeps template.html until cutover, so its two rules stay in netlify.toml: a copy that reappears here
@@ -930,7 +942,9 @@ class N06ShareTags(Home):
             name, what = re.match(r"^N06 (\S+): (?:the page has no )?(og:\w+|twitter:card|the canonical address)", m).groups()
             lacking.setdefault(what, set()).add(name)
         self.assertEqual(lacking.get("the canonical address", set()), set(), "every indexed page has its canonical address today")
-        self.assertEqual({f for f in lacking.get("og:site_name", set()) if not f.startswith("extras/")}, {"about.html", "developers.html", "widget.html"})
+        self.assertEqual({f for f in lacking.get("og:site_name", set()) if not f.startswith("extras/")}, set(),
+                         "about, widget and developers lacked og:site_name until Phase 3B migrated them; only Extras pages are left")
+        self.assertEqual({f for f in rest if not f.startswith("extras/")}, set(), "every indexed page outside Extras is v2's now")
         self.assertTrue(all(f.startswith("extras/") for f in lacking.get("twitter:card", set()) | lacking.get("og:image", set())), lacking)
 
 
@@ -947,10 +961,16 @@ class N07Analytics(Home):
                  "N07 assets/site.js: the Cloudflare token is '00000000000000000000000000000000', and the only one allowed is 'e327c2f1f9b24f13bec12fed2dfbdeb0'",
                  "the Cloudflare token in the shared script was changed", "N07 a token")
 
-    def test_the_umami_id_on_a_page_v1_still_builds(self):
-        self.one("about.html", self.swap(output.UMAMI_ID, "00000000-0000-0000-0000-000000000000"),
-                 "N07 about.html: the Umami website ID is '00000000-0000-0000-0000-000000000000', and the only one allowed is 'cfb9dce1-a6ac-41b5-8f97-0c982d277fe9'",
-                 "the Umami ID on the About page was changed", "N07 b id")
+    def test_the_umami_id_on_a_page_that_pastes_its_own_loader(self):
+        """Since Phase 3B no page carries a loader of its own (v1 pasted one into about, widget and developers). One
+        that comes back, on any page, is held to the same three values and to the opt-out."""
+        self.assertEqual([f for f in output.pages(self.site) if output.UMAMI_SCRIPT in read(self.p(f))], [])
+        loader = ('<script>(()=>{let me=false;try{me=!!localStorage.getItem("umami.disabled")}catch(e){}if(me)return;'
+                  'const s=document.createElement("script");s.src="https://cloud.umami.is/script.js";s.dataset.websiteId="00000000-0000-0000-0000-000000000000";'
+                  's.dataset.domains="clubhousetonight.com,www.clubhousetonight.com";document.head.appendChild(s)})();</script>')
+        self.one("extras/index.html", self.swap("</body>", loader + "</body>"),
+                 "N07 extras/index.html: the Umami website ID is '00000000-0000-0000-0000-000000000000', and the only one allowed is 'cfb9dce1-a6ac-41b5-8f97-0c982d277fe9'",
+                 "a page pasted its own Umami loader, with another website ID", "N07 b id")
 
     def test_the_one_data_domains_value(self):
         self.one("assets/site.js", self.swap('DOMAINS = "clubhousetonight.com,www.clubhousetonight.com"', 'DOMAINS = "clubhousetonight.com"'),
@@ -965,9 +985,10 @@ class N07Analytics(Home):
                  "N07 assets/site.js: it loads the analytics script but its Umami website ID could not be found")
 
     def test_the_owners_opt_out(self):
-        self.one("about.html", lambda s: s.replace("umami.disabled", "umami.off"),
-                 "N07 about.html: it loads analytics without reading umami.disabled first, so /me would no longer keep the owner's own visits out",
-                 "the About page stopped reading the owner's opt-out", "N07 d opt-out")
+        self.one("assets/site.js", lambda s: s.replace("umami.disabled", "umami.off"),
+                 ["N07 assets/site.js: it loads analytics without reading umami.disabled first, so /me would no longer keep the owner's own visits out",
+                  "N07 index.html: /?me no longer sets umami.disabled on the homepage"],
+                 "the shared script stopped reading the owner's opt-out", "N07 d opt-out")
         self.one("me.html", lambda s: s.replace("umami.disabled", "umami.off"),
                  "N07 me.html: /me no longer sets umami.disabled, so it cannot turn the owner's own visits off",
                  "/me stopped setting umami.disabled", "N07 e me")
@@ -976,18 +997,22 @@ class N07Analytics(Home):
 
     def test_the_homepage_must_still_load_both(self):
         self.one("assets/site.js", lambda s: re.sub(r'\n[^\n]*s\.src = "https://cloud\.umami\.is/script\.js"[^\n]*', "", s, count=1),
-                 [f"N07 {f}: the {'homepage' if f == 'index.html' else 'page'}'s scripts no longer load Umami" for f in output.migrated(self.site)],   # every page v2 builds runs the shared script
+                 [f"N07 {f}: the {'homepage' if f == 'index.html' else 'page'}'s scripts no longer load Umami" for f in output.migrated(self.site) if f not in output.UNLISTED],   # every public page v2 builds runs the shared script
                  "the line that loads Umami was removed from the shared script", "N07 f loads")
 
     def test_the_three_values_are_the_ones_v1s_pages_use(self):
-        """The allowed values are not invented here: they are what every page main builds sends today. (Bing's tag is
-        held the same way by the parity script, which compares the homepage's <head> with main's tag for tag.)"""
-        v1_built = [f for f in output.pages(self.site) if f not in output.migrated(self.site) and output.UMAMI_SCRIPT in read(self.p(f))]
-        self.assertGreaterEqual(len(v1_built), 3)   # about, widget and developers since Phase 3A moved the show pages; the show pages' values are held by N07 itself
-        for name in v1_built:
-            page = read(self.p(name))
-            for value in (output.CF_TOKEN, output.UMAMI_ID, output.DOMAINS):
-                self.assertIn(value, page, name)
+        """The allowed values are not invented here: they are what every page main builds sends today. Until Phase 3B
+        that was read off the pages v1 still built on v2 (about, widget, developers). They are v2's now and carry no
+        loader, so the proof moved to where main is at hand: every parity run reads the three values out of main's own
+        pages and compares them with the ones v2's shared script sends (check_analytics_values, proved in
+        tests/test_parity.py). Here: the one place v2 keeps them holds exactly the allowed three."""
+        self.assertEqual([f for f in output.pages(self.site) if f not in output.migrated(self.site) and output.UMAMI_SCRIPT in read(self.p(f))], [])
+        shared = read(self.p("assets/site.js"))
+        for rx, value in ((output._CF, output.CF_TOKEN), (output._UM, output.UMAMI_ID), (output._DM, output.DOMAINS)):
+            self.assertEqual(sorted(set(rx.findall(shared))), [value])
+        sys.path.insert(0, os.path.join(ROOT, "tests", "parity"))
+        import run as parity
+        self.assertEqual(parity.analytics_values(self.site), {"Cloudflare token": [output.CF_TOKEN], "Umami website ID": [output.UMAMI_ID], "data-domains value": [output.DOMAINS]})
 
 
 class N08Events(Home):
