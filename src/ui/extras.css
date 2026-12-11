@@ -1,6 +1,7 @@
-/* Clubhouse Extras on v2 (Phase 4A): what only the Extras pages need, on top of /assets/site.css.
+/* Clubhouse Extras on v2 (Phases 4A and 4B): what only the Extras pages need, on top of /assets/site.css.
    Copied from the approved Phase D mockup stylesheet (v2-design/ui.css: the hub, the Christmas guide, Trip Atlas);
-   the Iconic page and the episode guide were never mocked, so they are put together from the same parts.
+   the Iconic page, the episode guide, the Watch guide and the franchise guides were never mocked, so they are put
+   together from the same parts (D-26, D-28).
    Built into /assets/extras.css by src/build/assets.js and loaded by the Extras pages only, so the stylesheet every
    schedule page loads stays inside its budget (check N01). The service worker saves it the first time a page asks.
    No light-dark() and no theme switch (D-11): colours are tokens, with the dark values in the media query. */
@@ -120,6 +121,7 @@ h2.sec .dot{width:14px;height:14px;margin-right:6px}
 .people li{font-size:14px;background:var(--track);border-radius:999px;padding:5px 12px}
 @media (min-width:900px){.epc .in{grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px 28px}.epc .in>.full{grid-column:1/-1}}
 .badges{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:13px;color:var(--mute);margin-top:14px}
+.badges+.cred{margin-top:16px}.cred+.acts{margin-top:14px}
 /* ---------- Trip Atlas ---------- */
 .filters{padding:12px;display:grid;gap:10px}
 .filters .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -209,3 +211,110 @@ button.trip[aria-current=true]{border-color:var(--accent);box-shadow:0 0 0 2px v
 #tip.shown{opacity:1}
 #tip b{display:block;font-size:14px}
 @media (max-width:759.98px){.atlas{height:56vh}}
+/* ---------- the Watch guide: the planner ---------- */
+.planner{display:grid;gap:14px;align-items:start}
+@media (min-width:900px){.planner{grid-template-columns:minmax(0,5fr) minmax(0,7fr)}}
+.ctl{padding:18px}
+.field+.field{margin-top:16px}
+.lab{display:block;font-size:13px;font-weight:600;color:var(--mute);margin-bottom:8px}
+.ctl .seg{display:flex}
+.ctl .seg button{flex:1;font-size:14px;font-weight:700;padding:0 8px;min-height:44px}
+.rg{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.rg b{font-family:var(--num);font-size:17px;font-variant-numeric:tabular-nums}
+.ctl input[type=range]{display:block;width:100%;height:44px;margin:0;accent-color:var(--fill2);cursor:pointer}
+.tix{display:grid;gap:14px}
+/* the plan: a card lit by the picked show's colour, or by the brand's when the plan is every show */
+.tkt{--c1:var(--accent);padding:clamp(18px,3vw,28px);background:radial-gradient(90% 70% at 0 0,color-mix(in srgb,var(--c1) 16%,transparent),transparent 70%),var(--card)}
+.tkt::before{content:"";position:absolute;left:-1px;top:22px;bottom:22px;width:3px;border-radius:3px;background:var(--c1);box-shadow:0 0 12px var(--c1)}
+.tk-name{font-size:clamp(26px,3.4vw,36px);font-weight:800;letter-spacing:-.04em;line-height:1.05;text-wrap:balance}
+.tk-sub{color:var(--mute);font-size:15px;margin-top:4px}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:16px 0;margin-top:16px}
+@media (min-width:1180px){.big{grid-template-columns:repeat(4,auto)}}
+.big span{display:block;font-size:13px;font-weight:600;color:var(--mute)}
+.big strong{font-family:var(--num);font-size:clamp(24px,3vw,34px);font-weight:800;letter-spacing:-.04em;line-height:1.1;white-space:nowrap;font-variant-numeric:tabular-nums}
+.tkt .why{font-size:16px;max-width:60ch;margin-top:14px}
+.tkt .alt{font-size:14px;color:var(--mute);margin-top:8px}
+.tkt .btn{margin-top:14px;white-space:normal;padding:8px 18px;text-align:left}
+.itin{padding:16px 18px 14px}
+.itin h2,.wcard h2,.box h2{font-size:21px;font-weight:700;letter-spacing:-.03em;line-height:1.2}
+.itin h2{margin-bottom:6px}
+.it{border-top:1px solid var(--line)}
+.it summary{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto 20px;gap:8px;align-items:center;min-height:48px;font-size:15px}
+.it summary span{color:var(--mute);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.it time{font-size:14px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.it .chev{width:20px;height:20px;color:var(--mute);transition:transform .2s var(--ease)}
+.it[open] .chev{transform:rotate(180deg)}
+.stops{display:grid;gap:4px;margin-bottom:12px}
+.stops li{display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:8px;align-items:baseline;font-size:14px;padding:6px 10px;border-radius:10px;background:var(--track)}
+.stops .star{margin:0;vertical-align:1px}
+.planner+.sr+.banner{margin-top:14px}
+/* ---------- the Watch guide: twenty years on one line ---------- */
+.tl{--lab:4.6em;position:relative;padding:8px 12px 30px}
+.tr{display:grid;grid-template-columns:var(--lab) minmax(0,1fr);align-items:center;min-height:34px;border-radius:10px}
+.tr.sel{background:var(--track)}
+.tl-lab{border:0;background:none;font-size:13px;font-weight:600;min-height:34px;text-align:left;padding:0 0 0 6px;cursor:pointer;border-radius:8px}
+.tr.sel .tl-lab{font-weight:800}
+.tt{position:relative;height:34px}
+.tt .b{position:absolute;top:10px;height:14px;border-radius:3px;background:var(--c1)}
+.tt .b[role]{cursor:pointer}
+.tt .b.pa{opacity:.5}
+.tt .b.st{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+.tt .b:focus-visible{outline:3px solid var(--focus);outline-offset:2px;z-index:2;opacity:1}
+.tt .ts{position:absolute;top:-3px;transform:translateX(-50%);font-size:11px;color:var(--accent);line-height:1;pointer-events:none}
+.tax{position:absolute;left:calc(12px + var(--lab));right:12px;bottom:6px;height:16px;font-size:12px;color:var(--mute)}
+.tax span{position:absolute;transform:translateX(-50%)}
+.tax span:last-child{transform:translateX(-100%)}
+.now{position:absolute;top:8px;bottom:26px;left:calc(12px + var(--lab) + var(--t,0)*(100% - 24px - var(--lab)));width:0;border-left:2px dashed var(--accent);pointer-events:none}
+.tl-say{font-size:14px;font-weight:600;padding:0 14px 10px;min-height:0}
+.tl-say:empty{display:none}
+.tlk i{background:var(--mute);width:14px;height:10px;border-radius:2px}
+.tlk .k-st{outline:2px solid var(--ink);outline-offset:1px}
+.tlk .k-pa{opacity:.5}
+.tlk b{color:var(--accent)}
+/* ---------- the Watch guide: the city bars, the numbers, the season table ---------- */
+.wcard{padding:18px}
+.wcard .sub{font-size:15px;margin-top:4px}
+.cbars{display:grid;gap:4px;margin-top:10px}
+.cb{display:grid;grid-template-columns:8em minmax(0,1fr) 5em;gap:10px;align-items:center;width:100%;border:0;background:none;text-align:left;font-size:14px;cursor:pointer;border-radius:10px;padding:6px 4px;min-height:44px}
+.cb:hover{background:var(--track)}
+.cb .t{height:10px;background:var(--track);border-radius:5px;overflow:hidden}
+.cb .t i{display:block;height:100%;background:var(--mute);border-radius:5px}
+.cb[aria-pressed=true]{font-weight:700}
+.cb[aria-pressed=true] .t i{background:linear-gradient(90deg,var(--fill1),var(--fill2))}
+.cb b{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.wfs{display:grid;grid-template-columns:repeat(auto-fit,minmax(12em,1fr));gap:18px;margin-top:14px}
+.wf strong{display:block;font-family:var(--num);font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.04em;line-height:1.1}
+.wf p{color:var(--mute);font-size:14px;margin-top:4px}
+nav.chips+.tbl{margin-top:14px}
+.tbl>summary{grid-template-columns:minmax(0,1fr) 20px;min-height:56px}
+.scroll-x{overflow-x:auto}
+.data{border-collapse:collapse;width:100%;font-size:14px}
+.data th,.data td{text-align:left;padding:8px;border-bottom:1px solid var(--line)}
+.data thead th{font-size:13px;color:var(--mute);font-weight:600}
+.data .n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+@media (max-width:600px){.tl{--lab:3.9em}.tax span:nth-child(even){display:none}.stops li{grid-template-columns:2.6em minmax(0,1fr)}.stops time{grid-column:2;color:var(--mute)}.cb{grid-template-columns:6.5em minmax(0,1fr) 4.4em}.it summary{grid-template-columns:auto minmax(0,1fr) auto 20px}.it summary span{display:none}}
+/* ---------- a franchise's guide ---------- */
+.fhero .badge{margin-top:12px}
+.fhero .eyebrow a{color:inherit;text-underline-offset:3px;display:inline-flex;align-items:center;min-height:44px}
+.duo{display:grid;gap:12px}
+@media (min-width:760px){.duo{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.box{padding:20px}
+.box .lab{margin-bottom:2px}
+.box p:not(.lab){margin-top:8px}
+.box .btn{margin-top:14px}
+.box.start{background:radial-gradient(90% 70% at 0 0,color-mix(in srgb,var(--c1) 18%,transparent),transparent 70%),var(--card)}
+.box.start::before{content:"";position:absolute;left:-1px;top:22px;bottom:22px;width:3px;border-radius:3px;background:var(--c1);box-shadow:0 0 12px var(--c1)}
+.eras{display:flex;gap:4px}
+.eras li{padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--c1) 16%,var(--card));border:1px solid var(--line);min-width:0}
+.eras b{display:block;font-size:15px;line-height:1.25}
+.eras span{font-size:13px;color:var(--mute)}
+.tblc{padding:6px 14px}
+.data th[scope=row]{font-weight:600}
+.data th .tag,.data th .star{margin:0 0 0 4px;vertical-align:1px}
+.data tr:target{background:color-mix(in srgb,var(--c1) 18%,transparent)}
+.data tr{scroll-margin-top:calc(var(--barH,96px) + 12px)}
+.ftrips{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:0 14px}
+.ftrips li{display:flex;justify-content:space-between;gap:10px;align-items:center;border-bottom:1px solid var(--line);font-size:15px}
+.ftrips a{text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:6px}
+.ftrips span{font-size:13px;color:var(--mute);white-space:nowrap}
+@media (max-width:759.98px){.eras{flex-direction:column}.eras li{flex:none!important}}

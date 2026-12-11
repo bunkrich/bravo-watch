@@ -80,16 +80,17 @@ class Handover(unittest.TestCase):
         self.assertNotIn("__", re.sub(r"/\*.*?\*/", "", built, flags=re.S), "a placeholder was left unfilled")
         self.assertIn("/", json.loads(pages))
         # every shared file the homepage loads is on the worker's required list, with this build's ID in its address
-        # (the two files only Extras pages load are on the saved-when-asked list instead: PLAN 7.2.6)
+        # (the three files only Extras pages load are on the saved-when-asked list instead: PLAN 7.2.6)
         extras_only = sorted(f"/assets/{f}?v={build}" for f in extras.ASSETS)
         self.assertEqual(sorted(json.loads(lazy)), extras_only)
         want = sorted(f"/assets/{f}?v={build}" for f in os.listdir(os.path.join(ROOT, "assets")) if f not in extras.ASSETS)
         self.assertEqual(sorted(json.loads(shared)), want)
-        self.assertEqual(json.loads(later), ["/" + p[:-len("index.html")] for p in extras.PAGES], "the Extras pages v2 builds, and only those")
+        self.assertEqual(json.loads(later), ["/" + p[:-len("index.html")] for p in extras.PAGES], "every Extras page (Phase 4B: the Watch guide and the franchise guides too), and only those")
         self.assertFalse(set(json.loads(later)) & set(json.loads(pages)), "an Extras page is saved at install")
-        for page in extras.PAGES:   # every Extras page loads the Extras stylesheet; Trip Atlas loads its script
+        for page in extras.PAGES:   # every Extras page loads the Extras stylesheet; Trip Atlas and the Watch guide each load their script
             self.assertIn(f'"/assets/extras.css?v={build}"', read(os.path.join(ROOT, page)), page)
-        self.assertIn(f'"/assets/trips.js?v={build}"', read(os.path.join(ROOT, "extras", "trips", "index.html")))
+            for name, owner in (("trips.js", extras.PAGES[4]), ("watch.js", extras.WATCH)):
+                self.assertEqual(f'"/assets/{name}?v={build}"' in read(os.path.join(ROOT, page)), page == owner, f"{page} and {name}")
         home, show = read(os.path.join(ROOT, "index.html")), read(os.path.join(ROOT, "wwhl.html"))
         for u in want:   # show.js is the show pages' own script (Phase 3A); everything else the homepage loads
             page, who = (show, "a show page") if u.startswith("/assets/show.js?") else (home, "the homepage")

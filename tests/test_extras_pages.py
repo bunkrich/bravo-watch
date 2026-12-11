@@ -1,5 +1,5 @@
-"""The five Extras pages v2 builds (PLAN section 8, Phase 4A): the hub, the Iconic page, the Christmas guide, the
-RHOBH Season 1 episode guide and Trip Atlas.
+"""The Extras pages v2 builds (PLAN section 8). Phase 4A: the hub, the Iconic page, the Christmas guide, the RHOBH
+Season 1 episode guide and Trip Atlas. Phase 4B: the Watch guide and one guide per franchise, which is all of them.
 
 Everything is held against one real v2 build of the Dec 8 fixture day at 3:00 PM ET (never today's data):
 
@@ -13,6 +13,10 @@ Everything is held against one real v2 build of the Dec 8 fixture day at 3:00 PM
    "+ Unverified", the three doubtful pins named in the plan are not drawn, and the pins, the list and the sheet work
    from the keyboard (the walk-through in docs/v2/BUILD-LOG.md, step by step). The episode guide opens the fold an
    address names. Umami is never loaded: a stand-in collects the calls, and every host name answers from this machine.
+5. Phase 4B. The Watch guide holds its default plan in its HTML, drawn by the code the browser redraws it with; the
+   planner's data file has a budget (4,000 bytes); v1's Extras sources are gone and each address they were served at
+   answers with a 301; the timeline works from the keyboard (the walk-through in docs/v2/BUILD-LOG.md, key by key);
+   a plan saved on the device and a plan in a link both open again; the planner reports no event.
 
 That v2's pages say what main's say is parity's job (tests/parity/run.py: facts.EXTRAS and check_extras_views).
 The browser tests need headless Chrome; without one they are skipped (the CI workflow has one).
@@ -43,11 +47,15 @@ from src.data import loader  # noqa: E402
 DAY = os.path.join(ROOT, "tests", "fixtures", "day-dec08")
 NOW = "2026-12-08T15:00:00-05:00"
 HAVE_CHROME = draw.browser() is not None
-HUB, ICONIC, XMAS, EPISODES, TRIPS = extras.PAGES
+HUB, ICONIC, XMAS, EPISODES, TRIPS = extras.PAGES[:5]
+WATCH = extras.WATCH                                   # Phase 4B
+GUIDES = extras.PAGES[6:]                              # one per franchise in data/extras/franchises.json
+NY = extras.FRANCHISE("rhony")
 DOUBTFUL = ["rhoa-6-061", "rhony-9-041", "rhony-6-032"]   # PLAN Phase 4: the three doubtful pins
 TITLES = {HUB: "Clubhouse Extras: Real Housewives Watch Guide, Trip Map & More",
           ICONIC: None, XMAS: None,
-          EPISODES: "RHOBH Season 1 Episode Guide: Every Episode, Places, Fun Facts", TRIPS: None}
+          EPISODES: "RHOBH Season 1 Episode Guide: Every Episode, Places, Fun Facts", TRIPS: None,
+          WATCH: "Real Housewives Watch Order & Binge Planner: Where to Start"}
 PROOF = []
 S = {}
 
@@ -83,7 +91,7 @@ def tearDownModule():
     os.makedirs(os.path.join(ROOT, ".parity"), exist_ok=True)
     cell = lambda x: str(x).replace("|", "¦")
     with open(os.path.join(ROOT, ".parity", "proof-extras-pages.md"), "w", encoding="utf-8") as f:
-        f.write("# The Extras pages v2 builds: each rule failing on purpose (Phase 4A)\n\n"
+        f.write("# The Extras pages v2 builds: each rule failing on purpose (Phases 4A and 4B)\n\n"
                 "The Dec 8 fixture day at 3:00 PM ET. Made by tests/test_extras_pages.py.\n\n| Rule | What was broken on purpose | What the check said |\n|---|---|---|\n"
                 + "\n".join(f"| {r} | {cell(w)} | `{cell(s)}` |" for r, w, s in PROOF) + "\n")
 
@@ -125,7 +133,9 @@ class Site(unittest.TestCase):
 # ------------------------------------------------------------------------------------------------------ as built
 class AsBuilt(Site):
     def test_the_five_pages_are_v2s(self):
-        self.assertEqual(output.EXTRAS, extras.PAGES, "the checks and the builder name the same five pages")
+        self.assertEqual(output.EXTRAS, extras.PAGES, "the checks and the builder name the same pages")
+        self.assertEqual((len(extras.PAGES), len(GUIDES)), (19, 13))
+        self.assertEqual(sorted(f for f in output.pages(self.site) if f.startswith("extras/")), sorted(extras.PAGES), "an Extras page that v2's builder does not make")
         self.assertEqual(output.EXTRAS_ONLY, ["assets/" + f for f in extras.ASSETS])
         mine = output.migrated(self.site)
         for f in extras.PAGES:
@@ -154,16 +164,17 @@ class AsBuilt(Site):
             self.assertLessEqual(len(gzip.compress(raw, 9)), output.PAGE_BUDGET, f)
             title = html_lib.unescape(re.search(r"<title>(.*?)</title>", raw.decode()).group(1))
             self.assertLessEqual(len(title), output.TITLE_MAX, f"{f}: {title}")
-            if TITLES[f]:
+            if TITLES.get(f):
                 self.assertEqual(title, TITLES[f])
         self.assertRegex(html_lib.unescape(re.search(r"<title>(.*?)</title>", self.page(XMAS)).group(1)),
                          r"^Real Housewives Christmas Episodes: \d+ to Watch, Plus All \d+$")
-        for f, cap in output.DATA_BUDGET.items():   # the two data files load after first paint and have budgets of their own
+        for f, cap in output.DATA_BUDGET.items():   # the data files load after first paint and have budgets of their own
             self.assertLessEqual(len(gzip.compress(self.page(f).encode("utf-8"), 9)), cap, f)
+        self.assertEqual(output.DATA_BUDGET["extras/data/watch.json"], 4_000, "Brent, Dec 11 (D-28)")
 
     def test_the_sitemap_holds_their_addresses(self):
         sm = self.page("sitemap.xml")
-        for u in ("/extras/", "/extras/iconic/", "/extras/watch/christmas/", "/extras/episodes/rhobh/season-1/", "/extras/trips/"):
+        for u in ["/" + f[:-len("index.html")] for f in extras.PAGES]:
             self.assertIn(f"<loc>https://clubhousetonight.com{u}</loc>", sm)
 
     def test_they_sit_on_the_shared_system(self):
@@ -184,12 +195,17 @@ class AsBuilt(Site):
             self.assertEqual([x[0] for x in areas], ["Tonight", "Extras"], f)
             self.assertIn(("Extras", "page"), areas, f"{f}: the bar's switch does not mark Extras")
             marked = [a.get("href") for a in root.walk(False) if a.tag == "a" and a.get("aria-current") == "page" and a.inside("nav") is not None and a.get("href", "").startswith("/extras/")]
-            self.assertIn("/" + f[:-len("index.html")], marked, f"{f}: the Extras menu does not mark the page it is on")
+            here = "/extras/watch/" if f in GUIDES else "/" + f[:-len("index.html")]   # a franchise guide is part of the Watch guide, the menu's entry for it
+            self.assertIn(here, marked, f"{f}: the Extras menu does not mark the page it is on")
             self.assertEqual(len([n for n in root.walk(False) if n.tag == "footer"]), 1, f)
             self.assertEqual(len([n for n in root.walk(False) if n.tag == "h1"]), 1, f)
         self.assertIn(f'src="/assets/trips.js?v={build}" defer', self.page(TRIPS))
-        for f in (HUB, ICONIC, XMAS, EPISODES):
-            self.assertNotIn("/assets/trips.js", self.page(f), f"{f} has no map and must not load its script")
+        self.assertIn(f'src="/assets/watch.js?v={build}" defer', self.page(WATCH))
+        for f in extras.PAGES:
+            if f != TRIPS:
+                self.assertNotIn("/assets/trips.js", self.page(f), f"{f} has no map and must not load its script")
+            if f != WATCH:
+                self.assertNotIn("/assets/watch.js", self.page(f), f"{f} has no planner and must not load its script")
 
     def test_no_name_or_tool_credit_in_the_footer(self):
         for f in extras.PAGES:
@@ -199,10 +215,10 @@ class AsBuilt(Site):
             self.assertIn("ffiliated with Bravo", foot, f)
 
     def test_v1s_sources_are_gone_and_make_py_is_still_the_entry_point(self):
-        for f in ("hub", "iconic", "christmas", "cards", "trips"):
+        for f in ("hub", "iconic", "christmas", "cards", "trips", "watch", "_franchise"):   # the last two went in Phase 4B
             self.assertFalse(os.path.exists(os.path.join(self.site, "extras", "src", f + ".html")), f)
-        for f in ("watch.html", "_franchise.html"):   # Phase 4B's
-            self.assertTrue(os.path.isfile(os.path.join(self.site, "extras", "src", f)), f)
+        for f in ("extras.css", "extras.js", "plan.js", "watch.js"):   # Phase 4B: v1's Extras stylesheet and scripts
+            self.assertFalse(os.path.exists(os.path.join(self.site, "extras", "ui", f)), f)
         env = {**os.environ, "EXTRAS_TODAY": "2026-12-08"}
         env.pop("CT_BUILD", None)
         r = subprocess.run([sys.executable, "extras/make.py", "--check"], cwd=self.site, env=env, capture_output=True, text=True, timeout=120)
@@ -315,6 +331,131 @@ def extras_shows():
     return output.EXTRAS_SHOWS
 
 
+# ------------------------------------------------------------------------- the Watch guide as built (Phase 4B)
+def watch_data():
+    """The planner's data, in the order the guide lists the franchises: the order to watch them in (plan.py's, which main owns)."""
+    sys.path.insert(0, os.path.join(ROOT, "scripts", "extras"))
+    import plan
+    by = {f["k"]: f for f in json.loads(read(os.path.join(S["site"], "extras", "data", "watch.json")))}
+    assert sorted(by) == sorted(plan.ORDER), "a franchise the watch order does not place"
+    return [by[k] for k in plan.ORDER]
+
+
+class WatchGuideAsBuilt(Site):
+    @classmethod
+    def setUpClass(cls):
+        cls.data = watch_data()
+        cls.keys = [f["k"] for f in cls.data]
+
+    def drawn(self):
+        """The default plan as the browser's own render code draws it (src/render/plan.js and watch.js, in Node)."""
+        code = ('const P=require(process.argv[1]),W=require(process.argv[2]);const D=JSON.parse(require("fs").readFileSync(0,"utf8"));'
+                'const S={f:"all",rec:true,pace:2,nights:5,st:true},p=P.plan(D,S),o={pace:2,nights:5,st:true};'
+                'process.stdout.write(JSON.stringify({ticket:W.ticket(D,S,p,"@@FINISH@@"),itin:W.itinerary(D,p),bars:W.bars(D,S),sub:W.barsSub(S),note:W.note(S),'
+                'facts:W.facts(D,S,P.plan(D,Object.assign({},o,{f:"all",rec:false})),P.plan(D,Object.assign({},o,{f:"all",rec:true})))}))')
+        r = subprocess.run(["node", "-e", code, os.path.join(ROOT, "src", "render", "plan.js"), os.path.join(ROOT, "src", "render", "watch.js")],
+                           input=json.dumps(self.data), capture_output=True, text=True, timeout=60)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        return json.loads(r.stdout)
+
+    def test_the_built_plan_is_drawn_by_the_code_the_browser_redraws_it_with(self):
+        """One renderer (PLAN 2.3): what the page holds before its script runs is what the script would draw first."""
+        page, d = self.page(WATCH), self.drawn()
+        before, after = d["ticket"].split("@@FINISH@@")
+        self.assertIn(before, page)
+        self.assertIn(after, page)
+        for part in ("itin", "bars", "facts"):
+            self.assertIn(d[part], page, part)
+        self.assertIn(f'<p class="sub" id="lb-sub">{d["sub"]}</p>', page)
+        self.assertIn(f'id="itin-note">{d["note"]}</p>', page)
+
+    def test_with_javascript_off_the_plan_reads_in_nights_and_the_controls_are_hidden(self):
+        page = self.page(WATCH)
+        self.assertIn("<noscript><style>.ctl{display:none}</style></noscript>", page, "controls that cannot work are not shown")
+        root = dom.parse(page)
+        ticket = next(n for n in root.walk(False) if n.get("id") == "ticket")
+        self.assertRegex(ticket.text, r"You’d finish\s*in \d+(\.\d)? (years|months|weeks|days)")
+        times = [n for n in root.walk(False) if n.tag == "time" and n.get("data-d0") is not None]
+        self.assertGreater(len(times), 100)
+        for t in times:
+            self.assertRegex(t.text, r"^Nights? [\d,]+(–[\d,]+)?$", "a date written at build time would be wrong the next morning")
+        self.assertNotRegex(ticket.text, r"\b20\d\d\b")
+        self.assertEqual(len([n for n in root.walk(False) if n.tag == "details" and "it" in n.classes]), len(self.keys), "one fold a franchise")
+
+    def test_the_timeline_holds_every_season_and_a_row_for_every_franchise(self):
+        root = dom.parse(self.page(WATCH))
+        tl = next(n for n in root.walk(False) if n.get("id") == "tl")
+        rows = [n for n in tl.walk(False) if "tr" in n.classes]
+        self.assertEqual([r.get("data-k") for r in rows], self.keys)
+        for r, f in zip(rows, self.data):
+            lab = [n for n in r.walk(False) if n.tag == "button" and "tl-lab" in n.classes]
+            self.assertEqual(len(lab), 1)
+            self.assertEqual((lab[0].text, lab[0].get("aria-label")), (f["a"], f"{f['a']}: plan {f['n']}"), "the row's button says what it does")
+            bars = [n for n in r.walk(False) if n.tag == "i" and "b" in n.classes]
+            self.assertEqual(len(bars), len(f["s"]), f["k"])
+            for b, s in zip(bars, f["s"]):
+                self.assertEqual(b.get("title"), f"{f['a']} S{s[0]}: {s[1]} episodes, premiered {s[2]}")
+            self.assertEqual(len([b for b in bars if "st" in b.classes]), 1, f"{f['k']}: one season is the place to start")
+            self.assertIn(f".k-{f['k']}{{--c1:", self.page(WATCH), "the row's colour")
+        self.assertTrue(next(n for n in tl.walk(False) if "now" in n.classes).hidden, "today's line waits for the script: the build does not know today")
+
+    def test_the_season_table_has_every_number_the_timeline_draws(self):
+        """The timeline is a picture; the table under it says the same in words, with or without a script."""
+        root = dom.parse(self.page(WATCH))
+        fold = next(n for n in root.walk(False) if n.get("id") == "seasons")
+        self.assertEqual((fold.tag, fold.get("data-track")), ("details", "section_open"))
+        rows = [[c.text for c in tr.walk(False) if c.tag == "td"] for tr in fold.walk(False) if tr.tag == "tr"]
+        rows = [r for r in rows if r]
+        want = [[f["a"], str(s[0]) + ("*" if s[5] else ""), str(s[1]), s[2]] for f in self.data for s in f["s"]]   # * marks a season still airing, and the note under the table says so
+        self.assertEqual([r[:4] for r in rows], want)
+        self.assertEqual([n.get("scope") for n in fold.walk(False) if n.tag == "th"], ["col"] * 5)
+        self.assertIn("* Still airing", fold.text)
+
+    def test_every_franchise_guide_links_to_its_plan_its_seasons_and_real_trips(self):
+        trips = {t["id"] for t in json.loads(self.page("extras/data/trips.json"))["trips"]}
+        titles = set()
+        for f in self.data:
+            page = self.page(extras.FRANCHISE(f["k"]))
+            root = dom.parse(page)
+            titles.add(re.search(r"<title>(.*?)</title>", page).group(1))
+            hrefs = [a.get("href") for a in root.walk(False) if a.tag == "a" and a.get("href")]
+            self.assertIn(f"/extras/watch/?f={f['k']}&start=rec#plan", hrefs, "Plan it opens the planner on this franchise")
+            ids = {n.get("id") for n in root.walk(False) if n.get("id")}
+            self.assertTrue({f"season-{s[0]}" for s in f["s"]} <= ids, f"{f['k']}: every season's row can be linked to")
+            for h in hrefs:
+                if h.startswith("/extras/trips/#"):
+                    self.assertIn(h.split("#")[1], trips, f"{f['k']}: a trip link Trip Atlas cannot open")
+                m = re.match(r"^/extras/watch/(\w+)/#(season-\d+)$", h)
+                if m and m.group(1) == f["k"]:
+                    self.assertIn(m.group(2), ids)
+            self.assertIn(f'<body class="lit" style="--c1:', page, "the page is lit by the franchise's own colours")
+            ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', page, re.S).group(1))
+            self.assertEqual((ld["@type"], ld["numberOfSeasons"], ld["numberOfEpisodes"]), ("TVSeries", len(f["s"]), sum(s[1] for s in f["s"])))
+        self.assertEqual(len(titles), len(self.data), "every guide has a title of its own")
+
+    def test_the_planner_reports_no_event_and_adds_no_name(self):
+        """N08 allows 19 names and none fits a planner control (Brent has not been asked for a new one)."""
+        page = self.page(WATCH)
+        self.assertEqual(sorted(set(re.findall(r'data-track="([^"]+)"', page.split("<footer")[0].split("</header>", 1)[1]))), ["section_open"],
+                         "the one thing on the page that reports anything is the season table's fold")
+        for name in ("render/plan.js", "render/watch.js", "ui/watch.js"):
+            self.assertNotRegex(read(os.path.join(ROOT, "src", name)), r"umami|\.track\(|data-track", name)
+
+    def test_the_old_addresses_answer_with_a_301_to_the_file_that_took_over(self):
+        """D-28: extras/ui/ is deleted and N12 is not loosened; each of its four addresses is sent on."""
+        from src.checks import netlify_rules as nr
+        cfg = nr.load(self.site)
+        want = {"/extras/ui/extras.css": "/assets/extras.css", "/extras/ui/extras.js": "/assets/site.js",
+                "/extras/ui/plan.js": "/assets/watch.js", "/extras/ui/watch.js": "/assets/watch.js"}
+        listed = read(os.path.join(ROOT, "src", "checks", "v1_addresses.txt")).split()
+        for old, new in want.items():
+            self.assertIn(old, listed, "the list of v1's addresses never loses a line")
+            self.assertEqual(nr.moved(cfg, old), new)
+            self.assertTrue(os.path.isfile(os.path.join(self.site, new.lstrip("/"))), new)
+        self.assertTrue(nr.blocked(cfg, "/extras/src/watch.html"), "the folder stays private if a merge ever brings it back")
+        self.assertEqual(output.v1_addresses_kept(self.site), [])
+
+
 # ------------------------------------------------------------------------------------------- each rule can fail
 class EachRuleCanFail(Site):
     def build_id(self):
@@ -409,6 +550,84 @@ class EachRuleCanFail(Site):
         with self.changed(ICONIC, self.swap('<link rel="canonical" href="https://clubhousetonight.com/extras/iconic/"', '<link rel="canonical" href="https://clubhousetonight.com/extras/"')):
             got = output.share_tags(self.site)
         self.says("N06", "the Iconic page's canonical points at the hub", got, r"extras/iconic/index\.html: the canonical address must be https://clubhousetonight\.com/extras/iconic/")
+
+    # ---- Phase 4B
+    def test_n01_the_planner_s_data_over_its_budget(self):
+        import random
+        rnd = random.Random(7)
+        junk = "".join(rnd.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(2000))
+        with self.changed("extras/data/watch.json", lambda t: t[:-1] + ',{"k":"zz","pad":"' + junk + '"}]'):
+            got = [m[-1] for m in output.sizes(self.site)]
+        self.says("N01", "extras/data/watch.json grows past 4,000 bytes", got, r"extras/data/watch\.json: \d,\d{3} bytes compressed, over its 4,000 budget")
+
+    def test_n01_a_franchise_guide_over_12000(self):
+        import random
+        rnd = random.Random(5)
+        junk = "<!--" + "".join(rnd.choice("abcdefghijklmnopqrstuvwxyz0123456789") for _ in range(16000)) + "-->"
+        with self.changed(NY, self.swap("</main>", junk + "</main>")):
+            got = output.apply_day_one(output.sizes(self.site))
+        self.says("N01", "a franchise guide grows past 12,000 bytes", got, r"extras/watch/rhony/index\.html: 1\d,\d{3} bytes compressed, over the 12,000 page budget")
+
+    def test_n02_the_watch_guide_s_title_over_62(self):
+        with self.changed(WATCH, self.swap("<title>Real Housewives Watch Order", "<title>The Real Housewives Watch Order")):
+            got = output.apply_day_one(output.titles(self.site))
+        self.says("N02", "the Watch guide's title grows past 62 characters", got, r"extras/watch/index\.html: the title is 63 characters, over 62")
+
+    def test_n12_an_old_extras_address_that_stops_answering(self):
+        rule = '[[redirects]]\n  from = "/extras/ui/plan.js"\n  to = "/assets/watch.js"\n  status = 301\n'
+        with self.changed("netlify.toml", self.swap(rule, "")):
+            got = output.v1_addresses_kept(self.site)
+        self.says("N12", "the 301 for /extras/ui/plan.js is taken out of netlify.toml", got, r"/extras/ui/plan\.js: v1 served this address .*; this build neither serves it nor sends it on with a 301")
+
+    def test_n13_the_watch_guide_s_script_and_page(self):
+        b = self.build_id()
+        with self.changed("sw.js", self.swap(f'"/assets/watch.js?v={b}"', f'"/assets/home.js?v={b}"')):
+            got = output.sw_handover(self.site)
+        self.says("N13", "the planner's script is not on the worker's saved-when-asked list", got, r"extras/watch/index\.html loads /assets/watch\.js\?v=[0-9a-f]{12}, which the worker does not save")
+        with self.changed("sw.js", self.swap('"/extras/watch/rhony/",', "")):
+            got = output.sw_handover(self.site)
+        self.says("N13", "the worker's saved-when-visited list loses a franchise guide", got, r"extras/watch/rhony/index\.html is an Extras page v2 builds, but the worker does not save it")
+        with self.changed("index.html", self.swap("</head>", f'<script src="/assets/watch.js?v={b}" defer></script></head>')):
+            got = output.sw_handover(self.site)
+        self.says("N13", "the homepage loads the planner's script, which is not saved at install", got, r"the homepage loads /assets/watch\.js\?v=[0-9a-f]{12}, an Extras file the worker only saves once someone asks for it")
+
+    def test_n08_the_season_table_s_fold_and_a_planner_event_nobody_reads(self):
+        with self.changed(WATCH, self.swap('id="seasons" data-track="section_open"', 'data-track="section_open"')):
+            got = output.events(self.site)
+        self.says("N08", "the Watch guide's season table fold loses its id", got, r"extras/watch/index\.html: a section that reports section_open has no id")
+        with self.changed(WATCH, self.swap('id="p-rec"', 'id="p-rec" data-track="plan_start"')):
+            got = output.events(self.site)
+        self.says("N08", "a planner control names an event that is not one of the 19", got, r'extras/watch/index\.html: data-track="plan_start" is not one of the site\'s 19 event names')
+
+    def test_n05_a_franchise_guide_s_json_ld_that_does_not_parse(self):
+        with self.changed(NY, self.swap('<script type="application/ld+json">{', '<script type="application/ld+json">{ TEST FIXTURE ')):
+            got = output.json_ld(self.site)
+        self.says("N05", "a franchise guide's JSON-LD is not JSON", got, r"extras/watch/rhony/index\.html: a JSON-LD block is not valid JSON")
+
+    def test_n06_a_franchise_guide_with_another_guide_s_canonical(self):
+        with self.changed(NY, self.swap('<link rel="canonical" href="https://clubhousetonight.com/extras/watch/rhony/"', '<link rel="canonical" href="https://clubhousetonight.com/extras/watch/rhoa/"')):
+            got = output.share_tags(self.site)
+        self.says("N06", "the New York guide's canonical points at Atlanta's", got, r"extras/watch/rhony/index\.html: the canonical address must be https://clubhousetonight\.com/extras/watch/rhony/")
+
+    def test_n20_a_new_franchise_colour_too_dark(self):
+        with self.changed(extras_shows(), self.swap('"#c8e66a"', '"#3a4a12"')):
+            got = output.contrast(self.site)
+        self.says("N20", "Dubai's bright colour (new in Phase 4B) is made dark", got, r"contrast: .*(DXB show tile|lowest show)")
+
+    def test_make_py_stops_when_one_of_v1_s_extras_sources_is_back(self):
+        """A merge from main that changed extras/ui/ or extras/src/ brings the file back; the build says so instead of ignoring main's change."""
+        full = os.path.join(self.site, "extras", "ui", "watch.js")
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        write(full, "/* TEST FIXTURE: main changed its planner */\n")
+        try:
+            env = {**os.environ, "EXTRAS_TODAY": "2026-12-08"}
+            env.pop("CT_BUILD", None)
+            r = subprocess.run([sys.executable, "extras/make.py", "--check"], cwd=self.site, env=env, capture_output=True, text=True, timeout=120)
+        finally:
+            shutil.rmtree(os.path.dirname(full))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertRegex(r.stdout + r.stderr, r"extras/ui/watch\.js is back\. v2 builds every Extras page from src/pages/extras/ and src/ui/")
+        PROOF.append(("make.py", "extras/ui/watch.js comes back in a merge from main", (r.stdout + r.stderr).strip()[-200:]))
 
     def test_n22_an_extras_page_whose_footer_can_be_quoted(self):
         with self.changed(HUB, self.swap('<footer class="foot" data-nosnippet>', '<footer class="foot">')):
@@ -655,6 +874,141 @@ class EpisodeGuideInABrowser(Site):
         step = self.v["a fold opened by hand"]
         self.assertIn("e5", json.loads(step["note"])["open"])
         self.assertIn(["section_open", {"id": "e5"}], [e for e in step["events"] if e[0] != "seen"])
+
+
+# The Watch guide (Phase 4B). The keyboard walk-through in docs/v2/BUILD-LOG.md, key by key. The keys are sent to the
+# control that has the focus, as a keyboard sends them; Enter on a franchise's name is the button's own click.
+WATCH_HELP = r"""
+  function key(el,k){el.dispatchEvent(new KeyboardEvent("keydown",{key:k,bubbles:true,cancelable:true}))}
+  function act(){var a=d.activeElement;if(!a||a===d.body)return "body";var r=a.closest("#tl .tr");
+    if(r)return r.getAttribute("data-k")+(a.classList.contains("tl-lab")?":name":":season "+([].indexOf.call(r.querySelectorAll(".b"),a)+1));
+    return a.id?"#"+a.id:a.getAttribute("data-k")?(a.closest("[id]")||{id:"?"}).id+":"+a.getAttribute("data-k"):a.tagName.toLowerCase()}
+  function state(){var tl=q("#tl .tl"),bs=[].slice.call(tl.querySelectorAll(".b"));return JSON.stringify({focus:act(),say:q("#tl-say").textContent,
+    tab0:[].map.call(tl.querySelectorAll('[tabindex="0"]'),function(e){return e.closest(".tr").getAttribute("data-k")+(e.classList.contains("b")?":season":":name")}),
+    stray:[].filter.call(tl.querySelectorAll(".tl-lab,.b"),function(e){return e.tabIndex!==0&&e.tabIndex!==-1}).length,
+    named:bs.filter(function(b){return b.getAttribute("role")==="button"&&/ Season \d+: \d+ episodes, premiered /.test(b.getAttribute("aria-label")||"")}).length,bars:bs.length,
+    role:tl.getAttribute("role"),label:tl.getAttribute("aria-label"),sel:[].map.call(tl.querySelectorAll(".tr.sel"),function(r){return r.getAttribute("data-k")}),
+    name:q("#ticket .tk-name").textContent,ticket:q("#ticket").textContent,lit:q("#ticket").className,open:d.querySelectorAll("#itin details[open]").length,
+    url:location.search+location.hash,saved:localStorage.getItem("hwg"),live:q("#say").textContent,now:!q("#tl .now").hidden,
+    pressed:[].map.call(d.querySelectorAll('#chips [aria-pressed="true"],.seg [aria-pressed="true"],#bars [aria-pressed="true"]'),function(b){return b.id||b.getAttribute("data-k")}),
+    pace:q("#pace").value,nights:q("#nights").value,fold:q("#seasons").open})}
+"""
+WATCH_KEYS = r"""[
+  ["as it opens", function(){}, state],
+  ["focus on the timeline", function(){q('#tl [tabindex="0"]').focus()}, state],
+  ["ArrowDown", function(){key(d.activeElement,"ArrowDown")}, state],
+  ["ArrowRight", function(){key(d.activeElement,"ArrowRight")}, state],
+  ["ArrowRight again", function(){key(d.activeElement,"ArrowRight")}, state],
+  ["End", function(){key(d.activeElement,"End")}, state],
+  ["ArrowRight at the last season", function(){key(d.activeElement,"ArrowRight")}, state],
+  ["Home", function(){key(d.activeElement,"Home")}, state],
+  ["ArrowDown from a season", function(){key(d.activeElement,"ArrowDown")}, state],
+  ["ArrowUp from a season", function(){key(d.activeElement,"ArrowUp")}, state],
+  ["Enter on a season", function(){key(d.activeElement,"Enter")}, state],
+  ["Home, then ArrowLeft", function(){key(d.activeElement,"Home");key(d.activeElement,"ArrowLeft")}, state],
+  ["ArrowLeft on the name", function(){key(d.activeElement,"ArrowLeft")}, state],
+  ["ArrowUp twice", function(){key(d.activeElement,"ArrowUp");key(d.activeElement,"ArrowUp")}, state],
+  ["End of the list of franchises", function(){for(var i=0;i<20;i++)key(d.activeElement,"ArrowDown")}, state],
+  ["Space on a season", function(){key(d.activeElement,"ArrowRight");key(d.activeElement," ")}, state],
+  ["Enter on a franchise's name", function(){var b=q('#tl .tr[data-k="rhoa"] .tl-lab');b.focus();b.click()}, state],
+  ["a season tapped", function(){q('#tl .tr[data-k="rhobh"] .b').click()}, state],
+  ["the season table opened", function(){var f=q("#seasons");f.open=true}, state]
+]"""
+WATCH_ONE = r"""[["as it opens", function(){}, state]]"""
+
+
+@unittest.skipUnless(HAVE_CHROME, "no headless Chrome on this machine")
+class WatchGuideInABrowser(Site):
+    @classmethod
+    def setUpClass(cls):
+        cls.v = visit(WATCH, WATCH_KEYS, WATCH_HELP, real=False)
+        cls.st = {k: json.loads(s["note"]) for k, s in cls.v.items()}
+        cls.data = watch_data()
+        cls.by = {f["k"]: f for f in cls.data}
+
+    def test_the_timeline_is_one_tab_stop_and_every_season_has_a_name(self):
+        for name, s in self.st.items():
+            self.assertEqual((len(s["tab0"]), s["stray"]), (1, 0), f"{name}: one control of the timeline is a Tab stop, the arrows reach the rest")
+            self.assertEqual((s["named"], s["bars"]), (121, 121), f"{name}: every season is a button with a name")
+        first = self.st["as it opens"]
+        self.assertEqual(first["tab0"], [self.data[0]["k"] + ":name"])
+        self.assertEqual(first["role"], "group")
+        for word in ("Up and Down", "Left and Right", "Home and End", "Enter plans", "season table"):
+            self.assertIn(word, first["label"], "the group says how its keys work")
+        self.assertTrue(first["now"], "today's line is drawn once the script knows today")
+
+    def test_up_and_down_move_between_franchises(self):
+        keys = [f["k"] for f in self.data]
+        self.assertEqual(self.st["focus on the timeline"]["focus"], keys[0] + ":name")
+        self.assertEqual(self.st["ArrowDown"]["focus"], keys[1] + ":name")
+        self.assertEqual(self.st["ArrowDown"]["say"], "", "a franchise's name needs no label")
+        down, up = self.st["ArrowDown from a season"], self.st["ArrowUp from a season"]
+        self.assertRegex(down["focus"], rf"^{keys[2]}:season \d+$", "Down from a season lands on a season of the next franchise")
+        self.assertRegex(up["focus"], rf"^{keys[1]}:season \d+$")
+        self.assertEqual(self.st["ArrowUp twice"]["focus"], keys[0] + ":name", "Up stops at the first franchise")
+        self.assertEqual(self.st["End of the list of franchises"]["focus"], keys[-1] + ":name", "Down stops at the last franchise")
+
+    def test_left_and_right_walk_the_seasons_and_say_each_one(self):
+        f = self.data[1]
+        say = lambda i: f"{f['a']} Season {f['s'][i][0]}: {f['s'][i][1]} episodes, premiered {f['s'][i][2]}"
+        self.assertEqual((self.st["ArrowRight"]["focus"], self.st["ArrowRight"]["say"]), (f["k"] + ":season 1", say(0)))
+        self.assertEqual((self.st["ArrowRight again"]["focus"], self.st["ArrowRight again"]["say"]), (f["k"] + ":season 2", say(1)))
+        last = len(f["s"])
+        self.assertEqual((self.st["End"]["focus"], self.st["End"]["say"]), (f"{f['k']}:season {last}", say(last - 1)))
+        self.assertEqual(self.st["ArrowRight at the last season"]["focus"], f"{f['k']}:season {last}", "Right stops at the last season")
+        self.assertEqual((self.st["Home"]["focus"], self.st["Home"]["say"]), (f["k"] + ":season 1", say(0)))
+        self.assertEqual(self.st["Home, then ArrowLeft"]["focus"], f["k"] + ":name", "Left from the first season goes back to the franchise's name")
+        self.assertEqual(self.st["Home, then ArrowLeft"]["say"], "")
+        self.assertEqual(self.st["ArrowLeft on the name"]["focus"], f["k"] + ":name")
+
+    def test_enter_and_space_plan_the_franchise_and_keep_the_focus(self):
+        before, s = self.st["ArrowUp from a season"], self.st["Enter on a season"]
+        f = self.data[1]
+        self.assertEqual(before["name"], "The whole Housewives universe")
+        self.assertEqual((s["name"], s["sel"], s["open"]), (f["n"], [f["k"]], 1))
+        self.assertEqual(s["focus"], before["focus"], "the focus stays on the season the key was pressed on")
+        self.assertIn(f"f={f['k']}&", s["url"])
+        self.assertIn(f"k-{f['k']}", s["lit"], "the plan card is lit by the franchise's colour")
+        self.assertRegex(s["live"], rf"^{re.escape(f['n'])}: \d+ episodes, [\d.,]+ hours\. You'd finish \w{{3}} \d+, 20\d\d\.$", "a screen reader hears the new plan")
+        sp = self.st["Space on a season"]
+        last = self.data[-1]
+        self.assertEqual((sp["name"], sp["sel"], sp["focus"]), (last["n"], [last["k"]], last["k"] + ":season 1"))
+        by_name = self.st["Enter on a franchise's name"]
+        self.assertEqual((by_name["name"], by_name["sel"], by_name["focus"]), (self.by["rhoa"]["n"], ["rhoa"], "rhoa:name"))
+        self.assertEqual(by_name["pressed"][0], "rhoa", "the chip above reads as picked too")
+
+    def test_a_tap_on_a_season_says_which_one_it_is_and_plans_nothing(self):
+        before, s = self.st["Enter on a franchise's name"], self.st["a season tapped"]
+        bh = self.by["rhobh"]
+        self.assertEqual(s["say"], f"RHOBH Season {bh['s'][0][0]}: {bh['s'][0][1]} episodes, premiered {bh['s'][0][2]}")
+        self.assertEqual((s["name"], s["focus"]), (before["name"], "rhobh:season 1"))
+
+    def test_the_planner_sends_no_event_and_the_fold_reports_its_own(self):
+        for name, step in self.v.items():
+            got = [e for e in step["events"] if e[0] != "seen"]
+            self.assertEqual(got, [["section_open", {"id": "seasons"}]] if name == "the season table opened" else [], name)
+        self.assertTrue(self.st["the season table opened"]["fold"])
+
+    def test_the_choices_are_saved_and_written_into_the_address(self):
+        s = self.st["Enter on a franchise's name"]
+        self.assertEqual(json.loads(s["saved"]), {"f": "rhoa", "rec": True, "pace": 2, "nights": 5, "st": True})
+        self.assertEqual(s["url"], "?f=rhoa&start=rec&pace=2&nights=5&time=stream")
+
+    def test_a_saved_plan_opens_again_and_a_link_wins_over_it(self):
+        seed = 'try{localStorage.setItem("hwg",JSON.stringify({f:"rhop",rec:false,pace:4,nights:3,st:false}))}catch(e){}\n  '
+        s = json.loads(visit(WATCH, WATCH_ONE, seed + WATCH_HELP, real=False)["as it opens"]["note"])
+        self.assertEqual((s["name"], s["pace"], s["nights"], s["sel"]), ("Potomac", "4", "3", ["rhop"]))
+        self.assertEqual(s["pressed"], ["rhop", "p-one", "m-tv", "rhop"])
+        self.assertEqual(s["url"], "?f=rhop&start=s1&pace=4&nights=3&time=tv")
+        s = json.loads(visit(WATCH, WATCH_ONE, seed + WATCH_HELP, start="/?f=rhony&start=rec#plan", real=False)["as it opens"]["note"])
+        self.assertEqual((s["name"], s["pace"], s["nights"]), ("New York City", "4", "3"), "the link names the franchise and the start; the pace is still the saved one")
+        self.assertEqual(s["pressed"], ["rhony", "p-rec", "m-tv", "rhony"])
+        self.assertEqual(s["url"], "?f=rhony&start=rec&pace=4&nights=3&time=tv#plan", "the #plan a franchise guide's button adds is kept")
+
+    def test_a_link_that_names_nothing_real_opens_the_default_plan(self):
+        s = json.loads(visit(WATCH, WATCH_ONE, WATCH_HELP, start="/?f=nope&pace=99&nights=0&start=x&time=y", real=False)["as it opens"]["note"])
+        self.assertEqual((s["name"], s["pace"], s["nights"]), ("The whole Housewives universe", "2", "5"))
+        self.assertEqual(s["url"], "?f=all&start=rec&pace=2&nights=5&time=stream")
 
 
 @unittest.skipUnless(HAVE_CHROME, "no headless Chrome on this machine")

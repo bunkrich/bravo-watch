@@ -102,7 +102,7 @@ class Tokens(unittest.TestCase):
             self.assertNotIn("light-dark(", re.sub(r"/\*.*?\*/", "", read(f), flags=re.S), f"{os.path.basename(f)}: light-dark() needs Safari 17.5+ (DESIGN.md section 2)")
 
     def test_every_token_a_stylesheet_uses_is_defined(self):
-        known = set(self.light) | {"c1", "c2", "mx", "my", "barH", "w", "h"}   # set per component or by the script (Phase 4A: --w and --h size a bar)
+        known = set(self.light) | {"c1", "c2", "mx", "my", "barH", "w", "h", "t"}   # set per component or by the script (Phase 4A: --w and --h size a bar; 4B: --t is where today falls on the Watch guide's timeline)
         for f in glob.glob(os.path.join(UI, "*.css")):
             css = read(f)
             own = set(re.findall(r"@property\s+--([\w-]+)", css))   # a property the stylesheet registers itself (the Peacock button's --spin)
@@ -237,7 +237,8 @@ class Built(unittest.TestCase):
 
 class WhoUsesThem(unittest.TestCase):
     """Phase 2: the homepage is the first page on the shared files. Phase 3A: the show pages, /wwhl and
-    /holiday-schedule join it. Pages v1 still builds do not load them."""
+    /holiday-schedule join it. A page that is not on the list of pages v2 builds (none is left since Phase 4B) does
+    not load them."""
 
     def test_only_pages_v2_builds_load_the_shared_files(self):
         cfg = nr.load(ROOT)

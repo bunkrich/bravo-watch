@@ -117,7 +117,7 @@
       "match": ["tests/test_public_folder.py"],
       "decision": "D-02 (template.html is retired on v2, Phase 2)",
       "check": "source",
-      "why": "Main's test of the published folder names template.html among the private files that must exist. v2 retired that file, so v2's copy names the homepage's template at its new place (src/pages/home.html), with the render code and the service worker's source; Phase 3B retired widget.tpl.html and developers.tpl.html the same way, and the list names their new places. That list is the only change; every test in it is unchanged"
+      "why": "Main's test of the published folder names template.html among the private files that must exist. v2 retired that file, so v2's copy names the homepage's template at its new place (src/pages/home.html), with the render code and the service worker's source; Phase 3B retired widget.tpl.html and developers.tpl.html the same way, and the list names their new places. Phase 4B: the list of public files that must be published names /assets/extras.css where main's names extras/ui/extras.css (D-28). Those lists are the only change; every test in it is unchanged"
     },
     {
       "class": "by-design",
@@ -159,9 +159,10 @@
     },
     {
       "class": "facts",
-      "match": ["extras/index.html", "extras/iconic/index.html", "extras/watch/christmas/index.html", "extras/episodes/rhobh/season-1/index.html", "extras/trips/index.html"],
+      "match": ["extras/index.html", "extras/iconic/index.html", "extras/watch/christmas/index.html", "extras/episodes/rhobh/season-1/index.html", "extras/trips/index.html",
+                "extras/watch/index.html", "extras/watch/*/index.html"],
       "reader": "extras",
-      "why": "The five Extras pages migrated in Phase 4A: drawn in Node by src/build/extras.js from src/pages/extras/, on the shared bar, footer and stylesheet. Compared as what they say (facts.EXTRAS lists every difference made on purpose, with its reason), their links and their <head>. The episode guide and Trip Atlas are drawn by a script on main, so those two are also opened in a browser and compared view by view (check_extras_views in run.py). main's side is built for the same frozen day (main's build.py does not run extras/make.py, so the parity script runs it)"
+      "why": "Every Extras page: the five migrated in Phase 4A, and the Watch guide and its franchise pages (one per franchise in data/extras/franchises.json), migrated in Phase 4B. Drawn in Node by src/build/extras.js from src/pages/extras/, on the shared bar, footer and stylesheet. Compared as what they say (facts.EXTRAS lists every difference made on purpose, with its reason), their links, their anchors and their <head>. The episode guide and Trip Atlas are drawn by a script on main, so those two are also opened in a browser and compared view by view; the Watch guide's planner redraws the page on both sides, so it is opened in a browser too and put through the same choices, a shared link and a saved plan (check_extras_views in run.py). main's side is built for the same frozen day (main's build.py does not run extras/make.py, so the parity script runs it)"
     },
     {
       "class": "by-design",
@@ -176,11 +177,16 @@
       "why": "v1's sources for the five pages Phase 4A migrated. v2's are the templates in src/pages/extras/ (the episode guide's data moved, unchanged, from cards.html to src/pages/extras/rhobh-s01.json)"
     },
     {
+      "class": "retired",
+      "match": ["extras/src/watch.html", "extras/src/_franchise.html", "extras/ui/extras.css", "extras/ui/extras.js", "extras/ui/plan.js", "extras/ui/watch.js"],
+      "why": "v1's last Extras sources, gone in Phase 4B (D-28). The two templates are src/pages/extras/watch.html and franchise.html now. The planner's math (plan.js) moved, unchanged, to src/render/plan.js, and its page script is src/ui/watch.js with the HTML it draws in src/render/watch.js; all three are built into /assets/watch.js. extras.css and extras.js are /assets/extras.css and the shared /assets/site.js. Each of the four /extras/ui/ addresses was public, so each answers with a 301 to the file that replaced it (netlify.toml, check N12)"
+    },
+    {
       "class": "by-design",
       "match": ["extras/make.py"],
       "decision": "D-26 (extras/make.py stays as the one entry point for Extras; main's two Extras workflows call it)",
       "check": "source",
-      "why": "A build script the public cannot open. Since Phase 4A it asks src/build/extras.py for the five migrated pages and still builds the watch guide, the 13 franchise pages and the two data files with v1's code, unchanged. Everything it writes is compared file by file: the five pages as facts, the rest byte for byte"
+      "why": "A build script the public cannot open. Since Phase 4B it asks src/build/extras.py for every Extras page and writes only the two data files itself (extras/data/trips.json and extras/data/watch.json), with main's code. Everything it writes is compared file by file: the pages as facts, watch.json byte for byte, trips.json by the trip-pins check"
     },
     {
       "class": "by-design",
@@ -192,14 +198,14 @@
     {
       "class": "by-design",
       "match": ["tests/test_extras.py"],
-      "decision": "PLAN Phase 4 (five Extras pages are built by v2's code)",
+      "decision": "PLAN Phase 4 (every Extras page is built by v2's code)",
       "check": "source",
-      "why": "Main's Extras tests. Those that read v1's markup of a page v2 now builds read v2's page for the same thing, and the one that read the episode guide's data from extras/src/cards.html reads it from src/pages/extras/rhobh-s01.json. No test was dropped; tests/test_extras_pages.py adds the tests of v2's pages"
+      "why": "Main's Extras tests. Those that read v1's markup of a page v2 now builds read v2's page for the same thing, the one that read the episode guide's data from extras/src/cards.html reads it from src/pages/extras/rhobh-s01.json, and the one that runs the planner's math in Node runs src/render/plan.js (Phase 4B: the same file, moved). No test was dropped; tests/test_extras_pages.py adds the tests of v2's pages"
     },
     {
       "class": "identical",
       "match": ["beta/**", "extras/**", "netlify/**"],
-      "why": "Anything else under beta/, the Extras pages v1's code still builds (the watch guide and the 13 franchise pages, until Phase 4B), the Extras data and the Netlify functions"
+      "why": "Anything else under beta/, the Extras data (extras/data/watch.json and world.json among it: the planner's data must be main's byte for byte) and the Netlify functions"
     },
     {
       "class": "identical",

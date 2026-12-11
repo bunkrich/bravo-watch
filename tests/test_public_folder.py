@@ -165,7 +165,7 @@ class ThisRepo(unittest.TestCase):
     def test_the_feeds_and_site_files_are_in_the_folder(self):
         for name in ("index.html", "404.html", "about.html", "schedule.json", "history.json", "calendar.ics", "tonight.txt",
                      "llms.txt", "weekly.md", "version.txt", "robots.txt", "sitemap.xml", "site.webmanifest", "sw.js",
-                     "widget.js", "data.js", "icon.svg", "og.jpg", "extras/ui/extras.css", "extras/data/watch.json"):
+                     "widget.js", "data.js", "icon.svg", "og.jpg", "assets/extras.css", "extras/data/watch.json"):   # Phase 4B: main's extras/ui/extras.css is /assets/extras.css on v2
             self.assertIn(name, self.files)
         self.assertTrue([f for f in self.files if re.match(r"^[0-9a-f]{32}\.txt$", f)], "the IndexNow key file")
 

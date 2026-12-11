@@ -522,6 +522,32 @@ TRIPS_PLAN = r"""[
 ]"""
 
 
+# Phase 4B. The Watch guide is whole in its HTML on both sides (the default plan, with night numbers), and its planner
+# redraws the plan card, the itinerary, the city bars and the numbers on every choice. Both pages are opened in Chrome
+# at the same frozen moment and put through the same choices; a second visit opens a shared link and a third opens a
+# plan saved on the device. Each view is compared as what it says, and so are the address the page writes for
+# sharing, the choices it saves ("hwg") and which controls read as pressed.
+WATCH_PAGE, WATCH_DATA = "extras/watch/index.html", "extras/data/watch.json"
+WATCH_SNAP = r"""function snap(){return JSON.stringify({html:d.body.outerHTML,url:location.search+location.hash,saved:localStorage.getItem("hwg"),
+    pressed:[].map.call(d.querySelectorAll('#chips [aria-pressed="true"],.seg [aria-pressed="true"],#bars [aria-pressed="true"]'),function(b){return b.id||b.getAttribute("data-k")}),
+    open:d.querySelectorAll("#itin details[open]").length,folds:d.querySelectorAll("#itin details").length,pace:q("#pace").value,nights:q("#nights").value,
+    ticket:q("#ticket").textContent,itin:q("#itin").textContent,bars:q("#bars").textContent,facts:q("#facts").textContent})}
+  function set(sel,v){var e=q(sel);e.value=v;e.dispatchEvent(new Event("input",{bubbles:true}))}"""
+WATCH_PLAN = r"""[
+  ["as it opens", function(){}, snap],
+  ["one franchise", function(){tap('#chips [data-k="rhony"]')}, snap],
+  ["from Season 1", function(){tap("#p-one")}, snap],
+  ["three a night, every night", function(){set("#pace",3);set("#nights",7)}, snap],
+  ["TV time", function(){tap("#m-tv")}, snap],
+  ["a city picked from the bars", function(){tap('#bars [data-k="rhoslc"]')}, snap],
+  ["a franchise picked on the timeline", function(){tap('#tl .tr[data-k="rhoa"] .tl-lab')}, snap],
+  ["the first plan again", function(){tap('#chips [data-k="all"]');tap("#p-rec");tap("#m-st");set("#pace",2);set("#nights",5)}, snap]
+]"""
+WATCH_ONE = '[["%s", function(){}, snap]]'
+WATCH_LINK = "/?f=rhobh&start=s1&pace=6&nights=1&time=tv#plan"
+WATCH_SAVED = 'try{localStorage.setItem("hwg",JSON.stringify({f:"rhop",rec:false,pace:4,nights:3,st:false}))}catch(e){}\n  '
+
+
 def _draw_key(side, page, extra=b""):
     data, bid = read(os.path.join(side, page)), build_id(side)
     return (page, hashlib.sha256((data.replace(bid.encode(), b"<BUILD>") if bid else data) + extra).hexdigest())
@@ -549,17 +575,70 @@ def extras_views(main_dir, v2_dir, now, path=None):
                                               taps=drawing.steps(TRIPS_PLAN, before=TRIPS_SNAP, wait=1300, real=True))["steps"]
         both.append(_DRAWN[key])
     out["trips"] = tuple(both)
+    both = []
+    for side in (main_dir, v2_dir):
+        script = b"".join(read(os.path.join(side, f)) for f in (WATCH_DATA, "assets/watch.js", "assets/extras.css", "assets/site.js", "extras/ui/watch.js", "extras/ui/plan.js", "extras/ui/extras.js")
+                          if os.path.isfile(os.path.join(side, f)))
+        key = _draw_key(side, WATCH_PAGE, script + now.encode())   # the plan's dates count from the day it is opened
+        if key not in _DRAWN:
+            visits = [("/", WATCH_PLAN, ""), (WATCH_LINK, WATCH_ONE % "a shared link", ""), ("/", WATCH_ONE % "a plan saved on this device", WATCH_SAVED)]
+            _DRAWN[key] = [s for start, plan, before in visits
+                           for s in drawing.draw_extras(side, WATCH_PAGE, now, start=start, path=path, budget=12000, taps=drawing.steps(plan, before=before + WATCH_SNAP, wait=600))["steps"]]
+        both.append(_DRAWN[key])
+    out["watch"] = tuple(both)
+    return out
+
+
+def check_watch_views(A, B):
+    """The Watch guide, view by view (Phase 4B). A, B: main's and v2's steps, from extras_views."""
+    if [s["name"] for s in A] != [s["name"] for s in B] or not A:
+        return ["the Watch guide in a browser: the two sides did not run the same steps"]
+    out, seen = [], {"main": [], "v2": []}
+    for a, b in zip(A, B):
+        at = f"the Watch guide in a browser, {a['name']}"
+        try:
+            na, nb = json.loads(a["note"]), json.loads(b["note"])
+        except ValueError:
+            out.append(f"{at}: the page could not be read back")
+            continue
+        ra, rb = facts.dom.parse(na["html"]), facts.dom.parse(nb["html"])
+        out += [f"{at}: {x}" for x in facts.compare_extras(WATCH_PAGE, facts.said(ra.one("body")), facts.said(rb.one("main")))]
+        out += [f"{at}: {x}" for x in facts.extras_links(ra, rb)]
+        for k, what in (("url", "the address the page writes for sharing"), ("saved", "the choices saved on the device"), ("pressed", "the controls that read as pressed"),
+                        ("open", "the itinerary folds that are open"), ("folds", "the itinerary's folds"), ("pace", "the episodes-a-night slider"), ("nights", "the nights-a-week slider")):
+            if na[k] != nb[k]:
+                out.append(f"{at}: {what}: main has {na[k]!r} and v2 has {nb[k]!r}")
+        seen["main"].append(na)
+        seen["v2"].append(nb)
+    # the choices did something: a drawing in which nothing ever changed would compare as equal and prove nothing
+    for side, got in seen.items():
+        if len(got) != len(A):
+            continue
+        walk, link, saved = got[:-2], got[-2], got[-1]
+        for i in range(1, len(walk)):
+            if walk[i]["ticket"] == walk[i - 1]["ticket"] and walk[i]["facts"] == walk[i - 1]["facts"] and walk[i]["bars"] == walk[i - 1]["bars"]:
+                out.append(f"the Watch guide in a browser: on {side}, \"{A[i]['name']}\" changed nothing on the page")
+        if not re.search(r"[A-Z][a-z]{2} \d{1,2}, 20\d\d", walk[0]["ticket"]) or "Night" in walk[0]["itin"]:
+            out.append(f"the Watch guide in a browser: on {side} the plan should open with dates, not night numbers; its card says {walk[0]['ticket'][:160]!r}")
+        if walk[0]["folds"] < 2 or walk[1]["folds"] != 1 or walk[1]["open"] != 1:
+            out.append(f"the Watch guide in a browser: on {side} one franchise should leave one open fold in the itinerary; there were {walk[1]['folds']}, {walk[1]['open']} open")
+        if walk[-1]["ticket"] != walk[0]["ticket"]:
+            out.append(f"the Watch guide in a browser: on {side} the first plan did not come back when its choices were picked again")
+        if link["url"] != WATCH_LINK[1:] or "Beverly Hills" not in link["ticket"] or (link["pace"], link["nights"]) != ("6", "1"):
+            out.append(f"the Watch guide in a browser: on {side} a shared link should open its own plan; the page shows {link['url']!r}, {link['ticket'][:60]!r}")
+        if "Potomac" not in saved["ticket"] or (saved["pace"], saved["nights"]) != ("4", "3") or "time=tv" not in saved["url"] or "start=s1" not in saved["url"]:
+            out.append(f"the Watch guide in a browser: on {side} a plan saved on the device should open again; the page shows {saved['url']!r}, {saved['ticket'][:60]!r}")
     return out
 
 
 def check_extras_views(main_dir, v2_dir, now, path=None):
-    """The RHOBH Season 1 episode guide and Trip Atlas as a browser draws them (Phase 4A)."""
+    """The RHOBH Season 1 episode guide and Trip Atlas (Phase 4A) and the Watch guide (Phase 4B) as a browser draws them."""
     from collections import Counter
     try:
         drawn = extras_views(main_dir, v2_dir, now, path)
     except (drawing.DrawError, OSError) as ex:
-        return [f"the episode guide and Trip Atlas in a browser: NOT RUN. {ex}. Parity fails rather than skip them (R-07)"]
-    out = []
+        return [f"the episode guide, Trip Atlas and the Watch guide in a browser: NOT RUN. {ex}. Parity fails rather than skip them (R-07)"]
+    out = check_watch_views(*drawn["watch"])
     # ---- the episode guide: every view of main's, against v2's built page
     said = Counter()
     for s in drawn["episodes"]:
@@ -986,7 +1065,7 @@ def run_case(case, main_dir, v2_dir, rules, path=None, keep_out=None):
     checks.append(("homepage views drawn in a browser: Bravo, Peacock, each with Past 7 days (PLAN 6.3)", check_views(main_dir, v2_dir, case["now"], path)))
     checks.append(("show pages and /wwhl drawn in a browser at four moments: the card rolls forward the same on both sides (PLAN 2.7.7)", check_show_views(main_dir, v2_dir, case["now"], path)))
     checks.append(("/me in both states and the beta page at every ?through= stage, drawn in a browser on both sides (Phase 3B)", check_utility_views(main_dir, v2_dir, case["now"], path)))
-    checks.append(("the episode guide (every view of main's) and Trip Atlas (nine views, both sides) drawn in a browser (Phase 4A)", check_extras_views(main_dir, v2_dir, case["now"], path)))
+    checks.append(("the episode guide (every view of main's), Trip Atlas (nine views, both sides) and the Watch guide (ten views, both sides) drawn in a browser (Phases 4A and 4B)", check_extras_views(main_dir, v2_dir, case["now"], path)))
     checks.append(("the pages compared as facts are the pages the build's checks hold as v2's", check_migrated_list(v2_dir, rows)))
     if case.get("data"):
         checks.append(("recorded calendar IDs still match main (N10)", check_recorded_ids(case["data"], main_dir)))

@@ -281,6 +281,26 @@ Claude recommended these; Brent agreed to all nine.
 - **Not decided.** The two test changes listed in the PR (the day-one list tests use a made-up row; the token test accepts the map's three colours). They were in the PR he approved, but he was not asked about them one by one.
 - **Not seen by Claude.** Whether he opened the preview on his phone before answering. He did not say.
 
+### D-28. Phase 4B: all 14 pages from the approved parts; `extras/ui/` deleted with 301s; `watch.json` capped at 4,000 bytes; arrow keys on the timeline (Dec 11, 2026)
+
+- **How it was asked.** Before building Phase 4B, Claude stopped, as asked, and put four questions in one pop-up. Brent picked the recommended option for each.
+- **Decision.**
+  1. **The look: "Build all 14".** The Watch guide and its 13 franchise pages have no approved mockup. They are built from the approved Neon Night parts, he judges them on the PR preview, and they can be polished later (the same rule as D-26).
+  2. **The old `extras/ui/` files: "Delete + 301s".** The four files are deleted. Each of their addresses was public on v1, so each answers with a 301 to the v2 file that took over its job. Check N12 is not loosened and no line leaves `src/checks/v1_addresses.txt`.
+  3. **`watch.json`'s budget: 4,000 bytes** after gzip. The file is 2,970 today.
+  4. **Timeline keys: "Arrows, like Trip Atlas".** One Tab stop for the whole timeline. Up and Down move between franchises. Left and Right walk a franchise's seasons and show and speak each one. Home and End go to the first and last season. Enter plans that franchise.
+- **Where the plan and his message disagreed.** His message said to delete the old `extras/ui/` files. PLAN 2.6.1 and check N12 say every address v1 served keeps answering, and four of those files are on that list. Claude said so before building; answer 2 settles it.
+- **Claude's calls under this decision, not Brent's.**
+  - **Where each 301 goes:** `extras.css` to `/assets/extras.css`, `extras.js` to `/assets/site.js`, `plan.js` and `watch.js` to `/assets/watch.js`. Nothing links to the old addresses; a 301 to a working file of the same kind was the closest honest answer.
+  - **The controls come first on a phone.** On `main` the plan card is above the controls. On v2 the controls are first in the page, so on a phone you pick a city and a pace and the answer is right under your thumb. On a wide screen the two sit side by side, as on `main`.
+  - **The plan card is a glass card lit by the franchise's colour,** not v1's solid gradient ticket (DESIGN.md: a show's colour means that show).
+  - **The planner reports no event.** N08 allows 19 names and none fits a planner control; a new name needs Brent. The season table's fold reports `section_open`, like every fold.
+  - **Two new show colours and one code:** Dubai `#c8e66a` / `#55741a` with the tile code `DXB`, and D.C. `#b4c7e0` / `#3d5578`. Neither show is on the schedule, so there was no colour to reuse. They pass the contrast rule (N20) and are proposals, like the five in D-27.
+  - **A tap on a season bar says which season it is** in a line under the timeline (a phone has no hover, and `main` only had a tooltip). The tap plans nothing; the franchise's name does that.
+  - **The planner's code:** the math (`plan.js`) moved unchanged to `src/render/plan.js`; the HTML it draws is `src/render/watch.js`, used by the build and the browser alike; the page script is `src/ui/watch.js`. All three are built into `/assets/watch.js`, which only the Watch guide loads.
+  - **`extras/make.py` refuses to build if a file is back in `extras/src/` or `extras/ui/`.** A merge from `main` that changed one of them must be ported to `src/`, not ignored.
+- **Not decided.** How far to slim RHOBH season 1 (see the build log: markup alone saved 33 bytes; more means saying less).
+
 ---
 
 ## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)

@@ -44,12 +44,13 @@ _h=hashlib.sha1((d+"".join(open(f).read() for f in ("build.py","showpages.py","h
 # so a change to any of them reaches returning visitors
 # Extras too (Phase 4A): its data, its rules and its builder. A saved Extras page is kept under its build's ID, so a
 # change to what Extras says has to be a new build.
+# (Phase 4B: extras/src/ is gone, every Extras template is under src/pages/extras/, which "src" covers.)
 def _walk(top):
   for _dp,_dn,_fn in os.walk(top):
     _dn[:]=sorted(x for x in _dn if x!="__pycache__")
     for _f in sorted(_fn):
       _p=os.path.join(_dp,_f).replace(os.sep,"/"); _h.update(_p.encode()); _h.update(open(_p,"rb").read())
-for _top in ("src","data/extras","scripts/extras","extras/src"): _walk(_top)
+for _top in ("src","data/extras","scripts/extras"): _walk(_top)
 _h.update(open("extras/make.py","rb").read())
 BUILD=_h.hexdigest()[:12]
 m=re.search(r'UPDATED\s*=\s*"(\d{4}-\d{2}-\d{2})"',d)
@@ -91,9 +92,8 @@ _util=subprocess.run(["node","src/build/pages.js"],input=json.dumps({"root":".",
 if _util.returncode:
   sys.stderr.write(_util.stderr)
   sys.exit("build stopped: the utility pages (about, me, widget, developers, 404, beta) could not be drawn, so nothing was changed. Fix the cause (the error is above) and rebuild.")
-# Clubhouse Extras (v2, Phase 4A): extras/make.py builds every Extras page and data file. Five pages are v2's
-# (src/build/extras.py and extras.js, stamped with this build's ID); the watch guide and the franchise pages are v1's
-# until Phase 4B. A page that cannot be drawn stops the build.
+# Clubhouse Extras (v2, Phases 4A and 4B): extras/make.py builds every Extras page and data file. Every page is v2's
+# (src/build/extras.py and extras.js, stamped with this build's ID). A page that cannot be drawn stops the build.
 _x=subprocess.run([sys.executable,"extras/make.py"],env={**os.environ,"CT_BUILD":BUILD})
 if _x.returncode: sys.exit("build stopped: the Extras pages could not be built, so nothing was changed. Fix the cause (the error is above) and rebuild.")
 urls=[("https://clubhousetonight.com/",lm,"daily")]+[(f"https://clubhousetonight.com/{p}",lm,"daily") for p in pages]+[("https://clubhousetonight.com/holiday-schedule",lm,"daily"),("https://clubhousetonight.com/about","",""),("https://clubhousetonight.com/widget","",""),("https://clubhousetonight.com/developers","","")]+[(f"https://clubhousetonight.com/extras/{x}","","") for x in ["","watch/","watch/christmas/","trips/","episodes/rhobh/season-1/","iconic/"]+[f"watch/{f['key']}/" for f in json.load(open("data/extras/franchises.json"))["franchises"]]]

@@ -38,6 +38,7 @@ def setUpModule():
 PROOF_HOME = []
 PROOF_SHOW = []
 PROOF_UTIL = []
+PROOF_EXTRAS = []
 BUILT = {}   # the two builds every proof starts from: made once, shared by Proofs and HomepageFacts
 
 
@@ -54,12 +55,12 @@ def two_builds():
 def tearDownModule():
     if BUILT:
         shutil.rmtree(BUILT["tmp"], ignore_errors=True)
-    if len(PROOF) < 12 or len(PROOF_HOME) < 8 or len(PROOF_SHOW) < 12 or len(PROOF_UTIL) < 18:
+    if len(PROOF) < 12 or len(PROOF_HOME) < 8 or len(PROOF_SHOW) < 12 or len(PROOF_UTIL) < 18 or len(PROOF_EXTRAS) < 14:
         return   # only write the table from a full run
     os.makedirs(parity.OUT, exist_ok=True)
     with open(os.path.join(parity.OUT, "proof-parity.md"), "w", encoding="utf-8") as f:
         f.write("| What was broken on purpose | What parity said |\n|---|---|\n")
-        for what, said in PROOF + PROOF_HOME + PROOF_SHOW + PROOF_UTIL:
+        for what, said in PROOF + PROOF_HOME + PROOF_SHOW + PROOF_UTIL + PROOF_EXTRAS:
             f.write(f"| {what} | {said.replace('|', '¦')} |\n")
 
 
@@ -98,7 +99,8 @@ class Two(unittest.TestCase):
         self.assertNotEqual(before, after, f"the tamper did not change {path}")
         parity.write_text(full, after)
         try:
-            return self.utility_views() if views == "utility" else self.show_views() if views == "show" else self.views() if views else self.problems()
+            return (self.utility_views() if views == "utility" else self.show_views() if views == "show" else self.extras_views() if views == "extras"
+                    else self.views() if views else self.problems())
         finally:
             parity.write_text(full, before)
 
@@ -121,8 +123,12 @@ class Proofs(Two):
         self.assertIn(("homepage views drawn in a browser: Bravo, Peacock, each with Past 7 days (PLAN 6.3)", []), self.base["checks"])
 
     def test_1_a_changed_air_time_fails(self):
-        probs = self.tamper("extras/watch/index.html", lambda s: s.replace("The numbers.", "The numbrs.", 1))   # the hub is v2's since Phase 4A
-        self.said("One word on a page v1 still builds: 'The numbers.' became 'The numbrs.' in v2's extras/watch/index.html", probs, r"^extras/watch/index\.html: differs")
+        # until Phase 4B this was a page v1's code still built, compared byte for byte; the Watch guide is v2's now and compared as what it says
+        probs = self.tamper("extras/watch/index.html", lambda s: s.replace("The numbers.", "The numbrs.", 1))
+        self.said("One word on the Watch guide: 'The numbers.' became 'The numbrs.' in v2's extras/watch/index.html", probs,
+                  r"^extras/watch/index\.html: facts differ: only main says 'the numbers'; only v2 says 'the numbrs'")
+        probs = self.tamper("extras/data/watch.json", lambda s: s.replace('"Rhode Island"', '"Rhode  Island"', 1))
+        self.said("One space added to the planner's data, v2's extras/data/watch.json", probs, r"^extras/data/watch\.json: differs, and it must be the same byte for byte")
         probs = self.tamper("schedule.json", lambda s: s.replace('"time":"8:00 PM"', '"time":"9:00 PM"', 1))
         self.said("One air time in a feed: the same change in v2's schedule.json", probs, r"^schedule\.json: differs")
         self.said("(the same change, seen by the feed-format check)", probs, r"N09 schedule\.json .* disagree")
@@ -298,7 +304,10 @@ class ShowPageFacts(Two):
         self.assertEqual(self.show_views(), [])
         self.assertIn(("show pages and /wwhl drawn in a browser at four moments: the card rolls forward the same on both sides (PLAN 2.7.7)", []), self.base["checks"])
         done = [p for p, c, _ in self.base["rows"] if c == "facts"]
-        self.assertEqual(len(done), 11 + 6 + 5, done)   # the homepage, /wwhl, /holiday-schedule and 8 shows; since Phase 3B the six utility pages; since Phase 4A five Extras pages
+        # the homepage, /wwhl, /holiday-schedule and 8 shows; since Phase 3B the six utility pages; since Phase 4A five Extras pages;
+        # since Phase 4B the Watch guide and its 13 franchise guides
+        self.assertEqual(len(done), 11 + 6 + 5 + 14, done)
+        self.assertEqual([p for p, c, _ in self.base["rows"] if p.endswith(".html") and c == "identical"], [], "no page is compared byte for byte any more")
 
     def test_1_a_changed_air_time_on_a_show_page(self):
         probs = self.tamper("rhony.html", lambda s: re.sub(r'(data-fact="when">Tonight · <span class="tm">)8:00', r"\g<1>9:00", s, count=1))
@@ -478,6 +487,79 @@ class UtilityPageFacts(Two):
         self.assertEqual(parity.facts.compare_utility("404.html", "<body><p>a</p><p>b</p><p>c</p></body>", "<main><p>a</p><p>b</p><p>c</p><p>d</p></main>"), ["only v2 says 'd'"])
 
 
+class ExtrasPageFacts(Two):
+    """The Watch guide and the franchise guides are class "facts" since Phase 4B: compared as what they say, and the
+    Watch guide also as a browser draws it, choice by choice. Each test breaks one thing on v2's side only."""
+    LOG = PROOF_EXTRAS
+    WATCH, NY = "extras/watch/index.html", "extras/watch/rhony/index.html"
+
+    def extras_views(self):
+        return parity.check_extras_views(self.main, self.v2, NOW)
+
+    def test_0_they_match_to_begin_with_built_and_in_a_browser(self):
+        self.assertEqual(self.extras_views(), [])
+        self.assertIn(("the episode guide (every view of main's), Trip Atlas (nine views, both sides) and the Watch guide (ten views, both sides) drawn in a browser (Phases 4A and 4B)", []), self.base["checks"])
+        rows = {p: (c, state) for p, c, state in self.base["rows"]}
+        guides = [p for p in rows if parity.facts.FRANCHISE_PAGE.fullmatch(p)]
+        self.assertEqual(len(guides), 13)
+        for page in [self.WATCH] + guides:
+            self.assertEqual(rows[page], ("facts", "ok"), page)
+        self.assertEqual(rows["extras/data/watch.json"], ("identical", "ok"), "the planner's data is main's, byte for byte")
+        for gone in ("extras/src/watch.html", "extras/src/_franchise.html", "extras/ui/extras.css", "extras/ui/extras.js", "extras/ui/plan.js", "extras/ui/watch.js"):
+            self.assertEqual(rows[gone], ("retired", "ok"), gone)
+
+    def test_1_a_changed_number_on_the_watch_guide(self):
+        probs = self.tamper(self.WATCH, lambda s: s.replace("<strong>1,932</strong>", "<strong>1,931</strong>", 1))
+        self.said("The Watch guide's plan card: 1,932 episodes became 1,931", probs, r"^extras/watch/index\.html: facts differ: only main says '1,932'; only v2 says '1,931'")
+        probs = self.tamper(self.WATCH, lambda s: re.sub(r'<tr><td>RHONY</td><td class="n">2</td>.*?</tr>', "", s, count=1))
+        self.said("The Watch guide's season table lost a row (RHONY Season 2)", probs, r"^extras/watch/index\.html: facts differ: only main says")
+
+    def test_2_a_changed_word_on_a_franchise_guide(self):
+        probs = self.tamper(self.NY, lambda s: s.replace("Season 14 is a full reboot", "Season 13 is a full reboot", 1))
+        self.said("A franchise guide: the reason for the start-here pick names another season", probs, r"^extras/watch/rhony/index\.html: facts differ: only main says 'season 14 is a full reboot")
+        probs = self.tamper(self.NY, lambda s: s.replace('<td class="n">9</td>', '<td class="n">8</td>', 1))
+        self.said("A franchise guide: Season 1's episode count is one lower", probs, r"^extras/watch/rhony/index\.html: facts differ: only main says '9'; only v2 says '8'")
+
+    def test_3_links_and_anchors(self):
+        probs = self.tamper(self.NY, lambda s: s.replace('id="season-3"', 'id="s-3"', 1))
+        self.said("A franchise guide: a season's row lost the anchor other pages link to (#season-3)", probs,
+                  r"^extras/watch/rhony/index\.html: facts differ: main's page has the anchor #season-3 and v2's has none")
+        probs = self.tamper(self.NY, lambda s: s.replace('href="/extras/watch/?f=rhony&amp;start=rec#plan"', 'href="/extras/watch/?f=rhony#plan"', 1))
+        self.said("A franchise guide: the Plan it button lost start=rec from its link", probs,
+                  r"^extras/watch/rhony/index\.html: facts differ: main's page links to /extras/watch/\?f=rhony&start=rec#plan and v2's page links to it nowhere")
+        probs = self.tamper(self.WATCH, lambda s: s.replace('<a class="chip" href="/extras/watch/rhodc/">', '<a class="chip" href="/extras/watch/rhod/">', 1))
+        self.said("The Watch guide: the D.C. chip links to Dallas", probs, r"^extras/watch/index\.html: facts differ: main's page links to /extras/watch/rhodc/ and v2's page links to it nowhere")
+
+    def test_4_the_head(self):
+        probs = self.tamper(self.NY, lambda s: re.sub(r"<title>.*?</title>", "<title>TEST FIXTURE</title>", s, count=1))
+        self.said("A franchise guide's <title> was changed", probs, r"^extras/watch/rhony/index\.html: facts differ: .*title")
+        probs = self.tamper(self.NY, lambda s: s.replace('"numberOfSeasons":16', '"numberOfSeasons":15', 1))
+        self.said("A franchise guide's JSON-LD counts one season fewer", probs, r"^extras/watch/rhony/index\.html: facts differ: head: <json-ld> differs: main .*\"numberOfSeasons\": 16.*v2 .*\"numberOfSeasons\": 15")
+
+    def test_5_the_planner_in_a_browser(self):
+        probs = self.tamper("assets/watch.js", lambda s: s.replace("x.setDate(x.getDate() + n)", "x.setDate(x.getDate() + n + 1)", 1), views="extras")
+        self.said("The Watch guide in a browser: every date in the plan is a day late", probs, r"^the Watch guide in a browser, as it opens: only main says ")
+        probs = self.tamper("assets/watch.js", lambda s: s.replace('localStorage.setItem("hwg"', 'localStorage.setItem("hwg2"', 1), views="extras")
+        self.said("The Watch guide in a browser: the choices are saved under another name", probs,
+                  r"^the Watch guide in a browser, as it opens: the choices saved on the device: main has '\{.*\}' and v2 has None")
+        probs = self.tamper("assets/watch.js", lambda s: s.replace('Q.has("start")', 'Q.has("from")', 1), views="extras")
+        self.said("The Watch guide in a browser: a shared link's start= is no longer read", probs, r"^the Watch guide in a browser, a shared link: ")
+        probs = self.tamper("assets/watch.js", lambda s: s.replace('time: S.st ? "stream" : "tv"', 'time: S.st ? "tv" : "stream"', 1), views="extras")
+        self.said("The Watch guide in a browser: the link the page writes says tv for streaming time", probs,
+                  r"^the Watch guide in a browser, as it opens: the address the page writes for sharing: main has '\?f=all&start=rec&pace=2&nights=5&time=stream' and v2 has '\?f=all&start=rec&pace=2&nights=5&time=tv'")
+
+    def test_6_a_script_that_never_runs(self):
+        probs = self.tamper("assets/watch.js", lambda s: "throw new Error('TEST FIXTURE');" + s, views="extras")
+        self.said("The Watch guide's script stops at its first line", probs, r"in a browser: NOT RUN\. the page hit a problem while it was drawn")
+
+    def test_7_a_page_with_no_rules_cannot_be_compared(self):
+        self.assertEqual(parity.facts.extras("extras/someday/index.html", b"<body><p>a</p></body>", b"<main><p>a</p></main>"),
+                         ["no rules for the Extras page extras/someday/index.html (EXTRAS in tests/parity/facts.py), so it cannot be compared"])
+        self.assertIsNotNone(parity.facts.extras_rules("extras/watch/rhony/index.html"))
+        self.assertIsNotNone(parity.facts.extras_rules("extras/watch/a-new-city/index.html".replace("-", "")), "a franchise added to the data is compared by the same rules")
+        self.assertIsNone(parity.facts.extras_rules("extras/watch/rhony/season-1/index.html"))
+
+
 class FeedLists(Two):
     """The before and after lists PLAN section 8 asks Phase 3A for (.parity/feeds-before-after.md)."""
 
@@ -509,14 +591,14 @@ class FeedLists(Two):
 
 class PagesListed(unittest.TestCase):
     """The report says which pages v2 builds itself and lists the rest as not yet migrated."""
-    ROWS = [("index.html", "facts", "ok"), ("rhony.html", "identical", "ok"), ("extras/watch/index.html", "identical", "ok"),
+    ROWS = [("index.html", "facts", "ok"), ("rhony.html", "identical", "ok"), ("extras/someday/index.html", "identical", "ok"),   # made-up rows: since Phase 4B no real page is waiting
             ("about.html", "facts", "ok"), ("v2-design/home.html", "new", "ok"), ("src/pages/widget.html", "new", "ok"),
             ("src/pages/home.html", "new", "ok"), ("schedule.json", "identical", "ok"), ("sw.js", "by-design", "ok")]
 
     def test_the_homepage_is_v2s_and_every_other_page_is_listed_as_not_yet_migrated(self):
         done, waiting, other = parity.page_status(self.ROWS)
         self.assertEqual(done, [("index.html", "facts"), ("about.html", "facts")])
-        self.assertEqual(waiting, ["rhony.html", "extras/watch/index.html"])
+        self.assertEqual(waiting, ["rhony.html", "extras/someday/index.html"])
         self.assertEqual(other, [])
 
     def test_mockups_templates_sources_and_feeds_are_not_pages(self):
@@ -532,7 +614,7 @@ class PagesListed(unittest.TestCase):
     def test_the_report_says_it_in_words(self):
         text = "\n".join(parity.pages_section(self.ROWS))
         self.assertIn("**Built by v2's own code (2):** `index.html` (compared as facts), `about.html` (compared as facts).", text)
-        self.assertIn("**Not yet migrated (2):** still made by v1's code on v2, and compared with main byte for byte. `rhony.html`, `extras/watch/index.html`.", text)
+        self.assertIn("**Not yet migrated (2):** still made by v1's code on v2, and compared with main byte for byte. `rhony.html`, `extras/someday/index.html`.", text)
 
 
 class ShallowCheckout(unittest.TestCase):
@@ -681,10 +763,14 @@ class Manifest(unittest.TestCase):
         for extra in ("extras/index.html", "extras/iconic/index.html", "extras/watch/christmas/index.html",
                       "extras/episodes/rhobh/season-1/index.html", "extras/trips/index.html"):   # Phase 4A
             self.assertEqual((parity.classify(extra, rules)["class"], parity.classify(extra, rules)["reader"]), ("facts", "extras"), extra)
+        for extra in ("extras/watch/index.html", "extras/watch/rhony/index.html", "extras/watch/rhodubai/index.html"):   # Phase 4B
+            self.assertEqual((parity.classify(extra, rules)["class"], parity.classify(extra, rules)["reader"]), ("facts", "extras"), extra)
         self.assertEqual(parity.classify("extras/data/trips.json", rules)["check"], "trip-pins")
-        for waiting in ("beta/another-page/index.html", "extras/watch/index.html", "extras/watch/rhony/index.html",
-                        "extras/data/world.json", "extras/data/watch.json", "extras/episodes/rhony/season-1/index.html"):   # Phase 4B's pages, and any Extras page added later
+        for waiting in ("beta/another-page/index.html", "extras/data/world.json", "extras/data/watch.json",
+                        "extras/episodes/rhony/season-1/index.html", "extras/watch/rhony/season-1/index.html"):   # the Extras data, and any Extras page added later
             self.assertEqual(parity.classify(waiting, rules)["class"], "identical", waiting)
+        for gone in ("extras/src/watch.html", "extras/src/_franchise.html", "extras/ui/extras.css", "extras/ui/extras.js", "extras/ui/plan.js", "extras/ui/watch.js"):   # Phase 4B
+            self.assertEqual(parity.classify(gone, rules)["class"], "retired", gone)
         for feed in ("schedule.json", "calendar.ics", "history.json", "tonight.txt", "llms.txt", "weekly.md", "weekly-rhop.md"):
             self.assertEqual(parity.classify(feed, rules)["class"], "identical", feed)
         for retired in ("template.html", "prerender.py", "prerendered.json", "sw.tpl.js", "widget.tpl.html", "developers.tpl.html"):
