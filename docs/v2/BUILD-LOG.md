@@ -912,3 +912,11 @@ D-26: two phases (4A, 4B); the doubtful pins are marked on `v2` only; pages with
 - Brent looks at the preview on his phone and says whether he approves the PR. Claude merges it only then.
 - For him: the 9 pins (call 2), the three titles (call 5), the show colours, and the two test changes (call 12).
 - Phase 4B after that, in a fresh session: the Watch guide and its 13 franchise pages, a budget for `watch.json`, deleting `extras/ui/`, and slimming RHOBH season 1. It starts by merging `main` into `v2` under the merge rule.
+
+### After the PR: approved and merged (Dec 11, 2026)
+
+- **GitHub's checks on the PR's last commit** (`8016fca`), all green: `tests`, `v2 checks` (the tests, then parity) and `lighthouse`. Netlify built the preview. No merge conflict and no review comment.
+- **Brent approved PR #92 on Dec 11** in a pop-up question ("Approve, merge it"). Claude merged it into `v2` at about 12:44 PM ET (merge commit `bbc3320`), at the head he had been asked about (`8016fca`). No check was run again after the merge: `v2` is the same tree as the phase branch.
+- **What his answers settled is D-27:** 9 pins stay hidden, the three titles stay, the five show colours stay for now.
+- **Still not tested.** A real phone and Safari unless Brent's own look covered them (he did not say), a screen reader, and the keyboard steps by hand.
+- **Next:** Phase 4B, in a fresh session. It starts by merging `main` into `v2` under the merge rule.

@@ -269,6 +269,18 @@ Claude recommended these; Brent agreed to all nine.
   - **The service worker saves an Extras page when it is visited,** never at install (PLAN 7.2.6), and saves `extras.css` and `trips.js` the first time a page asks for them.
   - **`extras.css` and `trips.js` are separate files,** loaded only by Extras pages, so the two shared files stay inside their budget.
 
+### D-27. Brent approves Phase 4A; 9 pins stay hidden, the titles and colours stay (Dec 11, 2026)
+
+- **How it was asked.** Brent asked for questions to come as pop-up windows from now on ("Please start asking me questions like that with pop-up windows"). Claude asked four in one pop-up at about 12:40 PM ET, after GitHub's checks on PR #92 were green. He picked one option for each.
+- **Decision.**
+  1. **PR #92 is approved** ("Approve, merge it"). Claude merged it into `v2`.
+  2. **Trip Atlas keeps 9 pins hidden by default** ("Keep 9 hidden"): any pin whose stop is unverified, not only the 3 the plan named.
+  3. **The three shortened titles stay** ("Keep all three"): the hub's, the Christmas page's and RHOBH season 1's.
+  4. **The five proposed show colours stay for now** ("Keep for now"): RHOBH, RHOA, RHOC, RHOM and RHOD. He can change any of them later. They were still not compared with Bravo's key art.
+- **Standing preference.** Questions and decisions for Brent go in a pop-up when the session has one. `CLAUDE.md` now says so.
+- **Not decided.** The two test changes listed in the PR (the day-one list tests use a made-up row; the token test accepts the map's three colours). They were in the PR he approved, but he was not asked about them one by one.
+- **Not seen by Claude.** Whether he opened the preview on his phone before answering. He did not say.
+
 ---
 
 ## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)

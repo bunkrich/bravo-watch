@@ -63,6 +63,7 @@ Before any v2 work, read `docs/v2/PLAN.md` (the plan and its hard rules), `docs/
 
 ## Talking to Brent
 - Start with a TLDR and use emojis so the main points stand out. Mark every question or decision for him with 💜.
+- Ask him questions and decisions in a pop-up (the question tool) when the session has one, not only in the text of a reply (Brent, Dec 11, 2026). Each question must make sense on its own.
 - Be honest and direct. He learns by doing, so keep it hands-on.
 - Only decisions Brent actually made count as decisions.
 

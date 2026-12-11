@@ -233,7 +233,7 @@ These are honest gaps, not rules. Each is decided in the phase named.
 - **Not mocked:** Past 7 days, the Watch guide, Episode cards. Two v1 behaviours were not mocked either: the last-opened day getting the wide column in the 7-day strip, and the bar hiding on scroll down on a phone. Phase 2 carries each over or drops it, with Brent.
 - **Tool cards on the Extras hub no longer lift on hover.** Phase 4A (Dec 11) took the 3 px lift out, as section 6 says; Brent can ask for it back as a stated exception.
 - **One line of v1 copy breaks section 7:** the contact form's "Thanks, your message was sent! 💌". Phase 3B (the About page) rewrites it or Brent keeps it.
-- **Five proposed show colours** (RHOBH, RHOA, RHOC, RHOM, RHOD) were chosen by Claude for Trip Atlas. Phase 4A built with them but did not check them against Bravo's key art; they are still proposals until Brent says yes or picks others.
+- **Five proposed show colours** (RHOBH, RHOA, RHOC, RHOM, RHOD) were chosen by Claude for Trip Atlas. Phase 4A built with them but did not check them against Bravo's key art; Brent said to keep them for now (D-27, Dec 11); he can change any of them later.
 - **Extras pages with no mockup** (Iconic, RHOBH season 1) were built in Phase 4A from the approved parts (D-26). Brent judges them on the preview; the Watch guide follows in Phase 4B. Until then the Watch guide pages keep v1's look, so Extras has two looks on `v2`.
 - **The real homepage weight** is an estimate until Phase 1 and 2 measure it (D-16, plan risk 4).
 
