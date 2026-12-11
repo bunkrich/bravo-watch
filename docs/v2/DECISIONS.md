@@ -245,6 +245,15 @@ Claude recommended these; Brent agreed to all nine.
   - Which pages his "text-heavy" note meant. No pages were named, so the Notion task stays open.
 - **Not seen by Claude.** Whether he opened the preview on his phone before answering. He did not say.
 
+### D-25. Brent approves Phase 3B; the thank-you line stays for now (Dec 10, 2026)
+
+- **Decision.** Claude's report on PR #91 ended with three questions. Brent answered in chat at about 7:05 PM ET: "1. approved 2. that is fine for now... 3. let's do that later or now". PR #91 is approved and was merged into `v2`.
+- **How it was read.**
+  1. **PR #91 is approved** as shown.
+  2. **The contact form's thank-you line stays as it is for now:** "Thanks, your message was sent! 💌". DESIGN.md left it to Brent to keep or rewrite; "for now" means it may be rewritten later.
+- **Not decided.** When to add the two mockup-only extras (the widget preview picture on `/widget`, the status-tag key on `/about`). He wants them and left the timing open ("later or now"). Claude's call: later, as a small PR of their own, so the PR he approved was merged as he saw it. Each one adds something v1's page does not show, so that PR lists it as a difference made on purpose.
+- **Not seen by Claude.** Whether he opened the preview on his phone before answering. He did not say.
+
 ---
 
 ## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)

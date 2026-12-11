@@ -798,3 +798,11 @@ None.
 - Brent looks at the preview on his phone and says whether he approves PR #91. Claude merges it only then.
 - For him: the thank-you line (call 6) and the mockup extras (call 7).
 - Phase 4 (Extras) after that, in a fresh session. It starts by merging `main` into `v2` under the merge rule.
+
+### After the PR: approved and merged (Dec 10, 2026)
+
+- **GitHub's checks on the PR's last commit** (`05056ff`), all green: `tests` (754 tests), `v2 checks` (the tests, then parity with zero differences in 13 cases) and `lighthouse`. Netlify built the preview.
+- **Brent approved PR #91 in chat on Dec 10** ("1. approved"). Claude merged it into `v2` at about 7:10 PM ET (merge commit `1325a5d`), at the head he had been shown (`05056ff`). No check was run again after the merge: `v2` is the same tree as the phase branch.
+- **What his answer settled is D-25:** the thank-you line stays for now. The two mockup extras (widget preview, About tag key) are wanted; when is open, and Claude's call is a small PR later.
+- **Still not tested.** A real form submission, a real phone and Safari unless Brent's own look covered them (he did not say), and a keyboard or screen-reader pass.
+- **Next:** Phase 4 (Extras), in a fresh session. It starts by merging `main` into `v2` under the merge rule.
