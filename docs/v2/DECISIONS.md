@@ -305,7 +305,7 @@ Claude recommended these; Brent agreed to all nine.
 - **How it was asked.** With PR #93 open, Claude put three questions in one pop-up. Brent picked one option for each.
 - **Decision.**
   1. **PR #93: "Approve, merge it".** Claude merges it into `v2` once GitHub's checks are green.
-  2. **The D.C. guide's headline: "Fix it in this PR".** `main` prints "Where to start D.C.." with two full stops. v2 prints one. Parity lists it as a difference made on purpose (`tests/parity/facts.py`). `main` keeps its typo until cutover.
+  2. **The D.C. guide's headline: "Fix it in this PR".** `main` prints "Where to start D.C.." with two full stops. v2 prints one. Parity needs no entry for it: it reads a line without its closing full stops, so the two headlines are the same fact. `main` keeps its typo until cutover.
   3. **RHOBH season 1: "Leave it for now".** It is 11,812 bytes, 188 under the budget. Nothing more is cut. If a later change pushes it over, the build stops and says so.
 - **Not decided.** The look of the 14 pages beyond approving the PR, the two new show colours, and whether the planner should report an event: he approved the PR that holds them and said nothing more about them.
 

@@ -978,10 +978,6 @@ EXTRAS = {
 }
 EXTRAS["extras/watch/index.html"] = {}
 EXTRAS_FRANCHISE = {}
-EXTRAS["extras/watch/rhodc/index.html"] = {   # Brent, Dec 11 (D-29): the headline ends in one full stop on v2
-    "main_only": {"where to start d.c..": "main's headline adds a full stop to a short name that already ends in one"},
-    "v2_only": {"where to start d.c.": "the same headline with one full stop"},
-}
 
 
 def said(node, hidden=False):
