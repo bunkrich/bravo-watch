@@ -244,11 +244,12 @@
       return `<div class="tl" aria-hidden="true"><div class="tb">${bars}</div><div class="tx">${lbls}</div></div>`;
     };
     /* The Peacock line: said only when every row on the card lands on Peacock the next morning at 6:00 AM, which is what each
-       row's own Peacock pill says. One early drop, one season already streaming, or one row with no Peacock fact, and the line is left out. */
+       row's own Peacock pill says. One early drop, one season already streaming, one row with no Peacock fact, one row with
+       no air time, or one a press report or disagreeing sources stand behind, and the line is left out (a blank beats a guess). */
     const lands = (d, eps, w, now) => {
       const as = D.AFTERSHOWS.filter(a => a.on && a.time && eps.some(e => e[2] === a.show));
       const n = eps.length + as.length + (w && !w.off ? 1 : 0);
-      if (!n || eps.some(e => e[6]) || as.some(a => !(a.pk && a.pkurl)) || isLive(addDays(d, 1), now)) return "";
+      if (!n || eps.some(e => e[6] || !e[1] || e[4] === "rep" || e[4] === "chk") || as.some(a => !(a.pk && a.pkurl)) || isLive(addDays(d, 1), now)) return "";
       return `<p class="pkl">${n === 1 ? "Lands" : n === 2 ? "Both land" : `All ${n} land`} on Peacock ${ny(now).d > d ? "this morning" : "tomorrow"} at 6 AM</p>`;
     };
     /** The Tonight card's pill, as words: "Starts in 20 min" before the first show, "On now" while one is on the air,

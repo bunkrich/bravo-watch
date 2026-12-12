@@ -191,7 +191,7 @@ return `<div class="tl" aria-hidden="true"><div class="tb">${bars}</div><div cla
 const lands = (d, eps, w, now) => {
 const as = D.AFTERSHOWS.filter(a => a.on && a.time && eps.some(e => e[2] === a.show));
 const n = eps.length + as.length + (w && !w.off ? 1 : 0);
-if (!n || eps.some(e => e[6]) || as.some(a => !(a.pk && a.pkurl)) || isLive(addDays(d, 1), now)) return "";
+if (!n || eps.some(e => e[6] || !e[1] || e[4] === "rep" || e[4] === "chk") || as.some(a => !(a.pk && a.pkurl)) || isLive(addDays(d, 1), now)) return "";
 return `<p class="pkl">${n === 1 ? "Lands" : n === 2 ? "Both land" : `All ${n} land`} on Peacock ${ny(now).d > d ? "this morning" : "tomorrow"} at 6 AM</p>`;
 };
 const soon = now => {

@@ -329,6 +329,18 @@ class ThePeacockLine(unittest.TestCase):
     def test_an_after_show_with_no_peacock_page_and_the_line_is_left_out(self):
         self.assertIsNone(self.line(eps=[ep("20:00", "RHONY")], ww=NO_WWHL, aftershows=PLAIN_AS))
 
+    def test_a_row_with_no_air_time_and_the_line_is_left_out(self):
+        self.assertIsNone(self.line(eps=[ep("20:00", "RHOSLC"), ep("", "Southern Charm")], ww=NO_WWHL))
+
+    def test_an_unconfirmed_row_and_the_line_is_left_out(self):
+        for status in ("rep", "chk"):
+            shaky = ep("21:00", "Southern Charm")
+            shaky[4] = status
+            self.assertIsNone(self.line(eps=[ep("20:00", "RHOSLC"), shaky], ww=NO_WWHL), status)
+        listed = ep("21:00", "Southern Charm")
+        listed[4] = "li"
+        self.assertEqual(self.line(eps=[ep("20:00", "RHOSLC"), listed], ww=NO_WWHL), "Both land on Peacock tomorrow at 6 AM", "a TV listing is a source")
+
     def test_a_quiet_night_has_no_line(self):
         self.assertIsNone(self.line(**QUIET))
 
