@@ -262,10 +262,23 @@ class WhoUsesThem(unittest.TestCase):
                 if path not in output.migrated(ROOT) and path != "sw.js":
                     self.assertNotIn("/assets/", text, f"{path} is still built by v1 and must not depend on v2's files")
 
+    def test_only_the_homepage_loads_its_own_stylesheet(self):
+        """Afterglow step 4: what only the homepage draws is in /assets/home.css. Before that it sat in the shared
+        stylesheet, where the show row's .row, the season pill's .sp and the timeline's .tl restyled the contact form, Trip
+        Atlas, the Watch guide, RHOBH season 1 and the beta page, which use those names for parts of their own."""
+        cfg = nr.load(ROOT)
+        for path in output.public_files(ROOT, cfg):
+            if path.endswith(".html") and path != "index.html" and not path.startswith("v2-design/"):
+                self.assertNotIn("/assets/home.css", read(os.path.join(ROOT, path)), path)
+        shared = read(os.path.join(ROOT, "assets", "site.css"))
+        for name in ("row", "sp", "tl", "day", "dt", "panel", "strip", "lu", "prem", "cal"):
+            self.assertIsNone(re.search(r"\.%s(?![\w-])" % name, shared), f".{name} is the homepage's: the shared stylesheet must not style it")
+        self.assertRegex(read(os.path.join(ROOT, "assets", "home.css")), r"(?:^|})\.row\{")
+
     def test_the_homepage_loads_each_of_them_once_with_the_build_id(self):
         home, build = read(os.path.join(ROOT, "index.html")), read(os.path.join(ROOT, "version.txt")).strip()
         self.assertEqual(re.findall(r'(?:href|src)="(/assets/[^"]+)"', home),
-                         [f"/assets/site.css?v={build}", f"/assets/site.js?v={build}", f"/assets/home.js?v={build}"])
+                         [f"/assets/site.css?v={build}", f"/assets/home.css?v={build}", f"/assets/site.js?v={build}", f"/assets/home.js?v={build}"])
         self.assertNotIn("<style>", home.split("<noscript>")[0], "the page's styles live in the shared stylesheet, not in the page")
         self.assertEqual(len(re.findall(r"<script\b(?![^>]*\bsrc=)(?![^>]*type=\"(?:application/ld\+json|application/json|speculationrules)\")", home)), 0,
                          "the homepage runs no inline script: its code is in the two shared files")

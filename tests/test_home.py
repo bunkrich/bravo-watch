@@ -164,7 +164,7 @@ class TheBuiltPage(unittest.TestCase):
         self.assertIn("env(safe-area-inset-bottom)", rule(".foot"))
 
     def test_countdown_numbers_glow_in_dark_only(self):
-        css = read(FOLDER, "assets", "site.css")
+        css = read(FOLDER, "assets", "home.css")
         dark = re.findall(r"@media \(prefers-color-scheme:dark\)\{\.count b\{([^}]*)\}\}", css)
         self.assertEqual(len(dark), 1)
         self.assertIn("color:var(--c1,var(--ink))", dark[0])

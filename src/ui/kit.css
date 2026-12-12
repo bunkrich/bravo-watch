@@ -69,7 +69,6 @@ h2.sec+:not(.sub),.sub+*{margin-top:14px}
 .pk.lpk{min-height:32px;padding:0 11px;font-size:13px}.pk.lpk::after{inset:-6px 0}
 .txt{position:relative;font-weight:600;font-size:14px;color:var(--link);display:inline-flex;align-items:center;gap:4px;min-height:44px}
 .shl{position:relative;font-weight:600;color:var(--link)}.shl::after{content:"";position:absolute;inset:-12px 0}
-.prem h3 .shl{color:inherit;font-weight:inherit}
 .acts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin-top:10px}
 .facts{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin-top:10px;font-size:13px;color:var(--mute)}
 /* ---------- footer ---------- */
