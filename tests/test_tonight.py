@@ -486,7 +486,9 @@ class TheStyles(unittest.TestCase):
 
     def test_with_no_script_the_earlier_days_are_not_offered(self):
         """Their cards are drawn by the script (Past 7 days), so with JavaScript off those tiles would lead nowhere."""
-        self.assertRegex(self.page, r"<noscript><style>[^<]*\.old\{display:none\}[^<]*</style></noscript>|<noscript><style>[^<]*,\.old\{display:none\}")
+        style = re.search(r"<noscript><style>([^<]*)</style></noscript>", self.page).group(1)
+        hidden = [sel for sels, body in re.findall(r"([^{}]+)\{([^{}]*)\}", style) if body.strip() == "display:none" for sel in sels.split(",")]
+        self.assertIn(".old", hidden)
 
 
 # ------------------------------------------------------------------------------------------------- in a browser

@@ -1031,6 +1031,9 @@ class N20Contrast(Base):
         card = [x for x in mine if x["what"].startswith(("Tonight card:", "Day strip:"))]
         self.assertEqual(len(card), 4, "the Tonight card's pill and timeline and the day strip (Afterglow step 3, D-31): the mockups have none of them")
         mine = [x for x in mine if x not in card]
+        bar = [x for x in mine if x["what"].startswith(("Tab bar:", "More sheet:", "The logo's second word"))]
+        self.assertEqual(len(bar), 5, "the tab bar, the More sheet and the logo's coloured word (Afterglow step 4, D-32): the mockups have none of them")
+        mine = [x for x in mine if x not in bar]
         self.assertEqual(len(mine), len(rows))
         heading = 0
         for a, b in zip(mine, rows):

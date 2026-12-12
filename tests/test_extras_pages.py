@@ -191,9 +191,10 @@ class AsBuilt(Site):
                 self.assertIn(need, page, f)
             for gone in ("themebtn", "/extras/ui/", "light-dark(", 'class="xnav"', 'class="xfoot"', "v1 prototype"):
                 self.assertNotIn(gone, page, f"{f} still carries v1's {gone}")
-            areas = [(a.text, a.get("aria-current")) for a in root.walk(False) if a.tag == "a" and a.parent.tag == "nav" and "area" in a.parent.classes]
-            self.assertEqual([x[0] for x in areas], ["Tonight", "Extras"], f)
-            self.assertIn(("Extras", "page"), areas, f"{f}: the bar's switch does not mark Extras")
+            # Afterglow step 4: the Tonight / Extras switch became the site's links (the tab bar on a phone); tests/test_tabs.py holds the rest
+            areas = [(a.text, a.get("aria-current")) for a in root.walk(False) if a.tag == "a" and a.parent.tag == "nav" and "tabs" in a.parent.classes]
+            self.assertEqual([x[0] for x in areas], ["Tonight", "This week", "Coming up", "WWHL", "Holidays", "Extras", "More"], f)
+            self.assertEqual([x for x in areas if x[1]], [("Extras", "true")], f"{f}: the site's links do not mark Extras, or mark something else")
             marked = [a.get("href") for a in root.walk(False) if a.tag == "a" and a.get("aria-current") == "page" and a.inside("nav") is not None and a.get("href", "").startswith("/extras/")]
             here = "/extras/watch/" if f in GUIDES else "/" + f[:-len("index.html")]   # a franchise guide is part of the Watch guide, the menu's entry for it
             self.assertIn(here, marked, f"{f}: the Extras menu does not mark the page it is on")
