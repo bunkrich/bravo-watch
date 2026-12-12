@@ -1476,3 +1476,9 @@ All 51 token pairs pass in both themes (46 at step 3). The tightest new figure i
 
 - Brent looks at the draft PR on an iPhone. Nothing merges before the cutover or without his yes.
 - Step 5: the Peacock view.
+
+### After the PR went up (Dec 12, 2026)
+
+- **Brent chose to raise the "Tests" limit** (a pop-up, Dec 11: "Raise it to 20 min"). Claude opened #104 into `main` (one number in `.github/workflows/tests.yml`, 10 to 20 minutes) and Brent merged it himself on Dec 12.
+- **`main` was merged into `v2` again and up all four step branches**, to bring that limit and the Dec 12 daily refresh. Every conflict was a built file; each branch kept its own and was rebuilt from `main`'s data. `v2`: 845 tests pass and parity shows zero differences, pushed. This branch: 1,010 tests pass, 1 skipped, and parity shows zero differences in 13 cases, both run after the merge. Steps 1 to 3 were built and pushed for GitHub to test; Claude did not run their full suites locally.
+- **Sizes after that merge** (`gzip -9`): homepage 38,950 of 42,000 (the new data added 90 bytes), the shared files 9,599 of 12,000, RHOBH season 1 11,916 of 12,000.
