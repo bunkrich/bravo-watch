@@ -3,7 +3,7 @@
    the browser loads (src/render/schedule.js). No browser is needed, so there is no pre-render step and no saved copy
    of yesterday's page to fall back on: if anything here throws, the build stops and nothing is published.
 
-   From a shell:  node src/build/home.js   with {"root": ..., "build": ..., "pages": [...], "desc": ...} on stdin
+   From a shell:  node src/build/home.js   with {"root": ..., "build": ..., "pages": [...], "desc": ..., "seo": ...} on stdin
                   prints the page. The moment is the one clock's (src/data/clock.js, which honours CT_NOW).
 
    What the week shows at any later moment is the browser's job (src/ui/home.js). The sections under it are drawn
@@ -33,8 +33,9 @@ const LEGEND = { ok: "confirmed by Bravo or Peacock", li: "TV listing", rep: "pr
 const strip = s => s.replace(/<\/?b>/g, "");
 const safeB = s => esc(s).replace(/&lt;(\/?)b&gt;/g, "<$1b>");   // the changes log may bold a show's name, and nothing else
 
-/** The whole homepage as text. o: {root, build, pages, desc, now (ms; optional, for tests)} */
+/** The whole homepage as text. o: {root, build, pages, desc (the social line), seo (the search line), now (ms; optional, for tests)} */
 function render(o) {
+  if (!o.desc || !o.seo) throw new Error("the homepage needs both descriptions: desc (the social line) and seo (the search line)");
   const now = o.now == null ? clock.now().getTime() : o.now;
   /* every show in its Afterglow colours (D-30): data.js is not touched, the rows are dressed on their way to the page */
   const raw = loader.data(o.root), all = Object.assign({}, raw, { SHOWS: looks.shows(raw.SHOWS) });
@@ -98,7 +99,7 @@ function render(o) {
   const names = [...new Set(Object.values(D.SHOWS).map(r => r[3]).concat("tv"))].sort();
   const icons = `<svg class="spr" aria-hidden="true">${names.map(n => `<symbol id="i-${n}" viewBox="0 0 24 24"><path d="${looks.icon(n)}"/></symbol>`).join("")}</svg>`;
   return page.fill(fs.readFileSync(path.join(__dirname, "..", "pages", "home.html"), "utf8"), {
-    build: o.build, desc: o.desc, updated: all.UPDATED, updatedShort: md(all.UPDATED), today: dmd(day),
+    build: o.build, desc: o.desc, seo: o.seo, updated: all.UPDATED, updatedShort: md(all.UPDATED), today: dmd(day),
     header: page.header({ area: "tonight", wide: true, jumps: [["This week", "#week"], ["Coming up", "#coming"], ["Lineup", "#lineup"], ["Sources", "#about"]] }),
     h1: w.h1, lede: w.lede, weekLabel: w.label, clock: ICO.clock, days: S.days(now, "bravo", false),
     premieres, comingFolds: radar + reunion + events, noteFolds: changed + after + history,
