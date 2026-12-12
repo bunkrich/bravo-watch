@@ -18,6 +18,7 @@ import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import unittest
 
@@ -214,6 +215,18 @@ class Head(unittest.TestCase):
     def test_one_title_one_description_one_canonical(self):
         for tag in ("<title>", '<meta name="description"', '<link rel="canonical"', '<link rel="manifest"'):
             self.assertEqual(PAGE.count(tag), 1, tag)
+
+    def test_the_search_line_and_the_social_line_are_two_lines(self):
+        """main's SEO change (Dec 2026): search engines get the weekly line, a shared link gets tonight's dated one."""
+        self.assertIn('<meta name="description" content="A test page for search.">', PAGE)
+        self.assertIn('<meta property="og:description" content="A test page.">', PAGE)
+        self.assertIn("<title>Bravo Schedule Tonight &amp; WWHL Guests · Clubhouse Tonight</title>", PAGE)
+
+    def test_a_missing_description_stops_the_page(self):
+        r = subprocess.run(["node", os.path.join(ROOT, "src", "build", "home.js")], capture_output=True, text=True, timeout=60,
+                           input=json.dumps({"root": FOLDER, "build": "abcdefabcdef", "pages": [], "desc": "A test page."}))
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("needs both descriptions", r.stderr)
 
 
 @unittest.skipUnless(HAVE_CHROME, "no headless Chrome on this machine")

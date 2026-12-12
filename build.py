@@ -69,10 +69,12 @@ for p in old:
 # No browser is needed, so there is no pre-render and no saved copy of yesterday's page to fall back on (D-02):
 # if the page cannot be drawn the build stops here, and because this is the staged copy, nothing is published.
 import aifiles, html as _hh
-# tonight's + tomorrow's lineup as the search snippet (aifiles.describe, made during showpages.run above)
+# the search snippet names this week's lineup by weekday (aifiles.describe_week); the social one is tonight's and tomorrow's lineup
+# (aifiles.describe). Both are made during showpages.run above.
+_seo_desc=_hh.escape(aifiles.SEO_DESC or aifiles.SEO_LEAD)
 _desc=_hh.escape(aifiles.DESC or "What's new on Bravo tonight and the next 7 nights: air times, WWHL guests and Peacock drops, updated every morning.")
 if subprocess.run(["node","src/build/assets.js","."]).returncode: sys.exit("build stopped: the shared CSS and JS could not be built (see the error above)")
-_home=subprocess.run(["node","src/build/home.js"],input=json.dumps({"root":".","build":BUILD,"pages":pages,"desc":_desc}),capture_output=True,text=True)
+_home=subprocess.run(["node","src/build/home.js"],input=json.dumps({"root":".","build":BUILD,"pages":pages,"desc":_desc,"seo":_seo_desc}),capture_output=True,text=True)
 if _home.returncode or "</html>" not in _home.stdout:
   sys.stderr.write(_home.stderr)
   sys.exit("build stopped: the homepage could not be drawn, so nothing was changed. Fix the render code (the error is above) and rebuild.")
