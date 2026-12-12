@@ -41,7 +41,7 @@ def render(folder, now=NOW, build=BUILD, src=None):
     """Draw the homepage for the data in folder at now. Returns (page text, what the build step said).
     src is the folder the build code is read from (a test may point it at a copy it has broken on purpose)."""
     step = os.path.join(src or os.path.join(ROOT, "src"), "build", "home.js")
-    r = subprocess.run(["node", step], input=json.dumps({"root": folder, "build": build, "pages": PAGES, "desc": "A test page."}),
+    r = subprocess.run(["node", step], input=json.dumps({"root": folder, "build": build, "pages": PAGES, "desc": "A test page.", "seo": "A test page for search."}),
                        capture_output=True, text=True, env=dict(os.environ, CT_NOW=now), timeout=60)
     return (r.stdout if r.returncode == 0 else ""), r.stderr
 

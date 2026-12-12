@@ -220,7 +220,7 @@ class TheHead(unittest.TestCase):
 
     def test_what_is_read(self):
         h = facts.head(PAGE)
-        self.assertEqual(h["title"], ["Bravo Schedule Tonight & This Week · Clubhouse Tonight"])
+        self.assertEqual(h["title"], ["Bravo Schedule Tonight & WWHL Guests · Clubhouse Tonight"])
         self.assertEqual(h["html lang"], ["en"])
         self.assertEqual(h["link canonical"], ["https://clubhousetonight.com/"])
         self.assertEqual(h["meta og:image"], ["https://clubhousetonight.com/og.jpg?v=3"])
