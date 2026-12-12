@@ -4,7 +4,8 @@ The rulebook for how the v2 site looks and behaves: the schedule pages and Extra
 
 - **Approved.** Brent picked the look on Dec 8, 2026 (D-17) and approved the Phase D mockups the same day (D-20). The decisions behind each rule are in `docs/v2/DECISIONS.md`.
 - **The pictures.** The approved mockups live in `/v2-design/` until cutover. When a rule here is unclear, the mockup is the reference. `/v2-design/states.html` shows every part in both themes.
-- **Source of truth for values.** The tokens in `:root` of `v2-design/ui.css`. Phase 1 moves them to `src/ui/` unchanged.
+- **Afterglow is replacing Neon Night.** Brent picked the Afterglow look on Dec 11, 2026 (D-30). It is built in 8 steps. Step 1 moved the colours: the token table and the show colours in section 2, and the yellow rule in section 5, are Afterglow's now. Step 2 built the show row (section 4.5). Every other rule here is still Neon Night's until its own step, and step 8 rewrites this file in full. Where the two disagree on a colour, section 2 wins.
+- **Source of truth for values.** `src/ui/tokens.css`, and `src/render/looks.json` for each show's neon colour and icon. The `/v2-design/` mockups keep the Neon Night values as history; a test no longer holds the tokens to them.
 - **The live site is still v1.** Until cutover, pages built by the v1 generators follow the v1 rulebook, which is `DESIGN.md` on `main`. When `main` is merged into `v2`, keep this file.
 
 **North star:** the fastest answer to "when is it on, and when is it on Peacock?", in a look that feels like a night out: a night sky, soft neon light, glass cards. Polished on the newest iPhone first, still fine on older devices.
@@ -31,32 +32,59 @@ Light values sit in `:root`; dark values sit in `@media (prefers-color-scheme: d
 
 | Token | Light | Dark | Use |
 |---|---|---|---|
-| `--bg` | `#f4f0ff` | `#07041a` | Page background (pale lavender / violet-navy) |
+| `--bg` | `#f1ecff` | `#08051c` | Page background (pale lavender / violet-navy) |
 | `--solid` | `#ffffff` | `#151227` | Opaque surface: fallbacks, "reduce transparency" |
 | `--card` | white 74% | `rgba(26,20,54,.56)` | Glass card fill |
 | `--card2` | white 60% | white 10% | Small controls: chips, inputs, the Peacock coming pill |
-| `--ink` | `#1a1033` | `#f7f3ff` | Main text |
-| `--mute` | `#574c78` | `#beb4da` | Second-line text |
-| `--faint` | `#5f5482` | `#aba1cb` | Fine print |
+| `--ink` | `#1a1033` | `#f8f5ff` | Main text |
+| `--mute` | `#574c78` | `#d6cfea` | Second-line text |
+| `--faint` | `#5f5585` | `#a79fc4` | Fine print |
 | `--line` / `--line2` | violet 11% / 22% | white 11% / 20% | Hairlines and borders |
 | `--track` | violet 8% | white 7% | The groove of a switch, quiet fills |
-| `--accent` → `--accent2` | `#c2187a` → `#6b3fe0` | `#ff4fae` → `#b48cff` | Brand pink to violet, in words only |
-| `--fill1` → `--fill2`, `--on-fill` | `#4dc9ff` → `#a67aff`, `#140b24` | same | "Picked": switches, the main button, a pressed chip |
-| `--g1` → `--g2`, `--on-gold` | `#ffe000` → `#ffa800`, `#1a1200` | same | Peacock, main action |
-| `--gold-tint` / `--gold-line` / `--gold-text` | `#fff2cc` / `#e0bd5b` / `#6f4b00` | gold 10% / gold 38% / `#ffe000` | Peacock, action in a list; the "On Peacock now" tag |
+| `--accent` → `--accent2` | `#c2187a` → `#6b3fe0` | `#ff5fb8` → `#b18cff` | Brand pink to violet, in words only |
+| `--fill1` → `--fill2`, `--on-fill` | `#4dc9ff` → `#a67aff`, `#140b24` | `#5cc8ff` → `#a78bfa`, `#0b0620` | "Picked": switches, the main button, a pressed chip |
+| `--g1` → `--g2`, `--on-gold` | `#ffd257` → `#ffb020`, `#1c1300` | same | Peacock, main action |
+| `--gold-tint` / `--gold-line` / `--gold-text` | `#fff2cc` / `#e0bd5b` / `#6f4b00` | gold 10% / gold 38% / `#ffd257` | Peacock, action in a list; the "On Peacock now" tag |
 | `--ok` on `--ok-bg` | `#063d22` on `#4be8a0` | `#4be8a0` on mint 13% | Status: Confirmed |
 | `--bad` on `--bad-bg` | `#5e0a1f` on `#ffa3b6` | `#ffa3b6` on rose 15% | Status: Unconfirmed |
-| `--time` | `#1a1033` (plain) | `#ffd25a` (warm yellow) | Air times (D-18) |
+| `--time` | `#1a1033` | `#f8f5ff` | Air times: the main text colour in both themes (D-30; D-18's warm yellow is retired) |
 | `--link` | `#006f7a` | `#3ee6ea` | Text links |
 | `--dn` | `#5b3fd6` | `#cdbdff` | Day names on day cards |
 | `--pkc` | `#2a1d4d` | `#ddd3f5` | Words on the Peacock coming pill |
 | `--focus` | `#5b3fd6` | `#4dc9ff` | Keyboard focus ring, 3 px |
+| `--rbase` | white 70% | `rgba(8,5,28,.7)` | A show row: the veil under its wash. It keeps the page's glow from showing through, so words on the wash pass contrast |
+| `--ws` | `30%` | same | A show row: how strong its wash of the show's colour starts (26% on the Tonight card's tall rows) |
+| `--wash2` at `--wstop` | white 62% at 46% | `rgba(9,5,30,.2)` at 58% | A show row: what the wash fades to, and how far across |
+| `--rline`, `--rsh` | white 95%, a white top edge and a soft violet drop | white 11%, a faint top edge and a dark drop | A show row's border and shadow |
+| `--icm` | `55%` | `100%` | A show's icon is its colour mixed this far towards black: darker in light mode, the neon colour itself in dark |
+| `--pill`, `--pill-line` | white 60%, ink 20% | `rgba(8,5,28,.35)`, white 24% | The season pill beside a show's name |
 | `--mesh1/2/3` | pink `#ff4fae`, cyan `#4dc9ff`, violet `#a67aff` | same, stronger | The three lights behind every page |
 | `--r` | `22px` | same | Card radius. Pills and buttons are fully round |
 | `--ease` | `cubic-bezier(.2,.8,.2,1)` | same | Every transition |
 | `--edge` | `max(16px, 4vw)` | same | Page side padding |
 
-**Show colours.** Each show has a bright and a deep colour from `data.js`, passed to a component as `--c1` and `--c2`. They are the same in both themes. Seven shows that exist only in Extras (RHOBH, RHOA, RHOC, RHOM, RHOD, and since Phase 4B RHODubai and RHODC) have proposed colours (section 10).
+**Show colours.** Each show has an everyday pair, a bright and a deep colour, from `data.js` (or `src/pages/extras/shows.json` for a show only Extras draws), passed to a component as `--c1` and `--c2`. Light mode wears the everyday pair. In dark mode a show wears its **neon** colour in place of the bright one, when Afterglow gives it one (D-30). The neon colours, and the few light pairs that differ from `data.js`, live in `src/render/looks.json`; `data.js` itself is frozen until cutover and is not changed. A page hands the neon colour over as `--n1`, and one rule in `tokens.css` turns it into `--c1` in dark mode, so a component only ever reads `--c1` and `--c2`.
+
+| Show | Light (everyday) | Dark (neon) | Icon |
+|---|---|---|---|
+| Southern Charm | `#b4e06c` | `#b6ff3a` | palm |
+| WWHL | `#22d3f0` | same | mic |
+| RHOP | `#ff8ccc` | `#ff4bd2` | flute |
+| RHOSLC | `#5ab0ff` | `#3da5ff` | snowflake |
+| RHONY | `#ff2d55` | same | city |
+| Below Deck | `#ffc53d` | same | anchor |
+| Small Town Trouble: Texas | `#ff7a3d` | same | star |
+| Wife Swap: RH Edition | `#ffe14a` | same | house |
+| RHONJ | `#ffa451` | `#ff9f43` | sunrise |
+| RHOBH | `#6fe6b8` | `#3dffc0` | diamond |
+| RHOA | `#ffab91` | same | peach |
+| RHORI | `#8fa8ff` | same | sailboat |
+| Summer House | `#7be38f` | `#5dff7a` | umbrella |
+| Married to Medicine | `#ff8fb1` | same | cross |
+
+The dark column and the icons are Afterglow's own. The light colours of RHOBH, RHORI, Summer House and Married to Medicine are Claude's picks to match (Afterglow gives one light colour, Southern Charm's), for Brent to judge. A show Afterglow does not list keeps its `data.js` colour in both themes and the icon `data.js` names (crown, tv, glass, anchor, star). RHOC (`#ff6a3d`) and RHOD (`#c084fc`) moved on Dec 11 because they sat on top of RHOA's peach and RHORI's periwinkle: also Claude's picks (section 10).
+
+**Show icons.** A line drawing per show, 24 by 24, stroke only, in `src/render/looks.json`. Step 1 added the set and its checks; the show row draws them from step 2. An icon is decoration: the show's name is always written beside it.
 
 **Type.**
 - `--font`: the system font (San Francisco on Apple devices). No web font is downloaded.
@@ -112,7 +140,7 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 ### 4.3 Buttons, switches and chips
 - `.btn` is a glass pill. `.btn.p` is the one main action on a page, filled cyan to violet. Most pages have none. A card of equal choices (the calendar card: Apple Calendar, Google Calendar, Copy link) uses plain buttons only.
 - A switch (`.area`, `.seg`) shows the picked side filled cyan to violet with dark letters. A pressed chip looks the same.
-- Text links (`.txt`: "All episodes", "All guests") are `--link` with a small line icon.
+- Text links (`.txt`: "All episodes", "All guests") are `--link` with a small line icon. **Inside a show row** the same link is a small pill, 30 px tall, edged and tinted in the show's colour, with plain `--ink` words: a coloured link on a colour wash cannot pass contrast.
 - A show's name is a link wherever the site has a page for that show (premiere cards, Recent premieres, the lineup). No page, plain text.
 - Visible height is 32 to 44 px; the **tap target is always 44 px** (padded with `::after` when the pill is smaller). Neighbours' targets may meet but never overlap.
 - Order inside an open row: line 1 is facts (time and the source pill), line 2 is actions, the Peacock action first, then the text link.
@@ -122,19 +150,32 @@ There are exactly three Peacock states. Each has one look, used everywhere:
 `✓ Confirmed` (mint; Bravo or Peacock confirmed it) · `Listing` · `Reported` (grey) · `Unconfirmed` (rose; sources disagree). Same words on every page. Small, never louder than the episode title.
 - In dark the colour is the words, on a dim pill. In light the colour is the pill, with dark words (D-19). Bright words on a light card can't pass contrast.
 - Listing and Reported are grey, not amber, so they never look related to a gold Peacock button.
+- **In a show row a pill sits on a solid fill**, with its tint on top, so the row's wash never reaches the words. The Peacock "coming" pill does the same there.
 - **Anything not confirmed shows its pill on the collapsed row**, so a quick scan never reads a listing as Bravo's word. The open panel then shows only `✓ Confirmed`.
 - WWHL keeps guest and airtime confidence apart: an unconfirmed guest pair reads `Guests: Listing`; an unconfirmed time reads `Listing`.
 
 ### 4.5 Day cards and rows
-- A row is a real `<button aria-expanded>` plus a panel. Its columns, in order: time, show tile, what's on, arrow.
+The row is Afterglow's (D-30, step 2). It is built the same in every list on the homepage.
+- A row is a real `<button aria-expanded>` plus a panel. Its parts, in order: the time, a 3 px bar in the show's colour, the show's name with its season pill and the episode title under it, an arrow. There is no show tile in a row.
+- **The wash.** The whole row is a rounded block with a wash of the show's colour that fades from left to right, over a veil (`--rbase`). The panel opens inside the same block.
+- **Two sizes.** The Tonight card's rows are tall (at least 92 px, 22 px corners, name 16 px) and carry the show's icon above the time. Every other row is short (at least 58 px, 18 px corners, name 15.5 px). **A night with 4 or more shows keeps the short row on the Tonight card too**, with no icon.
+- **The icon.** A closed row outside the Tonight card has none. An open row shows it above the time. It is decoration (`aria-hidden`): the name is always beside it. In light mode it is the show's colour darkened (`--icm`), in dark the neon colour with a soft glow.
+- **The season pill** ("S11 E10") sits beside the last word of the name, also when the name runs to two lines. When it does not fit it drops under the name, flush left. The pill and the title are one fact in the page ("S11 E10 · Proud Mother"); the dot between them is not drawn.
+- **The episode title** is one line in a closed row, cut with "…" when it is too long. An open row, and a page with JavaScript off, shows all of it.
+- **Long names:** a name over 20 characters is set at 15 px, so it fits on two lines.
+- **The time column is 62 px.** A real time sits flush left. A word in place of a time ("TBA") is centred.
+- **Padding:** words start 16 px from the row's left wall and end 12 px from its right. A day card's heading lines up with the words inside its rows (17 px in).
+- **Nothing in a row uses `--faint`.** Second-line words, the summary and the arrow are `--mute`.
 - **Every row starts closed, in both views** (D-23). The visitor opens what they want. With JavaScript off every panel shows.
-- Tonight's card has a slow ring of cyan, violet and pink and a faint pink wash. It is the only card with a moving ring.
-- An open row is lit on its left edge in the show's colour.
+- **Open:** the arrow flips up, the bar stays, and the panel shows the summary, a facts line, then the actions (4.3).
+- **The Peacock view** uses the same row with no time column. Its own changes (no bar, the icon at the left, Watch inside the open row) are step 5.
+- **In the 7-day strip** (1440 px and up) the time takes a line of its own and the bar runs beside both lines.
+- Tonight's card has a slow ring of cyan, violet and pink and a faint pink wash. It is the only card with a moving ring. (Step 3 redraws the card.)
 - A night with nothing new says so in one line ("Nothing new tonight") and keeps the card.
-- Something airing right now gets "On now" with a small pulsing dot in the show's colour. It shows for the episode's runtime, as in v1: an hour unless the data says otherwise, 30 minutes for WWHL.
+- Something airing right now gets "On now" with a small pulsing dot in the show's colour. It shows for the episode's runtime, as in v1: an hour unless the data says otherwise, 30 minutes for WWHL. (Afterglow's own "On now" and "Aired" rows are step 7.)
 
 ### 4.6 Show tiles and dots
-- The tile (`.badge`) is a glossy square in the show's bright colour with the show's short code in dark letters. Same in both themes. The code always passes contrast on its colour.
+- The tile (`.badge`) is a glossy square in the show's bright colour with the show's short code in dark letters. It is on premiere cards, show pages and Extras; a schedule row has a colour bar in its place (4.5). The code always passes contrast on its colour.
 - The dot (`.dot`) is the same colour, for chips and tight lists.
 - Yellow show tiles (Below Deck, Wife Swap, Vanderpump Rules, RHUGT) stay yellow (D-18).
 
@@ -172,7 +213,7 @@ The same footer on every page: site links, the fan-made disclaimer, and the cred
 ## 5. Colour rules
 
 - **Gold on a button, a switch or a tag means Peacock, and nothing else.** The gold gradient is the main Watch action; lists use the soft tint.
-- **Three warm yellows are allowed that are not Peacock** (D-18): air times in dark mode, the amber end of the logo mark, and a show tile whose own colour is yellow (with that show's countdown numbers in dark, D-23). Nothing else may be yellow or gold.
+- **Two warm yellows are allowed that are not Peacock** (D-18, D-30): the amber end of the logo mark, and a show whose own colour is yellow (its tile, and in dark its countdown numbers, D-23). Air times are no longer yellow in dark mode (D-30). Nothing else may be yellow or gold.
 - **A show's colour is identity.** The tile, the dot, the light on an open row's edge, the glow on that show's own page, the wash on its Christmas pick, and in dark the numbers of its premiere countdown (D-23). Never a button, never a status.
 - **Cyan to violet is "picked".** Switches, the one main button, a pressed chip. Always with dark letters.
 - **Pink to violet is the brand, in words only:** the Tonight heading and one headline word per page.
@@ -236,7 +277,7 @@ These are honest gaps, not rules. Each is decided in the phase named.
 - **Not mocked:** Past 7 days, the Watch guide, Episode cards. Two v1 behaviours were not mocked either: the last-opened day getting the wide column in the 7-day strip, and the bar hiding on scroll down on a phone. Phase 2 carries each over or drops it, with Brent.
 - **Tool cards on the Extras hub no longer lift on hover.** Phase 4A (Dec 11) took the 3 px lift out, as section 6 says; Brent can ask for it back as a stated exception.
 - **One line of v1 copy breaks section 7:** the contact form's "Thanks, your message was sent! 💌". Phase 3B (the About page) rewrites it or Brent keeps it.
-- **Five proposed show colours** (RHOBH, RHOA, RHOC, RHOM, RHOD) were chosen by Claude for Trip Atlas. Phase 4A built with them but did not check them against Bravo's key art; Brent said to keep them for now (D-27, Dec 11); he can change any of them later.
+- **Proposed show colours.** RHOM still wears the colour Claude chose for Trip Atlas (D-27). Since Afterglow step 1 (D-30): RHOBH and RHOA wear Afterglow's hues; RHOC is `#ff6a3d` / `#a63412` and RHOD `#c084fc` / `#5b21b6`, Claude's picks to stop them sitting on top of RHOA and RHORI. None is checked against Bravo's key art; Brent can change any of them.
 - **Extras pages with no mockup** (Iconic, RHOBH season 1) were built in Phase 4A from the approved parts (D-26), and the Watch guide and its 13 franchise guides in Phase 4B (D-28). Brent judges them on the preview and they can be polished later. Extras has one look on `v2` now.
 - **Two more proposed show colours** (Phase 4B): Dubai `#c8e66a` / `#55741a` (tile code `DXB`) and D.C. `#b4c7e0` / `#3d5578`. Claude's picks, not checked against Bravo's key art; they pass the contrast rule (N20).
 - **The planner reports nothing** to the stats. None of the 19 event names fits a planner control; a new one is Brent's call.

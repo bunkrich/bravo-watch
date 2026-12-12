@@ -1036,3 +1036,191 @@ D-28: build all 14 from the approved parts; delete `extras/ui/` with a 301 for e
 - **Still not tested.** A real phone and Safari unless Brent's own look covered them (he did not say), a screen reader, and the keyboard steps by hand.
 - **Still open, not decided:** the two new show colours and whether the planner should report an event.
 - **Next:** the Afterglow build, in a fresh session, on a new branch off `v2` (Brent, Dec 11). Phase 5, the cutover, is on or after Jan 4, 2027. Either starts by merging `main` into `v2` under the merge rule.
+
+---
+
+## Afterglow step 1 of 8: colour tokens, show colours and show icons (Dec 11, 2026)
+
+- **Branch / PR:** `afterglow-1-colours` into `v2`, a draft PR. It is the first of a stack: step 2's branch is built on it (D-30). Nothing merges before the cutover, and nothing merges without Brent's yes.
+- **What started it:** Brent's message "Afterglow build, steps 1 and 2 of 8", with his Afterglow rules doc and its design canvas. Claude stopped first, as asked, and put eight questions in two pop-ups. His answers are D-30. His open feedback stayed parked, as he asked.
+- **First step: `main` into `v2`.** Nothing to merge: `main` (`ab4dd86`) was already in `v2` (`707e200`). `python3 build.py` passed and every test passed on `v2` before any change. Nothing was pushed, because nothing changed.
+
+### What was built
+
+- **The tokens are the canvas's colours.** Page background `#f1ecff` / `#08051c`. Dark text `#f8f5ff`, `#d6cfea`, `#a79fc4`; light fine print `#5f5585`. Brand pink to violet in dark `#ff5fb8` → `#b18cff`. The switch in dark `#5cc8ff` → `#a78bfa`. Peacock gold `#ffd257` → `#ffb020` in both themes. Air times are the main text colour in both themes: D-18's warm yellow in dark mode is retired. The browser-bar colour, the offline page and the web manifest follow the new background.
+- **No layout change.** Not one size, space or position moved. The page glow, the ring on tonight's card and the Christmas colours are still Neon Night's; they belong to later steps.
+- **A show wears its neon colour in dark mode and its everyday colour in light.** Six shows change in dark: Southern Charm `#b6ff3a`, RHOP `#ff4bd2`, RHOSLC `#3da5ff`, RHONJ `#ff9f43`, RHOBH `#3dffc0`, Summer House `#5dff7a`. The other eight Afterglow shows already wore its colour. RHORI wears Afterglow's periwinkle `#8fa8ff` in both themes, in place of the teal in `data.js`.
+- **`data.js` is not changed.** It is frozen until cutover and feeds `schedule.json` and the iPhone widget. The new colours sit on top of it in `src/render/looks.json`, and `src/build/looks.js` dresses each show on its way to a page: `--c1` and `--c2` as before, plus `--n1` for the neon colour. One rule at the end of `tokens.css` turns `--n1` into `--c1` in dark mode, so no component changed. The homepage, the show pages, the beta page and every Extras page go through it.
+- **The icon set is in, and not drawn yet** (D-30). 17 line icons in `looks.json`: the canvas's 14, and crown, tv and glass for the shows Afterglow does not list. Each show on the schedule has one. Step 2's row is the first thing to draw them.
+- **Two Extras colours moved, two took Afterglow's hue.** RHOD was `#9aa8ff`, on top of RHORI's `#8fa8ff` (colour distance 3.1; under about 10 two tiles read as one). It is `#c084fc` / `#5b21b6` now. RHOC was `#ff9e80`, on top of RHOA's `#ffab91` (7.8). It is `#ff6a3d` / `#a63412`. RHOBH is mint (`#6fe6b8` in light, `#3dffc0` in dark) and RHOA peach (`#ffab91`), as Afterglow has them. A test holds every pair of Housewives colours more than 15 apart, in both themes.
+- **Check N20 measures dark mode with the colours dark really draws:** the tile's letters on the neon colour, the neon glow behind a show's own page, the countdown number, and the colour as a bar or an icon on a card (3 to 1). It reads `looks.json` on every build and stops on a wrong colour, a missing icon, an unknown field, a show listed twice, or an icon that is anything but path data.
+- **DESIGN.md:** the token table, the show colours and the yellow rule are Afterglow's. A note at the top says the rest is still Neon Night until its step. Step 8 rewrites the file.
+- **One test retired, with Brent's yes (D-30):** the one that held `tokens.css` to the Phase D mockups. The tokens are held to DESIGN.md's table, and a new test writes the canvas's colours out once more. `/v2-design/` stays as history.
+
+### The contrast of every neon colour
+
+Worked out by N20 from the tokens, over the plain page and over every glow colour at full strength. The lowest figure is the one given.
+
+| Neon colour | Dark letters on its tile (needs 4.5) | As a bar or icon on a dark card (needs 3) |
+|---|---|---|
+| Southern Charm `#b6ff3a` | 13.7 | 12.9 |
+| RHOBH `#3dffc0` | 12.9 | 12.1 |
+| Summer House `#5dff7a` | 12.8 | 11.9 |
+| RHONJ `#ff9f43` | 8.1 | 7.6 |
+| RHOSLC `#3da5ff` | 6.4 | 5.9 |
+| RHOP `#ff4bd2` | 6.1 | 5.3 |
+
+- The lowest show colour of all, in both themes, is RHONY's red `#ff2d55` (not a new colour): 4.8 for its tile letters and 4.3 as a bar on a dark card. Both pass.
+- All 33 token pairs pass in both themes. The tightest: fine print on the light page 4.58 (needs 4.5), the Iconic chip in light 4.54, the countdown number in dark 3.46 (large text, needs 3).
+
+### Checks that were run
+
+- **`python3 build.py`** passes.
+- **Tests:** 862 pass, 1 skipped (839 before). New: 12 in `tests/test_looks.py`, 10 in `tests/test_output_rules.py`, 2 in `tests/test_ui.py` (one retired there). The full run was on the committed sources; this entry is the only file changed after it.
+- **Parity against `main` at `ab4dd86`: zero differences in 13 cases.** 380 files: 144 identical, 36 compared as facts, 19 by-design, 164 new, 17 retired.
+- **Sizes after gzip, before and after** (measured, `gzip -9`):
+
+| File | Before | After | Budget |
+|---|---|---|---|
+| `index.html` | 14,409 | 14,540 | |
+| `assets/site.css` | 7,288 | 7,351 | |
+| `assets/site.js` | 2,771 | 2,779 | |
+| `assets/home.js` | 8,278 | 8,328 | |
+| **Homepage, all four** | **32,746** | **32,998** | 42,000 |
+| **The two shared files** | **10,059** | **10,130** | 12,000 |
+| `rhoslc.html` | 5,605 | 5,657 | 12,000 |
+| `extras/index.html` | 3,879 | 3,917 | 12,000 |
+| `extras/watch/index.html` | 10,893 | 10,934 | 12,000 |
+| RHOBH season 1 | 11,812 | 11,811 | 12,000 |
+
+  Nothing had to be trimmed. `site.js` and `home.js` did not change apart from one line in the render code; the few bytes are the build ID inside them and the `--n1` line.
+- **Lighthouse (mobile, three runs each, on this machine, with the repo's budgets):** all seven pages in `lighthouserc.json` scored 100 / 100 / 100 / 100 on every run, with layout shift 0: the homepage (37 KB), `/rhony` (19 KB), `/wwhl`, `/widget`, the Watch guide (40 KB), the RHONY guide (23 KB) and Iconic (22 KB). No third-party request. No assertion failed.
+- **Looked at** 430, 1180 and 1920 px in light and dark: 10 pages, 60 screenshots, plus 18 of the same pages before the change, in the git-ignored `.screenshots/afterglow-1/`. No sideways scroll and no page error at any of them.
+- **Each new rule failing on purpose:** 9 new cases in `tests/test_output_rules.py` (a neon colour too dark for its tile and too dim as a bar, a colour that is a word, a light pair with one colour, an icon that does not exist, an icon with a tag in it, an unknown field, a show listed twice, the file missing, the file not JSON).
+
+### Found on the way
+
+- **The colours could not go in `data.js`,** which the plan did not say. It is frozen and feeds the feeds. Hence the overlay file.
+- **Afterglow gives a light-mode colour for 1 of its 14 shows** (Southern Charm). The others wear their everyday colour in light, as the doc's "soft colours in light" says. Four had no everyday colour that matches Afterglow's hue; Claude picked them (below).
+- **Wife Swap:** the doc says `#ffe24a`, `data.js` has `#ffe14a`, one step apart in one channel. They are treated as one colour.
+- **Three older tests held numbers that the new tokens move** (a too-pale gold letter is 2.77 to 1 where it was 3.01; fine print over a dark-red test glow is 4.18 where it was 4.37; the Extras fixtures swap RHOBH's new colour, not its old one). Same strictness; only the expected figures changed.
+- **A build left fixture pages in a worktree's root once;** check N11 stopped that build ("a public page that is not in sitemap.xml"). They were Claude's own screenshot fixtures and were moved out.
+
+### Not tested, or not done
+
+- **The deploy preview.** This session cannot reach a new preview host. Every look was at the same files served locally, and Lighthouse ran locally without Netlify's headers. GitHub runs its own Lighthouse on the PR.
+- **A real phone and Safari.** Chrome only.
+- **Of the 78 screenshots, Claude looked at six** (the homepage in dark and light at 430, before and after; RHOSLC's page in dark; the Watch guide in dark; the Extras hub in light). The rest were checked by script for sideways scroll and page errors only.
+- **No colour was checked against Bravo's key art.**
+- **Near pairs among shows Afterglow does not list were left alone** (D-30 names only RHOD and RHOC): in dark, RHOSLC and Next Gen NYC; RHONJ and The Valley; Below Deck and Vanderpump Rules. They are different kinds of show and rarely share a night, but they are close.
+- **The widget keeps `data.js`'s colours** (it is `main`'s file, check N23).
+- **Not built, as agreed:** anything from steps 3 to 8 or Phase 5. The ring on tonight's card still has Neon Night's pink in it.
+
+### Decisions made by Brent in this session
+
+D-30.
+
+### Claude's calls, not decisions
+
+1. **The overlay file** (`looks.json` on top of `data.js`) and the `--n1` rule.
+2. **RHOC `#ff6a3d` / `#a63412` and RHOD `#c084fc` / `#5b21b6`.**
+3. **Light-mode colours:** RHOBH `#6fe6b8` / `#0e6b52`, RHORI's deep colour `#2f3f9e`, Summer House `#7be38f` / `#1c7a34`, Married to Medicine's deep colour `#a3214f`. The last two shows are not on the schedule or in Extras today, so nobody sees those two yet.
+4. **Three drawn icons:** crown, tv and glass.
+5. **Wife Swap's colour is treated as unchanged.**
+6. **The 3-to-1 rule for a show's colour as a bar or an icon in dark mode** (a new, stricter rule).
+7. **The 15-apart rule for Housewives colours** (a new test).
+8. **A paragraph in `CLAUDE.md`** on where Afterglow's colours live.
+
+### Next
+
+- Step 2, the show row, on `afterglow-2-row`, built on this branch.
+- For Brent on the preview: the neon colours in dark mode, calls 2 and 3, and whether white air times read well.
+
+## Afterglow step 2 of 8: the show row (Dec 11, 2026)
+
+- **Branch / PR:** `afterglow-2-row` into `v2`, a draft PR, built on step 1's branch (D-30). Until step 1 merges, this PR's diff shows step 1's changes too. Nothing merges before the cutover, and nothing merges without Brent's yes.
+- **Scope:** the row only, as Brent's message set it: the wash, the colour bar, the season pill, the padding, the open and closed states. Nothing from steps 3 to 8, nothing from Phase 5. No feed, no address and no fact changed.
+
+### What was built
+
+- **The row is Afterglow's.** In order: the time (62 px column), a 3 px bar in the show's colour, the show's name with its season pill and the episode title under it, an arrow. The whole row is a rounded block with a wash of the show's colour that fades from left to right, and its panel opens inside the same block. The letter tile is gone from the row (it stays on premiere cards, show pages and Extras).
+- **Two sizes.** The Tonight card's rows are tall (at least 92 px, 22 px corners) and carry the show's icon above the time. Every other row is short (at least 58 px, 18 px corners) with no icon until it is opened. **A night with 4 or more shows keeps the short row on the Tonight card**, as the canvas's busy night does.
+- **The season pill and the title are one fact.** The page still says "S16 E13 · Good Vibes Only" inside one `data-fact="desc"` element; the pill and the title are two looks of it, and the dot between them is in the page but not drawn. So parity reads the same words as before.
+- **Long names:** a name over 20 characters is set at 15 px (15.5 px otherwise), so it fits on two lines at 430 px. A closed row cuts a long episode title on one line with "…"; an open row, and a page with JavaScript off, shows all of it.
+- **Icons are drawn for the first time** (D-30): each homepage carries one small icon sheet (`<svg class="spr">`, only the icons its shows use), and a row draws its icon with `<use>`. The browser's redraw needs no drawing code of its own.
+- **Both views use the new row** (D-30). The Peacock view has no time column, as before. Peacock's own row changes are step 5; "On now" and "Aired" rows are step 7; the Tonight card's ring is step 3. Status pills are today's pills.
+- **In the 7-day strip** (1440 px and up) the time takes a line of its own above the name and the bar runs beside both lines.
+- **Files:** `src/render/schedule.js` (the row), `src/build/home.js` and `src/pages/home.html` (the icon sheet), `src/ui/schedule.css` and `src/ui/tokens.css` (the look, 9 new tokens), `src/checks/output.py` (N20), `DESIGN.md` (4.3 to 4.6 and the token table), `tests/test_rows.py` (new).
+
+### The contrast finding, and what Claude did about it
+
+**At the canvas's own strength, the row failed the repo's contrast rule.** N20 measures every colour over the plain page and over every glow colour at full strength. With a 30% wash straight on the card, the small grey words measured 3.76 to 1 in dark and 4.34 in light (need 4.5), the teal text links 3.31 in light, the status pills failed, and a show's icon on its own wash 2.40 in dark (needs 3). Turning the wash down did not rescue the pills or the links. The rule was not loosened. Three changes made every pair pass:
+
+1. **A veil under the wash** (`--rbase`, 70% of the page colour), so the page's glow does not show through a row.
+2. **Pills in a row sit on a solid fill**, with their tint on top.
+3. **Links in an open row are small ink pills** edged in the show's colour ("All episodes"), not teal words.
+
+| In a show row (the lowest show, over every glow) | Needs | Light | Dark |
+|---|---|---|---|
+| Air time and show name | 4.5 | 11.21 | 7.19 |
+| Episode title, summary and the arrow | 4.5 | 4.82 | 5.15 |
+| Season pill | 4.5 | 6.44 | 7.81 |
+| Status: Listing, Reported | 4.5 | 6.74 | 10.20 |
+| Status: Unconfirmed | 4.5 | 7.25 | 7.80 |
+| Status: Confirmed | 4.5 | 7.86 | 8.95 |
+| Peacock: the coming pill | 4.5 | 15.20 | 9.79 |
+| Pill link in an open row | 4.5 | 9.76 | 5.21 |
+| A show's icon on its own wash (a graphic) | 3 | 3.67 | 3.40 |
+
+All 42 token pairs pass in both themes. The tightest row figure is the episode title in light, 4.82.
+
+### Where the canvas and the repo's rules disagreed
+
+- **The canvas sets the season pill and "PM" at 10.5 px. DESIGN.md says nothing is smaller than 11 px.** Claude kept the repo's rule: both are 11 px. Brent decides if the canvas should win.
+- **The canvas has no veil, no solid pill and teal links** (above). The repo's contrast rule won.
+
+### Claude's calls (not Brent's decisions)
+
+- One wash recipe for every row, with a softer start (26%) on the Tonight card's tall rows.
+- In light mode a show's icon is its colour mixed 55% towards black (`--icm`), so it passes on its own wash; in dark it is the neon colour itself.
+- The wash does not move. The canvas's motion belongs to a later step.
+- A word in place of a time ("TBA") is centred in the time column; a real time sits flush left.
+- The pill link's tap area is 44 px tall though the pill is 30 px.
+
+### Checks that were run
+
+- **`python3 build.py`** passes.
+- **Tests:** 902 pass, 1 skipped (862 at step 1). New: 35 in `tests/test_rows.py` and 5 in `tests/test_output_rules.py`. The full run was on the final sources; this entry and one sentence in `CLAUDE.md` are the only changes after it.
+- **Parity against `main` at `ab4dd86`: zero differences in 13 cases.** 381 files: 144 identical, 36 compared as facts, 19 by-design, 165 new, 17 retired. The homepage's facts are the same as `main`'s in the built page and in every view a browser draws.
+- **Sizes after gzip, step 1 and step 2** (measured, `gzip -9`, each as built; the build IDs differ):
+
+| File | Step 1 | Step 2 | Budget |
+|---|---|---|---|
+| `index.html` | 14,493 | 15,115 | |
+| `assets/site.css` | 7,341 | 7,789 | |
+| `assets/site.js` | 2,771 | 2,771 | |
+| `assets/home.js` | 8,293 | 8,570 | |
+| **Homepage, all four** | **32,898** | **34,245** | 42,000 |
+| **The two shared files** | **10,112** | **10,560** | 12,000 |
+| `rhoslc.html` | 5,631 | 5,631 | 12,000 |
+| `extras/index.html` | 3,906 | 3,908 | 12,000 |
+| `extras/watch/index.html` | 10,931 | 10,931 | 12,000 |
+| RHOBH season 1 | 11,820 | 11,820 | 12,000 |
+
+  Nothing had to be trimmed. The homepage grew 1,347 bytes: the icon sheet, the pill markup and the row's styles.
+- **Lighthouse (mobile, three runs each, on this machine, with the repo's budgets):** all seven pages in `lighthouserc.json` scored 100 / 100 / 100 / 100 on every run, with layout shift 0: the homepage (38.5 KB, was 37), `/rhony` (19.9 KB), `/wwhl`, `/widget`, the Watch guide (40.5 KB), the RHONY guide (23.3 KB) and Iconic (22.6 KB). No third-party request. No assertion failed.
+- **Looked at** 430, 1180 and 1920 px in light and dark, 34 screenshots in the git-ignored `.screenshots/afterglow-2/`: tonight as it is, rows open, a made-up night with 7 rows, the longest names, and the Peacock view. The script found no sideways scroll, no row wider than its box and no page error. Claude looked at ten of them itself (six of those before the last rebuild); the rest only the script checked.
+- **The row measured in a browser** (`tests/test_rows.py`, 8 tests): the 62 px time column, 16 px and 12 px padding, 92 px and 58 px heights, the icon on the Tonight card and in an open row only, names on at most two lines at 430 px with the longest names, the strip's layout at 1920 px, and no sideways scroll on a night with 6 made-up shows plus WWHL.
+- **Each new rule failing on purpose:** 4 new cases in `tests/test_output_rules.py` (a wash too strong, a veil too thin in dark and in light, an icon too pale in light).
+
+### Found on the way
+
+- **Headless Chrome's window is never narrower than 500 px,** so a phone width could not be tested by sizing the window. The row tests measure the page inside a frame of the asked width.
+- **Three older tests described the old row** and were updated at the same strictness: the untagged-fact test (the pill and the title are now caught as two pieces), the too-pale air time test (a third message, for the row), and the mockup-maths test (the 9 row pairs have no mockup to compare with).
+
+### Not tested, or not done
+
+- **The deploy preview.** This session cannot reach a new preview host. Every look was at the same files served locally, and Lighthouse ran locally without Netlify's headers. GitHub runs its own Lighthouse on the PR.
+- **A real phone and Safari.** Everything was drawn by headless Chrome. `color-mix()` and the row's grid are the two things to look at on an iPhone.
+- **"On now" inside the new row** was seen only in the made-up busy night's screenshots; step 7 redraws it.
+- **The open row's Peacock button and status pills** are today's, on the new wash. They pass contrast; their Afterglow look is steps 5 and 7.
