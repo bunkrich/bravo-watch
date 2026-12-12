@@ -307,7 +307,9 @@ class ShowPageFacts(Two):
         # the homepage, /wwhl, /holiday-schedule and 8 shows; since Phase 3B the six utility pages; since Phase 4A five Extras pages;
         # since Phase 4B the Watch guide and its 13 franchise guides
         self.assertEqual(len(done), 11 + 6 + 5 + 14, done)
-        self.assertEqual([p for p, c, _ in self.base["rows"] if p.endswith(".html") and c == "identical"], [], "no page is compared byte for byte any more")
+        # a saved page under tests/ is a test's fixture, not a page of the site (main's tests/fixtures/bravo_grid/page.html)
+        self.assertEqual([p for p, c, _ in self.base["rows"] if p.endswith(".html") and not p.startswith("tests/") and c == "identical"], [],
+                         "no page is compared byte for byte any more")
 
     def test_1_a_changed_air_time_on_a_show_page(self):
         probs = self.tamper("rhony.html", lambda s: re.sub(r'(data-fact="when">Tonight · <span class="tm">)8:00', r"\g<1>9:00", s, count=1))
