@@ -48,7 +48,7 @@ const path = require("path"), [repo, root, extra] = process.argv.slice(1);
 const loader = require(path.join(repo, "src/data/loader.js")), real = loader.data, more = JSON.parse(extra);
 const nights = new Set(more.map(e => e[0]));
 loader.data = r => { const d = JSON.parse(JSON.stringify(real(r))); d.EPISODES = d.EPISODES.filter(e => !nights.has(e[0])).concat(more); return d; };
-process.stdout.write(require(path.join(repo, "src/build/home.js")).render({ root, build: "abcdefabcdef", desc: "A test page.", pages: [] }));
+process.stdout.write(require(path.join(repo, "src/build/home.js")).render({ root, build: "abcdefabcdef", desc: "A test page.", seo: "A test page for search.", pages: [] }));
 """
 
 
