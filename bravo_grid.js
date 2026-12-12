@@ -39,7 +39,11 @@ const prevDay = d => {
 (async () => {
   const browser = await chromium.launch();
   try {
-    const page = await browser.newPage();
+    // Read the page on Eastern time, like a viewer in New York. GitHub's runners use UTC, and after 7 PM ET
+    // (already the next day in UTC) Bravo's page hides the ET-today tab's shows, so the reader timed out on
+    // tab 1 every evening (Dec 9 and Dec 11, 2026; seen on the Dec 11 9:49 PM test run).
+    const context = await browser.newContext({ timezoneId: 'America/New_York', locale: 'en-US' });
+    const page = await context.newPage();
     const res = await page.goto(SCHEDULE_URL, { waitUntil: 'domcontentloaded', timeout: 45000 });
     if (!res || res.status() >= 400) throw new Error(`${SCHEDULE_URL} returned HTTP ${res ? res.status() : 'none'}`);
     await page.waitForSelector('a.schedule-nav__item[data-date]', { timeout: 30000 });

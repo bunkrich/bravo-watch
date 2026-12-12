@@ -38,6 +38,10 @@ def _node_path():
 
 @unittest.skipUnless(playwright_ready(), "needs node + Playwright with Chromium")
 class BravoGridEmptyTabs(unittest.TestCase):
+    def test_the_page_is_read_on_eastern_time(self):
+        # Bravo's page decides which shows to show from the visitor's clock; GitHub's runners are on UTC.
+        self.assertIn("timezoneId: 'America/New_York'", (ROOT / "bravo_grid.js").read_text())
+
     @classmethod
     def setUpClass(cls):
         class Quiet(http.server.SimpleHTTPRequestHandler):
