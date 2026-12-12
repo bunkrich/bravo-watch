@@ -309,6 +309,11 @@ Claude recommended these; Brent agreed to all nine.
   3. **RHOBH season 1: "Leave it for now".** It is 11,812 bytes, 188 under the budget. Nothing more is cut. If a later change pushes it over, the build stops and says so.
 - **Not decided.** The look of the 14 pages beyond approving the PR, the two new show colours, and whether the planner should report an event: he approved the PR that holds them and said nothing more about them.
 
+
+### D-32. All 100s on the live site after cutover, or roll back (Dec 11, 2026)
+
+Brent, in chat: yes to making "100s on the live domain" an official cutover rule, with a PageSpeed run right after the switch and a rollback if any page falls below 100. Claude's additions, not yet decided by Brent: the median of 3 runs per page, one re-run before a rollback, and the eight-page list. All three are in `docs/v2/CUTOVER-PREFLIGHT.md`. (D-30 and D-31 are recorded on the Afterglow branches.)
+
 ---
 
 ## B. Decisions carried in from before Phase 0 (Dec 6 to 7, 2026)
